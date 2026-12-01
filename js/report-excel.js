@@ -232,6 +232,11 @@
       ],
       closingNeed: '범위가 넓은 담보부터 확인하면 같은 비용으로 더 넓게 대비할 수 있어요.',
       closingGood: '진단비는 치료비뿐 아니라 재활·회복 기간의 소득 공백을 메우는 목적이에요. 지금 구성이 그 역할을 하고 있어요.',
+      scopeGap: {
+        '뇌졸중질환진단': '뇌출혈·뇌경색이 대상이에요. 뇌동맥류·뇌혈관 협착 같은 그 밖의 뇌혈관질환으로 진단받으면 지급 대상이 아닐 수 있어요.',
+        '뇌출혈질환진단': '터지는 뇌출혈만 대상이에요. 환자가 훨씬 많은 뇌경색(막힘)이나 그 밖의 뇌혈관질환은 지급 대상이 아닐 수 있어요.',
+      },
+
       sources: [
         '질병관리청 「2023 심뇌혈관질환 발생통계」(뇌졸중 113,098건, 재발생 비중 25.3%, 1년 치명률 19.8%, 65세 이상 31.2%)',
         '건강보험심사평가원 「2022년 진료 현황」(뇌졸중 환자 634,177명 · 뇌경색 520,895명 · 뇌출혈 102,127명, 1인당 진료비 뇌졸중 385.6만원)',
@@ -271,6 +276,11 @@
       ],
       closingNeed: '범위가 넓은 진단비부터 확인하면 같은 비용으로 더 넓게 대비할 수 있어요.',
       closingGood: '진단비는 치료비뿐 아니라 회복 기간의 소득 공백을 메우는 목적이에요. 지금 구성이 그 역할을 하고 있어요.',
+
+            scopeGap: {
+        '급성심근경색진단':   '급성심근경색만 대상이에요. 협심증 등 심근경색이 아닌 허혈성 심장질환으로 진단받으면 지급 대상이 아닐 수 있어요.',
+        '허혈성심장질환수술': '수술·시술을 받을 때 지급되는 담보예요. 진단 단계의 목돈은 진단비로 따로 준비해야 해요.',
+      },
       sources: [
         '질병관리청 「2023 심뇌혈관질환 발생통계」(심근경색증 34,768건, 30일 치명률 8.9%, 1년 치명률 16.1%, 재발 비중 9.6%)',
         '담보별 보장 범위는 한국표준질병사인분류(KCD)와 상품 약관의 정의에 따라 다를 수 있습니다',
@@ -2762,7 +2772,50 @@ window.initRptExcelModule = function () {
       + footerSources(cfg.sources, '고액암의 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
 
+  // 좁은 담보가 '적정'이어도, 더 넓은 담보가 부족/미가입이면 범위 공백 코멘트 대상으로 분리
+  function scopeGapSplit(cfg, items) {
+    var gap = [], plain = [];
+    function ladderIdx(label) {
+      var k = -1;
+      cfg.ladder.forEach(function (L, i) { if (L.label === label) k = i; });
+      return k;
+    }
+    items.forEach(function (it) {
+      if (isNeed(it.status)) return;
+      var note = cfg.scopeGap && cfg.scopeGap[it.label];
+      var li = ladderIdx(it.label), wider = [];
+      if (note && li >= 0) {
+        items.forEach(function (o) {
+          if (!isNeed(o.status)) return;
+          var oi = ladderIdx(o.label);
+          if (oi >= 0 && cfg.ladder[oi].w !== null && (cfg.ladder[li].w === null || oi < li)) wider.push(o);
+        });
+      }
+      if (note && wider.length) gap.push({ it: it, note: note, wider: wider });
+      else plain.push(it);
+    });
+    return { gap: gap, plain: plain };
+  }
 
+  function scopeGapCard(cfg, gapList) {
+    var rows = gapList.map(function (g) {
+      var wn = g.wider.map(function (w) {
+        return esc(w.name) + ' <span style="color:#DC2626;">' + statusMeta(w.status).label + '</span>';
+      }).join(' · ');
+      return '<div style="margin-top:12px;padding-top:12px;border-top:1px solid #FDE9C8;">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+        +   '<div style="font-size:14px;font-weight:800;color:#191F28;">' + esc(g.it.name) + ' <span style="font-weight:600;color:#6B7684;font-size:12.5px;">' + fmtMan(g.it.sum) + ' 가입</span></div>'
+        +   '<div>' + pill('excess', '범위 확인') + '</div></div>'
+        + '<div style="font-size:12.5px;color:#4E5968;line-height:1.65;margin-top:6px;background:#fff;border-radius:10px;padding:10px 12px;">' + esc(g.note) + '</div>'
+        + '<div style="font-size:12px;font-weight:700;color:#B45309;margin-top:6px;">더 넓은 담보 상태 → ' + wn + '</div>'
+        + '</div>';
+    }).join('');
+    return card('<div style="font-size:15.5px;font-weight:800;color:#B45309;">⚠️ 가입은 되어 있지만, 보장 범위에 빈틈이 있어요</div>'
+      + '<div style="font-size:12.5px;color:#6B7684;margin-top:4px;line-height:1.55;">담보 이름에 따라 지급 대상이 달라서, 범위가 넓은 담보가 비어 있으면 그 사이 질환은 받지 못할 수 있어요.</div>'
+      + rows
+      + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">지급 여부는 상품 약관의 질병 분류 기준에 따라 달라질 수 있어요.</div>',
+      'background:#FFFBF2;');
+  }
 
   // ───────────────────── 뇌혈관 · 심장 ─────────────────────
     function buildDiseaseImageHTML(kind) {
@@ -2852,8 +2905,9 @@ window.initRptExcelModule = function () {
 
     // 4) 잘 준비된 항목
     if (!needs.length) body += bannerAllGood(cfg.title.replace(' 점검', '') + ', 잘 준비되어 있으세요! 👏');
-    body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
-    if (!needs.length) body += card('<div style="font-size:13px;color:#334155;line-height:1.7;">' + esc(cfg.closingGood) + '</div>');
+    var sg = scopeGapSplit(cfg, items);
+    if (sg.gap.length) body += scopeGapCard(cfg, sg.gap);
+    body += goodCard(sg.plain, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
 
     return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '담보별 현황과 보장 범위를 확인해요')
       + summaryCard('', items, 3) + body + footerSources(cfg.sources));
