@@ -870,11 +870,6 @@ if (pageId === 'page-hira-medical-analysis') {
         }
     });
 }
-    requestAnimationFrame(() => {
-        if (typeof window.initMedicalAnalysisPage === 'function') window.initMedicalAnalysisPage();
-        else console.error('심평원 분석 스크립트가 로드되지 않았습니다.');
-    });
-}
 
         // 💡 2. 가온 오피스에 정상 입장했다면 곧바로 보장분석 리포트를 띄웁니다.
         if (pageId === 'page-가온 오피스') {
