@@ -862,21 +862,48 @@
   function buildQuestionMsg(category) {
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
     var lines = [];
-    lines.push('분석 결과는 1~3일 내로 안내해 드릴 예정이에요.');
-    meta.hook.split('\n').forEach(function(l){ lines.push(l); });
+
+    // 상담 질문 안내
+    lines.push('보내드린 보험 분석 내용을 바탕으로 조금 더 자세히 안내드리기 위해 질문 하나만 드릴게요!');
+
+    // 카테고리별 질문
+    meta.hook.split('\n').forEach(function(l) {
+        lines.push(l);
+    });
+
     lines.push('');
+
+    // 선택 항목
     lines.push('1️⃣ ' + meta.options[0]);
     lines.push('2️⃣ ' + meta.options[1]);
     lines.push('3️⃣ ' + meta.options[2]);
+
     lines.push('');
+
+    // 답변 유도
     lines.push('번호만 편하게 답장해주셔도 충분해요! (예: 2)');
+
     lines.push('');
-    lines.push('답장 주신 내용에 맞춰 핵심만 짧게 정리해서 안내드릴게요.');
-    lines.push('카톡이 불편하시면 편하신 시간만 남겨주세요. 짧게 전화드리겠습니다 📞');
+
+    // 후속 안내
+    lines.push('답장 주신 내용을 참고해서 보내드린 분석 자료와 함께 핵심만 짚어드리겠습니다.');
+
     lines.push('');
+
+    // 전화 상담 안내
+    lines.push('답변을 주시면 2~3일 이내에 직접 전화드려 자세히 안내해 드릴게요. 📞');
+
+    lines.push('');
+
+    lines.push('카카오톡 상담이 더 편하시다면 편하게 말씀해 주세요.');
+
+    lines.push('');
+
+    // 상담 가능 시간
     lines.push('상담 가능 시간: 평일 오전 10시 ~ 오후 8시');
+
     return lines.join('\n');
-  }
+}}
 
   // STEP 6. AI 니즈환기 멘트 (앞 단계에서 인사·상담안내를 이미 보냈으므로
   // 여기서는 보장 분석 상세 + 종합의견 + 마무리 인사만 담는다)
