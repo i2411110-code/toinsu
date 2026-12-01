@@ -861,7 +861,15 @@ if (!allowedUsers.includes(currentUserEmail) && !allowedUsers.includes(currentUs
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         // 심평원 진료내역 분석 초기화
-if (pageId === 'page-medical-analysis') {
+if (pageId === 'page-hira-medical-analysis') {
+    requestAnimationFrame(() => {
+        if (typeof window.initMedicalAnalysisPage === 'function') {
+            window.initMedicalAnalysisPage();
+        } else {
+            console.error('심평원 분석 스크립트가 로드되지 않았습니다.');
+        }
+    });
+}
     requestAnimationFrame(() => {
         if (typeof window.initMedicalAnalysisPage === 'function') window.initMedicalAnalysisPage();
         else console.error('심평원 분석 스크립트가 로드되지 않았습니다.');
