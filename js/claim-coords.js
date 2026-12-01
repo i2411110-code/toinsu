@@ -487,3 +487,422 @@ window.MULTI_PAGE_COORDS = {
         3: { sign: { x: 201.1, y: 333.0 } },
     },
 };
+
+
+// ==========================================
+// [토스 매핑 기반 서명 좌표 - 2026-12-01 신규]
+// ------------------------------------------
+// 토스인슈어런스 매핑좌표(매핑좌표.txt)에서 "서명 이미지" 필드만 뽑아 온 데이터입니다.
+// claim.js 의 window.applyTossSignatures() 가 이 값을 읽어 서명을 그립니다.
+//
+//   slots: [필드명, 페이지(0부터, -1 = 마지막 페이지), x, y]
+//   - x, y 는 pdf-lib 좌표계(좌하단 기준)이며, 서명 이미지의 좌하단이 이 점에 놓입니다.
+//   - 토스 매핑에는 서명 크기(width/height)가 없어서 크기는 claim.js 쪽 기본값을 씁니다.
+//   flags: 토스 매핑의 회사별 옵션 중 서명 분기에 쓰는 것만 옮겼습니다.
+//
+// 이 표에 없는 회사(오렌지라이프, 푸르덴셜생명)는 기존 좌표(FIELD_COORDS 등)로 계속 서명됩니다.
+// ==========================================
+window.TOSS_SIGN_ALIAS = {
+    '현대해상': '현대해상화재'   // 우리 앱 이름 → 토스 매핑 이름 (나머지는 이름이 동일)
+};
+
+window.TOSS_SIGN_COORDS = {
+    '현대해상화재': {
+        flags: { consentClaimantOnlyWhenDifferent: true },
+        slots: [
+            ['claimantSignature', 0, 490, 120],
+            ['consentClaimantSignature', 4, 460, 330],
+            ['lastPageInsuredSignature', -1, 460, 330],
+            ['lastPageAgentSignature', -1, 460, 285],
+        ]
+    },
+    'AIG손해보험': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 500, 30],
+            ['lastPageInsuredSignature', 4, 235, 318],
+            ['lastPageBeneficiarySignature', 4, 235, 284],
+            ['lastPageAgentSignature', 4, 490, 318],
+            ['p4InsuredSignature', 5, 250, 85],
+            ['p4AgentSignature', 5, 500, 85],
+        ]
+    },
+    'AXA손해보험': {
+        flags: {  },
+        slots: [
+            ['page1InsuredSignature', 0, 500, 161],
+            ['page1AgentSignature', 0, 500, 144],
+            ['page1BeneficiarySignature', 0, 500, 127],
+            ['lastPageInsuredSignature', -1, 500, 595],
+            ['lastPageAgentSignature', -1, 500, 578],
+            ['lastPageBeneficiarySignature', -1, 500, 561],
+        ]
+    },
+    'DB손해보험': {
+        flags: {  },
+        slots: [
+            ['page1InsuredSignature', 0, 535, 145],
+            ['page1BeneficiarySignature', 0, 535, 105],
+            ['page1AgentSignature', 0, 535, 125],
+            ['lastPageInsuredSignature', 4, 520, 160],
+            ['lastPageBeneficiarySignature', 4, 520, 124],
+            ['lastPageAgentSignature', 4, 520, 140],
+        ]
+    },
+    'KB손해보험': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 295, 85],
+            ['lastPageInsuredSignature', 3, 150, 302],
+            ['lastPageAgentSignature', 3, 330, 302],
+            ['consentClaimantSignature', 6, 150, 302],
+        ]
+    },
+    'NH농협손해보험': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 520, 124],
+            ['lastPageInsuredSignature', 4, 235, 115],
+            ['lastPageAgentSignature', 4, 450, 115],
+            ['consentClaimantSignature', 8, 235, 115],
+        ]
+    },
+    '교직원공제': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 400, 45],
+            ['lastPageInsuredSignature', 3, 220, 98],
+            ['lastPageBeneficiarySignature', 3, 220, 61],
+            ['lastPageAgentSignature', 3, 510, 98],
+        ]
+    },
+    '라이나손해보험': {
+        flags: {  },
+        slots: [
+            ['lastPageInsuredSignature', 3, 510, 100],
+            ['lastPageAgentSignature', 3, 510, 80],
+        ]
+    },
+    '롯데손해보험': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 460, 103],
+            ['lastPageBeneficiarySignature', 4, 165, 150],
+            ['lastPageInsuredSignature', 8, 165, 150],
+            ['lastPageAgentSignature', 8, 340, 150],
+        ]
+    },
+    '메리츠화재': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 495, 72],
+            ['lastPageBeneficiarySignature', 3, 500, 440],
+            ['lastPageInsuredSignature', 6, 500, 440],
+            ['lastPageAgentSignature', 6, 500, 380],
+            ['lastPageAgentSignature2', 6, 200, 370],
+        ]
+    },
+    '삼성화재': {
+        flags: {  },
+        slots: [
+            ['page1InsuredSignature', 0, 505, 172],
+            ['page1BeneficiarySignature', 0, 505, 140],
+            ['page1AgentSignature', 0, 505, 155],
+            ['lastPageInsuredSignature', 4, 510, 435],
+            ['lastPageBeneficiarySignature', 4, 510, 395],
+            ['lastPageAgentSignature', 4, 510, 415],
+        ]
+    },
+    '새마을금고공제': {
+        flags: {  },
+        slots: [
+            ['page1BeneficiarySignature', 0, 310, 215],
+            ['lastPageInsuredSignature', 3, 520, 270],
+            ['lastPageBeneficiarySignature', 3, 520, 250],
+            ['lastPageAgentSignature', 3, 520, 225],
+        ]
+    },
+    '수협공제': {
+        flags: {  },
+        slots: [
+            ['page1BeneficiarySignature', 0, 511, 81.5],
+            ['lastPageInsuredSignature', 3, 250, 190],
+            ['lastPageBeneficiarySignature', 3, 250, 160],
+            ['lastPageAgentSignature', 3, 520, 190],
+        ]
+    },
+    '신한EZ손해보험': {
+        flags: { signerIsAgent: true },
+        slots: [
+            ['page1InsuredSignature', 0, 470, 65],
+            ['consentClaimantSignature', 3, 460, 80],
+            ['lastPageInsuredSignature', -1, 470, 80],
+            ['lastPageAgentSignature', -1, 470, 60],
+        ]
+    },
+    '신협공제': {
+        flags: { signerIsAgent: true },
+        slots: [
+            ['page1BeneficiarySignature', 0, 500, 115],
+            ['lastPageInsuredSignature', 2, 510, 135],
+            ['lastPageBeneficiarySignature', 2, 510, 95],
+            ['lastPageAgentSignatureFather', 2, 160, 135],
+            ['lastPageAgentSignatureMother', 2, 160, 95],
+            ['lastPageAgentSignature', 2, 345, 90],
+        ]
+    },
+    '예별손해보험': {
+        flags: { consentClaimantOnlyWhenDifferent: true },
+        slots: [
+            ['page1BeneficiarySignature', 0, 502.3, 94.4],
+            ['consentClaimantSignature', 4, 502.3, 99.8],
+            ['lastPageInsuredSignature', 0, 502.3, 99.8],
+            ['lastPageAgentSignature', 0, 502.3, 67.7],
+        ]
+    },
+    '우체국보험': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 280, 110],
+            ['lastPageInsuredSignature', 3, 255, 170],
+            ['lastPageBeneficiarySignature', 3, 255, 140],
+            ['lastPageAgentSignature', 3, 520, 170],
+        ]
+    },
+    '하나손해보험': {
+        flags: { page1IsBeneficiary: true, consentClaimantOnlyWhenDifferent: true },
+        slots: [
+            ['page1InsuredSignature', 0, 505, 90],
+            ['lastPageInsuredSignature', 4, 250, 360],
+            ['consentClaimantSignature', 4, 505, 355],
+            ['lastPageAgentSignature', 4, 505, 380],
+            ['lastPageAgentSignature2', 4, 450, 325],
+        ]
+    },
+    '한화손해보험': {
+        flags: {  },
+        slots: [
+            ['page1InsuredSignature', 0, 505, 120],
+            ['page1AgentSignature', 0, 505, 95],
+            ['lastPageBeneficiarySignature', 2, 520, 140],
+            ['lastPageInsuredSignature', 4, 520, 140],
+            ['lastPageAgentSignature', 4, 520, 115],
+        ]
+    },
+    '흥국화재': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 520, 96],
+            ['consentClaimantSignature', 3, 510, 85],
+            ['consentInsuredSignature', 6, 510, 85],
+            ['lastPageAgentSignature', 6, 510, 63],
+        ]
+    },
+    'ABL생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 490, 210],
+            ['page5InsuredSignature', 4, 215, 110],
+            ['page5BeneficiarySignature', 4, 215, 75],
+            ['lastPageAgentSignature', 4, 500, 110],
+            ['lastPageBeneficiarySignature2', 5, 260, 290],
+        ]
+    },
+    'AIA생명': {
+        flags: {  },
+        slots: [
+            ['page1BeneficiarySignature', 0, 500, 68],
+            ['lastPageInsuredSignature', 3, 150, 220],
+            ['lastPageBeneficiarySignature', 3, 330, 220],
+            ['lastPageAgentSignature', 3, 515, 170],
+        ]
+    },
+    'BNP파리바카디프생명': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 520, 135],
+            ['lastPageInsuredSignature', 3, 260, 130],
+            ['lastPageBeneficiarySignature', 3, 260, 100],
+            ['lastPageAgentSignature', 3, 520, 130],
+        ]
+    },
+    'DB생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 510, 110],
+            ['lastPageInsuredSignature', 3, 170, 90],
+            ['lastPageBeneficiarySignature', 3, 170, 65],
+            ['lastPageAgentSignature', 3, 400, 90],
+        ]
+    },
+    'KB라이프생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 215, 140],
+            ['lastPageInsuredSignature', 3, 240, 170.8],
+            ['lastPageBeneficiarySignature', 3, 240, 155.8],
+            ['lastPageAgentSignature', 3, 520, 170.8],
+        ]
+    },
+    'KDB생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 520, 180],
+            ['claimantSignature2', 0, 145, 100],
+            ['page4InsuredSignature', 4, 245, 320],
+            ['page4BeneficiarySignature', 4, 245, 290],
+            ['page4BeneficiarySignature2', 4, 245, 265],
+            ['lastPageAgentSignature', 4, 510, 305],
+        ]
+    },
+    'NH농협생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 520, 120],
+            ['lastPageInsuredSignature', 3, 155, 130],
+            ['lastPageClaimantSignature', 3, 335, 130],
+            ['lastPageAgentSignature', 3, 505, 145],
+        ]
+    },
+    'iM생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 130, 115],
+            ['lastPageInsuredSignature', 3, 125, 183.7],
+            ['lastPageBeneficiarySignature', 3, 125, 158.2],
+            ['lastPageAgentSignature', 3, 520, 158],
+        ]
+    },
+    '교보라이프플래닛생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 520, 130],
+            ['claimantSignature2', 0, 520, 100],
+            ['lastPageInsuredSignature', 3, 495, 268],
+            ['lastPageBeneficiarySignature', 3, 495, 250],
+            ['lastPageAgentSignature', 3, 495, 230],
+        ]
+    },
+    '교보생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 480, 130],
+            ['lastPageInsuredSignature', 4, 310, 100],
+            ['lastPageBeneficiarySignature', 4, 310, 75],
+            ['lastPageAgentSignature', 4, 520, 105],
+        ]
+    },
+    '동양생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 455, 185],
+            ['p4InsuredSignature', 3, 225, 160],
+            ['p4BeneficiarySignature', 3, 225, 140],
+            ['p4AgentSignature', 3, 500, 165],
+            ['lastPageBeneficiarySignature', 4, 365, 85],
+        ]
+    },
+    '라이나생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['page1InsuredSignature', 0, 200, 60],
+            ['claimantSignature', 0, 210, 40],
+            ['page1AgentSignature', 0, 490, 60],
+            ['lastPageInsuredSignature', 3, 220, 108],
+            ['lastPageBeneficiarySignature', 3, 220, 82],
+            ['lastPageAgentSignature', 3, 500, 107],
+        ]
+    },
+    '메트라이프생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 330, 150],
+            ['p3InsuredSignature', 2, 250, 270],
+            ['p3BeneficiarySignature', 2, 255, 245],
+            ['lastPageAgentSignatureFather', 2, 515, 280],
+            ['lastPageAgentSignatureMother', 2, 515, 250],
+        ]
+    },
+    '미래에셋생명': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 400, 196],
+            ['lastPageInsuredSignature', 3, 170, 191],
+            ['lastPageBeneficiarySignature', 3, 170, 143],
+            ['lastPageAgentSignature', 3, 170, 113],
+        ]
+    },
+    '삼성생명': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 510, 108],
+            ['lastPageInsuredSignature', 3, 150, 162],
+            ['lastPageGuardian1Signature', 3, 358, 162],
+            ['lastPageGuardian2Signature', 3, 500, 162],
+            ['lastPageBeneficiarySignature', 3, 150, 134],
+            ['minorBeneficiarySignature', 4, 280, 99],
+        ]
+    },
+    '신한라이프': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 435, 170],
+            ['lastPageInsuredSignature', 3, 225, 305],
+            ['lastPageBeneficiarySignature', 3, 225, 280],
+            ['lastPageAgentSignature', 3, 440, 305],
+        ]
+    },
+    '처브라이프생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['signatureImage', 0, 250, 280],
+            ['claimantSignature', 0, 495, 300],
+            ['lastPageInsuredSignature', 2, 210, 105],
+            ['lastPageBeneficiarySignature', 2, 210, 90],
+            ['lastPageAgentSignature', 2, 430, 105],
+        ]
+    },
+    '푸본현대생명': {
+        flags: {  },
+        slots: [
+            ['claimantSignature', 0, 520, 210],
+            ['lastPageInsuredSignature', 4, 520, 180],
+            ['lastPageBeneficiarySignature', 4, 520, 150],
+            ['lastPageAgentSignature', 4, 520, 125],
+        ]
+    },
+    '하나생명': {
+        flags: {  },
+        slots: [
+            ['p2BeneficiarySignature', 1, 400, 205],
+            ['lastPageInsuredSignature', 4, 500, 289],
+            ['lastPageBeneficiarySignature', 4, 500, 266],
+            ['lastPageAgentSignature', 4, 500, 236],
+            ['p4InsuredSignature', 5, 500, 165],
+            ['p4AgentSignature', 5, 500, 135],
+        ]
+    },
+    '한화생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 500, 150],
+            ['lastPageInsuredSignature', 4, 222.5, 246.5],
+            ['lastPageBeneficiarySignature', 4, 222.5, 217],
+            ['lastPageAgentSignature', 4, 480, 246.5],
+        ]
+    },
+    '흥국생명': {
+        flags: { claimantIsBeneficiary: true },
+        slots: [
+            ['claimantSignature', 0, 480, 60],
+            ['lastPageInsuredSignature', 4, 200, 167],
+            ['lastPageBeneficiarySignature', 4, 200, 116],
+            ['lastPageAgentSignature', 4, 500, 170],
+        ]
+    },
+};
+
+window.getTossSignSpec = function(company) {
+    const key = (window.TOSS_SIGN_ALIAS && window.TOSS_SIGN_ALIAS[company]) || company;
+    return (window.TOSS_SIGN_COORDS && window.TOSS_SIGN_COORDS[key]) || null;
+};

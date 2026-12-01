@@ -495,6 +495,110 @@ async function restoreSignFromDataUrl(dataUrl, canvasId) {
     img.src = dataUrl;
 }
 
+// ==========================================
+// [토스 매핑 기반 서명 엔진 - 2026-12-01 신규]
+// ------------------------------------------
+// 토스 매핑좌표의 서명 필드(claim-coords.js 의 window.TOSS_SIGN_COORDS)를 그대로 따라
+// 서명 이미지를 그립니다. 각 생성기(Hyundai5 / DB5 / Generic / MultiPage)가 호출하며,
+// 토스 매핑에 있는 회사면 true 를 반환하고 → 생성기는 기존 서명 그리기를 건너뜁니다.
+// 토스 매핑에 없는 회사(오렌지라이프, 푸르덴셜생명)는 false → 기존 로직 그대로.
+//
+// 서명칸 3개 ↔ 토스 서명 역할
+//   insured     (피보험자 서명칸)  : signature-pad            (14세 미만이면 계약자 서명칸 사용)
+//   claimant    (청구인)           : 계약자≠피보험자 또는 14세 미만 → 계약자 서명칸, 아니면 피보험자 서명칸
+//   beneficiary (수익자)           : 청구인과 동일인 → 청구인 서명칸 (그리는 조건은 아래 참고)
+//   agent       (설계사/대리인)    : signature-pad-agent
+// ==========================================
+const TOSS_SIGN_BASE   = { width: 65, height: 22, minHeight: 8 };   // 토스 매핑에는 크기가 없어 기본값 사용
+const TOSS_SIGN_RANK   = { claimant: 0, beneficiary: 1, insured: 2, agent: 3 }; // 같은 자리에 겹치면 숫자가 작은 쪽 우선
+
+function _tossSignRole(key) {
+    if (/(Father|Mother|Guardian\d|^minor)/.test(key)) return null;   // 부모/법정대리인/미성년 추가페이지: 미지원
+    if (/Signature2$/.test(key) && key !== 'claimantSignature2') return null; // 보조 서명칸(…Signature2): 미지원
+    if (/Insured/.test(key))             return 'insured';
+    if (/Beneficiary/.test(key))         return 'beneficiary';
+    if (/[Cc]laimant|signatureImage/.test(key)) return 'claimant';
+    if (/Agent/.test(key))               return 'agent';
+    return null;
+}
+
+window.applyTossSignatures = async function(pdfDoc, pages, company) {
+    const spec = window.getTossSignSpec ? window.getTossSignSpec(company) : null;
+    if (!spec) return false;
+
+    const fd = collectFormData();
+    const isUnder14   = (fd.insuredUnder14 === '예');
+    const usesBenType = isUnder14 || (fd.sameAsInsured !== '예');
+    const flags   = spec.flags || {};
+    const lastIdx = pages.length - 1;
+    const hasSignatureImage = spec.slots.some(s => s[0] === 'signatureImage');
+
+    // 1) 슬롯 목록 만들기 (페이지가 없으면 건너뜀)
+    let slots = [];
+    spec.slots.forEach(([key, pg, x, y]) => {
+        if (key === 'claimantSignature' && hasSignatureImage) return;   // 처브라이프: 실제 서명 이미지 칸(signatureImage)만 사용
+        let role = _tossSignRole(key);
+        if (role && flags.page1IsBeneficiary && /^page1/.test(key)) role = 'claimant';
+        if (!role) return;
+        const pageIdx = pg < 0 ? lastIdx : pg;
+        if (pageIdx > lastIdx) {
+            console.warn(`[토스서명] ${company} "${key}"는 ${pageIdx + 1}페이지인데 템플릿은 ${pages.length}페이지라 건너뜁니다 (동의서 복제 페이지 등)`);
+            return;
+        }
+        slots.push({ key, role, pageIdx, x, y });
+    });
+
+    // 2) 슬롯별로 어느 서명칸을 쓸지 결정 (null 이면 그 칸은 서명하지 않음)
+    const claimantPad = usesBenType ? 'contractor' : 'insured';
+    const pagesWithInsured = new Set(slots.filter(s => s.role === 'insured').map(s => s.pageIdx));
+    slots.forEach(s => {
+        if (s.role === 'claimant') {
+            // 동의서의 청구인 서명은 "청구인≠피보험자일 때만" 받는 회사가 있음
+            s.pad = (/^consent/.test(s.key) && flags.consentClaimantOnlyWhenDifferent && !usesBenType) ? null : claimantPad;
+        } else if (s.role === 'insured') {
+            s.pad = isUnder14 ? 'contractor' : 'insured';
+        } else if (s.role === 'beneficiary') {
+            // 수익자칸: 청구인≠피보험자이거나, 청구인=수익자 회사이거나, 그 페이지에 피보험자칸이 없을 때(= 유일한 서명칸)
+            const needed = usesBenType || flags.claimantIsBeneficiary || !pagesWithInsured.has(s.pageIdx);
+            s.pad = needed ? claimantPad : null;
+        } else {
+            s.pad = 'agent';
+        }
+    });
+
+    // 3) 서명 이미지 준비 (서명이 비어 있는 칸은 건너뜀) — 칸마다 1번만 임베드
+    const padCanvas = { insured: 'signature-pad', contractor: 'signature-pad-contractor', agent: 'signature-pad-agent' };
+    const images = {};
+    for (const pad of new Set(slots.map(s => s.pad).filter(Boolean))) {
+        images[pad] = await getSignImage(pdfDoc, padCanvas[pad]);
+    }
+    slots = slots.filter(s => s.pad && images[s.pad]);
+
+    // 4) 같은 자리에 겹치는 슬롯 정리 (우선순위: 청구인 > 수익자 > 피보험자 > 설계사)
+    slots.sort((a, b) => TOSS_SIGN_RANK[a.role] - TOSS_SIGN_RANK[b.role]);
+    const kept = [];
+    slots.forEach(s => {
+        const clash = kept.some(k => {
+            if (k.pageIdx !== s.pageIdx) return false;
+            const dx = Math.abs(k.x - s.x), dy = Math.abs(k.y - s.y);
+            return (k.pad === s.pad && dx <= 40 && dy <= 8) || (dx <= 6 && dy <= 6);
+        });
+        if (!clash) kept.push(s);
+    });
+
+    // 5) 그리기 — 바로 위 칸과 간격이 좁으면 높이를 줄여 서로 덮지 않게 함
+    kept.forEach(s => {
+        const above = kept.filter(o => o !== s && o.pageIdx === s.pageIdx && o.y > s.y && Math.abs(o.x - s.x) < TOSS_SIGN_BASE.width);
+        const gap = above.length ? Math.min(...above.map(o => o.y - s.y)) : Infinity;
+        const h = Math.max(TOSS_SIGN_BASE.minHeight, Math.min(TOSS_SIGN_BASE.height, gap - 1));
+        const w = Math.round(h * TOSS_SIGN_BASE.width / TOSS_SIGN_BASE.height);
+        pages[s.pageIdx].drawImage(images[s.pad], { x: s.x, y: s.y, width: w, height: h });
+    });
+
+    console.log(`[토스서명] ${company}: ${kept.length}곳 서명 (` + kept.map(s => `p${s.pageIdx + 1}:${s.key}→${s.pad}`).join(', ') + ')');
+    return true;
+};
+
 async function loadPdfAndFont(pdfDoc, fileKey) {
     const formUrl = `./forms/${fileKey}.pdf`;
     const fontUrl = 'fonts/noto-sans-kr/Noto_Sans_KR/ChosunSg.TTF';
@@ -769,6 +873,7 @@ window.generateHyundai5PagePDF = async function(mode) {
     pdfDoc.registerFontkit(window.fontkit);
     const customFont = await pdfDoc.embedFont(fontBytes);
     const pages = pdfDoc.getPages();
+    const tossSigned = await window.applyTossSignatures(pdfDoc, pages, '현대해상'); // 토스 매핑 서명 (true면 아래 기존 서명 그리기 생략)
 
     const fd   = collectFormData();
     const date = getTodayDateFields();
@@ -812,7 +917,7 @@ window.generateHyundai5PagePDF = async function(mode) {
     const mainSig = usesBenType ? await getSignImage(pdfDoc, 'signature-pad-contractor') : signImage;
 
     if (p1.signerName) pages[0].drawText(effectiveName, { x: p1.signerName.x, y: p1.signerName.y, ...txtOpt });
-    if (mainSig && p1.sign) pages[0].drawImage(mainSig, { x: p1.sign.x, y: p1.sign.y, width: p1.sign.width, height: p1.sign.height });
+    if (!tossSigned && mainSig && p1.sign) pages[0].drawImage(mainSig, { x: p1.sign.x, y: p1.sign.y, width: p1.sign.width, height: p1.sign.height });
 
     if (fd.bankName && p1.bankName)     pages[0].drawText(fd.bankName, { x: p1.bankName.x, y: p1.bankName.y, ...txtOpt });
     if (fd.account && p1.account)       pages[0].drawText(fd.account,  { x: p1.account.x,  y: p1.account.y,  ...txtOpt });
@@ -828,7 +933,7 @@ window.generateHyundai5PagePDF = async function(mode) {
         if (pc.jumin1 && cjm.jumin1)        pages[0].drawText(cjm.jumin1,         { x: pc.jumin1.x, y: pc.jumin1.y, ...txtOpt });
         if (pc.jumin2 && cjm.jumin2)        pages[0].drawText(cjm.jumin2,         { x: pc.jumin2.x, y: pc.jumin2.y, ...txtOpt });
         if (pc.phone && fd.contractorPhone) pages[0].drawText(fd.contractorPhone, { x: pc.phone.x,  y: pc.phone.y,  ...txtOpt });
-        if (contractorSig && pc.sign) pages[0].drawImage(contractorSig, { x: pc.sign.x, y: pc.sign.y, width: pc.sign.width, height: pc.sign.height });
+        if (!tossSigned && contractorSig && pc.sign) pages[0].drawImage(contractorSig, { x: pc.sign.x, y: pc.sign.y, width: pc.sign.width, height: pc.sign.height });
     }
 
     // ── 2 ~ 4페이지 동의서 체크마크 ──
@@ -845,11 +950,11 @@ window.generateHyundai5PagePDF = async function(mode) {
         if (p5.month) pages[4].drawText(date.month,     { x: p5.month.x, y: p5.month.y, ...txtOpt });
         if (p5.day)   pages[4].drawText(date.day,       { x: p5.day.x,   y: p5.day.y,   ...txtOpt });
         if (p5.name)  pages[4].drawText(effectiveName, { x: p5.name.x,  y: p5.name.y,  ...txtOpt });
-        if (mainSig && p5.sign) pages[4].drawImage(mainSig, { x: p5.sign.x, y: p5.sign.y, width: p5.sign.width, height: p5.sign.height });
+        if (!tossSigned && mainSig && p5.sign) pages[4].drawImage(mainSig, { x: p5.sign.x, y: p5.sign.y, width: p5.sign.width, height: p5.sign.height });
         
         if (usesBenType && p5.contractorSign) {
             const contractorSig5 = await getSignImage(pdfDoc, 'signature-pad-contractor');
-            if (contractorSig5) pages[4].drawImage(contractorSig5, { x: p5.contractorSign.x, y: p5.contractorSign.y, width: p5.contractorSign.width, height: p5.contractorSign.height });
+            if (!tossSigned && contractorSig5) pages[4].drawImage(contractorSig5, { x: p5.contractorSign.x, y: p5.contractorSign.y, width: p5.contractorSign.width, height: p5.contractorSign.height });
             if (p5.contractorName && fd.contractorName) pages[4].drawText(fd.contractorName, { x: p5.contractorName.x, y: p5.contractorName.y, ...txtOpt });
         }
     }
@@ -869,6 +974,7 @@ window.generateDB5PagePDF = async function(mode) {
     pdfDoc.registerFontkit(window.fontkit);
     const customFont = await pdfDoc.embedFont(fontBytes);
     const pages = pdfDoc.getPages();
+    const tossSigned = await window.applyTossSignatures(pdfDoc, pages, 'DB손해보험');
 
     const fd   = collectFormData();
     const date = getTodayDateFields();
@@ -957,14 +1063,14 @@ window.generateDB5PagePDF = async function(mode) {
 
     // 상단 3단 성함/서명 (청구인 / 설계사 / 계약자·수익자)
     if (p1.signerName) pages[0].drawText(fd.insuredName, { x: p1.signerName.x, y: p1.signerName.y, ...txtOpt });
-    if (signImage && p1.sign) pages[0].drawImage(signImage, { x: p1.sign.x, y: p1.sign.y, width: p1.sign.width, height: p1.sign.height });
+    if (!tossSigned && signImage && p1.sign) pages[0].drawImage(signImage, { x: p1.sign.x, y: p1.sign.y, width: p1.sign.width, height: p1.sign.height });
 
     const agentDisplayName = window.currentUserDisplayName || '';
     if (p1.agentSignerName && agentDisplayName) pages[0].drawText(agentDisplayName, { x: p1.agentSignerName.x, y: p1.agentSignerName.y, ...txtOpt });
-    if (agentSignImage && p1.agentSign) pages[0].drawImage(agentSignImage, { x: p1.agentSign.x, y: p1.agentSign.y, width: p1.agentSign.width, height: p1.agentSign.height });
+    if (!tossSigned && agentSignImage && p1.agentSign) pages[0].drawImage(agentSignImage, { x: p1.agentSign.x, y: p1.agentSign.y, width: p1.agentSign.width, height: p1.agentSign.height });
 
     if (fd.contractorName && p1.contractorSignerName) pages[0].drawText(fd.contractorName, { x: p1.contractorSignerName.x, y: p1.contractorSignerName.y, ...txtOpt });
-    if (contractorSignImage && p1.contractorSign) pages[0].drawImage(contractorSignImage, { x: p1.contractorSign.x, y: p1.contractorSign.y, width: p1.contractorSign.width, height: p1.contractorSign.height });
+    if (!tossSigned && contractorSignImage && p1.contractorSign) pages[0].drawImage(contractorSignImage, { x: p1.contractorSign.x, y: p1.contractorSign.y, width: p1.contractorSign.width, height: p1.contractorSign.height });
 
     // 계좌정보
     if (p1.existingAccountCheck && fd.accountType === '기지급') pages[0].drawText(CHECK, { x: p1.existingAccountCheck.x, y: p1.existingAccountCheck.y, ...checkOpt });
@@ -987,13 +1093,13 @@ window.generateDB5PagePDF = async function(mode) {
         if (p5.day)   pages[4].drawText(date.day,   { x: p5.day.x,   y: p5.day.y,   ...txtOpt });
 
         if (p5.signerName) pages[4].drawText(fd.insuredName, { x: p5.signerName.x, y: p5.signerName.y, ...txtOpt });
-        if (signImage && p5.sign) pages[4].drawImage(signImage, { x: p5.sign.x, y: p5.sign.y, width: p5.sign.width, height: p5.sign.height });
+        if (!tossSigned && signImage && p5.sign) pages[4].drawImage(signImage, { x: p5.sign.x, y: p5.sign.y, width: p5.sign.width, height: p5.sign.height });
 
         if (p5.agentSignerName && agentDisplayName) pages[4].drawText(agentDisplayName, { x: p5.agentSignerName.x, y: p5.agentSignerName.y, ...txtOpt });
-        if (agentSignImage && p5.agentSign) pages[4].drawImage(agentSignImage, { x: p5.agentSign.x, y: p5.agentSign.y, width: p5.agentSign.width, height: p5.agentSign.height });
+        if (!tossSigned && agentSignImage && p5.agentSign) pages[4].drawImage(agentSignImage, { x: p5.agentSign.x, y: p5.agentSign.y, width: p5.agentSign.width, height: p5.agentSign.height });
 
         if (fd.contractorName && p5.contractorSignerName) pages[4].drawText(fd.contractorName, { x: p5.contractorSignerName.x, y: p5.contractorSignerName.y, ...txtOpt });
-        if (contractorSignImage && p5.contractorSign) pages[4].drawImage(contractorSignImage, { x: p5.contractorSign.x, y: p5.contractorSign.y, width: p5.contractorSign.width, height: p5.contractorSign.height });
+        if (!tossSigned && contractorSignImage && p5.contractorSign) pages[4].drawImage(contractorSignImage, { x: p5.contractorSign.x, y: p5.contractorSign.y, width: p5.contractorSign.width, height: p5.contractorSign.height });
     }
 
     const fileName = `${fd.insuredName || '청구서'}_${window.selectedClaimInsurance || 'DB손해보험'}.pdf`;
@@ -1011,6 +1117,7 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
     pdfDoc.registerFontkit(window.fontkit);
     const customFont = await pdfDoc.embedFont(fontBytes);
     const pages = pdfDoc.getPages();
+    const tossSigned = await window.applyTossSignatures(pdfDoc, pages, companyName);
     const page  = pages[0];
 
     const fd   = collectFormData();
@@ -1046,7 +1153,7 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
     const mainSig = usesBenType ? await getSignImage(pdfDoc, 'signature-pad-contractor') : sig;
 
     if (coords.signerName) page.drawText(effectiveName, { x: coords.signerName.x, y: coords.signerName.y, ...txtOpt });
-    if (mainSig && coords.sign) {
+    if (!tossSigned && mainSig && coords.sign) {
         page.drawImage(mainSig, { x: coords.sign.x, y: coords.sign.y, width: coords.sign.width, height: coords.sign.height });
     }
 
@@ -1084,7 +1191,7 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
         if (c.jumin1 && cjm.jumin1)        page.drawText(cjm.jumin1,         { x: c.jumin1.x, y: c.jumin1.y, ...txtOpt });
         if (c.jumin2 && cjm.jumin2)        page.drawText(cjm.jumin2,         { x: c.jumin2.x, y: c.jumin2.y, ...txtOpt });
         if (c.phone && fd.contractorPhone) page.drawText(fd.contractorPhone, { x: c.phone.x,  y: c.phone.y,  ...txtOpt });
-        if (contractorSig && c.sign) {
+        if (!tossSigned && contractorSig && c.sign) {
             page.drawImage(contractorSig, { x: c.sign.x, y: c.sign.y, width: c.sign.width, height: c.sign.height });
         }
         if (c.signerName && fd.contractorName) {
@@ -1116,6 +1223,7 @@ window.generateMultiPagePDF = async function(fileKey, companyName, mode) {
     pdfDoc.registerFontkit(window.fontkit);
     const customFont = await pdfDoc.embedFont(fontBytes);
     const pages = pdfDoc.getPages();
+    const tossSigned = await window.applyTossSignatures(pdfDoc, pages, companyName);
 
     const fd   = collectFormData();
     const jm   = splitJumin(fd.jumin);
@@ -1155,11 +1263,11 @@ window.generateMultiPagePDF = async function(fileKey, companyName, mode) {
         //    실제 양식 확인 후 다르면 fd.insuredName 등으로 바꿔주세요.
         if (c.beneficiaryName && fd.accountHolder) pdfPage.drawText(fd.accountHolder, { x: c.beneficiaryName.x, y: c.beneficiaryName.y, ...txtOpt });
 
-        if (c.sign && mainSig) pdfPage.drawImage(mainSig, { x: c.sign.x, y: c.sign.y, width: 65, height: 22 });
+        if (!tossSigned && c.sign && mainSig) pdfPage.drawImage(mainSig, { x: c.sign.x, y: c.sign.y, width: 65, height: 22 });
 
         // 법정대리인 = 기존 코드의 "계약자(contractor)" 개념으로 매핑
         if (usesBenType && c.legalRepName && fd.contractorName) pdfPage.drawText(fd.contractorName, { x: c.legalRepName.x, y: c.legalRepName.y, ...txtOpt });
-        if (usesBenType && c.legalRepSign && contractorSig) pdfPage.drawImage(contractorSig, { x: c.legalRepSign.x, y: c.legalRepSign.y, width: 65, height: 22 });
+        if (!tossSigned && usesBenType && c.legalRepSign && contractorSig) pdfPage.drawImage(contractorSig, { x: c.legalRepSign.x, y: c.legalRepSign.y, width: 65, height: 22 });
 
         // relation, legalRepRelation, beneficiaryJumin, beneficiarySign은 현재
         // collectFormData()에 대응 필드/서명 캔버스가 없어 그리지 않습니다.
