@@ -291,10 +291,19 @@
       ['상해외래의료비', '상해 통원', '사고로 인한 통원 치료비도 대비되어 있어요.'],
       ['상해처방조제료', '상해 처방', '사고 후 약값도 대비되어 있어요.'],
     ],
-    // 예시표 가정값(만원): 맹장염 수술 · 입원 5일
-    example: { title: '맹장염 수술 · 입원 5일', pay: 200, nonpay: 100, payRate: 0.8, nonpayRate: 0.7 },
+    // 5세대 기준 예시(만원): pay/nonpay = 건강보험 적용 후 본인이 부담하는 급여/비급여 금액
+    examples: [
+      { tag: '비중증 비급여', title: '맹장염 수술 · 입원 5일',
+        pay: 200, nonpay: 100, payRate: 0.8, nonpayRate: 0.5,
+        rateNote: '입원 급여 자기부담 20% · 비중증 비급여 자기부담 50%',
+        special: '비중증 비급여 특약 가입 가정' },
+      { tag: '중증 비급여', title: '암 수술 · 입원 10일 (상급종합병원)',
+        pay: 100, nonpay: 700, payRate: 0.8, nonpayRate: 0.7,
+        rateNote: '입원 급여 자기부담 20% · 중증 비급여 자기부담 30%',
+        special: '중증 비급여 특약 가입 가정' },
+    ],
     sources: [
-      '금융위원회 「4세대 실손의료보험 출시」 보도자료(자기부담 급여 20%·비급여 30%, 통원 최소 공제 1~2만원, 비급여 특약 분리)',
+      '금융위원회 「5세대 실손의료보험 출시」 보도자료(2026.5.6) — 입원 급여 자기부담 20%, 중증 비급여 자기부담 30%·연 5,000만원 한도, 비중증 비급여 자기부담 50%·연 1,000만원 한도',
     ],
   };
 
@@ -2835,29 +2844,32 @@ window.initRptExcelModule = function () {
     var body = '';
 
     if (needs.length) {
-      var ex = cfg.example;
-      var total = ex.pay + ex.nonpay;
-      var refund = Math.round(ex.pay * ex.payRate + ex.nonpay * ex.nonpayRate);
-      var mine = total - refund;
       var inpat = items[0];   // 질병 입원
       var noPolicy = inpat.status === 'unregistered';
       var colA = 'background:' + (noPolicy ? '#FFF0F0;border:2px solid #F04452;' : '#F8FAFC;border:2px solid transparent;');
       var colB = 'background:' + (noPolicy ? '#F8FAFC;border:2px solid transparent;' : '#EFF6FF;border:2px solid #3182F6;');
-      body += card(cardTitle('🧾 예를 들어, ' + esc(ex.title), '병원비 ' + fmtMan(total) + ' (급여 ' + fmtMan(ex.pay) + ' + 비급여 ' + fmtMan(ex.nonpay) + ') 가 나왔다면?')
-        + '<div style="display:flex;justify-content:space-between;margin-top:14px;">'
-        + '<div style="width:48.5%;box-sizing:border-box;border-radius:14px;padding:16px 10px;text-align:center;' + colA + '">'
-        +   '<div style="font-size:13px;font-weight:800;color:#4E5968;">실비 미가입</div>'
-        +   '<div style="font-size:12px;color:#8B95A1;margin-top:8px;">내 주머니에서</div>'
-        +   '<div style="font-size:26px;font-weight:800;color:#F04452;letter-spacing:-0.5px;margin-top:2px;">' + fmtMan(total) + '</div>'
-        +   (noPolicy ? '<div style="margin-top:8px;">' + pill('unregistered', '지금 내 상태') + '</div>' : '')
-        + '</div>'
-        + '<div style="width:48.5%;box-sizing:border-box;border-radius:14px;padding:16px 10px;text-align:center;' + colB + '">'
-        +   '<div style="font-size:13px;font-weight:800;color:#4E5968;">실비 가입 (4세대 기준 가정)</div>'
-        +   '<div style="font-size:12px;color:#8B95A1;margin-top:8px;">보험금으로 돌려받아요</div>'
-        +   '<div style="font-size:26px;font-weight:800;color:#3182F6;letter-spacing:-0.5px;margin-top:2px;">' + fmtMan(refund) + '</div>'
-        +   '<div style="font-size:12px;color:#4E5968;margin-top:6px;">내 부담 ' + fmtMan(mine) + '</div>'
-        + '</div></div>'
-        + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">가정: 급여 ' + Math.round(ex.payRate * 100) + '%·비급여 ' + Math.round(ex.nonpayRate * 100) + '% 보장(자기부담 급여 20%·비급여 30%). 실제 금액은 가입 세대·특약·치료 내용에 따라 달라요.</div>');
+
+      cfg.examples.forEach(function (ex) {
+        var total = ex.pay + ex.nonpay;
+        var refund = Math.round(ex.pay * ex.payRate + ex.nonpay * ex.nonpayRate);
+        var mine = total - refund;
+        body += card(cardTitle('🧾 예를 들어, ' + esc(ex.title) + ' <span style="font-size:11px;font-weight:800;color:#3182F6;background:#EFF6FF;border-radius:8px;padding:2px 8px;margin-left:4px;">' + esc(ex.tag) + '</span>',
+            '건강보험 적용 후 본인 부담 병원비 ' + fmtMan(total) + ' (급여 ' + fmtMan(ex.pay) + ' + 비급여 ' + fmtMan(ex.nonpay) + ')가 나왔다면?')
+          + '<div style="display:flex;justify-content:space-between;margin-top:14px;">'
+          + '<div style="width:48.5%;box-sizing:border-box;border-radius:14px;padding:16px 10px;text-align:center;' + colA + '">'
+          +   '<div style="font-size:13px;font-weight:800;color:#4E5968;">실비 미가입</div>'
+          +   '<div style="font-size:12px;color:#8B95A1;margin-top:8px;">내 주머니에서</div>'
+          +   '<div style="font-size:26px;font-weight:800;color:#F04452;letter-spacing:-0.5px;margin-top:2px;">' + fmtMan(total) + '</div>'
+          +   (noPolicy ? '<div style="margin-top:8px;">' + pill('unregistered', '지금 내 상태') + '</div>' : '')
+          + '</div>'
+          + '<div style="width:48.5%;box-sizing:border-box;border-radius:14px;padding:16px 10px;text-align:center;' + colB + '">'
+          +   '<div style="font-size:13px;font-weight:800;color:#4E5968;">실비 가입 (5세대 기준 가정)</div>'
+          +   '<div style="font-size:12px;color:#8B95A1;margin-top:8px;">보험금으로 돌려받아요</div>'
+          +   '<div style="font-size:26px;font-weight:800;color:#3182F6;letter-spacing:-0.5px;margin-top:2px;">' + fmtMan(refund) + '</div>'
+          +   '<div style="font-size:12px;color:#4E5968;margin-top:6px;">내 부담 ' + fmtMan(mine) + '</div>'
+          + '</div></div>'
+          + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">가정: ' + esc(ex.rateNote) + ' · ' + esc(ex.special) + '. 실제 금액은 가입 세대·특약·치료 내용에 따라 달라요.</div>');
+      });
 
       var list = needs.map(function (it) {
         var m = statusMeta(it.status);
@@ -2873,7 +2885,7 @@ window.initRptExcelModule = function () {
     body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
 
     return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '병원비를 돌려받는 기본 보장 현황이에요')
-      + summaryCard('', items, 3) + body + footerSources(cfg.sources, '예시 금액은 이해를 돕기 위한 가정입니다.'));
+      + summaryCard('', items, 3) + body + footerSources(cfg.sources, '예시 금액은 이해를 돕기 위한 가정이며, 5세대 비급여 보장은 중증·비중증 특약 가입 여부에 따라 달라집니다.'));
   }
 
   // ───────────────────────── 화재 ─────────────────────────
