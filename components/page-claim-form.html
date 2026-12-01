@@ -276,6 +276,25 @@
         </div>
     </div>
 
+    <!-- 수익자 별도 서명: 피보험자와 수익자가 다른 양식 대응 -->
+    <div class="card">
+        <div class="card-title pink"><div class="icon-box"><i class="bi bi-pen"></i></div> 수익자 확인 서명</div>
+        <div class="form-group">
+            <div class="sign-header">
+                <label class="form-label" style="margin:0;">수익자 서명란 (피보험자와 다른 경우)</label>
+                <button type="button" class="retry-btn" onclick="window.clearSignature('signature-pad-beneficiary')"><i class="bi bi-arrow-clockwise"></i> 다시 서명</button>
+            </div>
+            <div class="sign-box">
+                <canvas id="signature-pad-beneficiary"
+                        onmousedown="window.startSign(event,'signature-pad-beneficiary')" onmousemove="window.drawSign(event,'signature-pad-beneficiary')"
+                        onmouseup="window.stopSign('signature-pad-beneficiary')" onmouseleave="window.stopSign('signature-pad-beneficiary')"
+                        ontouchstart="window.startSign(event,'signature-pad-beneficiary')" ontouchmove="window.drawSign(event,'signature-pad-beneficiary')"
+                        ontouchend="window.stopSign('signature-pad-beneficiary')" style="width:100%; height:200px; cursor:crosshair;"></canvas>
+                <div id="sign-placeholder-beneficiary" class="sign-placeholder"><i class="bi bi-pencil"></i> 여기에 서명해주세요</div>
+            </div>
+        </div>
+    </div>
+
     <!-- ✅ 신규: 설계사 서명 (DB손해보험 등 3단 서명 구조에서 사용) -->
     <div class="card">
         <div class="card-title purple"><div class="icon-box"><i class="bi bi-briefcase"></i></div> 설계사 확인 서명</div>

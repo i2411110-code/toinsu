@@ -79,52 +79,51 @@ window.selectClaimCompany = function(cardElement, companyName) {
 //  DB생명/iM생명/교보라이프플래닛생명/라이나생명/오렌지라이프/처브라이프생명/
 //  푸르덴셜생명 등. 이 회사들은 실제 양식 페이지 수를 실측해서 넣어주세요.)
 const CLAIM_PDF_MAP = {
-    // ── 손해보험 ──
-    '현대해상':          { file: 'hyundai',        pages: 5 },
-    'AIG손해보험':       { file: 'aig',            pages: 3 },
-    'AXA손해보험':       { file: 'axa',            pages: 1 },
-    'DB손해보험':        { file: 'db',             pages: 5 },
-    'KB손해보험':        { file: 'kb',             pages: 2 },
-    'NH농협손해보험':    { file: 'nh',             pages: 2 },
-    '교직원공제':        { file: 'thek',           pages: 1 },
-    '라이나손해보험':    { file: 'lina',           pages: 2 },
-    '롯데손해보험':      { file: 'lotte',          pages: 2 },
-    '메리츠화재':        { file: 'meritz',         pages: 3 },
-    '삼성화재':          { file: 'samsung',        pages: 3 },
-    '새마을금고공제':    { file: 'mg',             pages: 1 },
-    '수협공제':          { file: 'suhyup',         pages: 1 },
-    '신한EZ손해보험':    { file: 'shinhanez',      pages: 1 },
-    '신협공제':          { file: 'sinhup',         pages: 1 },
-    '예별손해보험':      { file: 'ybi',            pages: 1 },
-    '우체국보험':        { file: 'epost',          pages: 1 },
-    '하나손해보험':      { file: 'hana',           pages: 3 },
-    '한화손해보험':      { file: 'hanwha',         pages: 1 },
-    '흥국화재':          { file: 'heungkuk',       pages: 2 },
+    // 첨부된 forms.zip의 실제 PDF 파일명 및 실제 PDF 페이지 수 기준
+    '현대해상':          { file: 'hyundai', pages: 5 },
+    'AIG손해보험':       { file: null, pages: 0, unavailable: true },
+    'AXA손해보험':       { file: null, pages: 0, unavailable: true },
+    'DB손해보험':        { file: 'db', pages: 7 },
+    'KB손해보험':        { file: 'kb', pages: 5 },
+    'NH농협손해보험':    { file: 'nh', pages: 8 },
+    '교직원공제':        { file: null, pages: 0, unavailable: true },
+    '라이나손해보험':    { file: 'lina', pages: 4 },
+    '롯데손해보험':      { file: 'lotte', pages: 7 },
+    '메리츠화재':        { file: 'meritz', pages: 5 },
+    '삼성화재':          { file: 'samsung', pages: 9 },
+    '새마을금고공제':    { file: 'mg', pages: 6 },
+    '수협공제':          { file: null, pages: 0, unavailable: true },
+    '신한EZ손해보험':    { file: null, pages: 0, unavailable: true },
+    '신협공제':          { file: null, pages: 0, unavailable: true },
+    '예별손해보험':      { file: null, pages: 0, unavailable: true },
+    '우체국보험':        { file: null, pages: 0, unavailable: true },
+    '하나손해보험':      { file: 'hana', pages: 6 },
+    '한화손해보험':      { file: 'hanhwa', pages: 7 },
+    '흥국화재':          { file: 'heungkuk', pages: 6 },
 
-    // ── 생명보험 ──
-    'ABL생명':           { file: 'abllife',        pages: 3 },
-    'AIA생명':           { file: 'aialife',        pages: 4 },
-    'BNP파리바카디프생명': { file: 'fubonlife',    pages: 2 },
-    'DB생명':            { file: 'dblife',         pages: 1 },
-    'KB라이프생명':      { file: 'kblife',         pages: 2 },
-    'KDB생명':           { file: 'kdblife',        pages: 3 },
-    'NH농협생명':        { file: 'nhlife',         pages: 2 },
-    'iM생명':            { file: 'imlife',         pages: 1 },
-    '교보라이프플래닛생명': { file: 'lifeplanet',   pages: 1 },
-    '교보생명':          { file: 'kyobolife',      pages: 2 },
-    '동양생명':          { file: 'dongyanglife',   pages: 3 },
-    '라이나생명':        { file: 'linalife',       pages: 1 },
-    '메트라이프생명':    { file: 'metlife',        pages: 3 },
-    '미래에셋생명':      { file: 'miraeassetlife', pages: 2 },
-    '삼성생명':          { file: 'samsunglife',    pages: 2 },
-    '신한라이프':        { file: 'shinhanlife',    pages: 3 },
-    '오렌지라이프':      { file: 'orangelife',     pages: 1 },
-    '처브라이프생명':    { file: 'chubblife',      pages: 1 },
-    '푸르덴셜생명':      { file: 'prudential',     pages: 1 },
-    '푸본현대생명':      { file: 'fubonlife',      pages: 2 },
-    '하나생명':          { file: 'hanalife',       pages: 4 },
-    '한화생명':          { file: 'hanhwalife',     pages: 3 },
-    '흥국생명':          { file: 'heungkuklife',   pages: 3 }
+    'ABL생명':           { file: 'abllife', pages: 11 },
+    'AIA생명':           { file: 'aialife', pages: 9 },
+    'BNP파리바카디프생명': { file: null, pages: 0, unavailable: true },
+    'DB생명':            { file: 'dblife', pages: 4 },
+    'KB라이프생명':      { file: 'kblife', pages: 8 },
+    'KDB생명':           { file: 'kdblife', pages: 5 },
+    'NH농협생명':        { file: 'nhlife', pages: 5 },
+    'iM생명':            { file: 'imlife', pages: 6 },
+    '교보라이프플래닛생명': { file: null, pages: 0, unavailable: true },
+    '교보생명':          { file: 'kyobolife', pages: 6 },
+    '동양생명':          { file: 'dongyanglife', pages: 5 },
+    '라이나생명':        { file: 'linalife', pages: 11 },
+    '메트라이프생명':    { file: null, pages: 0, unavailable: true },
+    '미래에셋생명':      { file: 'miraeassetlife', pages: 6 },
+    '삼성생명':          { file: 'samsunglife', pages: 12 },
+    '신한라이프':        { file: 'shinhanlife', pages: 4 },
+    '오렌지라이프':      { file: null, pages: 0, unavailable: true },
+    '처브라이프생명':    { file: 'chubblife', pages: 8 },
+    '푸르덴셜생명':      { file: null, pages: 0, unavailable: true },
+    '푸본현대생명':      { file: 'fubonlife', pages: 7 },
+    '하나생명':          { file: 'hanalife', pages: 7 },
+    '한화생명':          { file: 'hanhwalife', pages: 7 },
+    '흥국생명':          { file: 'heungkuklife', pages: 6 }
 };
 
 // ─── 화면 초기화 ───
@@ -154,7 +153,7 @@ window.initClaimCanvas = function() {
     window.claimAttachments = [];
     window._renderClaimFileList();
 
-    ['signature-pad', 'signature-pad-contractor'].forEach(id => {
+    ['signature-pad', 'signature-pad-contractor', 'signature-pad-beneficiary', 'signature-pad-agent'].forEach(id => {
         const canvas = document.getElementById(id);
         if (!canvas) return;
         canvas.width = canvas.parentElement.offsetWidth;
@@ -165,7 +164,7 @@ window.initClaimCanvas = function() {
         ctx.strokeStyle = '#0F172A';
     });
 
-     ['signature-pad', 'signature-pad-contractor', 'signature-pad-agent'].forEach(id => {
+     ['signature-pad', 'signature-pad-contractor', 'signature-pad-beneficiary', 'signature-pad-agent'].forEach(id => {
         const canvas = document.getElementById(id);
         if (!canvas) return;
         canvas.width = canvas.parentElement.offsetWidth;
@@ -186,6 +185,7 @@ window._signDrawState = {};
 
 function _signPlaceholderId(canvasId) {
     if (canvasId === 'signature-pad-contractor') return 'sign-placeholder-contractor';
+    if (canvasId === 'signature-pad-beneficiary') return 'sign-placeholder-beneficiary';
     if (canvasId === 'signature-pad-agent')       return 'sign-placeholder-agent';
     return 'sign-placeholder';
 }
@@ -473,43 +473,39 @@ async function getSignImage(pdfDoc, canvasId) {
 // - 설계사 서명: 설계사 서명 캔버스
 // 현재 화면에 별도 캔버스가 없는 추가 보호자 등은 동일 계약자 서명을 사용합니다.
 // ==========================================
-async function drawLegacyMappedSignatures(pdfDoc, companyName, fd) {
-    const all = window.LEGACY_SIGNATURE_COORDS || {};
-    const aliases = { '현대해상': '현대해상화재' };
-    const mapName = all[companyName] ? companyName : (aliases[companyName] || '');
-    const config = mapName ? all[mapName] : null;
-    if (!config || !config.fields) return false;
+async function drawLegacyMappedSignatures(pdfDoc, companyName, fd, fileKey) {
+    // 과거 매핑좌표.txt는 템플릿 버전/페이지 수가 현재 forms.zip과 다른 경우가 있어
+    // 현재 첨부된 PDF에서 다시 확인한 PDF_SIGNATURE_COORDS만 우선 사용합니다.
+    const map = (window.PDF_SIGNATURE_COORDS || {})[fileKey] || [];
+    if (!map.length) return false;
 
     const pages = pdfDoc.getPages();
-    const isSameAsInsured = fd.sameAsInsured === '예';
-    const isUnder14 = fd.insuredUnder14 === '예';
-    const usesBenType = isUnder14 || !isSameAsInsured;
-    const mainCanvasId = usesBenType ? 'signature-pad-contractor' : 'signature-pad';
+    const canvases = {
+        insured: 'signature-pad',
+        claimant: 'signature-pad',
+        beneficiary: 'signature-pad-beneficiary',
+        legalRep: 'signature-pad-contractor',
+        agent: 'signature-pad-agent'
+    };
+    const images = {};
+    await Promise.all(Object.entries(canvases).map(async ([role, canvasId]) => {
+        images[role] = await getSignImage(pdfDoc, canvasId);
+    }));
 
-    const [mainSig, contractorSig, agentSig] = await Promise.all([
-        getSignImage(pdfDoc, mainCanvasId),
-        getSignImage(pdfDoc, 'signature-pad-contractor'),
-        getSignImage(pdfDoc, 'signature-pad-agent')
-    ]);
     let drawn = 0;
-    Object.entries(config.fields).forEach(([fieldName, pos]) => {
-        let pageIndex = pos.lastPage === true ? pages.length - 1 : Number(pos.page ?? 0);
-        if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pages.length) return;
-
-        const key = fieldName.toLowerCase();
-        let image = mainSig;
-        if (key.includes('agent')) image = agentSig;
-        else if (key.includes('beneficiary')) image = usesBenType ? contractorSig : mainSig;
-        else if (key.includes('legalrep') || key.includes('guardian')) image = contractorSig;
-        if (!image) return;
-
-        pages[pageIndex].drawImage(image, {
-            x: pos.x, y: pos.y,
-            width: 65, height: 22
-        });
+    map.forEach(pos => {
+        const page = pages[Number(pos.page)];
+        const image = images[pos.role];
+        if (!page || !image) return;
+        const width = Number(pos.width) || 60;
+        const height = Number(pos.height) || 18;
+        const pageSize = page.getSize();
+        const x = Math.max(0, Math.min(Number(pos.x) || 0, pageSize.width - width));
+        const y = Math.max(0, Math.min(Number(pos.y) || 0, pageSize.height - height));
+        page.drawImage(image, { x, y, width, height });
         drawn++;
     });
-    if (drawn) console.info(`[기존 서명 좌표 적용] ${companyName}: ${drawn}개 위치`);
+    if (drawn) console.info(`[PDF 원본 기준 서명좌표 적용] ${companyName} (${fileKey}): ${drawn}개 위치`);
     return drawn > 0;
 }
 
@@ -608,6 +604,7 @@ window.saveDraft = async function() {
         const signDataUrl            = getSignDataUrl('signature-pad');
         const contractorSignDataUrl  = getSignDataUrl('signature-pad-contractor');
         const agentSignDataUrl       = getSignDataUrl('signature-pad-agent');
+        const beneficiarySignDataUrl = getSignDataUrl('signature-pad-beneficiary');
 
         const record = {
             status:       'draft',
@@ -641,6 +638,7 @@ window.saveDraft = async function() {
             signDataUrl:            signDataUrl,
             contractorSignDataUrl:  contractorSignDataUrl,
             agentSignDataUrl:       agentSignDataUrl,
+            beneficiarySignDataUrl: beneficiarySignDataUrl,
             attachments:  (window.claimAttachments || []).map(a => ({ name: a.name, type: a.type, dataUrl: a.dataUrl })),
             updatedAt:    new Date().toISOString(),
         };
@@ -734,6 +732,7 @@ window._restoreDraftToForm = async function(draftId) {
         if (d.signDataUrl)           await restoreSignFromDataUrl(d.signDataUrl, 'signature-pad');
         if (d.contractorSignDataUrl) await restoreSignFromDataUrl(d.contractorSignDataUrl, 'signature-pad-contractor');
         if (d.agentSignDataUrl)      await restoreSignFromDataUrl(d.agentSignDataUrl, 'signature-pad-agent');
+        if (d.beneficiarySignDataUrl) await restoreSignFromDataUrl(d.beneficiarySignDataUrl, 'signature-pad-beneficiary');
 
         const titleEl = document.getElementById('claim-form-title');
         if (titleEl && d.company) titleEl.innerText = d.company + ' 청구서 작성 (임시저장)';
@@ -778,6 +777,10 @@ window.processClaimPDF = async function(mode) {
     }
     if (!info) {
         alert(`"${company}" 양식은 현재 등록 대기 중입니다.`);
+        return;
+    }
+    if (info.unavailable || !info.file) {
+        alert(`"${company}" 양식 PDF가 첨부된 forms 폴더에 없습니다. 해당 보험사의 PDF 원본을 추가해야 합니다.`);
         return;
     }
 
@@ -845,7 +848,7 @@ window.generateHyundai5PagePDF = async function(mode) {
     const isUnder14 = (fd.insuredUnder14 === '예');
     const usesBenType = isUnder14 || !isSameAsInsured;
     console.log(`[DEBUG] contact branch check - company: 현대해상, usesBenType: ${usesBenType}, isSameAsInsured: ${isSameAsInsured}`);
-    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, '현대해상', fd);
+    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, '현대해상', fd, 'hyundai');
 
     // ── 1페이지 기입 ──
     const p1 = C.page1;
@@ -935,7 +938,7 @@ window.generateDB5PagePDF = async function(mode) {
 
     const C  = window.DB_COORDS;
     const p1 = C.page1;
-    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, 'DB손해보험', fd);
+    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, 'DB손해보험', fd, 'db');
 
     console.log(`[DEBUG] contact branch check - company: DB손해보험`);
 
@@ -1073,7 +1076,7 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
     const sig  = await getSignImage(pdfDoc, 'signature-pad');
 
     const coords = { ...window.FIELD_COORDS.DEFAULT, ...(window.FIELD_COORDS[fileKey] || {}) };
-    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, companyName, fd);
+    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, companyName, fd, fileKey);
     const txtOpt   = { font: customFont, size: 12, color: rgb(50/255, 50/255, 50/255) };
     const checkOpt = { font: customFont, size: 13, color: rgb(50/255, 50/255, 50/255) };
     const CHECK = 'V';
@@ -1190,7 +1193,7 @@ window.generateMultiPagePDF = async function(fileKey, companyName, mode) {
     const mainPageNum = pageNumbers[0]; // 이름/주민번호/계좌 등이 있는 본문 페이지
 
     console.log(`[DEBUG] generateMultiPagePDF - company: ${companyName}, fileKey: ${fileKey}, pages: ${pageNumbers.join(',')}, usesBenType: ${usesBenType}`);
-    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, companyName, fd);
+    const legacySignaturesDrawn = await drawLegacyMappedSignatures(pdfDoc, companyName, fd, fileKey);
 
     pageNumbers.forEach(pageNum => {
         const pdfPage = pages[pageNum - 1];
