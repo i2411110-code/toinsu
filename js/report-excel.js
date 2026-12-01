@@ -174,6 +174,55 @@
   ];
   var RARE_NOTE = '고액암의 범위(어떤 암이 포함되는지)와 지급 조건은 상품 약관에 따라 달라요.';
 
+    // ── 암 치료비 카드(성별별) 설정 ──
+  // ※ 금액은 보도 기준 참고치예요. 고객 발송 전 병원 비급여 공시/심평원 자료로 확인하고 여기서만 고치세요.
+  var CANCER_COST_CFG = {
+    female: {
+      label: '표적항암약물허가치료비', short: '표적항암',
+      good: '표적항암제 치료비를 보험으로 대비할 수 있어요.',
+      yearCostMan: 3000,   // 보도는 '수천만원'. 3,000만원은 비교용 가정치(확인 후 수정)
+      tiles: [
+        { big: '여성 1위', title: '유방암', desc: '2023년 여성 암 발생 1위예요.', src: '국가암등록통계 2023' },
+        { big: '15~20%', title: 'HER2 양성 유방암', desc: '전체 유방암 중 이 비율이 HER2 표적항암제 치료 대상이에요.', src: '데일리팜' },
+        { big: '약 1년', title: '표적치료 권고 기간', desc: '조기 HER2 양성 유방암은 수술 전·후 약 1년간 표적치료를 권고받아요.', src: '의협신문 2026' },
+      ],
+      points: [
+        { icon: '💊', title: '수술 후에도 이어지는 표적치료', desc: '퍼제타 같은 일부 표적치료제는 수술 후 보조요법에서 건강보험이 적용되지 않아, 치료를 이어가려면 수천만원을 부담해야 하는 경우가 있어요.' },
+        { icon: '📈', title: '전이·재발되면 부담이 훨씬 커져요', desc: '전이성으로 넘어가면 같은 계열 치료제를 5년 이상 반복 투여해야 하고 부담이 10배 이상 커진다는 의료진 설명이 있어요.' },
+      ],
+      sources: [
+        '보건복지부·국립암센터 「2023년 국가암등록통계」(여성 암 발생 1위 유방암)',
+        '데일리팜 「HER2 항암제 시장 2천억 돌파」(HER2 양성은 전체 유방암의 약 15~20%)',
+        '의협신문 「퍼제타 수술 후 보조요법 급여화 시급」(2026, 수술 전·후 약 1년 표적치료 권고, 수술 후 보조요법 비급여)',
+        '메디칼업저버 「퍼제타 병용, 10년 생존 결과 나와도 비급여권」(수술 전 30% 선별급여·수술 후 100% 본인부담, 전이 시 부담 10배 이상)',
+        '뉴시스 「유방암, 여성암 1위…신규환자 연간 3만명」(2026.3, 호르몬 치료 5~10년)',
+      ],
+    },
+    male: {
+      tiles: [
+        { big: '남성 1위', title: '전립선암', desc: '2023년 남성 암 발생 1위(15.0%)예요. 폐암을 제치고 처음 1위가 됐어요.', src: '국가암등록통계 2023' },
+        { big: '12회·3주', title: '중입자 치료(전립선암)', desc: '세브란스병원 기준 총 12회, 약 3주간 치료해요.', src: '뉴시스 2023' },
+        { big: '약 5,500만원', title: '중입자 치료비', desc: '건강보험이 적용되지 않아 전액 본인 부담이에요.', src: 'SBS Biz 2023' },
+      ],
+      items: [
+        { label: '중입자치료비', short: '중입자', name: '중입자 치료', costMan: [5500, 5500], costText: '약 5,500만원',
+          note: '전립선암 기준 · 12회 · 약 3주 · 건강보험 비적용', good: '중입자 치료비까지 대비되어 있어요.' },
+        { label: '양성자치료비', short: '양성자', name: '양성자 치료', costMan: [1800, 3100], costText: '약 1,800만~3,100만원',
+          note: '비급여 암종 기준 · 수주간 10~20회 안팎 · 일부 암종만 건강보험 적용', good: '양성자 치료비를 대비할 수 있어요.' },
+        { label: '세기조절방사선치료비', short: '세기조절', name: '세기조절방사선(IMRT)', costMan: null, costText: '',
+          note: '국내에서 널리 쓰이는 정밀 방사선 치료예요. 급여 여부와 본인 부담은 암종·병원에 따라 달라요.', good: '정밀 방사선 치료비를 대비할 수 있어요.' },
+      ],
+      point: '전립선암은 원격전이가 없으면 병기와 관계없이 방사선치료를 근치 목적으로 쓸 수 있어요.',
+      sources: [
+        '보건복지부·국립암센터 「2023년 국가암등록통계」(남성 암 발생 1위 전립선암 15.0%)',
+        '뉴시스·SBS Biz(2023.6) — 세브란스 전립선암 중입자 치료 12회·약 3주, 약 5,500만원, 건강보험 비적용',
+        '뱅크샐러드 「중입자치료 비용」(한국경제 2024.1 인용 — 양성자 비급여 1코스 1,800만~3,100만원)',
+        '다음뉴스 「정밀성·효과·비용…세 갈래로 발전하는 방사선·양성자·중입자 암 치료」(2025.8.28)',
+        '대한의사협회지 「전립선암의 방사선치료」',
+      ],
+    },
+  };
+
   var RISK_CFG = {
     cancer: {
       icon: '🎗️',
@@ -189,7 +238,7 @@
       statTitle: '진단받고 나면, 소득이 먼저 흔들립니다',
       tiles: [
         { big: '73.7%', title: '암 5년 상대생존율', desc: '10명 중 7명 이상이 5년 넘게 생존해요. 치료 뒤 ‘살아갈 시간’이 그만큼 길어졌다는 뜻이에요.', src: '국가암등록통계 2023' },
-        { big: '1.42배', title: '진단 후 실직 위험', desc: '19~50세 근로자를 6년 추적하니 26.5%가 일자리를 잃었어요. (일반인 23.2%)', src: 'Supportive Care in Cancer 2023' },
+        { big: '26.5%', title: '암 진단 후 일자리를 잃은 비율', desc: '19~50세 근로자를 6년 추적했더니, 4명 중 1명 넘게 일자리를 잃었어요.', src: 'Supportive Care in Cancer 2023' },
         { big: '50.5%', title: '실직 후 복직 비율', desc: '일반인(57.4%)보다 낮아 소득 공백이 더 길어질 수 있어요.', src: 'Supportive Care in Cancer 2023' },
       ],
       sources: [
@@ -2734,42 +2783,97 @@ window.initRptExcelModule = function () {
       + livingCalcCard(g.sum, g.name, cfg);
   }
 
-  // 고액암 부족/미가입 → 치료비·치료 선택지
-  function cancerRareBlockHTML(items) {
-    var h = items[2];
-    if (!isNeed(h.status)) return '';
-    var hRec = h.rec !== undefined ? h.rec : 0;
-    var hPct = hRec ? Math.min(100, Math.round(h.sum / hRec * 100)) : 0;
-    var hBar = hRec
-      ? '<div style="margin-top:14px;">'
-        + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4E5968;"><span>내 고액암 진단비</span>'
-        + '<span>' + (h.sum > 0 ? fmtMan(h.sum) : '미가입') + ' / 권장 ' + fmtMan(hRec) + '</span></div>'
-        + '<div style="height:14px;background:#EEF1F4;border-radius:7px;overflow:hidden;margin-top:6px;"><div style="height:14px;width:' + (h.sum > 0 ? Math.max(3, hPct) : 0) + '%;background:#F04452;border-radius:7px;"></div></div>'
-        + '<div style="font-size:12.5px;color:#4E5968;margin-top:8px;">권장까지 <b style="color:#DC2626;">' + fmtMan(Math.max(0, hRec - h.sum)) + '</b> 차이가 있어요.</div>'
-        + '</div>'
-      : '';
-    var hPoints = RARE_POINTS.map(function (p) {
-      return '<div style="display:flex;align-items:flex-start;margin-top:12px;background:#F8FAFC;border-radius:14px;padding:12px 14px;">'
-        + '<div style="flex:none;width:30px;font-size:20px;">' + p.icon + '</div>'
-        + '<div style="flex:1;"><div style="font-size:13.5px;font-weight:800;color:#191F28;">' + esc(p.title) + '</div>'
-        + '<div style="font-size:12.5px;color:#4E5968;line-height:1.6;margin-top:3px;">' + esc(p.desc) + '</div></div></div>';
+   // 일반암 + 성별별 치료비 항목 (요약 카드·이미지 대상 판단에 사용)
+  function cancerCostSummaryItems(gender) {
+    var items = cancerItems(), cc = CANCER_COST_CFG;
+    var out = [{ name: '일반암', good: items[0].good, sum: items[0].sum, status: items[0].status }];
+    if (gender !== 'M') {
+      var f = rowState(cc.female.label);
+      out.push({ name: cc.female.short, good: cc.female.good, sum: f.sum, status: f.status });
+    }
+    if (gender !== 'F') cc.male.items.forEach(function (it) {
+      var s = rowState(it.label);
+      out.push({ name: it.short, good: it.good, sum: s.sum, status: s.status });
+    });
+    return out;
+  }
+
+  function costPoint(p) {
+    return '<div style="display:flex;align-items:flex-start;margin-top:12px;background:#F8FAFC;border-radius:14px;padding:12px 14px;">'
+      + '<div style="flex:none;width:30px;font-size:20px;">' + p.icon + '</div>'
+      + '<div style="flex:1;"><div style="font-size:13.5px;font-weight:800;color:#191F28;">' + esc(p.title) + '</div>'
+      + '<div style="font-size:12.5px;color:#4E5968;line-height:1.6;margin-top:3px;">' + esc(p.desc) + '</div></div></div>';
+  }
+
+  // 여성: 유방암 · 표적항암 치료비
+  function cancerFemaleCostCard() {
+    var c = CANCER_COST_CFG.female, s = rowState(c.label);
+    if (!isNeed(s.status)) return '';
+    var cost = c.yearCostMan, pct = Math.min(100, Math.round(s.sum / cost * 100));
+    var enough = s.sum >= cost, color = enough ? '#3182F6' : '#F04452';
+    var compare = '<div style="margin-top:14px;">'
+      + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4E5968;"><span>내 표적항암약물허가치료비</span><span>' + (s.sum > 0 ? fmtMan(s.sum) : '미가입') + '</span></div>'
+      + '<div style="height:14px;background:#EEF1F4;border-radius:7px;overflow:hidden;margin:6px 0 10px;"><div style="height:14px;width:' + (s.sum > 0 ? Math.max(3, pct) : 0) + '%;background:' + color + ';border-radius:7px;"></div></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4E5968;"><span>표적치료 1년 약값 (건강보험 미적용 시)</span><span>수천만원 (예: ' + fmtMan(cost) + ')</span></div>'
+      + '<div style="height:14px;background:#EEF1F4;border-radius:7px;overflow:hidden;margin:6px 0 8px;"><div style="height:14px;width:100%;background:#B0B8C1;border-radius:7px;"></div></div>'
+      + '<div style="font-size:12.5px;color:#4E5968;">' + (enough ? '1년 치료비 예시는 충당할 수 있어요.' : '예시 기준 <b style="color:#DC2626;">' + fmtMan(cost - s.sum) + ' 부족</b>해요.') + '</div></div>';
+    var line = function (name, note, w1, w2) {
+      return '<div style="margin-top:10px;"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#191F28;"><span>' + name + '</span><span style="color:#6B7684;font-weight:600;">' + note + '</span></div>'
+        + '<div style="height:10px;background:#EEF1F4;border-radius:5px;overflow:hidden;margin-top:5px;display:flex;">'
+        + '<div style="width:' + w1 + '%;background:#3182F6;"></div>' + (w2 ? '<div style="width:' + w2 + '%;background:#BAD7FB;"></div>' : '') + '</div></div>';
+    };
+    var timeline = '<div style="margin-top:16px;font-size:13px;font-weight:800;color:#191F28;">치료는 이렇게 이어져요</div>'
+      + line('표적치료 (HER2 양성)', '약 1년', 10, 0)
+      + line('호르몬 치료 (호르몬 수용체 양성)', '5~10년', 50, 50)
+      + '<div style="font-size:11.5px;color:#6B7684;line-height:1.6;margin-top:8px;">수술·항암·방사선 이후에도 치료와 관리가 5년 이상 이어지는 경우가 많아요. 병기와 유방암 종류에 따라 달라요.</div>';
+    return card(cardTitle('🎀 여성 암 1위 유방암, 표적항암 치료비는 얼마나 들까요?', '일반암 진단비와 별개로, 치료에 쓰는 약값을 따로 대비해 두면 좋아요.')
+      + statTiles(c.tiles) + compare + c.points.map(costPoint).join('') + timeline);
+  }
+
+  // 남성: 전립선암 · 방사선 치료비
+  function cancerMaleCostCard() {
+    var c = CANCER_COST_CFG.male;
+    var rows = c.items.map(function (it) {
+      var s = rowState(it.label);
+      if (!isNeed(s.status)) return '';
+      var top = it.costMan ? it.costMan[1] : 0;
+      var pct = top ? Math.min(100, Math.round(s.sum / top * 100)) : 0;
+      var color = top ? (s.sum >= top ? '#3182F6' : '#F04452') : statusMeta(s.status).color;
+      var gap = top ? (s.sum >= top ? '치료비를 충당할 수 있어요.' : fmtMan(top) + ' 기준 <b style="color:#DC2626;">' + fmtMan(top - s.sum) + ' 부족</b>해요.') : '';
+      return '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #EDF0F3;">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:14px;font-weight:800;color:#191F28;">' + esc(it.name) + '</div><div>' + pill(s.status) + '</div></div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4E5968;margin-top:8px;"><span>내 가입금액 ' + (s.sum > 0 ? fmtMan(s.sum) : '미가입') + '</span><span>' + (it.costText ? '치료비 ' + esc(it.costText) : '') + '</span></div>'
+        + (top ? '<div style="height:12px;background:#EEF1F4;border-radius:6px;overflow:hidden;margin:6px 0;"><div style="height:12px;width:' + (s.sum > 0 ? Math.max(3, pct) : 0) + '%;background:' + color + ';border-radius:6px;"></div></div>' : '')
+        + (gap ? '<div style="font-size:12.5px;color:#4E5968;">' + gap + '</div>' : '')
+        + '<div style="font-size:11.5px;color:#6B7684;line-height:1.6;margin-top:4px;">' + esc(it.note) + '</div></div>';
     }).join('');
-    return card(cardTitle('💊 치료비 부담이 큰 암, 고액암', '일반암 진단비 외에 추가로 대비해 두면 좋은 보장이에요.')
-      + hBar + hPoints
-      + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">' + esc(RARE_NOTE) + '</div>');
+    if (!rows) return '';
+    return card(cardTitle('🎯 남성 암 1위 전립선암, 방사선 치료비는 얼마나 들까요?', esc(c.point))
+      + statTiles(c.tiles) + rows
+      + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">치료비는 병원·암종·치료 횟수에 따라 달라요. 보도 기준 참고 금액이에요.</div>');
+  }
+
+  function cancerTreatBlockHTML(gender) {
+    return (gender !== 'M' ? cancerFemaleCostCard() : '') + (gender !== 'F' ? cancerMaleCostCard() : '');
   }
 
   function buildCancerCostImageHTML() {
-    var cfg = RISK_CFG.cancer, name = gState.customerName;
+    var cfg = RISK_CFG.cancer, cc = CANCER_COST_CFG, name = gState.customerName, g = gState.gender;
     var items = cancerItems();
-    var sub = [items[0], items[2]];   // 일반암 · 고액암
-    var body = cancerLivingBlockHTML(items) + cancerRareBlockHTML(items);
-    var goods = sub.filter(function (it) { return !isNeed(it.status); });
-    if (!sub.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('생활비·치료비 대비, 잘 준비되어 있으세요! 👏');
+    var sum = cancerCostSummaryItems(g);
+    var body = cancerLivingBlockHTML(items) + cancerTreatBlockHTML(g);
+    var goods = sum.filter(function (it) { return !isNeed(it.status); });
+    if (!sum.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('생활비·치료비 대비, 잘 준비되어 있으세요! 👏');
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
-    return imgWrap(imgHeader('🧮', name + '님 암 — 생활비 & 치료비', '진단 후 소득 공백과 치료비 부담을 점검해요')
-      + summaryCard('', sub, 2) + body
-      + footerSources(cfg.sources, '고액암의 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
+    var sources = cfg.sources.slice();
+    if (g !== 'M') sources = sources.concat(cc.female.sources);
+    if (g !== 'F') sources = sources.concat(cc.male.sources);
+    var sub = g === 'F' ? '진단 후 소득 공백과 표적항암 치료비를 점검해요'
+            : g === 'M' ? '진단 후 소득 공백과 방사선 치료비를 점검해요'
+            : '진단 후 소득 공백과 치료비 부담을 점검해요';
+    return imgWrap(imgHeader('🧮', name + '님 암 — 생활비 & 치료비', sub)
+      + summaryCard('', sum, sum.length <= 2 ? sum.length : (sum.length === 4 ? 4 : 3)) + body
+      + footerSources(sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
 
   // 좁은 담보가 '적정'이어도, 더 넓은 담보가 부족/미가입이면 범위 공백 코멘트 대상으로 분리
@@ -3468,10 +3572,11 @@ window.initRptExcelModule = function () {
       file: 'renewal.png', build: buildRenewalImageHTML };
     var peerFirst = gState.category === '또래월보험비교';
     if (peerFirst) { IMG_JOBS.push(peerJob); IMG_JOBS.push(healthyJob); IMG_JOBS.push(renJob); }
-        var costItems = cancerItems();
-    if (isNeed(costItems[0].status) || isNeed(costItems[2].status)) {
+            var costSum = cancerCostSummaryItems(gState.gender);
+    if (costSum.some(function (it) { return isNeed(it.status); })) {
       IMG_JOBS.push({ risk: true, tag: '생활비 · 치료비', icon: '🧮', title: '암 — 생활비 & 치료비',
-        desc: statusLine([costItems[0], costItems[2]]), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
+        desc: statusLine(costSum), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
+    }
     }
 
     // ① 상태 맞춤 이미지 (암·뇌·심장·실비·화재·운전자)
