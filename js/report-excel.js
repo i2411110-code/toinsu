@@ -174,6 +174,11 @@
   ];
   var RARE_NOTE = '고액암의 범위(어떤 암이 포함되는지)와 지급 조건은 상품 약관에 따라 달라요.';
 
+    // ★ 남성 보강 카드 설정 (확인 후 채우세요)
+  var MALE_COMMON_CANCERS = ['폐암', '위암', '대장암', '전립선암', '갑상선암'];  // 순위 표기 없이 이름만
+  var MALE_COMMON_SRC = '국가암등록통계';  // 연도 확인 후 보강
+  var MIN_CANCER_MAN = { '일반암': null, '유사암': null, '고액암': null };  // 최소 기준(만원), 사내 기준으로 입력
+
     // ── 암 치료비 카드(성별별) 설정 ──
   // ※ 금액은 보도 기준 참고치예요. 고객 발송 전 병원 비급여 공시/심평원 자료로 확인하고 여기서만 고치세요.
   var CANCER_COST_CFG = {
@@ -933,7 +938,7 @@
   }
 
   // ─── 내부 상태 ───
-  var exState = { customerName: '', companies: [], rows: [], premiumAmounts: [], gender: '', driverStarts: [] };
+    var exState = { customerName: '', companies: [], rows: [], premiumAmounts: [], gender: '', driverStarts: [], sangryeongDate: '' };
   var gState  = null;
   var custInfo = null;   // '고객 기본정보' 화면에서 읽은 값 (상담 목적·신청 일시·보험나이)
   var livingManual = false;   // 월 생활비를 사용자가 직접 고쳤는지 (true면 나이 변경 시 자동 매핑 안 함)
@@ -2098,7 +2103,8 @@ window.initRptExcelModule = function () {
     return {
       customerName: parsed.client.name, companies: companies, rows: rows, premiumAmounts: prem,
       gender: parsed.client.gender || '', driverStarts: crmDriverStarts(parsed),
-      renewalStats: ren
+      renewalStats: ren,
+      sangryeongDate: parsed.client.sangryeongDate || ''
     };
   }
 
@@ -2717,8 +2723,109 @@ window.initRptExcelModule = function () {
       + '<div style="font-size:10.5px;color:#A0AAB5;margin-top:10px;">출처: ' + esc(livingSrcFor(living)) + '</div>');
   }
 
+    // 남성용: 구멍 난 칸 보드 + 먼저 채울 한 칸 + 보강 카드
+  function buildMaleGapBoardHTML(items) {
+    var hasAny = items.some(function (it) { return it.sum > 0; });
+    var boxes = items.map(function (it) {
+      var need = isNeed(it.status);
+      var bg = need ? '#FFF5F5' : '#EFF6FF';
+      var bd = need ? '2px dashed #F04452' : '2px solid #BAD7FB';
+      var big = it.sum > 0 ? fmtMan(it.sum) : '비어 있음';
+      var col = need ? '#DC2626' : '#1D5FD0';
+      return '<div style="width:32%;box-sizing:border-box;background:' + bg + ';border:' + bd + ';border-radius:14px;padding:16px 6px;text-align:center;">'
+        + '<div style="font-size:13px;font-weight:800;color:#4E5968;">' + esc(it.name) + '</div>'
+        + '<div style="font-size:' + (it.sum > 0 ? '16' : '15') + 'px;font-weight:800;color:' + col + ';margin:8px 0;letter-spacing:-0.3px;">' + big + '</div>'
+        + pill(it.status) + '</div>';
+    }).join('');
+
+    var pick = null;
+    items.forEach(function (it) { if (!pick && isNeed(it.status)) pick = it; });
+
+    var board = card(cardTitle(hasAny ? '🕳️ 지금 암보험, 이 칸이 비어 있어요' : '🕳️ 암 진단비, 세 칸이 모두 비어 있어요',
+        hasAny ? '가입한 건 그대로 유지하고, 빈 칸만 채우면 돼요.' : '일반암 · 유사암 · 고액암 세 칸을 확인해 보세요.')
+      + '<div style="display:flex;justify-content:space-between;margin-top:14px;">' + boxes + '</div>');
+
+    if (pick) {
+      var gapTxt = (pick.rec !== undefined && pick.sum < pick.rec)
+        ? '권장 ' + fmtMan(pick.rec) + ' 대비 <b style="color:#DC2626;">' + fmtMan(pick.rec - pick.sum) + ' 부족</b>' : '';
+      board += card('<div style="font-size:13px;font-weight:800;color:#6B7684;">지금 당장 하나만 챙긴다면</div>'
+        + '<div style="font-size:19px;font-weight:800;color:#191F28;margin-top:6px;">👉 ' + esc(pick.name) + ' 진단비</div>'
+        + (gapTxt ? '<div style="font-size:13px;color:#4E5968;margin-top:6px;">' + gapTxt + '</div>' : '')
+        + '<div style="font-size:11.5px;color:#8B95A1;margin-top:8px;">나머지는 이 칸을 정리한 뒤 천천히 봐도 돼요.</div>', 'background:#F8FAFC;');
+    }
+
+    if (!hasAny) {
+      var bud = budgetRowForAge(gState.age || 40);
+      board += card(cardTitle('⏳ 나중에 가입하려면, 조건이 달라질 수 있어요',
+          '건강 상태가 달라지면 일반심사 가입이 어려워지거나 보험료가 높아질 수 있어요.')
+        + '<div style="display:flex;justify-content:space-between;margin-top:12px;">'
+        + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#EFF6FF;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#1D5FD0;">건강할 때 · 표준체</div><div style="font-size:15px;font-weight:800;color:#1D5FD0;margin-top:4px;">월 ' + rangeTxt(bud.std[0], bud.std[1]) + '</div></div>'
+        + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#FFF7E8;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#B45309;">병력 생긴 뒤 · 간편심사체</div><div style="font-size:15px;font-weight:800;color:#B45309;margin-top:4px;">월 ' + rangeTxt(bud.simple[0], bud.simple[1]) + '</div></div></div>'
+        + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">' + bud.label + ' 월 보험료 예산 참고 범위(실손 제외)이며, 실제 보험료와 가입 가능 여부는 상품과 건강 상태에 따라 달라요.</div>');
+    }
+
+    // ── 보강 ①: 기존 보장 vs 이번에 비어 있는 칸 ──
+    var have = items.filter(function (it) { return !isNeed(it.status); });
+    var empty = items.filter(function (it) { return isNeed(it.status); });
+    if (have.length && empty.length) {
+      board += card(cardTitle('🧩 이미 있는 것 / 비어 있는 것', '있는 칸은 그대로 두고, 빈 칸만 보면 돼요.')
+        + '<div style="display:flex;justify-content:space-between;margin-top:12px;">'
+        + '<div style="width:49%;box-sizing:border-box;background:#EFF6FF;border-radius:12px;padding:12px 10px;">'
+        +   '<div style="font-size:12px;font-weight:800;color:#1D5FD0;">✅ 이미 있어요</div>'
+        +   have.map(function (it) { return '<div style="font-size:13px;font-weight:700;color:#191F28;margin-top:6px;">' + esc(it.name) + ' ' + fmtMan(it.sum) + '</div>'; }).join('') + '</div>'
+        + '<div style="width:49%;box-sizing:border-box;background:#FFF5F5;border:2px dashed #F04452;border-radius:12px;padding:10px 8px;">'
+        +   '<div style="font-size:12px;font-weight:800;color:#DC2626;">🕳️ 비어 있어요</div>'
+        +   empty.map(function (it) { return '<div style="font-size:13px;font-weight:700;color:#191F28;margin-top:6px;">' + esc(it.name) + '</div>'; }).join('') + '</div>'
+        + '</div>');
+    }
+
+    // ── 보강 ②: 남성 다빈도 암 (이름만) ──
+    board += card('<div style="font-size:13px;font-weight:800;color:#6B7684;">남성에게 자주 이야기되는 암</div>'
+      + '<div style="margin-top:10px;">' + MALE_COMMON_CANCERS.map(function (n) {
+          return '<span style="display:inline-block;background:#F2F4F6;color:#334155;font-weight:800;font-size:13px;border-radius:12px;padding:6px 13px;margin:0 6px 6px 0;">' + esc(n) + '</span>';
+        }).join('') + '</div>'
+      + '<div style="font-size:11px;color:#8B95A1;margin-top:4px;">어떤 암이 어느 진단비에 해당하는지는 상품 약관에 따라 달라요. · 출처: ' + esc(MALE_COMMON_SRC) + '</div>');
+
+    // ── 보강 ③: 나이에 따라 달라지는 조건 ──
+    var bi = BUDGET_BY_AGE.indexOf(budgetRowForAge(gState.age || 40));
+    var nextBud = BUDGET_BY_AGE[bi + 1];
+    if (nextBud) {
+      var curBud = BUDGET_BY_AGE[bi];
+      board += card(cardTitle('📅 나이가 올라가면 달라질 수 있어요',
+          (exState.sangryeongDate ? '다음 상령일(' + esc(exState.sangryeongDate) + ')부터 보험나이가 바뀌어요. ' : '')
+          + '연령이 올라갈수록 보험료가 높아지거나, 건강 상태에 따라 가입 조건이 달라질 수 있어요.')
+        + '<div style="display:flex;justify-content:space-between;margin-top:12px;">'
+        + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#EFF6FF;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#1D5FD0;">지금 · ' + curBud.label + '</div><div style="font-size:15px;font-weight:800;color:#1D5FD0;margin-top:4px;">월 ' + rangeTxt(curBud.std[0], curBud.std[1]) + '</div></div>'
+        + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#FFF7E8;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#B45309;">다음 연령대 · ' + nextBud.label + '</div><div style="font-size:15px;font-weight:800;color:#B45309;margin-top:4px;">월 ' + rangeTxt(nextBud.std[0], nextBud.std[1]) + '</div></div></div>'
+        + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">표준체 월 보험료 예산 참고 범위(실손 제외)이며 공식 통계나 보험사 요율이 아니에요. 실제 보험료는 상품과 건강 상태에 따라 달라요.</div>');
+    }
+
+    // ── 보강 ④: 최소 기준선 (값이 있는 칸만) ──
+    var minRows = items.filter(function (it) {
+      var m = MIN_CANCER_MAN[it.name];
+      return isNeed(it.status) && m && it.sum < m;
+    });
+    if (minRows.length) {
+      board += card(cardTitle('🎯 구멍만 메우는 최소 기준', '풀옵션이 아니라, 비어 있는 칸을 최소한으로 채우는 기준이에요.')
+        + minRows.map(function (it) {
+            var m = MIN_CANCER_MAN[it.name];
+            return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #EDF0F3;font-size:13.5px;font-weight:700;color:#191F28;">'
+              + '<span>' + esc(it.name) + '</span><span>' + (it.sum > 0 ? fmtMan(it.sum) : '미가입') + ' → <b style="color:#3182F6;">' + fmtMan(m) + '</b></span></div>';
+          }).join('')
+        + '<div style="font-size:11px;color:#8B95A1;margin-top:8px;">권장 기준(일반암 ' + fmtMan(RECOMMEND['일반암진단']) + ')은 이보다 높을 수 있어요.</div>', 'background:#F8FAFC;');
+    }
+
+    // ── 한 줄 정리 ──
+    if (pick) {
+      board += '<div style="margin-top:14px;background:#E8F3FF;border-radius:16px;padding:16px;text-align:center;font-size:15px;font-weight:800;color:#1D5FD0;line-height:1.5;">'
+        + (hasAny ? '지금 있는 건 그대로 두고, ' : '') + esc(pick.name) + ' 한 칸부터 채우면 돼요.</div>';
+    }
+
+    return board;
+  }
+  
   // ───────────────────────── 암 ─────────────────────────
-  function buildCancerImageHTML() {
+    function buildCancerImageHTML() {
     var cfg = RISK_CFG.cancer, name = gState.customerName;
     var items = cfg.rows.map(function (d) {
       var s = rowState(d[0]);
@@ -2726,10 +2833,15 @@ window.initRptExcelModule = function () {
     });
     var g = items[0], s = items[1], h = items[2];
     var body = '';
+    var sources = cfg.sources.slice();
+    var isMale = gState.gender === 'M';
 
-    // 1) 유사암(갑상선암) — 사용자가 가장 강조하길 원한 부분
-    if (gState.gender === 'F' && isNeed(s.status)) {
-      var female = true;
+    if (isMale) {
+      // 남성: 구멍 난 칸 보드
+      body += buildMaleGapBoardHTML(items);
+    } else if (isNeed(s.status)) {
+      // 여성·미확인: 유사암(갑상선암) 카드
+      var female = gState.gender === 'F';
       var maxV = Math.max(g.sum, s.sum, 1);
       var bars = '';
       if (g.sum > 0) {
@@ -2751,21 +2863,30 @@ window.initRptExcelModule = function () {
         + bars + gapTxt
         + statTiles(female ? THYROID_TILES_F : THYROID_TILES_ALL)
         + '<div style="font-size:11.5px;color:#6B7684;line-height:1.65;margin-top:12px;">' + esc(SIMILAR_NOTE) + '</div>');
+      sources.push(THYROID_SRC);
     }
 
-    
+    // 고액암 카드: 여성·미확인은 항상, 남성은 '먼저 채울 한 칸'이 고액암일 때만
+    var showRare = isNeed(h.status) && (!isMale || (!isNeed(g.status) && !isNeed(s.status)));
+    if (showRare) {
+      body += card(cardTitle('💎 고액암, 치료비 부담이 큰 암에 대한 대비', esc(RARE_NOTE))
+        + RARE_POINTS.map(costPoint).join(''));
+    }
 
-    // 4) 적정·충분(과잉 포함) 항목 → 짧게
-    var goods = items.filter(function (it) { return !isNeed(it.status); });
-    var needs = items.filter(function (it) { return isNeed(it.status); });
-    if (!needs.length) body += bannerAllGood('암 진단비, 정말 잘 준비되어 있으세요! 👏');
-    body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
+    // 적정·충분 항목 (남성은 보드에 이미 표시되므로 제외)
+    if (!isMale) {
+      var goods = items.filter(function (it) { return !isNeed(it.status); });
+      var needs = items.filter(function (it) { return isNeed(it.status); });
+      if (!needs.length) body += bannerAllGood('암 진단비, 정말 잘 준비되어 있으세요! 👏');
+      body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
+    }
 
-    var sources = cfg.sources.slice();
-    if (gState.gender === 'F' && isNeed(s.status)) sources.push(THYROID_SRC);
     return imgWrap(imgHeader(cfg.icon, name + '님 암 진단비', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
-      + summaryCard('', items, 3) + body + footerSources(sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
+      + (isMale ? '' : summaryCard('', items, 3)) + body
+      + footerSources(sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
   }
+
+
 
   // ───────────────── 암 — 생활비 & 치료비 (별도 이미지) ─────────────────
   function cancerItems() {
@@ -3572,7 +3693,7 @@ window.initRptExcelModule = function () {
       file: 'renewal.png', build: buildRenewalImageHTML };
     var peerFirst = gState.category === '또래월보험비교';
     if (peerFirst) { IMG_JOBS.push(peerJob); IMG_JOBS.push(healthyJob); IMG_JOBS.push(renJob); }
-            var costSum = cancerCostSummaryItems(gState.gender);
+                var costSum = cancerCostSummaryItems(gState.gender);
     if (costSum.some(function (it) { return isNeed(it.status); })) {
       IMG_JOBS.push({ risk: true, tag: '생활비 · 치료비', icon: '🧮', title: '암 — 생활비 & 치료비',
         desc: statusLine(costSum), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
@@ -4032,7 +4153,7 @@ window.initRptExcelModule = function () {
 
   // ─── 초기화: 다른 고객을 입력하기 위해 모든 화면/상태를 처음 상태로 ───
   window.rptExReset = function() {
-    exState = { customerName:'', companies:[], rows:[], premiumAmounts:[], gender:'', driverStarts:[] };
+    exState = { customerName:'', companies:[], rows:[], premiumAmounts:[], gender:'', driverStarts:[], sangryeongDate:'' };
     gState  = null;
     custInfo = null;
     livingManual = false;
