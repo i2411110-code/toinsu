@@ -1,239 +1,583 @@
-/* 가온원 심평원 진료내역 분석 - 브라우저 로컬 처리 */
+/* 심평원 진료내역 분석 — 브라우저 로컬 처리 (원본 HIRA 파서 이식판) */
 (function () {
   "use strict";
-  const VERSION = "4.10.38";
-  let pdfjsPromise, selectedFiles = [], analysis = null;
+  const PDFJS_VERSION = "4.10.38";
+  let pdfjsPromise = null;
 
+  /* HIRA:BEGIN — 심평원 「내 진료정보 열람」 PDF 읽기: 글자 위치로 표의 칸을 나눈다 */
+  var HIRA = (function () {
+    var COLS = {
+      basic: [["date", 52, 114], ["inst", 114, 179], ["dept", 179, 213], ["io", 213, 241], ["code", 241, 281], ["name", 281, 329], ["days", 329, 353], ["total", 353, 425], ["benefit", 425, 498], ["paid", 498, 580]],
+      detail: [["date", 58, 124], ["inst", 124, 225.5], ["cat", 225.5, 332.5], ["item", 332.5, 442], ["dose", 442, 480], ["freq", 480, 525], ["tdays", 525, 580]],
+      summary: [["inst", 54, 196], ["days", 196, 270], ["total", 270, 370], ["benefit", 370, 470], ["paid", 470, 580]]
+    };
+    function lines(chars) {
+      chars.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+      var out = [], cur = null;
+      chars.forEach(function (c) {
+        if (cur && Math.abs(cur.y - c.y) < 2) {
+          cur.s += (c.x - cur.e > 1.8 ? " " : "") + c.s;
+          cur.e = c.x + c.w;
+        } else {
+          cur = { s: c.s, y: c.y, e: c.x + c.w };
+          out.push(cur);
+        }
+      });
+      return out;
+    }
+    function docType(pages) {
+      var t = "";
+      (pages[0] || []).forEach(function (c) { if (c.y > 770) t += c.s; });
+      if (t.indexOf("기본진료정보") >= 0) return "basic";
+      if (t.indexOf("세부진료정보") >= 0) return "detail";
+      if (t.indexOf("진료정보요약") >= 0) return "summary";
+      if (t.indexOf("처방조제") >= 0) return "rx";
+      return "";
+    }
+    function parsePage(chars, type) {
+      var cols = COLS[type];
+      var body = chars.filter(function (c) { return c.y < 712 && c.y > 80; });
+      var per = {};
+      cols.forEach(function (c) { per[c[0]] = []; });
+      body.forEach(function (c) {
+        var m = c.x + c.w / 2;
+        if (m < cols[0][1]) return;
+        for (var i = 0; i < cols.length; i++)
+          if (m >= cols[i][1] && m < cols[i][2]) { per[cols[i][0]].push(c); break; }
+      });
+      var akey = type === "summary" ? "total" : "date";
+      var anchors = lines(per[akey]).filter(function (l) {
+        return type === "summary" ? /^[\d,]+$/.test(l.s) : /^\d{4}-\d{2}-\d{2}$/.test(l.s);
+      });
+      var rows = anchors.map(function (a) { var r = { _y: a.y }; r[akey] = a.s; return r; });
+      if (!rows.length) return [];
+      function nearest(y) {
+        var b = 0, d = 1e9;
+        rows.forEach(function (r, i) { var k = Math.abs(r._y - y); if (k < d) { d = k; b = i; } });
+        return b;
+      }
+      cols.forEach(function (c) {
+        if (c[0] === akey) return;
+        var ls = lines(per[c[0]]), cl = [], cur = null;
+        ls.forEach(function (l) {
+          if (cur && cur.last - l.y < 13.5) { cur.l.push(l); cur.last = l.y; }
+          else { cur = { l: [l], last: l.y }; cl.push(cur); }
+        });
+        cl.forEach(function (k) {
+          var top = k.l[0].y, bot = k.last, i = nearest((top + bot) / 2), parts = {};
+          var spanTwo = rows.some(function (r, j) { return j !== i && r._y <= top + 1 && r._y >= bot - 1; });
+          k.l.forEach(function (l) {
+            var j = spanTwo ? nearest(l.y) : i;
+            (parts[j] = parts[j] || []).push(l.s);
+          });
+          Object.keys(parts).forEach(function (j) {
+            rows[j][c[0]] = (rows[j][c[0]] || "") + parts[j].join("");
+          });
+        });
+      });
+      return rows;
+    }
+    function num(t) {
+      var n = parseInt(String(t || "").replace(/[^\d]/g, ""), 10);
+      return isNaN(n) ? 0 : n;
+    }
+    function kcd(raw) {
+      var m = /^([AB])([A-Z]\d{2})(\w*)$/.exec(String(raw || "").replace(/\s/g, ""));
+      if (!m) return { code: "", med: "" };
+      return { code: m[2] + (m[3] ? "." + m[3] : ""), med: m[1] === "B" ? "한방" : "양방" };
+    }
+    function parse(pages) {
+      var type = docType(pages), rows = [];
+      if (!type || !COLS[type]) return { type: type, rows: [] };
+      pages.forEach(function (p) { rows = rows.concat(parsePage(p, type)); });
+      var out = rows.map(function (r) {
+        if (type === "basic") {
+          var k = kcd(r.code);
+          return {
+            date: r.date, inst: (r.inst || "").replace(/\s/g, ""), dept: (r.dept || "").replace(/\s/g, ""),
+            io: /입원/.test(r.io || "") ? "입원" : "외래", code: k.code, med: k.med,
+            name: (r.name || "").replace(/^\((양방|한방)\)/, "").trim(),
+            days: num(r.days), total: num(r.total), benefit: num(r.benefit), paid: num(r.paid)
+          };
+        }
+        if (type === "detail")
+          return {
+            date: r.date, inst: (r.inst || "").replace(/\s/g, ""), cat: (r.cat || "").replace(/\s/g, ""),
+            item: (r.item || "").trim(), dose: parseFloat(r.dose) || 0, freq: parseFloat(r.freq) || 0, tdays: num(r.tdays)
+          };
+        var m = /(\d+)\s*\(\s*(\d+)\s*\)/.exec(r.days || "");
+        return {
+          inst: (r.inst || "").replace(/\s/g, ""), inDays: m ? +m[1] : 0, outDays: m ? +m[2] : 0,
+          total: num(r.total), benefit: num(r.benefit), paid: num(r.paid)
+        };
+      });
+      return { type: type, rows: out };
+    }
+
+    /* ---------- 분석 ---------- */
+    var MAJOR = [["암", /^(C\d\d|D0\d)/], ["고혈압", /^I1[0-5]/], ["협심증", /^I20/], ["심근경색", /^I2[1-3]/], ["심장판막증", /^(I0[5-8]|I3[4-9])/], ["간경화증", /^(K74|K703)/], ["뇌졸중(뇌출혈·뇌경색)", /^I6[0-4]/], ["당뇨병", /^E1[0-4]/], ["에이즈·HIV", /^(B2[0-4]|Z21)/]];
+    function isPharm(r) { return /약국$/.test(r.inst) || /약국/.test(r.inst) && r.dept === "일반의"; }
+    function isSurg(item) {
+      if (/단순처치|Dressing|치석|충전|연마|붕대|세척|이물|적외선|처치\[|후처치|지각과민|도포|FORCEP|VICRYL|CAPSULE|재료|[A-Z]{4,}/i.test(item)) return false;
+      return /수술|절제|절개|적출|봉합술|성형술|고정술|제거술|치환술|이식술|결찰술|소작술|천자|내시경하|경하/.test(item);
+    }
+    function toDate(s) { var a = String(s).split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+    function addMonths(d, m) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; }
+    /* 같은 질병이 같은 날 여러 줄로 찍혀도 하루로 본다 */
+    function tally(rows) {
+      var o = {}, i, r, d, t = { out: 0, inn: 0, rx: 0 };
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i];
+        d = o[r.date] || (o[r.date] = { out: 0, inn: 0, rx: 0 });
+        if (!r._p) {
+          if (r.io === "입원") { if (r.days > d.inn) d.inn = r.days; }
+          else if (r.days > d.out) d.out = r.days;
+        }
+        if ((r._rx || 0) > d.rx) d.rx = r._rx;
+      }
+      for (var k in o) { t.out += o[k].out; t.inn += o[k].inn; t.rx += o[k].rx; }
+      return t;
+    }
+    function analyze(basic, detail, ref) {
+      var D = detail || [], G = {}, order = [], vkey = {};
+      basic.forEach(function (r) {
+        r._d = toDate(r.date); r._p = isPharm(r); r._k = r.code ? r.code.slice(0, 3) : ""; r._rx = 0;
+      });
+      basic.forEach(function (r) {
+        if (!r._k) return;
+        var g = G[r._k];
+        if (!g) {
+          g = G[r._k] = { k: r._k, names: {}, codes: {}, first: r.date, last: r.date, out: 0, inn: 0, rx: 0, paid: 0, insts: {}, v: [], surg: [], tests: [], med: {} };
+          order.push(g);
+        }
+        g.names[r.name] = (g.names[r.name] || 0) + 1;
+        g.codes[r.code] = (g.codes[r.code] || 0) + 1;
+        g.med[r.med] = 1;
+        if (r.date < g.first) g.first = r.date;
+        if (r.date > g.last) g.last = r.date;
+        g.paid += r.paid;
+        g.v.push(r);
+        if (!r._p) g.insts[r.inst] = (g.insts[r.inst] || 0) + r.days;
+        (vkey[r.date + "|" + r.inst] = vkey[r.date + "|" + r.inst] || []).push(r);
+      });
+      var rx = {}, seen = {};
+      D.forEach(function (d) {
+        var k = d.date + "|" + d.inst, m = /내복약\s*(\d+)\s*일분/.exec(d.item), n = 0;
+        if (/조제료/.test(d.cat) && m) n = +m[1];
+        else if (/투약및처방전료\/내복/.test(d.cat)) n = d.tdays;
+        if (n > (rx[k] || 0)) rx[k] = n;
+        var vs = vkey[k];
+        if (!vs) return;
+        var g = G[vs[0]._k];
+        if (!g) return;
+        if (/처치및수술|수술처치/.test(d.cat) && isSurg(d.item)) {
+          var sk = k + "|" + d.item;
+          if (!seen[sk]) { seen[sk] = 1; g.surg.push({ date: d.date, inst: d.inst, item: d.item }); }
+        } else if (/^검사료|영상진단|특수장비/.test(d.cat) && !/영상저장|PACS|판독료/.test(d.item)) {
+          var tk = k + "|" + d.item;
+          if (!seen[tk]) { seen[tk] = 1; g.tests.push({ date: d.date, inst: d.inst, item: d.item, sp: /특수장비|내시경|초음파|조직|생검/.test(d.cat + d.item) }); }
+        }
+      });
+      Object.keys(rx).forEach(function (k) {
+        var vs = vkey[k];
+        if (!vs) return;
+        var done = {};
+        vs.forEach(function (r) {
+          if (done[r._k]) return;
+          done[r._k] = 1;
+          r._rx = rx[k];
+        });
+      });
+      order.forEach(function (g) { var t = tally(g.v); g.out = t.out; g.inn = t.inn; g.rx = t.rx; });
+      order.forEach(function (g) {
+        function top(o) {
+          var b = "", n = -1;
+          Object.keys(o).forEach(function (k) { if (o[k] > n) { n = o[k]; b = k; } });
+          return b;
+        }
+        g.name = top(g.names); g.code = top(g.codes); g.major = "";
+        var flat = g.code.replace(".", "");
+        MAJOR.forEach(function (m) { if (m[1].test(flat)) g.major = m[0]; });
+      });
+      function win(months) {
+        var from = addMonths(ref, -months), out = [];
+        order.forEach(function (g) {
+          var v = g.v.filter(function (r) { return r._d >= from && r._d <= ref; });
+          if (!v.length) return;
+          var o = {
+            g: g, out: 0, inn: 0, rx: 0, last: "", first: "9",
+            surg: g.surg.filter(function (x) { var d = toDate(x.date); return d >= from && d <= ref; }),
+            tests: g.tests.filter(function (x) { var d = toDate(x.date); return d >= from && d <= ref; })
+          };
+          var t = tally(v);
+          o.out = t.out; o.inn = t.inn; o.rx = t.rx;
+          v.forEach(function (r) { if (r.date > o.last) o.last = r.date; if (r.date < o.first) o.first = r.date; });
+          out.push(o);
+        });
+        return out;
+      }
+      var dates = basic.map(function (r) { return r.date; }).sort();
+      return {
+        groups: order, win: win, from: dates[0], to: dates[dates.length - 1], hasDetail: D.length > 0,
+        nVisit: (function () {
+          var u = {}, n = 0;
+          basic.forEach(function (r) { if (r._p) return; var k = r.date + "|" + r._k; if (!u[k]) { u[k] = 1; n++; } });
+          return n;
+        })(),
+        paid: basic.reduce(function (a, r) { return a + r.paid; }, 0)
+      };
+    }
+    return { parse: parse, docType: docType, analyze: analyze, toDate: toDate };
+  })();
+  /* HIRA:END */
+
+  /* ================= 공용 ================= */
   const $ = (id) => document.getElementById(id);
-  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const money = n => Number(n || 0).toLocaleString("ko-KR") + "원";
-  const dateFmt = d => d || "-";
-  const uniq = a => [...new Set(a)];
-  const parseMoney = s => Number(String(s || "").replace(/[^\d]/g, "")) || 0;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const won = (n) => Number(n || 0).toLocaleString("ko-KR") + "원";
+  const fmtD = (d) => d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
 
+  let selectedFiles = [], BASIC = [], DETAIL = [], FILES = [], PASS = [], R = null;
+  const st = { tab: "duty", mode: "std", n: 2, more: {}, vn: 60 };
+
+  function setStatus(t) { const el = $("hma-status"); if (el) el.textContent = t || ""; }
+  function getRef() {
+    const v = $("hma-base-date") && $("hma-base-date").value;
+    if (v) { const a = v.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+    const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  /* ================= PDF 읽기 ================= */
   function getPdfJs() {
-    if (!pdfjsPromise) pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + VERSION + "/pdf.min.mjs").then(pdfjs => {
-      pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + VERSION + "/pdf.worker.min.mjs";
-      return pdfjs;
-    });
+    if (!pdfjsPromise) {
+      pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + PDFJS_VERSION + "/pdf.min.mjs").then((pdfjs) => {
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + PDFJS_VERSION + "/pdf.worker.min.mjs";
+        return pdfjs;
+      });
+      pdfjsPromise.catch(() => { pdfjsPromise = null; });
+    }
     return pdfjsPromise;
   }
 
-  async function extractPdf(file, password) {
-    const pdfjs = await getPdfJs();
-    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), password: password || "" });
-    let pdf;
-    try { pdf = await task.promise; }
-    catch (err) {
-      if (err && (err.name === "PasswordException" || err.code === 1 || err.code === 2)) {
-        const e = new Error("PDF 비밀번호가 없거나 올바르지 않습니다."); e.passwordError = true; throw e;
-      }
-      throw err;
-    }
-    const pages = [];
-    for (let n = 1; n <= pdf.numPages; n++) {
-      const page = await pdf.getPage(n), content = await page.getTextContent();
-      const items = (content.items || []).filter(x => typeof x.str === "string" && x.str.trim());
-      const lines = [];
-      items.forEach(item => {
-        const y = item.transform ? item.transform[5] : 0;
-        let line = lines.findLast ? lines.findLast(x => Math.abs(x.y-y) < 2.2) : null;
-        if (!line) { line = { y, items: [] }; lines.push(line); }
-        line.items.push({ x: item.transform ? item.transform[4] : 0, str: item.str });
+  function askPass(name, wrong) {
+    return new Promise((res) => {
+      const ov = document.createElement("div");
+      ov.className = "hma-pw-ov";
+      ov.innerHTML = '<div class="hma-pw-box"><b>' + (wrong ? "비밀번호가 맞지 않습니다" : "🔑 비밀번호가 걸린 파일입니다") + '</b><p>' + esc(name) + '</p><input type="password" autocomplete="off" placeholder="PDF 비밀번호"><div class="hma-pw-btns"><button type="button" class="hma-secondary" data-pw="cancel">건너뛰기</button><button type="button" class="hma-primary hma-pw-ok" data-pw="ok">확인</button></div></div>';
+      document.body.appendChild(ov);
+      const inp = ov.querySelector("input");
+      inp.focus();
+      const done = (v) => { ov.remove(); res(v); };
+      ov.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-pw]");
+        if (!b) return;
+        if (b.dataset.pw === "cancel") done(null);
+        else if (inp.value.trim()) done(inp.value.trim());
       });
-      lines.sort((a,b) => b.y-a.y);
-      pages.push(lines.map(l => l.items.sort((a,b)=>a.x-b.x).map(x=>x.str).join(" ").replace(/\s+/g," ").trim()).join("\n"));
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && inp.value.trim()) done(inp.value.trim()); });
+    });
+  }
+
+  function openDoc(pdfjs, data, name) {
+    let tried = 0;
+    return new Promise((res, rej) => {
+      const task = pdfjs.getDocument({ data: data, disableFontFace: true, isEvalSupported: false });
+      task.onPassword = (update, reason) => {
+        if (tried < PASS.length) { update(PASS[tried++]); return; }
+        askPass(name, reason === 2 && tried > 0).then((p) => {
+          if (p === null) {
+            task.destroy();
+            const e = new Error("password cancelled"); e.name = "PasswordException"; rej(e);
+            return;
+          }
+          if (PASS.indexOf(p) < 0) PASS.unshift(p);
+          tried = PASS.length + 1;
+          update(p);
+        });
+      };
+      task.promise.then(res, rej);
+    });
+  }
+
+  async function readPages(pdfjs, file) {
+    const data = new Uint8Array(await file.arrayBuffer());
+    const doc = await openDoc(pdfjs, data, file.name);
+    const pages = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      if (i % 5 === 1) setStatus("📄 " + file.name + " 읽는 중… " + i + " / " + doc.numPages + "쪽");
+      const page = await doc.getPage(i);
+      const tc = await page.getTextContent();
+      pages.push(tc.items.filter((x) => typeof x.str === "string" && x.str.trim()).map((x) => ({ s: x.str, x: x.transform[4], y: x.transform[5], w: x.width })));
     }
-    return { pages: pdf.numPages, text: pages.join("\n") };
+    return pages;
   }
 
-  function detectType(name, text) {
-    const s = (name + " " + text.slice(0, 1800)).toLowerCase();
-    if (/처방조제|조제내역|약국/.test(s)) return "med";
-    if (/세부진료|기본진료정보|진료시작일|주상병코드/.test(s)) return "detail";
-    if (/진료정보요약|입원\(외래\)일수|건강보험 등/.test(s)) return "summary";
-    return "unknown";
+  /* ================= 분석 결과 화면 ================= */
+  function badge(t, c) { return '<span class="hma-bd' + (c ? " " + c : "") + '">' + esc(t) + "</span>"; }
+
+  function fitList() {
+    const ref = getRef();
+    const w3 = R.win(3), w60 = R.win(60);
+    const c5 = w60.filter((o) => o.g.major === "암").length;
+    const hot = (o) => o.inn > 0 || o.surg.length;
+    const a3 = w3.filter(hot).length;
+    const hit = (n) => a3 + R.win(n * 12).filter(hot).length + c5;
+    const std = w3.length + w60.filter((o) => hot(o) || o.out >= 7 || o.rx >= 30 || o.g.major).length;
+    const cover = (ref - HIRA.toDate(R.from)) / 864e5 / 365.25;
+    return [["일반 심사", std, false], ["3·2·5", hit(2), false], ["3·3·5", hit(3), false], ["3·5·5", hit(5), false], ["3·10·10(5)", hit(10), cover < 9.9]];
   }
 
-  function normalizeText(text) {
-    return text.replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\r/g,"\n");
-  }
-
-  function parseDetail(text) {
-    const lines = normalizeText(text).split("\n").map(x=>x.trim()).filter(Boolean);
-    const starts = [];
-    lines.forEach((line,i)=>{ if (/^\d{1,4}\s+20\d{2}[-./]\d{1,2}[-./]\d{1,2}\b/.test(line)) starts.push(i); });
-    const records = [];
-    starts.forEach((start,k)=>{
-      const raw = lines.slice(start, starts[k+1] ?? lines.length).join(" ").replace(/\s+/g," ").trim();
-      const head = raw.match(/^(\d{1,4})\s+(20\d{2})[-./](\d{1,2})[-./](\d{1,2})\s+(.*)$/);
-      if (!head) return;
-      const date = `${head[2]}-${String(head[3]).padStart(2,"0")}-${String(head[4]).padStart(2,"0")}`;
-      let tail = head[5];
-      const codeMatch = tail.match(/\b([A-Z][A-Z0-9]{2,7})\b/);
-      let code = codeMatch ? codeMatch[1] : "";
-      let name = "";
-      if (codeMatch) {
-        const after = tail.slice(codeMatch.index + code.length);
-        const nm = after.match(/\((?:양방|한방)\)\s*(.*?)\s+(?=\d+\s+[\d,]+\s+[\d,]+\s+[\d,]+)/);
-        name = nm ? nm[1].trim() : "";
-      }
-      const nums = [...tail.matchAll(/(?:^|\s)(\d{1,3}(?:,\d{3})*|\d+)(?=\s|$)/g)].map(m=>parseMoney(m[1]));
-      const last = nums.slice(-4);
-      const visitDays = last.length >= 4 ? last[0] : (last.length ? last[0] : 1);
-      const total = last.length >= 3 ? last[last.length-3] : 0;
-      const selfPay = last.length >= 1 ? last[last.length-1] : 0;
-      const isPharmacy = /약국/.test(tail.slice(0, codeMatch ? codeMatch.index : 120));
-      const provider = tail.slice(0, codeMatch ? codeMatch.index : Math.max(0, tail.indexOf("외래"))).replace(/\b(내과|외과|정형외과|피부과|이비인후과|안과|일반의|치과|한의과|침구과)\b.*$/,"").trim();
-      const mode = /입원/.test(tail) ? "입원" : "외래";
-      records.push({ date, code: code === "$" ? "" : code, disease: name || (code ? "진단명 확인 필요" : "상병정보 없음"), provider: provider || "기관명 확인 필요", mode, visitDays: Math.max(1,visitDays||1), total, selfPay, raw, pharmacy:isPharmacy });
-    });
-    return records;
-  }
-
-  function parseMedication(text) {
-    const lines = normalizeText(text).split("\n").map(x=>x.trim()).filter(Boolean);
-    const starts=[];
-    lines.forEach((line,i)=>{if(/^\d{1,4}\s+20\d{2}[-./]\d{1,2}[-./]\d{1,2}\b/.test(line)) starts.push(i);});
-    const meds=[];
-    starts.forEach((start,k)=>{
-      const raw=lines.slice(start,starts[k+1]??lines.length).join(" ").replace(/\s+/g," ").trim();
-      const m=raw.match(/^(\d{1,4})\s+(20\d{2})[-./](\d{1,2})[-./](\d{1,2})\s+(.*)$/);
-      if(!m)return;
-      const date=`${m[2]}-${String(m[3]).padStart(2,"0")}-${String(m[4]).padStart(2,"0")}`;
-      const tail=m[5];
-      const nums=[...tail.matchAll(/(?:^|\s)(\d{1,3}(?:,\d{3})*|\d+)(?=\s|$)/g)].map(x=>parseMoney(x[1]));
-      const days=nums.length?nums[nums.length-1]:0;
-      const medName=(tail.match(/(?:외래|처방조제)\s+(.*?)\s+[A-Za-z가-힣]/)||[])[1]||"약품명 확인 필요";
-      const provider=tail.split(/\s+(?:외래|처방조제)\s+/)[0].trim();
-      meds.push({date,provider,medName:medName.trim(),days,raw});
-    });
-    return meds;
-  }
-
-  function parseSummary(text) {
-    const lines=normalizeText(text).split("\n").map(x=>x.trim()).filter(Boolean);
-    const rows=[];
-    lines.forEach(line=>{
-      const m=line.match(/^\d{1,3}\s+(.+?)\s+(\d+)\((\d+)\)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)$/);
-      if(m) rows.push({provider:m[1], inpatient:Number(m[2]), outpatient:Number(m[3]), total:parseMoney(m[4]), benefit:parseMoney(m[5]), selfPay:parseMoney(m[6])});
-    });
-    return rows;
-  }
-
-  function parseAll(docs) {
-    const detailDoc=docs.find(d=>d.type==="detail"), medDocs=docs.filter(d=>d.type==="med"), summaryDocs=docs.filter(d=>d.type==="summary");
-    let records=detailDoc?parseDetail(detailDoc.text):[];
-    const meds=medDocs.flatMap(d=>parseMedication(d.text));
-    const summary=summaryDocs.flatMap(d=>parseSummary(d.text));
-    // Same-day hospital and pharmacy claims may share one diagnosis; pharmacy rows are excluded from visit counting.
-    const clinical=records.filter(r=>!r.pharmacy && r.code);
-    const diseaseMap=new Map();
-    clinical.forEach(r=>{
-      const key=r.code || r.disease;
-      if(!diseaseMap.has(key)) diseaseMap.set(key,{code:r.code,disease:r.disease,dates:[],providers:[],visits:0,inpatient:0,total:0,selfPay:0,records:[]});
-      const g=diseaseMap.get(key); g.dates.push(r.date); g.providers.push(r.provider);
-      if(r.mode==="입원")g.inpatient+=r.visitDays; g.total+=r.total;g.selfPay+=r.selfPay;g.records.push(r);
-    });
-    const diseases=[...diseaseMap.values()].map(g=>({...g,dates:uniq(g.dates).sort(),providers:uniq(g.providers),visits:uniq(g.records.map(r=>r.date+"|"+r.provider)).length})).sort((a,b)=>b.visits-a.visits);
-    const dates=records.map(r=>r.date).filter(Boolean).sort();
-    return {records,diseases,meds,summary,dates,clinical};
-  }
-
-  function renderFiles(){
-    const el=$("hma-file-list"); if(!el)return;
-    if(!selectedFiles.length){el.innerHTML='<p class="hma-empty">아직 선택된 파일이 없습니다.</p>';return;}
-    el.innerHTML=selectedFiles.map((f,i)=>`<div class="hma-file-row"><div class="hma-file-meta"><b>${esc(f.name)}</b><small>${(f.size/1048576).toFixed(2)} MB</small></div><label class="hma-password-label">PDF 비밀번호<input class="hma-password" data-index="${i}" type="password" autocomplete="off" placeholder="없으면 비워두세요"></label></div>`).join("");
-  }
-
-  function stats(a){
-    const visits=uniq(a.clinical.map(r=>r.date+"|"+r.provider)).length;
-    const inpatient=a.clinical.filter(r=>r.mode==="입원").reduce((s,r)=>s+r.visitDays,0);
-    const selfPay=a.records.reduce((s,r)=>s+r.selfPay,0);
-    return [
-      ["질병코드",uniq(a.diseases.map(x=>x.code)).length+"종"],
-      ["진료 건수",visits+"건"],
-      ["입원 일수",inpatient+"일"],
-      ["본인부담금",money(selfPay)]
-    ];
-  }
-
-  function renderTable(rows,headers,empty){
-    if(!rows.length)return `<div class="hma-empty-state">${esc(empty||"해당 자료가 없습니다.")}</div>`;
-    return `<div class="hma-table-scroll"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
-  }
-
-  function renderAnalysis(a){
-    $("hma-results").hidden=false;
-    $("hma-stats").innerHTML=stats(a).map(([l,v])=>`<div><small>${l}</small><b>${esc(v)}</b></div>`).join("");
-    const first=a.dates[0]||"-", last=a.dates.at(-1)||"-";
-    $("hma-summary").innerHTML=`<div class="hma-summary-grid"><div class="hma-result-card"><small>자료 기간</small><strong>${esc(first)} ~ ${esc(last)}</strong></div><div class="hma-result-card"><small>세부 진료내역</small><strong>${a.records.length.toLocaleString()}건</strong></div><div class="hma-result-card"><small>처방조제 행</small><strong>${a.meds.length.toLocaleString()}건</strong></div></div>
-      <div class="hma-result-card"><h3>분석 파일</h3>${renderTable(a.docs.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.typeLabel)}</td><td>${d.pages}p</td></tr>`),["파일명","자료 유형","페이지"])}</div>
-      <div class="hma-result-card"><h3>분석 기준 안내</h3><p>진료 횟수는 세부진료내역에서 약국 행을 제외하고 날짜·의료기관을 기준으로 집계합니다. 기본진료 요약표의 기관별 건수와는 청구자료 구성에 따라 차이가 날 수 있습니다.</p></div>`;
-    $("hma-disease").innerHTML=`<div class="hma-result-card"><h3>질병별 진료내역</h3>${renderTable(a.diseases.map(g=>`<tr><td><b>${esc(g.code||"-")}</b></td><td>${esc(g.disease)}</td><td>${g.visits}회</td><td>${esc(g.dates[0]||"-")}<br>~ ${esc(g.dates.at(-1)||"-")}</td><td>${esc(g.providers.join(", "))}</td><td>${money(g.selfPay)}</td></tr>`),["질병코드","상병명","내원 행 수","진료기간","의료기관","본인부담"],"질병코드가 있는 진료내역을 찾지 못했습니다.")}</div>`;
-    $("hma-records").innerHTML=`<div class="hma-result-card"><h3>전체 세부진료내역 <small>최신순</small></h3>${renderTable([...a.records].sort((x,y)=>y.date.localeCompare(x.date)).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.provider)}</td><td>${esc(r.code||"-")}</td><td>${esc(r.disease)}</td><td>${r.mode}</td><td>${money(r.selfPay)}</td></tr>`),["진료일","병·의원/약국","코드","상병명","구분","본인부담"],"세부진료내역이 없습니다.")}</div>`;
-    $("hma-medication").innerHTML=`<div class="hma-result-card"><h3>처방조제내역</h3>${renderTable(a.meds.sort((x,y)=>y.date.localeCompare(x.date)).map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.provider)}</td><td>${esc(m.medName)}</td><td>${m.days?m.days+"일":"확인 필요"}</td></tr>`),["처방일","기관","약품명","투약일수"],"처방조제 PDF에서 항목을 추출하지 못했습니다.")}<p class="hma-footnote">처방 및 조제 기록이 중복 포함될 수 있으므로 투약일수의 단순 합계는 제공하지 않습니다. 원문 처방내역을 확인하세요.</p></div>`;
-    renderDisclosure(a);
-    $("hma-print").onclick=()=>printReport(a);
-  }
-
-  function renderDisclosure(a){
-    const base=$("hma-base-date").value || new Date().toISOString().slice(0,10);
-    const baseDate=new Date(base+"T00:00:00");
-    const daysAgo=n=>{const d=new Date(baseDate);d.setDate(d.getDate()-n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
-    const windows=[["최근 3개월",daysAgo(92),base],["최근 1년",daysAgo(365),base],["최근 5년",daysAgo(1826),base]];
-    const rows=windows.map(([label,start,end])=>{
-      const hits=a.records.filter(r=>r.date>=start&&r.date<=end);
-      const admissions=hits.filter(r=>r.mode==="입원");
-      return `<div class="hma-disclosure-row"><div><b>${label}</b><small>${start} ~ ${end}</small></div><div><strong>${hits.length}건</strong><small>세부내역 행 기준</small></div><div><strong>${admissions.length}건</strong><small>입원 표시 행</small></div><button type="button" class="hma-link" data-range="${label}">해당 내역 보기</button></div>`;
+  function fitHtml() {
+    const L = fitList(); let first = null;
+    const chips = L.map((x) => {
+      const un = x[2] && !x[1], ok = !x[1] && !un;
+      if (ok && !first) first = x;
+      return '<div class="hma-fitc' + (ok ? " ok" : un ? " un" : "") + '"><b>' + (ok ? "✓ " : un ? "? " : "✕ ") + x[0] + "</b><i>" + (ok ? "해당 진료 없음" : un ? "10년 치 자료 필요" : "해당 " + x[1] + "건") + "</i></div>";
     }).join("");
-    const repeat=a.diseases.filter(g=>g.dates.length>=7);
-    const medsByDate=new Map();
-    a.meds.forEach(m=>{if(m.days>=30){const k=m.date+"|"+m.provider;if(!medsByDate.has(k))medsByDate.set(k,m);}});
-    $("hma-disclosure").innerHTML=`<div class="hma-result-card"><div class="hma-disclosure-head"><div><h3>고지기간 사전 점검</h3><p>청약 기준일을 바꾸면 기간별 진료내역이 다시 분류됩니다.</p></div><label>청약 기준일<input id="hma-base-date-copy" type="date" value="${esc(base)}"></label></div>${rows}</div>
-      <div class="hma-result-card"><h3>추가 확인이 필요한 항목</h3><div class="hma-check-item"><span>동일 상병코드 7회 이상 진료 후보</span><b>${repeat.length}개</b></div><div class="hma-check-item"><span>1회 처방 30일 이상 투약 후보</span><b>${medsByDate.size}건</b></div><p class="hma-footnote">위 기준은 검토 후보를 찾기 위한 참고 필터입니다. 실제 고지 질문의 기간·횟수·질병 범위는 보험사와 상품별 청약서에 따라 다릅니다. 이 결과는 고지 대상 확정 판정이 아닙니다.</p></div>`;
-    $("hma-base-date-copy").addEventListener("change",e=>{$("hma-base-date").value=e.target.value;renderDisclosure(a);});
-    $("hma-disclosure").querySelectorAll("[data-range]").forEach(btn=>btn.addEventListener("click",()=>{
-      const label=btn.dataset.range, w=windows.find(x=>x[0]===label);
-      const hits=a.records.filter(r=>r.date>=w[1]&&r.date<=w[2]);
-      $("hma-records").innerHTML=`<div class="hma-result-card"><h3>${label} 해당 내역</h3>${renderTable(hits.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.provider)}</td><td>${esc(r.code)}</td><td>${esc(r.disease)}</td><td>${r.mode}</td></tr>`),["진료일","기관","코드","상병명","구분"])}</div>`;
-      document.querySelector('[data-tab="records"]').click();
-    }));
+    return '<div class="hma-result-card"><h3>가입 검토가 가능해 보이는 유형</h3><div class="hma-fitr">' + chips + "</div><p>" +
+      (first ? "고지 질문에 걸리는 진료가 없는 유형 중 가장 넓은 것은 「" + esc(first[0]) + "」입니다." : "올린 내역 기준으로는 다섯 유형 모두 해당 진료가 있습니다. 아래 근거를 확인해 주세요.") +
+      (R.hasDetail ? "" : " 세부진료정보가 없어 수술·투약은 빠져 있을 수 있습니다.") +
+      " 실제 고지 질문과 인수 여부는 상품별 청약서와 보험사 심사로 확인하세요.</p></div>";
   }
 
-  function printReport(a){
-    const customer=$("hma-customer").value.trim()||"고객";
-    const base=$("hma-base-date").value||"-";
-    const rows=a.diseases.map(g=>`<tr><td>${esc(g.code)}</td><td>${esc(g.disease)}</td><td>${g.visits}</td><td>${esc(g.dates[0]||"-")} ~ ${esc(g.dates.at(-1)||"-")}</td><td>${esc(g.providers.join(", "))}</td></tr>`).join("");
-    const w=window.open("","_blank"); if(!w){alert("팝업을 허용해 주세요.");return;}
-    w.document.write(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>심평원 진료내역 분석표</title><style>body{font:13px Arial,sans-serif;padding:28px;color:#222}h1{font-size:22px}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f3f6fa}.sign{margin-top:55px;text-align:right}.note{color:#777;font-size:11px;line-height:1.6}</style><h1>심평원 진료내역 분석표</h1><p>고객명: ${esc(customer)}　청약 기준일: ${esc(base)}</p><p>자료 기간: ${esc(a.dates[0]||"-")} ~ ${esc(a.dates.at(-1)||"-")}</p><p>질병코드 ${a.diseases.length}종 / 세부내역 ${a.records.length}건 / 처방조제 ${a.meds.length}행</p><table><tr><th>코드</th><th>상병명</th><th>내원 행 수</th><th>진료기간</th><th>의료기관</th></tr>${rows}</table><p class="note">본 자료는 심평원 청구자료의 추출·분류 결과이며, 실제 진단·고지의무·보험가입 가능 여부를 확정하지 않습니다. 보험사별 청약서와 진료기록 원문을 대조해야 합니다.</p><div class="sign">고객 확인: __________________　담당자: __________________</div><script>window.onload=()=>window.print()<\/script></html>`);
+  function ev(o, extra) {
+    const g = o.g;
+    return '<div class="hma-ev"><b>' + esc(g.name || "(질병명 없음)") + "</b> " + badge(g.code) + (g.major ? badge(g.major, "r") : "") +
+      '<div class="hma-m">' + esc(o.first) + " ~ " + esc(o.last) + " · 통원 " + o.out + "회" + (o.inn ? ' · <span class="hma-x">입원 ' + o.inn + "일</span>" : "") + (o.rx ? " · 투약 " + o.rx + "일" : "") + " · " + esc(Object.keys(g.insts).slice(0, 3).join(", ")) + "</div>" + (extra || "") + "</div>";
+  }
+  function sl(x) { return x.map((s) => '<div class="hma-m"><span class="hma-x">' + esc(s.date) + "</span> " + esc(s.item) + " (" + esc(s.inst) + ")</div>").join(""); }
+  function qa(id, title, items, html, unk) {
+    const c = unk ? "u" : items ? "y" : "n";
+    return '<div class="hma-qa ' + c + (st.more[id] ? " on" : "") + '" data-q="' + id + '"><div class="hma-qh"><div class="hma-qt">' + title + '</div><span class="hma-vd">' + (unk ? "직접 확인" : items ? "해당 가능 " + items + "건" : "해당 없음") + '</span></div><div class="hma-qb">' + (html || '<div class="hma-m">이 기간에 해당하는 진료가 없습니다.</div>') + "</div></div>";
+  }
+  const needDetail = (t) => "<div class='hma-m'>세부진료정보 PDF를 함께 올리면 " + t + "</div>";
+
+  function dutyHtml() {
+    const D = R.hasDetail, w3 = R.win(3), w12 = R.win(12), w60 = R.win(60);
+    let h = fitHtml();
+    const cover = (getRef() - HIRA.toDate(R.from)) / 864e5 / 365.25;
+    if (cover < 4.9) h += '<div class="hma-note">⚠️ 올린 자료가 기준일로부터 ' + (Math.floor(cover * 10) / 10) + "년 치입니다. 5년 질문을 보려면 5년 치 진료내역을 받아 올려 주세요.</div>";
+    if (!D) h += '<div class="hma-note">💡 <b>세부진료정보</b> PDF를 함께 올리면 수술·시술, 투약일수, 검사 이력까지 분석합니다.</div>';
+    h += '<div class="hma-chips"><button type="button" class="hma-chip' + (st.mode === "std" ? " on" : "") + '" data-md="std">일반심사 (표준 질문)</button><button type="button" class="hma-chip' + (st.mode === "easy" ? " on" : "") + '" data-md="easy">간편심사 (3·N·5)</button></div>';
+    if (st.mode === "std") {
+      h += qa("a", "<b>최근 3개월</b> — 진찰·검사로 진단·치료·입원·수술·투약을 받은 적", w3.length, w3.map((o) => ev(o)).join(""));
+      const t = w12.filter((o) => o.tests.length);
+      h += D ? qa("b", "<b>최근 1년</b> — 검사 이력 (추가검사·재검사에 해당하는지 확인)", t.length, t.map((o) => ev(o, sl(o.tests.slice(0, 6)) + (o.tests.length > 6 ? '<div class="hma-m">외 ' + (o.tests.length - 6) + "건</div>" : ""))).join(""), false)
+        : qa("b", "<b>최근 1년</b> — 추가검사·재검사", "", needDetail("검사 이력을 보여 드립니다."), true);
+      const a = w60.filter((o) => o.inn > 0), s = w60.filter((o) => o.surg.length), v = w60.filter((o) => o.out >= 7), x = w60.filter((o) => o.rx >= 30), m = w60.filter((o) => o.g.major);
+      h += qa("c", "<b>최근 5년</b> — 입원", a.length, a.map((o) => ev(o)).join(""));
+      h += D ? qa("d", "<b>최근 5년</b> — 수술·시술로 보이는 항목", s.length, s.map((o) => ev(o, sl(o.surg))).join(""))
+        : qa("d", "<b>최근 5년</b> — 수술", "", needDetail("수술·시술 항목을 찾아 드립니다."), true);
+      h += qa("e", "<b>최근 5년</b> — 같은 질병으로 7회 이상 통원 (계속하여 7일 이상 치료)", v.length, v.map((o) => ev(o)).join(""));
+      h += D ? qa("f", "<b>최근 5년</b> — 같은 질병으로 30일 이상 투약", x.length, x.map((o) => ev(o)).join(""))
+        : qa("f", "<b>최근 5년</b> — 30일 이상 투약", "", needDetail("투약일수를 계산합니다."), true);
+      h += qa("g", "<b>최근 5년</b> — 암·고혈압·당뇨·심장·뇌졸중 등 10대 질병", m.length, m.map((o) => ev(o)).join(""));
+    } else {
+      const wn = R.win(st.n * 12), hot = (o) => o.inn > 0 || o.surg.length;
+      const a3 = w3.filter(hot), an = wn.filter(hot), c5 = w60.filter((o) => o.g.major === "암");
+      h += '<div class="hma-lab">가운데 숫자 (입원·수술을 묻는 기간)</div><div class="hma-chips">' + [1, 2, 3, 4, 5, 10].map((n) => '<button type="button" class="hma-chip' + (st.n === n ? " on" : "") + '" data-n="' + n + '">3·' + n + "·5</button>").join("") + "</div>";
+      h += qa("s1", "<b>최근 3개월</b> — 입원·수술 (추가검사 필요 소견은 진료기록으로 확인)", a3.length, a3.map((o) => ev(o, sl(o.surg))).join(""));
+      h += qa("s2", "<b>최근 " + st.n + "년</b> — 입원·수술" + (D ? "" : " (수술은 세부진료정보가 있어야 찾습니다)"), an.length, an.map((o) => ev(o, sl(o.surg))).join(""));
+      h += qa("s3", "<b>최근 5년</b> — 암 진단·입원·수술", c5.length, c5.map((o) => ev(o)).join(""));
+    }
+    h += '<aside class="hma-note">건강보험으로 청구된 진료만 나옵니다. 비급여·자동차보험·산재 진료, 건강검진 결과는 여기에 없습니다. 수술 해당 여부와 진단 확정 여부는 진료기록으로 확인하고, 실제 고지 질문은 상품별 청약서로 확인하세요.</aside>';
+    return h;
+  }
+
+  function groupsHtml() {
+    const L = R.groups.slice().sort((a, b) => (b.last < a.last ? -1 : 1));
+    return '<div class="hma-result-card"><h3>질병별 정리 <small>질병 ' + L.length + "가지 · 최근 진료 순</small></h3><p class='hma-footnote'>질병코드 앞 3자리로 묶었고, 같은 질병 같은 날은 1회로 셉니다.</p>" +
+      '<div class="hma-table-scroll"><table><thead><tr><th>코드</th><th>질병명</th><th>기간</th><th>통원</th><th>입원</th><th>투약</th><th>수술·시술</th></tr></thead><tbody>' +
+      (L.length ? L.map((g) => "<tr><td><b>" + esc(g.code) + "</b>" + (g.med["한방"] ? " " + badge("한방") : "") + "</td><td>" + esc(g.name) + (g.major ? " " + badge(g.major, "r") : "") + '<div class="hma-m">' + esc(Object.keys(g.insts).slice(0, 3).join(", ")) + "</div></td><td>" + esc(g.first) + "<br>~ " + esc(g.last) + "</td><td>" + g.out + "회</td><td>" + (g.inn ? '<b class="hma-x">' + g.inn + "일</b>" : "-") + "</td><td>" + (R.hasDetail ? (g.rx ? g.rx + "일" : "-") : "?") + "</td><td>" + (g.surg.length ? g.surg.map((s) => esc(s.date) + " " + esc(s.item)).join("<br>") : "-") + "</td></tr>").join("") : '<tr><td colspan="7">질병코드가 있는 진료가 없습니다.</td></tr>') +
+      "</tbody></table></div></div>";
+  }
+
+  function visitsHtml() {
+    const L = BASIC.slice().sort((a, b) => (a.date < b.date ? 1 : -1)), n = st.vn;
+    return '<div class="hma-result-card"><h3>진료 목록 <small>' + L.length.toLocaleString("ko-KR") + "건 · 최근 순 · 약국 포함</small></h3>" +
+      '<div class="hma-table-scroll"><table><thead><tr><th>날짜</th><th>병·의원 / 약국</th><th>구분</th><th>코드</th><th>질병명</th><th>일수</th><th>본인부담</th></tr></thead><tbody>' +
+      L.slice(0, n).map((r) => "<tr><td>" + esc(r.date) + "</td><td>" + esc(r.inst) + '<div class="hma-m">' + esc(r.dept) + "</div></td><td>" + (r.io === "입원" ? '<b class="hma-x">입원</b>' : "외래") + "</td><td>" + esc(r.code || "-") + "</td><td>" + esc(r.name) + "</td><td>" + r.days + "</td><td>" + won(r.paid) + "</td></tr>").join("") +
+      "</tbody></table></div>" + (L.length > n ? '<button type="button" class="hma-secondary hma-more" id="hma-vmore">더 보기 (' + (L.length - n) + "건 남음)</button>" : "") + "</div>";
+  }
+
+  function filesHtml() {
+    return FILES.map((f) => '<div class="hma-file-row"><div class="hma-file-meta"><b>' + esc(f.n) + "</b><small>" + esc(f.t) + (f.c ? " · " + f.c.toLocaleString("ko-KR") + "건" : "") + "</small></div>" + badge(f.ok ? "분석 반영" : f.sum ? "참고용" : "읽지 못함", f.ok ? "g" : f.sum ? "m" : "r") + "</div>").join("");
+  }
+
+  function draw() {
+    let inn = 0;
+    R.groups.forEach((g) => { inn += g.inn; });
+    $("hma-stats").innerHTML = [["질병 종류", R.groups.length + "가지"], ["병·의원 진료", R.nVisit.toLocaleString("ko-KR") + "건"], ["입원 일수", inn + "일"], ["본인부담 합계", won(R.paid)]].map((x) => "<div><small>" + x[0] + "</small><b>" + esc(x[1]) + "</b></div>").join("");
+    $("hma-duty").innerHTML = dutyHtml();
+    $("hma-grp").innerHTML = groupsHtml();
+    $("hma-vis").innerHTML = visitsHtml();
+  }
+
+  function run() {
+    $("hma-file-list").innerHTML = filesHtml();
+    if (!BASIC.length) {
+      R = null; $("hma-results").hidden = true;
+      setStatus(DETAIL.length ? "세부진료정보만 올라왔습니다. 기본진료정보 PDF를 함께 올려 주세요. (질병코드·입원 여부가 거기에 있습니다)" : "읽을 수 있는 진료내역을 찾지 못했습니다. 심평원 「내 진료정보 열람」에서 받은 PDF인지 확인해 주세요.");
+      return;
+    }
+    R = HIRA.analyze(BASIC, DETAIL, getRef());
+    $("hma-results").hidden = false;
+    draw();
+    setStatus("분석 완료 — 기본진료 " + BASIC.length.toLocaleString("ko-KR") + "행" + (DETAIL.length ? ", 세부진료 " + DETAIL.length.toLocaleString("ko-KR") + "행" : "") + "을 읽었습니다.");
+  }
+
+  /* ================= 고객 체크용 한 장 정리표 / 문구 ================= */
+  function sheetRows() {
+    const D = R.hasDetail, w3 = R.win(3), w12 = R.win(12), w60 = R.win(60), Q = [];
+    function line(o, ex) {
+      const t = [o.first === o.last ? o.first : o.first + " ~ " + o.last, "통원 " + o.out + "회"];
+      if (o.inn) t.push("입원 " + o.inn + "일");
+      if (o.rx) t.push("투약 " + o.rx + "일");
+      if (ex) t.push(ex);
+      return { n: (o.g.name || "(질병명 없음)") + " (" + o.g.code + ")", d: t.join(" · ") };
+    }
+    const sg = (o) => o.surg.length ? "수술·시술 " + o.surg.map((s) => s.date + " " + s.item).slice(0, 2).join(", ") + (o.surg.length > 2 ? " 외 " + (o.surg.length - 2) + "건" : "") : "";
+    Q.push(["최근 3개월", "진찰·검사로 진단 · 치료 · 입원 · 수술 · 투약", w3.map((o) => line(o)), false]);
+    Q.push(["최근 1년", "추가검사 · 재검사 (검사 이력)", w12.filter((o) => o.tests.length).map((o) => line(o, "검사 " + o.tests.length + "건")), !D]);
+    Q.push(["최근 5년", "입원", w60.filter((o) => o.inn > 0).map((o) => line(o)), false]);
+    Q.push(["최근 5년", "수술 · 시술", w60.filter((o) => o.surg.length).map((o) => line(o, sg(o))), !D]);
+    Q.push(["최근 5년", "같은 질병으로 7회 이상 통원", w60.filter((o) => o.out >= 7).map((o) => line(o)), false]);
+    Q.push(["최근 5년", "같은 질병으로 30일 이상 투약", w60.filter((o) => o.rx >= 30).map((o) => line(o)), !D]);
+    Q.push(["최근 5년", "암 · 고혈압 · 당뇨 · 심장 · 뇌졸중 등 10대 질병", w60.filter((o) => o.g.major).map((o) => line(o, o.g.major)), false]);
+    return Q;
+  }
+
+  function sheetHtml(cn) {
+    const Q = sheetRows(), F = fitList(), CAP = 5;
+    return '<div class="shh"><div><div class="shk">DISCLOSURE CHECK</div><h1>고지사항 체크표 <small>고객 확인용</small></h1></div><table class="shi"><tr><th>고객</th><td>' + (cn ? esc(cn) : "&nbsp;") + "</td><th>기준일</th><td>" + fmtD(getRef()) + "</td></tr><tr><th>자료 기간</th><td>" + esc(R.from) + " ~ " + esc(R.to) + "</td><th>작성일</th><td>" + fmtD(new Date()) + "</td></tr></table></div>" +
+      '<div class="shf">' + F.map((x) => { const un = x[2] && !x[1], ok = !x[1] && !un; return '<div class="' + (ok ? "ok" : un ? "un" : "no") + '"><b>' + (ok ? "✓" : un ? "?" : "✕") + " " + x[0] + "</b><span>" + (ok ? "해당 진료 없음" : un ? "10년 치 자료 필요" : "해당 " + x[1] + "건") + "</span></div>"; }).join("") + "</div>" +
+      '<table class="sht"><thead><tr><th style="width:12%">기간</th><th style="width:22%">질문</th><th style="width:12%">해당</th><th>확인된 진료 (건강보험 청구 기준)</th></tr></thead><tbody>' +
+      Q.map((q) => { const L = q[2], unk = q[3]; return '<tr class="' + (unk ? "u" : L.length ? "y" : "n") + '"><td><b>' + q[0] + "</b></td><td>" + q[1] + '</td><td class="v">' + (unk ? "직접 확인" : L.length ? "해당 가능<br>" + L.length + "건" : "없음") + "</td><td>" +
+        (unk ? '<span class="g">세부진료정보가 없어 확인하지 못했습니다.</span>' : L.length ? L.slice(0, CAP).map((x) => "<div><b>" + esc(x.n) + '</b> <span class="g">' + esc(x.d) + "</span></div>").join("") + (L.length > CAP ? '<div class="g">외 ' + (L.length - CAP) + "건 (화면에서 전체 확인)</div>" : "") : '<span class="g">이 기간에 해당하는 진료가 없습니다.</span>') + "</td></tr>"; }).join("") + "</tbody></table>" +
+      '<div class="shc"><b>고객 확인</b><div class="ck"><span>□ 위 내용 외에 받은 진료 · 검사 · 투약이 없습니다.</span><span>□ 추가로 알릴 내용이 있습니다: ________________________________</span></div><div class="sg"><span>고객 서명 ________________</span><span>담당 설계사 ________________</span><span>확인일 ______ . ____ . ____</span></div></div>' +
+      '<div class="shn">건강보험으로 청구된 진료만 정리한 참고 자료입니다. 비급여 · 자동차보험 · 산재 진료와 건강검진 결과는 포함되지 않습니다. 수술 해당 여부와 진단 확정 여부는 진료기록으로 확인하며, 실제 고지 질문과 인수 여부는 상품별 청약서와 보험사 심사에 따릅니다.</div>';
+  }
+
+  const SHEET_CSS = "body{font:12px 'Noto Sans KR',Arial,sans-serif;color:#191F28;padding:24px;max-width:820px;margin:0 auto}h1{font-size:21px;margin:2px 0 10px}h1 small{font-size:12px;color:#8B95A1;font-weight:500}.shk{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#3182F6}table{border-collapse:collapse;width:100%}.shi{margin-bottom:12px}.shi th,.shi td{border:1px solid #E2E8F0;padding:6px 8px;text-align:left}.shi th{background:#F3F6FA;width:14%}.shf{display:flex;gap:6px;margin-bottom:12px}.shf div{flex:1;border:1px solid #E2E8F0;border-radius:8px;padding:7px;text-align:center}.shf b{display:block;font-size:12px}.shf span{font-size:10px;color:#6B7684}.shf .ok{background:#ECFDF3;border-color:#A7E3BE}.shf .no{background:#FEF3F2}.shf .un{background:#F8FAFC}.sht th,.sht td{border:1px solid #E2E8F0;padding:7px 8px;text-align:left;vertical-align:top;line-height:1.5}.sht th{background:#F3F6FA}.sht .v{font-weight:700;text-align:center}.sht tr.y .v{color:#DC2626}.sht tr.n .v{color:#16A34A}.g{color:#6B7684;font-size:11px}.shc{margin-top:16px;border:1px solid #E2E8F0;border-radius:8px;padding:12px}.ck span{display:block;margin:6px 0}.sg{display:flex;justify-content:space-between;margin-top:28px;font-size:12px}.shn{margin-top:12px;color:#8B95A1;font-size:10.5px;line-height:1.6}@media print{body{padding:0}}";
+
+  function printSheet() {
+    if (!R) return;
+    const w = window.open("", "_blank");
+    if (!w) { alert("팝업을 허용해 주세요."); return; }
+    w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>고지사항 체크표</title><style>' + SHEET_CSS + "</style></head><body>" + sheetHtml($("hma-customer").value.trim()) + "<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>");
     w.document.close();
   }
 
-  window.initMedicalAnalysisPage=function(){
-    const root=$("hira-medical-analysis"); if(!root||root.dataset.ready==="1")return;
-    root.dataset.ready="1"; selectedFiles=[]; analysis=null;
-    const input=$("hma-files"),status=$("hma-status"),results=$("hma-results");
-    input.addEventListener("change",()=>{selectedFiles=Array.from(input.files||[]);renderFiles();results.hidden=true;status.textContent=selectedFiles.length+"개 파일 선택됨. 각 PDF 비밀번호를 입력하세요.";});
-    $("hma-reset").addEventListener("click",()=>{input.value="";selectedFiles=[];analysis=null;renderFiles();results.hidden=true;status.textContent="";$("hma-customer").value="";});
-    root.querySelectorAll(".hma-tabs button").forEach(btn=>btn.addEventListener("click",()=>{root.querySelectorAll(".hma-tabs button").forEach(x=>x.classList.toggle("active",x===btn));root.querySelectorAll(".hma-panel").forEach(x=>x.classList.toggle("active",x.dataset.panel===btn.dataset.tab));}));
-    $("hma-base-date").addEventListener("change",()=>{if(analysis)renderDisclosure(analysis);});
-    $("hma-analyze").addEventListener("click",async()=>{
-      if(!selectedFiles.length){status.textContent="먼저 PDF를 선택해 주세요.";return;}
-      const passwords=[...root.querySelectorAll(".hma-password")].map(x=>x.value);
-      const btn=$("hma-analyze"),docs=[];btn.disabled=true;
-      try{
-        for(let i=0;i<selectedFiles.length;i++){
-          status.textContent=`분석 중 ${i+1}/${selectedFiles.length} — ${selectedFiles[i].name}`;
-          const raw=await extractPdf(selectedFiles[i],passwords[i]);
-          const type=detectType(selectedFiles[i].name,raw.text);
-          docs.push({name:selectedFiles[i].name,pages:raw.pages,text:raw.text,type,typeLabel:({detail:"세부진료정보",med:"처방조제정보",summary:"기본진료정보",unknown:"유형 미확인"})[type]});
-        }
-        const parsed=parseAll(docs);parsed.docs=docs;analysis=parsed;renderAnalysis(parsed);
-        status.textContent=`분석 완료 — 세부진료 ${parsed.records.length}행, 처방조제 ${parsed.meds.length}행을 추출했습니다.`;
-      }catch(e){console.error("[심평원 분석]",e);status.textContent=e.passwordError?"PDF 비밀번호가 올바르지 않습니다. 해당 파일의 비밀번호를 확인해 주세요.":"PDF 처리 오류: "+(e.message||"알 수 없는 오류");}
-      finally{btn.disabled=false;}
+  function summaryText() {
+    const w60 = R.win(60), w3 = R.win(3);
+    const L = ["[진료내역 정리] 기준일 " + fmtD(getRef()), "자료 기간: " + R.from + " ~ " + R.to, ""];
+    const a = w60.filter((o) => o.inn > 0 || o.surg.length || o.out >= 7 || o.rx >= 30 || o.g.major);
+    L.push("■ 최근 5년 고지 검토 대상 " + a.length + "건");
+    a.forEach((o) => {
+      const t = [];
+      if (o.inn) t.push("입원 " + o.inn + "일");
+      if (o.surg.length) t.push("수술·시술 " + o.surg.length + "건");
+      if (o.out >= 7) t.push("통원 " + o.out + "회");
+      if (o.rx >= 30) t.push("투약 " + o.rx + "일");
+      if (o.g.major) t.push(o.g.major);
+      L.push("· " + o.g.name + " (" + o.g.code + ") " + o.first + "~" + o.last + " — " + t.join(", "));
     });
-    renderFiles();
+    L.push("", "■ 최근 3개월 진료 " + w3.length + "건");
+    w3.forEach((o) => L.push("· " + o.g.name + " (" + o.g.code + ") 통원 " + o.out + "회"));
+    L.push("", "※ 건강보험 청구 자료 기준 정리입니다. 비급여·자동차보험·산재 진료는 포함되지 않으며, 고지 여부는 청약서 질문과 진료기록으로 최종 확인이 필요합니다.");
+    return L.join("\n");
+  }
+
+  function copyText(t) {
+    const ok = () => setStatus("정리 문구를 복사했어요.");
+    const fb = () => {
+      const a = document.createElement("textarea");
+      a.value = t; a.style.cssText = "position:fixed;left:-9999px";
+      document.body.appendChild(a); a.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { setStatus("복사하지 못했습니다."); }
+      a.remove();
+    };
+    try { navigator.clipboard.writeText(t).then(ok, fb); } catch (e) { fb(); }
+  }
+
+  /* ================= 초기화 ================= */
+  window.initMedicalAnalysisPage = function () {
+    const root = $("hira-medical-analysis");
+    if (!root || root.dataset.ready === "1") return;
+    root.dataset.ready = "1";
+    selectedFiles = []; BASIC = []; DETAIL = []; FILES = []; PASS = []; R = null;
+    st.tab = "duty"; st.mode = "std"; st.n = 2; st.more = {}; st.vn = 60;
+
+    const input = $("hma-files");
+    if (!$("hma-base-date").value) $("hma-base-date").value = fmtD(new Date());
+
+    function renderSelected() {
+      const el = $("hma-file-list");
+      el.innerHTML = selectedFiles.length ? selectedFiles.map((f) => '<div class="hma-file-row"><div class="hma-file-meta"><b>' + esc(f.name) + "</b><small>" + (f.size / 1048576).toFixed(2) + " MB</small></div></div>").join("") : '<p class="hma-empty">아직 선택된 파일이 없습니다.</p>';
+    }
+
+    input.addEventListener("change", () => {
+      selectedFiles = Array.from(input.files || []).filter((f) => /pdf$/i.test(f.name) || f.type === "application/pdf");
+      renderSelected();
+      $("hma-results").hidden = true; R = null;
+      setStatus(selectedFiles.length ? selectedFiles.length + "개 파일 선택됨. 「통합 분석 시작」을 눌러 주세요." : "");
+    });
+
+    $("hma-reset").addEventListener("click", () => {
+      input.value = ""; selectedFiles = []; BASIC = []; DETAIL = []; FILES = []; PASS = []; R = null;
+      renderSelected(); $("hma-results").hidden = true; setStatus(""); $("hma-customer").value = "";
+    });
+
+    root.querySelectorAll(".hma-tabs button").forEach((btn) => btn.addEventListener("click", () => {
+      st.tab = btn.dataset.tab;
+      root.querySelectorAll(".hma-tabs button").forEach((x) => x.classList.toggle("active", x === btn));
+      root.querySelectorAll(".hma-panel").forEach((x) => x.classList.toggle("active", x.dataset.panel === btn.dataset.tab));
+    }));
+
+    $("hma-base-date").addEventListener("change", () => { if (BASIC.length) run(); });
+    $("hma-print").addEventListener("click", printSheet);
+    $("hma-copy").addEventListener("click", () => { if (R) copyText(summaryText()); });
+
+    root.addEventListener("click", (e) => {
+      if (!R) return;
+      let t;
+      if ((t = e.target.closest("[data-md]"))) { st.mode = t.dataset.md; $("hma-duty").innerHTML = dutyHtml(); return; }
+      if ((t = e.target.closest("[data-n]"))) { st.n = +t.dataset.n; $("hma-duty").innerHTML = dutyHtml(); return; }
+      if (e.target.id === "hma-vmore") { st.vn += 200; $("hma-vis").innerHTML = visitsHtml(); return; }
+      if ((t = e.target.closest(".hma-qh"))) {
+        const q = t.parentNode, id = q.getAttribute("data-q");
+        st.more[id] = !st.more[id]; q.classList.toggle("on");
+      }
+    });
+
+    $("hma-analyze").addEventListener("click", async () => {
+      if (!selectedFiles.length) { setStatus("먼저 PDF를 선택해 주세요."); return; }
+      const btn = $("hma-analyze");
+      btn.disabled = true; BASIC = []; DETAIL = []; FILES = []; $("hma-results").hidden = true;
+      try {
+        setStatus("PDF 읽을 준비를 하는 중…");
+        const pdfjs = await getPdfJs();
+        for (const f of selectedFiles) {
+          try {
+            const pages = await readPages(pdfjs, f);
+            const o = HIRA.parse(pages);
+            const nm = { basic: "기본진료정보", detail: "세부진료정보", summary: "진료정보요약", rx: "처방조제정보" }[o.type] || "알 수 없는 양식";
+            console.log("[심평원 분석]", f.name, o.type || "(미인식)", o.rows.length + "행");
+            if (o.type === "basic") BASIC = BASIC.concat(o.rows);
+            else if (o.type === "detail") DETAIL = DETAIL.concat(o.rows);
+            FILES.push({ n: f.name, t: nm, c: o.rows.length, ok: o.type === "basic" || o.type === "detail", sum: o.type === "summary" || o.type === "rx" });
+          } catch (err) {
+            console.error("[심평원 분석]", f.name, err);
+            FILES.push({ n: f.name, t: err && err.name === "PasswordException" ? "비밀번호를 열지 못함" : "읽지 못함", c: 0, ok: false });
+          }
+        }
+        run();
+      } catch (err) {
+        console.error("[심평원 분석]", err);
+        setStatus("PDF를 읽는 부품을 불러오지 못했습니다. 새로고침 후 다시 해 주세요.");
+      } finally { btn.disabled = false; }
+    });
+
+    renderSelected();
   };
 })();
