@@ -2813,19 +2813,17 @@ window.initRptExcelModule = function () {
         }).join('') + '</div>'
       + '<div style="font-size:11px;color:#8B95A1;margin-top:4px;">어떤 암이 어느 진단비에 해당하는지는 상품 약관에 따라 달라요. · 출처: ' + esc(MALE_COMMON_SRC) + '</div>');
 
-    // ── 보강 ③: 나이에 따라 달라지는 조건 ──
-    var bi = BUDGET_BY_AGE.indexOf(budgetRowForAge(gState.age || 40));
-    var nextBud = BUDGET_BY_AGE[bi + 1];
-    if (nextBud) {
-      var curBud = BUDGET_BY_AGE[bi];
-      board += card(cardTitle('📅 나이가 올라가면 달라질 수 있어요',
-          (exState.sangryeongDate ? '다음 상령일(' + esc(exState.sangryeongDate) + ')부터 보험나이가 바뀌어요. ' : '')
-          + '연령이 올라갈수록 보험료가 높아지거나, 건강 상태에 따라 가입 조건이 달라질 수 있어요.')
-        + '<div style="display:flex;justify-content:space-between;margin-top:12px;">'
-        + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#EFF6FF;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#1D5FD0;">지금 · ' + curBud.label + '</div><div style="font-size:15px;font-weight:800;color:#1D5FD0;margin-top:4px;">월 ' + rangeTxt(curBud.std[0], curBud.std[1]) + '</div></div>'
-        + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#FFF7E8;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#B45309;">다음 연령대 · ' + nextBud.label + '</div><div style="font-size:15px;font-weight:800;color:#B45309;margin-top:4px;">월 ' + rangeTxt(nextBud.std[0], nextBud.std[1]) + '</div></div></div>'
-        + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">표준체 월 보험료 예산 참고 범위(실손 제외)이며 공식 통계나 보험사 요율이 아니에요. 실제 보험료는 상품과 건강 상태에 따라 달라요.</div>');
-    }
+    // ── 보강 ③: 나이에 따라 달라지는 조건 (상령일 후 연령대가 바뀔 때만) ──
+var curBud = budgetRowForAge(gState.age || 40);
+var nextBud = budgetRowForAge((gState.age || 40) + 1);
+if (nextBud !== curBud) {
+  board += card(cardTitle('📅 곧 보험나이가 ' + ((gState.age || 40) + 1) + '세가 돼요',
+      (exState.sangryeongDate ? '다음 상령일(' + esc(exState.sangryeongDate) + ')부터 ' : '') + '연령대가 ' + curBud.label + '에서 ' + nextBud.label + '로 바뀌어, 같은 보장도 보험료가 높아질 수 있어요.')
+    + '<div style="display:flex;justify-content:space-between;margin-top:12px;">'
+    + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#EFF6FF;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#1D5FD0;">지금 · ' + curBud.label + '</div><div style="font-size:15px;font-weight:800;color:#1D5FD0;margin-top:4px;">월 ' + rangeTxt(curBud.std[0], curBud.std[1]) + '</div></div>'
+    + '<div style="width:49%;box-sizing:border-box;text-align:center;background:#FFF7E8;border-radius:12px;padding:12px 6px;"><div style="font-size:12px;font-weight:800;color:#B45309;">상령일 이후 · ' + nextBud.label + '</div><div style="font-size:15px;font-weight:800;color:#B45309;margin-top:4px;">월 ' + rangeTxt(nextBud.std[0], nextBud.std[1]) + '</div></div></div>'
+    + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">표준체 월 보험료 예산 참고 범위(실손 제외)이며 공식 통계나 보험사 요율이 아니에요. 실제 보험료는 상품과 건강 상태에 따라 달라요.</div>');
+}
 
     // ── 보강 ④: 최소 기준선 (값이 있는 칸만) ──
     var minRows = items.filter(function (it) {
@@ -2845,7 +2843,7 @@ window.initRptExcelModule = function () {
     // ── 한 줄 정리 ──
     if (pick) {
       board += '<div style="margin-top:14px;background:#E8F3FF;border-radius:16px;padding:16px;text-align:center;font-size:15px;font-weight:800;color:#1D5FD0;line-height:1.5;">'
-        + (hasAny ? '지금 있는 건 그대로 두고, ' : '') + esc(pick.name) + ' 한 칸부터 채우면 돼요.</div>';
+        + (hasAny ? '지금 가입한 보험의, ' : '') + esc(pick.name) + ' 부분부터 먼저 살펴봐요.';
     }
 
     return board;
