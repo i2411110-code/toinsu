@@ -3577,7 +3577,6 @@ window.initRptExcelModule = function () {
       IMG_JOBS.push({ risk: true, tag: '생활비 · 치료비', icon: '🧮', title: '암 — 생활비 & 치료비',
         desc: statusLine(costSum), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
     }
-    }
 
     // ① 상태 맞춤 이미지 (암·뇌·심장·실비·화재·운전자)
     var cc = RISK_CFG.cancer;
