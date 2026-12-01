@@ -2694,35 +2694,7 @@ window.initRptExcelModule = function () {
         + '<div style="font-size:11.5px;color:#6B7684;line-height:1.65;margin-top:12px;">' + esc(SIMILAR_NOTE) + '</div>');
     }
 
-    // 2) 일반암이 부족/미가입 → 통계 + 생활비 환산 (이때만 생활비 사용)
-    if (isNeed(g.status)) {
-      body += card(cardTitle('📊 ' + esc(cfg.statTitle)) + statTiles(cfg.tiles));
-      body += livingCalcCard(g.sum, g.name, cfg);
-    }
-
-    // 3) 고액암이 부족/미가입 → 생존율 통계로 접근
-        // 3) 고액암이 부족/미가입 → 치료비·치료 선택지 중심
-    if (isNeed(h.status)) {
-      var hRec = h.rec !== undefined ? h.rec : 0;
-      var hPct = hRec ? Math.min(100, Math.round(h.sum / hRec * 100)) : 0;
-      var hBar = hRec
-        ? '<div style="margin-top:14px;">'
-          + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4E5968;"><span>내 고액암 진단비</span>'
-          + '<span>' + (h.sum > 0 ? fmtMan(h.sum) : '미가입') + ' / 권장 ' + fmtMan(hRec) + '</span></div>'
-          + '<div style="height:14px;background:#EEF1F4;border-radius:7px;overflow:hidden;margin-top:6px;"><div style="height:14px;width:' + (h.sum > 0 ? Math.max(3, hPct) : 0) + '%;background:#F04452;border-radius:7px;"></div></div>'
-          + '<div style="font-size:12.5px;color:#4E5968;margin-top:8px;">권장까지 <b style="color:#DC2626;">' + fmtMan(Math.max(0, hRec - h.sum)) + '</b> 차이가 있어요.</div>'
-          + '</div>'
-        : '';
-      var hPoints = RARE_POINTS.map(function (p) {
-        return '<div style="display:flex;align-items:flex-start;margin-top:12px;background:#F8FAFC;border-radius:14px;padding:12px 14px;">'
-          + '<div style="flex:none;width:30px;font-size:20px;">' + p.icon + '</div>'
-          + '<div style="flex:1;"><div style="font-size:13.5px;font-weight:800;color:#191F28;">' + esc(p.title) + '</div>'
-          + '<div style="font-size:12.5px;color:#4E5968;line-height:1.6;margin-top:3px;">' + esc(p.desc) + '</div></div></div>';
-      }).join('');
-      body += card(cardTitle('💊 치료비 부담이 큰 암, 고액암', '일반암 진단비 외에 추가로 대비해 두면 좋은 보장이에요.')
-        + hBar + hPoints
-        + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">' + esc(RARE_NOTE) + '</div>');
-    }
+    
 
     // 4) 적정·충분(과잉 포함) 항목 → 짧게
     var goods = items.filter(function (it) { return !isNeed(it.status); });
@@ -2735,6 +2707,62 @@ window.initRptExcelModule = function () {
     return imgWrap(imgHeader(cfg.icon, name + '님 암 진단비', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
       + summaryCard('', items, 3) + body + footerSources(sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
   }
+
+  // ───────────────── 암 — 생활비 & 치료비 (별도 이미지) ─────────────────
+  function cancerItems() {
+    return RISK_CFG.cancer.rows.map(function (d) {
+      var s = rowState(d[0]);
+      return { name: d[1], good: d[2], sum: s.sum, status: s.status, rec: s.rec };
+    });
+  }
+
+  // 일반암 부족/미가입 → 통계 + 생활비 환산
+  function cancerLivingBlockHTML(items) {
+    var cfg = RISK_CFG.cancer, g = items[0];
+    if (!isNeed(g.status)) return '';
+    return card(cardTitle('📊 ' + esc(cfg.statTitle)) + statTiles(cfg.tiles))
+      + livingCalcCard(g.sum, g.name, cfg);
+  }
+
+  // 고액암 부족/미가입 → 치료비·치료 선택지
+  function cancerRareBlockHTML(items) {
+    var h = items[2];
+    if (!isNeed(h.status)) return '';
+    var hRec = h.rec !== undefined ? h.rec : 0;
+    var hPct = hRec ? Math.min(100, Math.round(h.sum / hRec * 100)) : 0;
+    var hBar = hRec
+      ? '<div style="margin-top:14px;">'
+        + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#4E5968;"><span>내 고액암 진단비</span>'
+        + '<span>' + (h.sum > 0 ? fmtMan(h.sum) : '미가입') + ' / 권장 ' + fmtMan(hRec) + '</span></div>'
+        + '<div style="height:14px;background:#EEF1F4;border-radius:7px;overflow:hidden;margin-top:6px;"><div style="height:14px;width:' + (h.sum > 0 ? Math.max(3, hPct) : 0) + '%;background:#F04452;border-radius:7px;"></div></div>'
+        + '<div style="font-size:12.5px;color:#4E5968;margin-top:8px;">권장까지 <b style="color:#DC2626;">' + fmtMan(Math.max(0, hRec - h.sum)) + '</b> 차이가 있어요.</div>'
+        + '</div>'
+      : '';
+    var hPoints = RARE_POINTS.map(function (p) {
+      return '<div style="display:flex;align-items:flex-start;margin-top:12px;background:#F8FAFC;border-radius:14px;padding:12px 14px;">'
+        + '<div style="flex:none;width:30px;font-size:20px;">' + p.icon + '</div>'
+        + '<div style="flex:1;"><div style="font-size:13.5px;font-weight:800;color:#191F28;">' + esc(p.title) + '</div>'
+        + '<div style="font-size:12.5px;color:#4E5968;line-height:1.6;margin-top:3px;">' + esc(p.desc) + '</div></div></div>';
+    }).join('');
+    return card(cardTitle('💊 치료비 부담이 큰 암, 고액암', '일반암 진단비 외에 추가로 대비해 두면 좋은 보장이에요.')
+      + hBar + hPoints
+      + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">' + esc(RARE_NOTE) + '</div>');
+  }
+
+  function buildCancerCostImageHTML() {
+    var cfg = RISK_CFG.cancer, name = gState.customerName;
+    var items = cancerItems();
+    var sub = [items[0], items[2]];   // 일반암 · 고액암
+    var body = cancerLivingBlockHTML(items) + cancerRareBlockHTML(items);
+    var goods = sub.filter(function (it) { return !isNeed(it.status); });
+    if (!sub.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('생활비·치료비 대비, 잘 준비되어 있으세요! 👏');
+    body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
+    return imgWrap(imgHeader('🧮', name + '님 암 — 생활비 & 치료비', '진단 후 소득 공백과 치료비 부담을 점검해요')
+      + summaryCard('', sub, 2) + body
+      + footerSources(cfg.sources, '고액암의 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
+  }
+
+
 
   // ───────────────────── 뇌혈관 · 심장 ─────────────────────
     function buildDiseaseImageHTML(kind) {
@@ -3386,6 +3414,11 @@ window.initRptExcelModule = function () {
       file: 'renewal.png', build: buildRenewalImageHTML };
     var peerFirst = gState.category === '또래월보험비교';
     if (peerFirst) { IMG_JOBS.push(peerJob); IMG_JOBS.push(healthyJob); IMG_JOBS.push(renJob); }
+        var costItems = cancerItems();
+    if (isNeed(costItems[0].status) || isNeed(costItems[2].status)) {
+      IMG_JOBS.push({ risk: true, tag: '생활비 · 치료비', icon: '🧮', title: '암 — 생활비 & 치료비',
+        desc: statusLine([costItems[0], costItems[2]]), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
+    }
 
     // ① 상태 맞춤 이미지 (암·뇌·심장·실비·화재·운전자)
     var cc = RISK_CFG.cancer;
