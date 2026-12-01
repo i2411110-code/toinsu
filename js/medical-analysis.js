@@ -86,8 +86,8 @@
       if (!m) return { code: "", med: "" };
       return { code: m[2] + (m[3] ? "." + m[3] : ""), med: m[1] === "B" ? "한방" : "양방" };
     }
-    function parse(pages) {
-      var type = docType(pages), rows = [];
+    function parse(pages, forced) {
+      var type = forced || docType(pages), rows = [];
       if (!type || !COLS[type]) return { type: type, rows: [] };
       pages.forEach(function (p) { rows = rows.concat(parsePage(p, type)); });
       var out = rows.map(function (r) {
@@ -227,7 +227,12 @@
         paid: basic.reduce(function (a, r) { return a + r.paid; }, 0)
       };
     }
-    return { parse: parse, docType: docType, analyze: analyze, toDate: toDate };
+    function header(pages) {
+      var t = "";
+      (pages[0] || []).forEach(function (c) { if (c.y > 700) t += c.s + " "; });
+      return t.replace(/\s+/g, " ").trim();
+    }
+    return { parse: parse, docType: docType, analyze: analyze, toDate: toDate, header: header };
   })();
   /* HIRA:END */
 
@@ -245,6 +250,18 @@
     const v = $("hma-base-date") && $("hma-base-date").value;
     if (v) { const a = v.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
     const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  /* 머리글만 믿지 않고 표 구조로도 확인한다: 기본진료정보는 질병코드 칸(AJ209 형태)이 채워진다 */
+  function smartParse(pages) {
+    const o = HIRA.parse(pages);
+    if (o.type === "basic" || o.type === "summary" || o.type === "rx") return o;
+    const b = HIRA.parse(pages, "basic");
+    if (b.rows.length && b.rows.filter((r) => r.code).length / b.rows.length >= 0.3) return b;
+    if (o.type === "detail") return o;
+    const d = HIRA.parse(pages, "detail");
+    if (d.rows.length && d.rows.filter((r) => r.cat && r.item).length / d.rows.length >= 0.5) return d;
+    return o;
   }
 
   /* ================= PDF 읽기 ================= */
@@ -516,6 +533,26 @@
       el.innerHTML = selectedFiles.length ? selectedFiles.map((f) => '<div class="hma-file-row"><div class="hma-file-meta"><b>' + esc(f.name) + "</b><small>" + (f.size / 1048576).toFixed(2) + " MB</small></div></div>").join("") : '<p class="hma-empty">아직 선택된 파일이 없습니다.</p>';
     }
 
+    /* 드래그 앤 드롭 */
+    const drop = root.querySelector(".hma-drop");
+    const addFiles = (list) => {
+      const pdfs = Array.from(list || []).filter((f) => /pdf$/i.test(f.name) || f.type === "application/pdf");
+      if (!pdfs.length) { setStatus("PDF 파일만 올릴 수 있어요."); return; }
+      pdfs.forEach((f) => { if (!selectedFiles.some((x) => x.name === f.name && x.size === f.size)) selectedFiles.push(f); });
+      renderSelected();
+      $("hma-results").hidden = true; R = null;
+      setStatus(selectedFiles.length + "개 파일 선택됨. 「통합 분석 시작」을 눌러 주세요.");
+    };
+    ["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("ov"); }));
+    ["dragleave", "dragend"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove("ov"); }));
+    drop.addEventListener("drop", (e) => {
+      e.preventDefault(); drop.classList.remove("ov");
+      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+    });
+    /* 업로드 칸 밖에 떨어뜨려도 브라우저가 PDF를 열어버리지 않게 막는다 */
+    root.addEventListener("dragover", (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) e.preventDefault(); });
+    root.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length && !e.defaultPrevented) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+
     input.addEventListener("change", () => {
       selectedFiles = Array.from(input.files || []).filter((f) => /pdf$/i.test(f.name) || f.type === "application/pdf");
       renderSelected();
@@ -560,9 +597,9 @@
         for (const f of selectedFiles) {
           try {
             const pages = await readPages(pdfjs, f);
-            const o = HIRA.parse(pages);
+            const o = smartParse(pages);
             const nm = { basic: "기본진료정보", detail: "세부진료정보", summary: "진료정보요약", rx: "처방조제정보" }[o.type] || "알 수 없는 양식";
-            console.log("[심평원 분석]", f.name, o.type || "(미인식)", o.rows.length + "행");
+            console.log("[심평원 분석]", f.name, "→", o.type || "(미인식)", o.rows.length + "행", "| 머리글:", HIRA.header(pages).slice(0, 80));
             if (o.type === "basic") BASIC = BASIC.concat(o.rows);
             else if (o.type === "detail") DETAIL = DETAIL.concat(o.rows);
             FILES.push({ n: f.name, t: nm, c: o.rows.length, ok: o.type === "basic" || o.type === "detail", sum: o.type === "summary" || o.type === "rx" });

@@ -73,3 +73,4 @@
 .hma-pw-box input{padding:12px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
 .hma-pw-btns{display:flex;gap:8px;justify-content:flex-end}.hma-pw-btns .hma-primary{width:auto;margin:0;padding:10px 20px;font-size:13px}
 @media(max-width:700px){.hma-fitr{grid-template-columns:repeat(2,1fr)}.hma-section-title{flex-direction:column;align-items:flex-start}.hma-actions{justify-content:flex-start}}
+.hma-drop.ov{border-color:#3182F6;background:#EBF3FF}
