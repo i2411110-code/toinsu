@@ -242,14 +242,14 @@
       scenario: '가정: 암 진단 후 치료로 일을 이어가기 어려워 소득이 끊기는 경우',
       statTitle: '진단받고 나면, 소득이 먼저 흔들립니다',
       tiles: [
-        { big: '73.7%', title: '암 5년 상대생존율', desc: '10명 중 7명 이상이 5년 넘게 생존해요. 치료 뒤 ‘살아갈 시간’이 그만큼 길어졌다는 뜻이에요.', src: '국가암등록통계 2023' },
-        { big: '26.5%', title: '암 진단 후 일자리를 잃은 비율', desc: '19~50세 근로자를 6년 추적했더니, 4명 중 1명 넘게 일자리를 잃었어요.', src: 'Supportive Care in Cancer 2023' },
-        { big: '50.5%', title: '실직 후 복직 비율', desc: '일반인(57.4%)보다 낮아 소득 공백이 더 길어질 수 있어요.', src: 'Supportive Care in Cancer 2023' },
-      ],
-      sources: [
-        '보건복지부·국립암센터 「2023년 국가암등록통계」(2019~2023년 진단, 5년 상대생존율 73.7%)',
-        'Supportive Care in Cancer (2023), 국내 암 진단 근로자 6년 추적 코호트(19~50세, 건강보험 행정자료)',
-      ],
+  { big: '73.7%', title: '암 5년 상대생존율', desc: '10명 중 7명 이상이 5년 넘게 생존해요. 치료 뒤 ‘살아갈 시간’이 그만큼 길어졌다는 뜻이에요.', src: '국가암등록통계 2023' },
+  { big: '약 40%', title: '진단 후 실직·휴직한 암 생존자', desc: '국립암센터 조사에서 암 생존자 약 40%가 진단 후 일을 그만두거나 쉬었다고 답했어요.', src: '국립암센터 암생존자 조사 2025' },
+  { big: '2명 중 1명', title: '그만둔 환자 중 치료 전에 그만둔 비율', desc: '일을 그만둔 암 환자의 절반은 치료를 시작하기 전, 진단받는 과정에서 이미 그만뒀어요.', src: '삼성서울병원·화순전남대병원 암 생존자 433명 조사' },
+sources: [
+  '보건복지부·국립암센터 「2023년 국가암등록통계」(2019~2023년 진단, 5년 상대생존율 73.7%)',
+  '국립암센터 제82회 암정복포럼(2025.11.27) 「국가단위의 암생존자 의료·생활 전반에 관한 조사연구」 결과 (동아일보 2025.12 보도 기준)',
+    '삼성서울병원·화순전남대병원 공동 조사(진단 당시 직장이 있던 암 생존자 433명, 코메디닷컴 보도 기준)',
+],
     },
     brain: {
       icon: '🧠',
@@ -2688,7 +2688,7 @@ window.initRptExcelModule = function () {
   }
   function statTiles(tiles) {
     return '<div style="display:flex;justify-content:space-between;margin-top:12px;">' + tiles.map(function (t) {
-      return '<div style="width:31.5%;box-sizing:border-box;background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center;">'
+      return '<div style="width:' + (tiles.length === 2 ? '48.5%' : '31.5%') + ';box-sizing:border-box;background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center;">'
         + '<div style="font-size:22px;font-weight:800;color:#F04452;letter-spacing:-0.5px;line-height:1.2;">' + esc(t.big) + '</div>'
         + '<div style="font-size:12.5px;font-weight:800;color:#191F28;margin-top:6px;">' + esc(t.title) + '</div>'
         + '<div style="font-size:11.5px;color:#6B7684;line-height:1.55;margin-top:6px;">' + esc(t.desc) + '</div>'
