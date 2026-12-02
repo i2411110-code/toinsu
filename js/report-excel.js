@@ -3054,8 +3054,8 @@ if (nextBud !== curBud) {
 
     return imgWrap(imgHeader(cfg.icon, name + '님 암 진단비', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
       + (isMale ? '' : summaryCard('', items, 3)) + body
-      + footerSources(sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
-  }
+      + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
+    }
 
 
 
