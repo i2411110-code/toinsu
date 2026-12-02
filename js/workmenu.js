@@ -15,7 +15,7 @@
 
         // ── 계산·조회 ──
         { id:'terms',        group:'계산·조회', label:'약관조회',    icon:'bi-search-heart',    bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-terms' },
-        { id:'precedent',    group:'계산·조회', label:'보험판례',    icon:'bi-bank2',           bg:'#F0FDF4', color:'#16A34A', type:'page', target:'page-precedent' },
+        { id:'precedent',    group:'계산·조회', label:'보험판례',    icon:'bi-bank2',           bg:'#F0FDF4', color:'#16A34A', type:'url',  target:'https://www.koicd.kr/brd/precedentList.do?sort=ddes' },
         { id:'silbi',        group:'계산·조회', label:'실비계산기',  icon:'bi-calculator-fill', bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-silbi' },
         { id:'calculator',   group:'계산·조회', label:'재무 계산기', icon:'bi-calculator-fill', bg:'#E0F2FE', color:'#0284C7', type:'page', target:'page-calculator' },
     ];
