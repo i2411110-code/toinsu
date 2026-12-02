@@ -183,6 +183,56 @@
   }
 
   // ── 암 / 뇌 / 심장 이미지 설정 ──
+
+    // 작은 사람 아이콘 n개 중 hit개만 색칠 (한 줄 타일용)
+  function personIconsSmall(n, hit, color) {
+    var out = '';
+    for (var i = 0; i < n; i++) {
+      var c = i < hit ? color : '#DDE2E8';
+      out += '<div style="margin:0 4px;display:flex;flex-direction:column;align-items:center;">'
+        + '<div style="width:14px;height:14px;border-radius:50%;background:' + c + ';"></div>'
+        + '<div style="width:24px;height:20px;border-radius:12px 12px 5px 5px;background:' + c + ';margin-top:3px;"></div></div>';
+    }
+    return '<div style="display:flex;justify-content:center;margin-top:8px;">' + out + '</div>';
+  }
+
+  // 확률 타일 (성별 확인 시 해당 성별만, 미확인 시 남·여 위아래로 함께)
+  function cancerProbTileHTML(gender) {
+    var keys = gender === 'F' ? ['F'] : gender === 'M' ? ['M'] : ['M', 'F'];
+    var one = keys.length === 1;
+    var inner = keys.map(function (k, i) {
+      var p = CANCER_PROB[k];
+      return '<div style="' + (i ? 'margin-top:10px;padding-top:10px;border-top:1px solid #FBD5D5;' : '') + '">'
+        + '<div style="font-size:' + (one ? 24 : 19) + 'px;font-weight:800;color:#F04452;letter-spacing:-0.5px;line-height:1.2;">' + p.pct + '%</div>'
+        + '<div style="font-size:12.5px;font-weight:800;color:#191F28;margin-top:4px;">' + p.who + ' · ' + p.ratio + '</div>'
+        + personIconsSmall(p.n, p.hit, '#F04452')
+        + '</div>';
+    }).join('');
+    var desc = one
+      ? '기대수명(' + CANCER_PROB[keys[0]].life + ')까지 살면 암에 걸릴 확률이에요.'
+      : '기대수명까지 살면 암에 걸릴 확률이에요.';
+    return '<div style="width:31.5%;box-sizing:border-box;background:#FFF5F5;border:2px solid #F04452;border-radius:14px;padding:12px 8px 10px;text-align:center;">'
+      + '<div style="font-size:12px;font-weight:800;color:#DC2626;margin-bottom:6px;">🎗️ 그런데 이게, 남 얘기가 아니에요</div>'
+      + inner
+      + '<div style="font-size:11px;color:#6B7684;line-height:1.5;margin-top:8px;">' + desc + '</div>'
+      + '<div style="font-size:10px;color:#A0AAB5;margin-top:6px;">국가암등록통계 2023</div>'
+      + '</div>';
+  }
+
+  // 📊 소득 통계 2칸 + 🎗️ 확률 1칸을 한 카드·한 줄에
+  function cancerIncomeCardHTML(cfg, gender) {
+    var tiles = cfg.tiles.map(function (t) {
+      return '<div style="width:31.5%;box-sizing:border-box;background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center;">'
+        + '<div style="font-size:22px;font-weight:800;color:#F04452;letter-spacing:-0.5px;line-height:1.2;">' + esc(t.big) + '</div>'
+        + '<div style="font-size:12.5px;font-weight:800;color:#191F28;margin-top:6px;">' + esc(t.title) + '</div>'
+        + '<div style="font-size:11.5px;color:#6B7684;line-height:1.55;margin-top:6px;">' + esc(t.desc) + '</div>'
+        + '<div style="font-size:10px;color:#A0AAB5;margin-top:7px;">' + esc(t.src) + '</div>'
+        + '</div>';
+    }).join('');
+    return card(cardTitle('📊 ' + esc(cfg.statTitle))
+      + '<div style="display:flex;justify-content:space-between;margin-top:12px;">' + tiles + cancerProbTileHTML(gender) + '</div>');
+  }
+
   //    rows: [CRM 소분류명, 짧은 이름, '적정·충분일 때 보여줄 한 줄']
   var THYROID_SRC = '보건복지부·국립암센터 「2023년 국가암등록통계」(갑상선암 발생 순위, 여성 암 발생 건수) · 「2022년 국가암등록통계」(갑상선암 5년 상대생존율 100.1%, 2018~2022년 진단)';
   var RARE_SRC = '보건복지부·국립암센터 「2022년 국가암등록통계」(2018~2022년 진단, 5년 상대생존율: 췌장암 16.5%, 간암 39.4%, 폐암 40.6%)';
@@ -2964,8 +3014,7 @@ if (nextBud !== curBud) {
   function cancerLivingBlockHTML(items) {
     var cfg = RISK_CFG.cancer, g = items[0];
     if (!isNeed(g.status)) return '';
-    return cancerProbCardHTML(gState.gender)
-      + card(cardTitle('📊 ' + esc(cfg.statTitle)) + statTiles(cfg.tiles))
+      return cancerIncomeCardHTML(cfg, gState.gender)
       + livingCalcCard(g.sum, g.name, cfg);
   }
 
