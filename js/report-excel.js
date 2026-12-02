@@ -334,8 +334,13 @@
         ['소액암(유사암)진단', '유사암', '갑상선암처럼 발생 빈도가 높은 암까지 대비되어 있어요.'],
         ['고액암진단',         '고액암', '치료비 부담이 큰 암에 대한 추가 대비가 되어 있어요.'],
       ],
-      targetMonths: 60, targetLabel: '5년(60개월) 경과관찰 기간',
-      scenario: '가정: 암 진단 후 치료로 일을 이어가기 어려워 소득이 끊기는 경우',
+            stages: [
+        { months: 24, label: '집중치료·회복' },   // 구간 길이(개월)
+        { months: 12, label: '재활·복직 준비' },
+      ],
+      targetMonths: 36,
+      targetLabel: '3년(36개월) 치료·회복·복직 준비 기간',
+      scenario: '가정: 암 진단 후 치료와 회복, 복직 준비까지 약 3년간 소득이 끊기는 경우',
       statTitle: '암, 남 얘기가 아니고 소득과 치료비가 함께 흔들립니다',
             tiles: [
         
@@ -2819,31 +2824,61 @@ window.initRptExcelModule = function () {
     return items.map(function (it) { return it.name + ' ' + statusMeta(it.status).label; }).join(' · ');
   }
 
-  // 생활비 환산 카드 (암 '일반암'이 부족/미가입일 때만 사용)
+    // 생활비 환산 카드 (암 '일반암'이 부족/미가입일 때만 사용) — 단계 눈금 버전
+  // stages[].months 는 '구간 길이'이고, 누적 끝 시점은 함수 안에서 계산해요.
   function livingCalcCard(sum, mainName, cfg) {
     var living = getLivingCost();
+    var base = cfg.stages && cfg.stages.length ? cfg.stages
+      : [{ months: cfg.targetMonths, label: cfg.targetLabel }];
+    var acc = 0;
+    var stages = base.map(function (s) {
+      acc += s.months;
+      return { len: s.months, end: acc, label: s.label };
+    });
+    var total = acc;
     var months = living > 0 ? sum / living : 0;
-    var need = cfg.targetMonths * living;
-    var ratio = cfg.targetMonths > 0 ? months / cfg.targetMonths : 0;
-    var pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
-    var color = sum <= 0 ? '#DC2626' : ratio < 0.34 ? '#DC2626' : ratio < 1 ? '#D97706' : '#3182F6';
-    var verdict = sum <= 0 ? '미가입 — 진단 즉시 생활비 공백이 시작돼요'
-      : ratio < 0.34 ? '생활비 ' + monthsLabel(months) + '분 — 금방 바닥나요'
-      : ratio < 1 ? cfg.targetLabel + '의 ' + Math.round(ratio * 100) + '%만 버틸 수 있어요'
-      : cfg.targetLabel + '을 버틸 수 있는 수준이에요';
-    var gap = Math.max(0, need - sum);
+    var covered = stages.filter(function (s) { return months >= s.end; }).length;
+    var pct = Math.max(0, Math.min(100, Math.round(months / total * 100)));
+    var color = (sum <= 0 || covered === 0) ? '#DC2626' : covered < stages.length ? '#D97706' : '#3182F6';
+
+    // 판정 문구
+    var verdict;
+    if (sum <= 0) verdict = '미가입 — 진단 즉시 생활비 공백이 시작돼요';
+    else if (covered === 0) verdict = esc(stages[0].label) + ' 기간(' + monthsLabel(stages[0].end) + ')도 채우지 못해요';
+    else if (covered < stages.length) verdict = esc(stages[covered - 1].label) + '(~' + monthsLabel(stages[covered - 1].end) + ')까지는 버티지만, ' + esc(stages[covered].label) + ' 구간에서 부족해요';
+    else verdict = monthsLabel(total) + ' 동안의 생활비를 충당할 수 있는 수준이에요';
+
+    // 막대: 중간 단계 끝마다 눈금
+    var ticks = stages.slice(0, -1).map(function (s) {
+      return '<div style="position:absolute;top:-4px;left:' + (s.end / total * 100) + '%;width:2px;height:20px;margin-left:-1px;background:#191F28;"></div>';
+    }).join('');
+    var bar = '<div style="position:relative;margin:14px 0 6px;">'
+      + '<div style="height:12px;background:#EEF1F4;border-radius:6px;overflow:hidden;"><div style="height:12px;width:' + pct + '%;background:' + color + ';border-radius:6px;"></div></div>'
+      + ticks + '</div>';
+
+    // 눈금 라벨: 구간 너비 = 구간 길이 비율
+    var labels = '<div style="display:flex;font-size:11.5px;line-height:1.45;color:#6B7684;">' + stages.map(function (s) {
+      return '<div style="width:' + (s.len / total * 100) + '%;box-sizing:border-box;text-align:right;"><b style="color:#191F28;">' + monthsLabel(s.end) + '</b><br>' + esc(s.label) + '</div>';
+    }).join('') + '</div>';
+
+    // 단계별 필요 생활비(누적) vs 내 진단비
     var entry = livingEntryForAge(gState.age);
     var who = (living === entry.man && livingIsAgeSpecific(entry)) ? entry.label + ' 가구 평균' : '월 생활비';
+    var rows = stages.map(function (s) {
+      var need = s.end * living, gap = need - sum, ok = gap <= 0;
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #EDF0F3;font-size:12.5px;">'
+        + '<div style="color:#191F28;font-weight:800;">~' + monthsLabel(s.end) + ' · ' + esc(s.label) + '<div style="font-weight:600;color:#6B7684;font-size:11.5px;">누적 필요 생활비 ' + fmtMan(need) + '</div></div>'
+        + '<div style="font-weight:800;color:' + (ok ? '#3182F6' : '#DC2626') + ';">' + (ok ? '충당 가능' : fmtMan(gap) + ' 부족') + '</div></div>';
+    }).join('');
+
     return card(cardTitle('🧮 ' + esc(gState.customerName) + '님 ' + esc(mainName) + ' 진단비를 생활비로 환산하면', esc(cfg.scenario))
       + '<div style="text-align:center;margin:14px 0 4px;"><div style="font-size:12.5px;color:#6B7684;">현재 진단비로 버틸 수 있는 기간</div>'
       + '<div style="font-size:34px;font-weight:800;color:' + color + ';letter-spacing:-1px;margin-top:2px;">' + (sum > 0 ? '약 ' + monthsLabel(months) : '0개월') + '</div></div>'
-      + '<div style="height:12px;background:#EEF1F4;border-radius:6px;overflow:hidden;margin:10px 0 6px;"><div style="height:12px;width:' + pct + '%;background:' + color + ';border-radius:6px;"></div></div>'
-      + '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#8B95A1;"><span>0개월</span><span>' + esc(cfg.targetLabel) + '</span></div>'
-      + '<div style="font-size:12.5px;color:#334155;line-height:1.75;margin-top:12px;background:#F8FAFC;border-radius:12px;padding:12px 14px;">'
-      + fmtMan(sum) + ' ÷ ' + esc(who) + ' ' + fmtMan(living) + ' = <b>약 ' + monthsLabel(months) + '</b><br>'
-      + esc(cfg.targetLabel) + ' 생활비 <b>' + fmtMan(need) + '</b>'
-      + (gap > 0 ? ' 중 <b style="color:#DC2626;">' + fmtMan(gap) + ' 부족</b>' : ' → <b style="color:#3182F6;">충당 가능</b>') + '</div>'
-      + '<div style="text-align:center;margin-top:12px;"><span style="display:inline-block;background:#F8FAFC;color:' + color + ';font-weight:800;font-size:14px;border-radius:14px;padding:9px 18px;">' + esc(verdict) + '</span></div>'
+      + bar + labels
+      + '<div style="font-size:12.5px;color:#334155;line-height:1.7;margin-top:12px;background:#F8FAFC;border-radius:12px;padding:10px 14px;">'
+      + fmtMan(sum) + ' ÷ ' + esc(who) + ' ' + fmtMan(living) + ' = <b>약 ' + monthsLabel(months) + '</b></div>'
+      + '<div style="margin-top:6px;">' + rows + '</div>'
+      + '<div style="text-align:center;margin-top:12px;"><span style="display:inline-block;background:#F8FAFC;color:' + color + ';font-weight:800;font-size:14px;border-radius:14px;padding:9px 18px;line-height:1.5;">' + verdict + '</span></div>'
       + '<div style="font-size:10.5px;color:#A0AAB5;margin-top:10px;">출처: ' + esc(livingSrcFor(living)) + '</div>');
   }
 
