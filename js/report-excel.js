@@ -144,6 +144,44 @@
     return man === LIVING_COST_MAN ? LIVING_SRC : LIVING_SRC_AGE;
   }
 
+  // ── 암 발생 확률 (기대수명까지 생존 시) — 매년 최신 통계로 교체 ──
+  var CANCER_PROB = {
+    F: { who: '여성', pct: 38.2, ratio: '약 3명 중 1명', life: '86.6세' },
+    M: { who: '남성', pct: 44.6, ratio: '약 2명 중 1명', life: '80.8세' },
+    src: '보건복지부·국립암센터 「2023년 국가암등록통계」(기대수명까지 생존할 경우 암 발생 확률 추정치, 2024년 기대수명 기준: 남자 80.8세·여자 86.6세)'
+  };
+
+  // 사람 아이콘 100개 중 pct만큼 색칠
+  function personIcons100(pct, color) {
+    var n = Math.round(pct), out = '';
+    for (var i = 0; i < 100; i++) {
+      var c = i < n ? color : '#DDE2E8';
+      out += '<div style="width:10%;display:flex;flex-direction:column;align-items:center;margin-bottom:7px;">'
+        + '<div style="width:9px;height:9px;border-radius:50%;background:' + c + ';"></div>'
+        + '<div style="width:15px;height:12px;border-radius:8px 8px 3px 3px;background:' + c + ';margin-top:2px;"></div></div>';
+    }
+    return '<div style="display:flex;flex-wrap:wrap;margin-top:12px;">' + out + '</div>';
+  }
+
+  function cancerProbCardHTML(gender) {
+    var keys = gender === 'F' ? ['F'] : gender === 'M' ? ['M'] : ['M', 'F'];
+    var one = keys.length === 1;
+    var panels = keys.map(function (k) {
+      var p = CANCER_PROB[k];
+      return '<div style="width:' + (one ? '100%' : '48.5%') + ';box-sizing:border-box;background:#F8FAFC;border-radius:14px;padding:14px 12px 8px;text-align:center;">'
+        + '<div style="font-size:13px;font-weight:800;color:#4E5968;">' + p.who + '</div>'
+        + '<div style="font-size:' + (one ? 40 : 32) + 'px;font-weight:800;color:#F04452;letter-spacing:-1px;line-height:1.2;margin-top:2px;">' + p.pct + '%</div>'
+        + '<div style="font-size:13px;font-weight:800;color:#191F28;margin-top:2px;">' + p.ratio + '</div>'
+        + '<div style="font-size:11.5px;color:#6B7684;margin-top:2px;">100명 중 ' + Math.round(p.pct) + '명 · ' + p.life + '까지 생존 시</div>'
+        + personIcons100(p.pct, '#F04452')
+        + '</div>';
+    }).join('');
+    return card(cardTitle('🎗️ 기대수명까지 살면, 암에 걸릴 확률은?',
+        one ? '지금 암 발생률이 유지된다고 가정한 추정치예요.' : '남성은 약 2명 중 1명, 여성은 약 3명 중 1명이에요.')
+      + '<div style="display:flex;justify-content:space-between;margin-top:14px;">' + panels + '</div>'
+      + '<div style="font-size:10px;color:#A0AAB5;margin-top:8px;">출처: 국가암등록통계 2023</div>');
+  }
+
   // ── 암 / 뇌 / 심장 이미지 설정 ──
   //    rows: [CRM 소분류명, 짧은 이름, '적정·충분일 때 보여줄 한 줄']
   var THYROID_SRC = '보건복지부·국립암센터 「2023년 국가암등록통계」(갑상선암 발생 순위, 여성 암 발생 건수) · 「2022년 국가암등록통계」(갑상선암 5년 상대생존율 100.1%, 2018~2022년 진단)';
@@ -242,12 +280,12 @@
       scenario: '가정: 암 진단 후 치료로 일을 이어가기 어려워 소득이 끊기는 경우',
       statTitle: '진단받고 나면, 소득이 먼저 흔들립니다',
             tiles: [
-        { big: '73.7%', title: '암 5년 상대생존율', desc: '10명 중 7명 이상이 5년 넘게 생존해요. 치료 뒤 ‘살아갈 시간’이 그만큼 길어졌다는 뜻이에요.', src: '국가암등록통계 2023' },
+        
         { big: '약 40%', title: '진단 후 실직·휴직한 암 생존자', desc: '국립암센터 조사에서 암 생존자 약 40%가 진단 후 일을 그만두거나 쉬었다고 답했어요.', src: '국립암센터 암생존자 조사 2025' },
         { big: '2명 중 1명', title: '그만둔 환자 중 치료 전에 그만둔 비율', desc: '일을 그만둔 암 환자의 절반은 치료를 시작하기 전, 진단받는 과정에서 이미 그만뒀어요.', src: '삼성서울병원·화순전남대병원 암 생존자 433명 조사' },
       ],
       sources: [
-        '보건복지부·국립암센터 「2023년 국가암등록통계」(2019~2023년 진단, 5년 상대생존율 73.7%)',
+        '보건복지부·국립암센터 「2023년 국가암등록통계」(기대수명까지 생존 시 암 발생 확률: 남성 44.6%·여성 38.2%)',
         '국립암센터 제82회 암정복포럼(2025.11.27) 「국가단위의 암생존자 의료·생활 전반에 관한 조사연구」 결과 (동아일보 2025.12 보도 기준)',
         '삼성서울병원·화순전남대병원 공동 조사(진단 당시 직장이 있던 암 생존자 433명, 코메디닷컴 보도 기준)',
       ],
@@ -2926,7 +2964,8 @@ if (nextBud !== curBud) {
   function cancerLivingBlockHTML(items) {
     var cfg = RISK_CFG.cancer, g = items[0];
     if (!isNeed(g.status)) return '';
-    return card(cardTitle('📊 ' + esc(cfg.statTitle)) + statTiles(cfg.tiles))
+    return cancerProbCardHTML(gState.gender)
+      + card(cardTitle('📊 ' + esc(cfg.statTitle)) + statTiles(cfg.tiles))
       + livingCalcCard(g.sum, g.name, cfg);
   }
 
