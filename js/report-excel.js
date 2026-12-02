@@ -3182,6 +3182,77 @@ if (nextBud !== curBud) {
     return best || rowState(labels[0]);
   }
 
+  // ───────── 암 치료 단계별 담보 (별도 이미지) ─────────
+  var CANCER_STAGES = [
+    { title: '수술', short: '수술', desc: '수술이 필요할 때',
+      items: [{ name: '암 수술비', labels: ['암수술', '암 수술비'] }, { name: '로봇 수술비', labels: ['로봇암 수술비'] }] },
+    { title: '항암 · 방사선 치료', short: '항암·방사선', desc: '수술 전후 항암·방사선 치료를 받을 때',
+      items: [{ name: '항암방사선·약물치료비', labels: ['항암방사선·약물치료비'] }, { name: '세기조절방사선치료비', labels: ['세기조절방사선치료비'] }] },
+    { title: '표적항암 치료', short: '표적항암', desc: '표적항암제 치료를 이어갈 때',
+      items: [{ name: '표적항암약물허가치료비', labels: ['표적항암약물허가치료비'] }] },
+    { title: '치료 기간 생활', short: '생활비', desc: '치료와 회복 동안 소득이 줄어들 때',
+      items: [{ name: '일반암 진단비', labels: ['일반암진단'] }] },
+  ];
+
+  function cancerStageData() {
+    return CANCER_STAGES.map(function (st) {
+      var its = st.items.map(function (it) {
+        var s = rowStateAny(it.labels);
+        return { name: it.name, sum: s.sum, status: s.status, rec: s.rec };
+      });
+      return { title: st.title, short: st.short, desc: st.desc, items: its,
+        needN: its.filter(function (x) { return isNeed(x.status); }).length };
+    });
+  }
+
+  function buildCancerStageImageHTML() {
+    var name = gState.customerName, stages = cancerStageData();
+    var needStages = stages.filter(function (s) { return s.needN > 0; });
+
+    var overview = stages.map(function (s, i) {
+      var need = s.needN > 0;
+      var c = need ? '#F04452' : '#3182F6', bg = need ? '#FFF5F5' : '#EFF6FF';
+      var bd = need ? '2px dashed #F04452' : '2px solid #BAD7FB';
+      return '<div style="width:24%;box-sizing:border-box;background:' + bg + ';border:' + bd + ';border-radius:14px;padding:12px 4px;text-align:center;">'
+        + '<div style="width:24px;height:24px;border-radius:50%;background:' + c + ';color:#fff;font-size:12px;font-weight:800;line-height:24px;margin:0 auto 6px;">' + (i + 1) + '</div>'
+        + '<div style="font-size:12.5px;font-weight:800;color:#191F28;">' + esc(s.short) + '</div>'
+        + '<div style="font-size:11.5px;font-weight:800;color:' + c + ';margin-top:4px;">' + (need ? '점검 필요' : '준비됨') + '</div></div>';
+    }).join('');
+    var body = card(cardTitle('🧭 치료 단계별로, 어떤 담보가 쓰일까요?',
+        needStages.length ? '4단계 중 <b style="color:#DC2626;">' + needStages.length + '단계</b>에서 점검이 필요해요.' : '4단계 모두 대비되어 있어요.')
+      + '<div style="display:flex;justify-content:space-between;margin-top:14px;">' + overview + '</div>');
+
+    var detail = stages.map(function (s, i) {
+      var need = s.needN > 0, c = need ? '#F04452' : '#3182F6';
+      var lines = s.items.map(function (it) {
+        var gap = (isNeed(it.status) && it.rec !== undefined && it.sum < it.rec)
+          ? '<div style="font-size:11.5px;color:#DC2626;font-weight:700;margin-top:3px;">권장 ' + fmtMan(it.rec) + ' 대비 ' + fmtMan(it.rec - it.sum) + ' 부족</div>' : '';
+        return '<div style="margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+          +   '<span style="font-size:13px;font-weight:800;color:#191F28;">' + esc(it.name) + '</span>' + pill(it.status) + '</div>'
+          + '<div style="font-size:12.5px;color:#4E5968;font-weight:700;margin-top:4px;">' + (it.sum > 0 ? fmtMan(it.sum) : '미가입') + '</div>' + gap + '</div>';
+      }).join('');
+      return '<div style="display:flex;margin-top:' + (i ? 14 : 12) + 'px;">'
+        + '<div style="flex:none;width:26px;display:flex;flex-direction:column;align-items:center;">'
+        +   '<div style="width:24px;height:24px;border-radius:50%;background:' + c + ';color:#fff;font-size:12px;font-weight:800;text-align:center;line-height:24px;">' + (i + 1) + '</div>'
+        +   (i < stages.length - 1 ? '<div style="flex:1;width:2px;background:#E5E8EB;margin-top:4px;"></div>' : '') + '</div>'
+        + '<div style="flex:1;margin-left:12px;"><div style="font-size:14.5px;font-weight:800;color:#191F28;">' + esc(s.title) + '</div>'
+        + '<div style="font-size:12px;color:#6B7684;margin-top:2px;">' + esc(s.desc) + '</div>' + lines + '</div></div>';
+    }).join('');
+    body += card(detail);
+
+    if (needStages.length) {
+      body += '<div style="margin-top:14px;background:#E8F3FF;border-radius:16px;padding:16px;text-align:center;font-size:14.5px;font-weight:800;color:#1D5FD0;line-height:1.5;">'
+        + esc(needStages[0].title) + ' 단계부터 먼저 살펴봐요.</div>';
+    } else {
+      body += bannerAllGood('치료 단계마다 담보가 잘 준비되어 있으세요! 👏');
+    }
+
+    return imgWrap(imgHeader('🧭', name + '님 암 치료 단계별 보장', '수술부터 회복까지, 단계마다 쓰이는 담보를 점검해요')
+      + body
+      + '<div style="padding:12px 4px 0;font-size:10.5px;color:#94A3B8;line-height:1.65;">※ 치료 순서와 방법은 병기·암종·병원에 따라 달라요. 담보별 지급 조건은 상품 약관을 확인해 주세요. ' + esc(IMG_DISCLAIMER) + '</div>');
+  }
+
   // 치료 단계별 담보 점검 카드 (고객 가입 데이터만 사용, 새 통계 없음)
   function femaleStageCardHTML() {
     var stages = [
@@ -3227,7 +3298,7 @@ if (nextBud !== curBud) {
   function buildFemaleCostImageHTML() {
     var cc = CANCER_COST_CFG, name = gState.customerName;
     var items = femaleCostItems();
-    var body = cancerFemaleCostCard() + femaleStageCardHTML();
+    var body = cancerFemaleCostCard();
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('치료비 대비, 잘 준비되어 있으세요! 👏');
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
@@ -3943,6 +4014,15 @@ if (nextBud !== curBud) {
     if (gState.gender !== 'F' && maleCostItems().some(function (it) { return isNeed(it.status); })) {
       IMG_JOBS.push({ risk: true, tag: '남성 암 치료비', icon: '🎯', title: '남성 암 1위 전립선암 — 치료 선택지·비용',
         desc: statusLine(maleCostItems()), file: 'male-cost.png', build: buildMaleCostImageHTML });
+    }
+
+    
+    {
+      var stg = cancerStageData();
+      var stgNeed = stg.filter(function (s) { return s.needN > 0; }).length;
+      IMG_JOBS.push({ risk: true, tag: '치료 단계별 담보', icon: '🧭', title: '암 치료 단계별 담보 점검',
+        desc: '4단계 중 ' + stgNeed + '단계 점검 필요 · ' + stg.map(function (s) { return s.short + (s.needN ? ' ⚠' : ' ✓'); }).join(' / '),
+        file: 'cancer-stage.png', build: buildCancerStageImageHTML });
     }
 
     // ① 상태 맞춤 이미지 (암·뇌·심장·실비·화재·운전자)
