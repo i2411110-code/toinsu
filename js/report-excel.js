@@ -3022,10 +3022,8 @@ if (nextBud !== curBud) {
     return imgWrap(imgHeader(cfg.icon, name + '님 암 진단비', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
       + body
       + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
-  } maxV * 100)) : 0) + '%;background:#F04452;border-radius:7px;"></div></div>'
-          + '</div>';
-      }
-      var punch = g.sum > 0
+    }
+
         ? '일반암 진단비가 ' + fmtMan(g.sum) + '이어도, 갑상선암으로 진단받으면 받을 수 있는 금액은 <b style="color:#DC2626;">' + (s.sum > 0 ? fmtMan(s.sum) : '0원') + '</b>일 수 있어요.'
         : '갑상선암으로 진단받으면 받을 수 있는 금액은 <b style="color:#DC2626;">' + (s.sum > 0 ? fmtMan(s.sum) : '0원') + '</b>일 수 있어요.';
       var gapTxt = (s.rec !== undefined && s.sum < s.rec)
