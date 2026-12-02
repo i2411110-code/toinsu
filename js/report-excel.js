@@ -3120,14 +3120,36 @@ if (nextBud !== curBud) {
     return (gender !== 'M' ? cancerFemaleCostCard() : '') + (gender !== 'F' ? cancerMaleCostCard() : '');
   }
 
+  // 생활비 이미지 상단: 일반암·유사암·고액암 빈 칸 보드 (부족/미가입이 없으면 기존 요약 카드)
+  function cancerGapBoxesCardHTML(items) {
+    var anyNeed = items.some(function (it) { return isNeed(it.status); });
+    if (!anyNeed) return summaryCard('', items, 3);
+    var hasAny = items.some(function (it) { return it.sum > 0; });
+    var boxes = items.map(function (it) {
+      var need = isNeed(it.status);
+      var bg = need ? '#FFF5F5' : '#EFF6FF';
+      var bd = need ? '2px dashed #F04452' : '2px solid #BAD7FB';
+      var big = it.sum > 0 ? fmtMan(it.sum) : '비어 있음';
+      var col = need ? '#DC2626' : '#1D5FD0';
+      return '<div style="width:32%;box-sizing:border-box;background:' + bg + ';border:' + bd + ';border-radius:14px;padding:16px 6px;text-align:center;">'
+        + '<div style="font-size:13px;font-weight:800;color:#4E5968;">' + esc(it.name) + '</div>'
+        + '<div style="font-size:' + (it.sum > 0 ? '16' : '15') + 'px;font-weight:800;color:' + col + ';margin:8px 0;letter-spacing:-0.3px;">' + big + '</div>'
+        + pill(it.status) + '</div>';
+    }).join('');
+    return card(cardTitle(hasAny ? '🕳️ 지금 암보험, 이 칸이 비어 있어요' : '🕳️ 암 진단비, 세 칸이 모두 비어 있어요',
+        hasAny ? '가입한 건 그대로 유지하고, 빈 칸만 채우면 돼요.' : '일반암 · 유사암 · 고액암 세 칸을 확인해 보세요.')
+      + '<div style="display:flex;justify-content:space-between;margin-top:14px;">' + boxes + '</div>');
+  }
+
   function buildCancerCostImageHTML() {
     var cfg = RISK_CFG.cancer, name = gState.customerName;
     var items = cancerItems();
     var body = cancerLivingBlockHTML(items);
+    if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('암 진단비, 정말 잘 준비되어 있으세요! 👏');
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
-    return imgWrap(imgHeader('🧮', name + '님 암 — 생활비', '진단 후 소득 공백을 생활비로 환산해 점검해요')
-      + summaryCard('', items, 3) + body
+    return imgWrap(imgHeader('🎗️', name + '님 암 진단비 · 생활비', '일반암 · 유사암 · 고액암 현황과 소득 공백을 점검해요')
+      + cancerGapBoxesCardHTML(items) + body
       + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
   }
 
@@ -3150,20 +3172,67 @@ if (nextBud !== curBud) {
       + footerSources(cc.male.sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
 
+  // 여러 표기 중 가입된 것(가장 큰 금액)을 우선해서 상태 조회
+  function rowStateAny(labels) {
+    var best = null;
+    labels.forEach(function (lb) {
+      var s = rowState(lb);
+      if (s.exists && (!best || s.sum > best.sum)) best = s;
+    });
+    return best || rowState(labels[0]);
+  }
+
+  // 치료 단계별 담보 점검 카드 (고객 가입 데이터만 사용, 새 통계 없음)
+  function femaleStageCardHTML() {
+    var stages = [
+      { title: '수술', desc: '수술이 필요할 때',
+        items: [{ name: '암 수술비', labels: ['암수술', '암 수술비'] }, { name: '로봇 수술비', labels: ['로봇암 수술비'] }] },
+      { title: '항암 · 방사선 치료', desc: '수술 전후 항암·방사선 치료를 받을 때',
+        items: [{ name: '항암방사선·약물치료비', labels: ['항암방사선·약물치료비'] }, { name: '세기조절방사선치료비', labels: ['세기조절방사선치료비'] }] },
+      { title: '표적항암 치료', desc: '표적항암제 치료를 이어갈 때',
+        items: [{ name: '표적항암약물허가치료비', labels: ['표적항암약물허가치료비'] }] },
+      { title: '치료 기간 생활', desc: '치료와 회복 동안 소득이 줄어들 때',
+        items: [{ name: '일반암 진단비', labels: ['일반암진단'] }] },
+    ];
+    var rows = stages.map(function (st, i) {
+      var lines = st.items.map(function (it) {
+        var s = rowStateAny(it.labels);
+        return '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;">'
+          + '<span style="font-size:12.5px;font-weight:700;color:#334155;">' + esc(it.name) + '</span>'
+          + '<span style="font-size:12px;color:#4E5968;font-weight:700;">' + (s.sum > 0 ? fmtMan(s.sum) : '미가입') + ' ' + pill(s.status) + '</span></div>';
+      }).join('');
+      return '<div style="display:flex;align-items:flex-start;padding:12px 0;' + (i ? 'border-top:1px solid #EDF0F3;' : '') + '">'
+        + '<div style="flex:none;width:24px;height:24px;border-radius:50%;background:#3182F6;color:#fff;font-size:12px;font-weight:800;text-align:center;line-height:24px;margin-right:10px;">' + (i + 1) + '</div>'
+        + '<div style="flex:1;"><div style="font-size:14px;font-weight:800;color:#191F28;">' + esc(st.title) + '</div>'
+        + '<div style="font-size:12px;color:#6B7684;margin-top:2px;">' + esc(st.desc) + '</div>' + lines + '</div></div>';
+    }).join('');
+    return card(cardTitle('🧭 치료 단계별로, 어떤 담보가 쓰일까요?', '단계마다 쓰이는 담보를 내 가입 현황과 함께 점검해 봤어요.')
+      + '<div style="margin-top:6px;">' + rows + '</div>'
+      + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:8px;">치료 순서와 방법은 병기·암종·병원에 따라 달라요. 담보별 지급 조건은 상품 약관을 확인해 주세요.</div>');
+  }
+
   // 여성 암 치료비 (별도 이미지): 유방암 표적항암 카드
   function femaleCostItems() {
     var c = CANCER_COST_CFG.female, s = rowState(c.label);
-    return [{ name: c.short, good: c.good, sum: s.sum, status: s.status }];
+    var a = rowStateAny(['항암방사선·약물치료비']);
+    var b = rowStateAny(['암수술', '암 수술비']);
+    var r = rowStateAny(['로봇암 수술비']);
+    return [
+      { name: c.short, good: c.good, sum: s.sum, status: s.status },
+      { name: '항암·약물', good: '항암방사선·약물 치료비를 대비할 수 있어요.', sum: a.sum, status: a.status },
+      { name: '암 수술비', good: '암 수술 비용을 대비할 수 있어요.', sum: b.sum, status: b.status },
+      { name: '로봇수술', good: '로봇 수술비를 대비할 수 있어요.', sum: r.sum, status: r.status },
+    ];
   }
   function buildFemaleCostImageHTML() {
     var cc = CANCER_COST_CFG, name = gState.customerName;
     var items = femaleCostItems();
-    var body = cancerFemaleCostCard();
+    var body = cancerFemaleCostCard() + femaleStageCardHTML();
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('치료비 대비, 잘 준비되어 있으세요! 👏');
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
     return imgWrap(imgHeader('🎀', name + '님 여성 암 치료비', '유방암 표적항암 치료비를 점검해요')
-      + summaryCard('', items, 1) + body
+      + summaryCard('', items, 4) + body
       + footerSources(cc.female.sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
 
@@ -3863,8 +3932,8 @@ if (nextBud !== curBud) {
       file: 'renewal.png', build: buildRenewalImageHTML };
     var peerFirst = gState.category === '또래월보험비교';
     if (peerFirst) { IMG_JOBS.push(peerJob); IMG_JOBS.push(healthyJob); IMG_JOBS.push(renJob); }
-                if (isNeed(cancerItems()[0].status)) {
-      IMG_JOBS.push({ risk: true, tag: '생활비 환산', icon: '🧮', title: '암 — 생활비',
+                {
+      IMG_JOBS.push({ risk: true, tag: '진단비 현황 + 생활비 환산', icon: '🎗️', title: '암 진단비 · 생활비',
         desc: statusLine(cancerItems()), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
     }
     if (gState.gender !== 'M' && femaleCostItems().some(function (it) { return isNeed(it.status); })) {
@@ -3878,7 +3947,7 @@ if (nextBud !== curBud) {
 
     // ① 상태 맞춤 이미지 (암·뇌·심장·실비·화재·운전자)
     var cc = RISK_CFG.cancer;
-    IMG_JOBS.push({ risk: true, tag: '진단비 현황', icon: cc.icon, title: cc.jobTitle, desc: statusLine(items(cc.rows)), file: 'cancer.png', build: buildCancerImageHTML });
+    
     ['brain', 'heart'].forEach(function (kind) {
       var c = RISK_CFG[kind];
       IMG_JOBS.push({ risk: true, tag: '통계 + 보장범위', icon: c.icon, title: c.jobTitle, desc: statusLine(items(c.rows)), file: kind + '.png',
@@ -3938,7 +4007,7 @@ if (nextBud !== curBud) {
       }, 0);
     }
     var scoreByFile = {
-      'cancer.png':  needScore(RISK_CFG.cancer.rows.map(function (d) { return d[0]; })),
+      'cancer-cost.png':  needScore(RISK_CFG.cancer.rows.map(function (d) { return d[0]; })),
       'brain.png':   needScore(RISK_CFG.brain.rows.map(function (d) { return d[0]; })),
       'heart.png':   needScore(RISK_CFG.heart.rows.map(function (d) { return d[0]; })),
       'medical.png': needScore(MED_CFG.rows.slice(0, 4).map(function (d) { return d[0]; })) + (gState.category === '실비부족' ? 3 : 0),
