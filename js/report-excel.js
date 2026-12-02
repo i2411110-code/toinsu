@@ -214,7 +214,7 @@
       return '<div style="' + (i ? 'margin-top:10px;padding-top:10px;border-top:1px solid #FBD5D5;' : '') + '">'
         + '<div style="font-size:12.5px;font-weight:800;color:#191F28;">' + p.who + ' · ' + p.ratio + '</div>'
         + '<div style="font-size:' + (one ? 24 : 20) + 'px;font-weight:800;color:#F04452;letter-spacing:-0.5px;line-height:1.2;margin-top:3px;">' + p.pct + '%</div>'
-        + personEmojis(p.n, p.hit, emoji)
+        + personIconsSmall(p.n, p.hit, '#F04452')
         + '</div>';
     }).join('');
     var head = one
