@@ -312,6 +312,10 @@
           note: '비급여 암종 기준 · 수주간 10~20회 안팎 · 일부 암종만 건강보험 적용', good: '양성자 치료비를 대비할 수 있어요.' },
         { label: '세기조절방사선치료비', short: '세기조절', name: '세기조절방사선(IMRT)', costMan: null, costText: '',
           note: '국내에서 널리 쓰이는 정밀 방사선 치료예요. 급여 여부와 본인 부담은 암종·병원에 따라 달라요.', good: '정밀 방사선 치료비를 대비할 수 있어요.' },
+        { label: '로봇암 수술비', short: '로봇수술', name: '로봇 수술', costMan: null, costText: '',
+          note: '정밀 수술 방식이에요. 급여 여부와 본인 부담은 암종·병원에 따라 달라요.', good: '로봇 수술비를 대비할 수 있어요.' },
+        { label: '표적항암약물허가치료비', short: '표적항암', name: '표적항암 치료', costMan: null, costText: '',
+          note: '비용과 급여 여부는 약제·암종에 따라 달라요.', good: '표적항암 치료비를 대비할 수 있어요.' },
       ],
       point: '전립선암은 원격전이가 없으면 병기와 관계없이 방사선치료를 근치 목적으로 쓸 수 있어요.',
       sources: [
@@ -328,7 +332,7 @@
     cancer: {
       icon: '🎗️',
       title: '암 진단비 점검',
-      jobTitle: '암 진단비 — 상태별 맞춤 (유사암·갑상선암 포함)',
+      jobTitle: '암 진단비 — 일반암 · 유사암 · 고액암',
       rows: [
         ['일반암진단',         '일반암', '진단 직후 치료비와 소득 공백을 함께 대비할 수 있는 핵심 담보예요.'],
         ['소액암(유사암)진단', '유사암', '갑상선암처럼 발생 빈도가 높은 암까지 대비되어 있어요.'],
@@ -2904,13 +2908,21 @@ window.initRptExcelModule = function () {
         hasAny ? '가입한 건 그대로 유지하고, 빈 칸만 채우면 돼요.' : '일반암 · 유사암 · 고액암 세 칸을 확인해 보세요.')
       + '<div style="display:flex;justify-content:space-between;margin-top:14px;">' + boxes + '</div>');
 
-    if (pick) {
-      var gapTxt = (pick.rec !== undefined && pick.sum < pick.rec)
-        ? '권장 ' + fmtMan(pick.rec) + ' 대비 <b style="color:#DC2626;">' + fmtMan(pick.rec - pick.sum) + ' 부족</b>' : '';
-      board += card('<div style="font-size:13px;font-weight:800;color:#6B7684;">지금 당장 하나만 챙긴다면</div>'
-        + '<div style="font-size:19px;font-weight:800;color:#191F28;margin-top:6px;">👉 ' + esc(pick.name) + ' 진단비</div>'
-        + (gapTxt ? '<div style="font-size:13px;color:#4E5968;margin-top:6px;">' + gapTxt + '</div>' : '')
-        + '<div style="font-size:11.5px;color:#8B95A1;margin-top:8px;">나머지는 이 칸을 정리한 뒤 천천히 봐도 돼요.</div>', 'background:#F8FAFC;');
+    var needList = items.filter(function (it) { return isNeed(it.status); });
+    if (needList.length) {
+      var orderRows = needList.map(function (it, i) {
+        var gapTxt = (it.rec !== undefined && it.sum < it.rec)
+          ? '권장 ' + fmtMan(it.rec) + ' 대비 <b style="color:#DC2626;">' + fmtMan(it.rec - it.sum) + ' 부족</b>'
+          : (it.sum > 0 ? '' : '아직 준비되어 있지 않아요');
+        return '<div style="display:flex;align-items:flex-start;padding:9px 0;' + (i ? 'border-top:1px solid #EDF0F3;' : '') + '">'
+          + '<div style="flex:none;width:24px;height:24px;border-radius:50%;background:' + (i === 0 ? '#3182F6' : '#B0B8C1') + ';color:#fff;font-size:12px;font-weight:800;text-align:center;line-height:24px;margin-right:10px;">' + (i + 1) + '</div>'
+          + '<div style="flex:1;"><div style="font-size:' + (i === 0 ? '16' : '14') + 'px;font-weight:800;color:#191F28;">' + esc(it.name) + ' 진단비'
+          + (i === 0 ? ' <span style="font-size:11px;font-weight:800;color:#3182F6;background:#EFF6FF;border-radius:8px;padding:2px 8px;margin-left:4px;">먼저</span>' : '') + '</div>'
+          + (gapTxt ? '<div style="font-size:12.5px;color:#4E5968;margin-top:3px;">' + gapTxt + '</div>' : '') + '</div></div>';
+      }).join('');
+      board += card('<div style="font-size:13px;font-weight:800;color:#6B7684;">먼저 챙길 순서</div>'
+        + '<div style="margin-top:8px;">' + orderRows + '</div>'
+        + '<div style="font-size:11.5px;color:#8B95A1;margin-top:8px;">한 번에 채우기 어렵다면 순서대로 나눠서 준비할 수 있어요.</div>', 'background:#F8FAFC;');
     }
 
     if (!hasAny) {
@@ -3070,6 +3082,7 @@ if (nextBud !== curBud) {
       out.push({ name: cc.female.short, good: cc.female.good, sum: f.sum, status: f.status });
     }
     if (gender !== 'F') cc.male.items.forEach(function (it) {
+      if (gender !== 'M' && it.label === cc.female.label) return;   // 성별 미확인: 표적항암은 여성 쪽에서만
       var s = rowState(it.label);
       out.push({ name: it.short, good: it.good, sum: s.sum, status: s.status });
     });
@@ -3114,6 +3127,7 @@ if (nextBud !== curBud) {
     var rows = c.items.map(function (it) {
       var s = rowState(it.label);
       if (!isNeed(s.status)) return '';
+      if (gState.gender !== 'M' && it.label === CANCER_COST_CFG.female.label) return '';   // 성별 미확인: 표적항암은 여성 카드에서만
       var top = it.costMan ? it.costMan[1] : 0;
       var pct = top ? Math.min(100, Math.round(s.sum / top * 100)) : 0;
       var color = top ? (s.sum >= top ? '#3182F6' : '#F04452') : statusMeta(s.status).color;
@@ -3126,7 +3140,7 @@ if (nextBud !== curBud) {
         + '<div style="font-size:11.5px;color:#6B7684;line-height:1.6;margin-top:4px;">' + esc(it.note) + '</div></div>';
     }).join('');
     if (!rows) return '';
-    return card(cardTitle('🎯 남성 암 1위 전립선암, 방사선 치료비는 얼마나 들까요?', esc(c.point))
+    return card(cardTitle('🎯 남성 암 1위 전립선암, 치료 선택지가 넓어지고 있어요', '치료 방법이 다양해진 만큼, 건강보험 밖에서 드는 비용도 함께 고려해 두면 좋아요.')
       + statTiles(c.tiles) + rows
       + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">치료비는 병원·암종·치료 횟수에 따라 달라요. 보도 기준 참고 금액이에요.</div>');
   }
@@ -3139,19 +3153,38 @@ if (nextBud !== curBud) {
     var cfg = RISK_CFG.cancer, cc = CANCER_COST_CFG, name = gState.customerName, g = gState.gender;
     var items = cancerItems();
     var sum = cancerCostSummaryItems(g);
-    var body = cancerLivingBlockHTML(items) + cancerTreatBlockHTML(g);
+    var body = cancerLivingBlockHTML(items) + (g === 'M' ? '' : cancerTreatBlockHTML(g));   // 남성 치료비는 별도 이미지로 분리
     var goods = sum.filter(function (it) { return !isNeed(it.status); });
     if (!sum.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('생활비·치료비 대비, 잘 준비되어 있으세요! 👏');
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
     var sources = cfg.sources.slice();
     if (g !== 'M') sources = sources.concat(cc.female.sources);
-    if (g !== 'F') sources = sources.concat(cc.male.sources);
+    if (g === '') sources = sources.concat(cc.male.sources);   // 성별 미확인일 때만 (남성 단독은 별도 이미지에 출처 표기)
     var sub = g === 'F' ? '진단 후 소득 공백과 표적항암 치료비를 점검해요'
-            : g === 'M' ? '진단 후 소득 공백과 방사선 치료비를 점검해요'
+            : g === 'M' ? '진단 후 소득 공백과 치료비 부담을 점검해요'
             : '진단 후 소득 공백과 치료비 부담을 점검해요';
     return imgWrap(imgHeader('🧮', name + '님 암 — 생활비 & 치료비', sub)
       + summaryCard('', sum, sum.length <= 2 ? sum.length : (sum.length === 4 ? 4 : 3)) + body
       + footerSources(sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
+  }
+
+    // 남성 암 치료비 (별도 이미지): 전립선암 치료 선택지 카드
+  function maleCostItems() {
+    return CANCER_COST_CFG.male.items.map(function (it) {
+      var s = rowState(it.label);
+      return { name: it.short, good: it.good, sum: s.sum, status: s.status };
+    });
+  }
+  function buildMaleCostImageHTML() {
+    var cc = CANCER_COST_CFG, name = gState.customerName;
+    var items = maleCostItems();
+    var body = cancerMaleCostCard();
+    var goods = items.filter(function (it) { return !isNeed(it.status); });
+    if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('치료비 대비, 잘 준비되어 있으세요! 👏');
+    body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
+    return imgWrap(imgHeader('🎯', name + '님 남성 암 치료비', '전립선암 치료 선택지와 비급여 비용을 점검해요')
+      + summaryCard('', items, 3) + body
+      + footerSources(cc.male.sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
 
   // 좁은 담보가 '적정'이어도, 더 넓은 담보가 부족/미가입이면 범위 공백 코멘트 대상으로 분리
@@ -3855,10 +3888,14 @@ if (nextBud !== curBud) {
       IMG_JOBS.push({ risk: true, tag: '생활비 · 치료비', icon: '🧮', title: '암 — 생활비 & 치료비',
         desc: statusLine(costSum), file: 'cancer-cost.png', build: buildCancerCostImageHTML });
     }
+        if (gState.gender === 'M' && maleCostItems().some(function (it) { return isNeed(it.status); })) {
+      IMG_JOBS.push({ risk: true, tag: '남성 암 치료비', icon: '🎯', title: '남성 암 1위 전립선암 — 치료 선택지·비용',
+        desc: statusLine(maleCostItems()), file: 'male-cost.png', build: buildMaleCostImageHTML });
+    }
 
     // ① 상태 맞춤 이미지 (암·뇌·심장·실비·화재·운전자)
     var cc = RISK_CFG.cancer;
-    IMG_JOBS.push({ risk: true, tag: '상태별 맞춤', icon: cc.icon, title: cc.jobTitle, desc: statusLine(items(cc.rows)), file: 'cancer.png', build: buildCancerImageHTML });
+    IMG_JOBS.push({ risk: true, tag: '진단비 현황', icon: cc.icon, title: cc.jobTitle, desc: statusLine(items(cc.rows)), file: 'cancer.png', build: buildCancerImageHTML });
     ['brain', 'heart'].forEach(function (kind) {
       var c = RISK_CFG[kind];
       IMG_JOBS.push({ risk: true, tag: '통계 + 보장범위', icon: c.icon, title: c.jobTitle, desc: statusLine(items(c.rows)), file: kind + '.png',
