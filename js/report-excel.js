@@ -145,9 +145,9 @@
   }
 
   // ── 암 발생 확률 (기대수명까지 생존 시) — 매년 최신 통계로 교체 ──
-  var CANCER_PROB = {
-    F: { who: '여성', pct: 38.2, ratio: '약 3명 중 1명', life: '86.6세' },
-    M: { who: '남성', pct: 44.6, ratio: '약 2명 중 1명', life: '80.8세' },
+    var CANCER_PROB = {
+    F: { who: '여성', pct: 38.2, ratio: '약 3명 중 1명', life: '86.6세', n: 3, hit: 1 },
+    M: { who: '남성', pct: 44.6, ratio: '약 2명 중 1명', life: '80.8세', n: 2, hit: 1 },
     src: '보건복지부·국립암센터 「2023년 국가암등록통계」(기대수명까지 생존할 경우 암 발생 확률 추정치, 2024년 기대수명 기준: 남자 80.8세·여자 86.6세)'
   };
 
@@ -196,26 +196,34 @@
     return '<div style="display:flex;justify-content:center;margin-top:8px;">' + out + '</div>';
   }
 
+  // 사람 이모지 n개 중 hit개만 선명하게 (나머지는 흐리게)
+  function personEmojis(n, hit, emoji) {
+    var out = '';
+    for (var i = 0; i < n; i++) {
+      out += '<span style="font-size:34px;line-height:1.3;margin:0 3px;' + (i < hit ? '' : 'opacity:0.25;') + '">' + emoji + '</span>';
+    }
+    return '<div style="margin-top:6px;">' + out + '</div>';
+  }
+
   // 확률 타일 (성별 확인 시 해당 성별만, 미확인 시 남·여 위아래로 함께)
-  function cancerProbTileHTML(gender) {
+    function cancerProbTileHTML(gender) {
     var keys = gender === 'F' ? ['F'] : gender === 'M' ? ['M'] : ['M', 'F'];
     var one = keys.length === 1;
     var inner = keys.map(function (k, i) {
-      var p = CANCER_PROB[k];
+      var p = CANCER_PROB[k], emoji = k === 'F' ? '👩' : '👨';
       return '<div style="' + (i ? 'margin-top:10px;padding-top:10px;border-top:1px solid #FBD5D5;' : '') + '">'
-        + '<div style="font-size:' + (one ? 24 : 19) + 'px;font-weight:800;color:#F04452;letter-spacing:-0.5px;line-height:1.2;">' + p.pct + '%</div>'
-        + '<div style="font-size:12.5px;font-weight:800;color:#191F28;margin-top:4px;">' + p.who + ' · ' + p.ratio + '</div>'
-        + personIconsSmall(p.n, p.hit, '#F04452')
+        + '<div style="font-size:12.5px;font-weight:800;color:#191F28;">' + p.who + ' · ' + p.ratio + '</div>'
+        + '<div style="font-size:' + (one ? 24 : 20) + 'px;font-weight:800;color:#F04452;letter-spacing:-0.5px;line-height:1.2;margin-top:3px;">' + p.pct + '%</div>'
+        + personEmojis(p.n, p.hit, emoji)
         + '</div>';
     }).join('');
-    var desc = one
-      ? '기대수명(' + CANCER_PROB[keys[0]].life + ')까지 살면 암에 걸릴 확률이에요.'
-      : '기대수명까지 살면 암에 걸릴 확률이에요.';
+    var head = one
+      ? '기대수명(' + CANCER_PROB[keys[0]].life + ')까지 살면 암에 걸릴 확률은?'
+      : '기대수명까지 살면 암에 걸릴 확률은?';
     return '<div style="width:31.5%;box-sizing:border-box;background:#FFF5F5;border:2px solid #F04452;border-radius:14px;padding:12px 8px 10px;text-align:center;">'
-      + '<div style="font-size:12px;font-weight:800;color:#DC2626;margin-bottom:6px;">🎗️ 그런데 이게, 남 얘기가 아니에요</div>'
+      + '<div style="font-size:12px;font-weight:800;color:#DC2626;line-height:1.45;margin-bottom:8px;">' + head + '</div>'
       + inner
-      + '<div style="font-size:11px;color:#6B7684;line-height:1.5;margin-top:8px;">' + desc + '</div>'
-      + '<div style="font-size:10px;color:#A0AAB5;margin-top:6px;">국가암등록통계 2023</div>'
+      + '<div style="font-size:10px;color:#A0AAB5;margin-top:8px;">국가암등록통계 2023</div>'
       + '</div>';
   }
 
@@ -230,7 +238,7 @@
         + '</div>';
     }).join('');
     return card(cardTitle('📊 ' + esc(cfg.statTitle))
-      + '<div style="display:flex;justify-content:space-between;margin-top:12px;">' + tiles + cancerProbTileHTML(gender) + '</div>');
+      + '<div style="display:flex;justify-content:space-between;margin-top:12px;">' + cancerProbTileHTML(gender) + tiles + '</div>');
   }
 
   //    rows: [CRM 소분류명, 짧은 이름, '적정·충분일 때 보여줄 한 줄']
@@ -328,16 +336,16 @@
       ],
       targetMonths: 60, targetLabel: '5년(60개월) 경과관찰 기간',
       scenario: '가정: 암 진단 후 치료로 일을 이어가기 어려워 소득이 끊기는 경우',
-      statTitle: '진단받고 나면, 소득이 먼저 흔들립니다',
+      statTitle: '암, 남 얘기가 아니고 소득이 먼저 흔들립니다',
             tiles: [
         
         { big: '약 40%', title: '진단 후 실직·휴직한 암 생존자', desc: '국립암센터 조사에서 암 생존자 약 40%가 진단 후 일을 그만두거나 쉬었다고 답했어요.', src: '국립암센터 암생존자 조사 2025' },
-        { big: '2명 중 1명', title: '그만둔 환자 중 치료 전에 그만둔 비율', desc: '일을 그만둔 암 환자의 절반은 치료를 시작하기 전, 진단받는 과정에서 이미 그만뒀어요.', src: '삼성서울병원·화순전남대병원 암 생존자 433명 조사' },
+        { big: '37.7%↑', title: '암 환자 연간 진료비 증가', desc: '2019년 약 7.4조원에서 2023년 약 10.2조원으로 4년 만에 늘었어요. 치료 부담이 해마다 커지고 있어요.', src: '건강보험심사평가원 2019→2023' },
       ],
       sources: [
         '보건복지부·국립암센터 「2023년 국가암등록통계」(기대수명까지 생존 시 암 발생 확률: 남성 44.6%·여성 38.2%)',
         '국립암센터 제82회 암정복포럼(2025.11.27) 「국가단위의 암생존자 의료·생활 전반에 관한 조사연구」 결과 (동아일보 2025.12 보도 기준)',
-        '삼성서울병원·화순전남대병원 공동 조사(진단 당시 직장이 있던 암 생존자 433명, 코메디닷컴 보도 기준)',
+        '건강보험심사평가원 암 환자 연간 진료비(2019년 7조3,765억원 → 2023년 10조1,552억원, 뉴스핌 2026.7 보도 기준)',
       ],
     },
     brain: {
