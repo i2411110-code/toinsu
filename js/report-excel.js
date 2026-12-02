@@ -3024,38 +3024,7 @@ if (nextBud !== curBud) {
       + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
     }
 
-        ? '일반암 진단비가 ' + fmtMan(g.sum) + '이어도, 갑상선암으로 진단받으면 받을 수 있는 금액은 <b style="color:#DC2626;">' + (s.sum > 0 ? fmtMan(s.sum) : '0원') + '</b>일 수 있어요.'
-        : '갑상선암으로 진단받으면 받을 수 있는 금액은 <b style="color:#DC2626;">' + (s.sum > 0 ? fmtMan(s.sum) : '0원') + '</b>일 수 있어요.';
-      var gapTxt = (s.rec !== undefined && s.sum < s.rec)
-        ? '<div style="margin-top:10px;font-size:12.5px;color:#4E5968;">유사암 권장 <b>' + fmtMan(s.rec) + '</b> 대비 <b style="color:#DC2626;">' + fmtMan(s.rec - s.sum) + ' 부족</b></div>' : '';
-      body += card(cardTitle('🦋 ' + (female ? '여성에게 특히 가까운 암, 갑상선암' : '가장 흔한 암, 갑상선암'),
-          female ? '여성 암 발생 2위, 그런데 일반암 진단비로는 보장되지 않는 경우가 많아요.' : '발생이 가장 많은 암인데, 일반암 진단비로는 보장되지 않는 경우가 많아요.')
-        + '<div style="font-size:13.5px;color:#191F28;line-height:1.7;margin-top:12px;background:#FFF5F5;border-radius:12px;padding:12px 14px;">' + punch + '</div>'
-        + bars + gapTxt
-        + statTiles(female ? THYROID_TILES_F : THYROID_TILES_ALL)
-        + '<div style="font-size:11.5px;color:#6B7684;line-height:1.65;margin-top:12px;">' + esc(SIMILAR_NOTE) + '</div>');
-      sources.push(THYROID_SRC);
-    }
-
-    // 고액암 카드: 여성·미확인은 항상, 남성은 '먼저 채울 한 칸'이 고액암일 때만
-    var showRare = isNeed(h.status) && (!isMale || (!isNeed(g.status) && !isNeed(s.status)));
-    if (showRare) {
-      body += card(cardTitle('💎 고액암, 치료비 부담이 큰 암에 대한 대비', esc(RARE_NOTE))
-        + RARE_POINTS.map(costPoint).join(''));
-    }
-
-    // 적정·충분 항목 (남성은 보드에 이미 표시되므로 제외)
-    if (!isMale) {
-      var goods = items.filter(function (it) { return !isNeed(it.status); });
-      var needs = items.filter(function (it) { return isNeed(it.status); });
-      if (!needs.length) body += bannerAllGood('암 진단비, 정말 잘 준비되어 있으세요! 👏');
-      body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
-    }
-
-    return imgWrap(imgHeader(cfg.icon, name + '님 암 진단비', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
-      + (isMale ? '' : summaryCard('', items, 3)) + body
-      + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
-    }
+        
 
 
 
