@@ -1,0 +1,256 @@
+/* ==========================================================================
+ * claim-spec.js  —  좌표 JSON(spec) 기반 청구서 PDF 렌더러 (브라우저 + Node 공용)
+ *
+ *  window.ClaimSpec.load(fileKey)            : spec 로드 (Firestore → ./forms-spec/{fileKey}.json 순)
+ *  window.ClaimSpec.upload(spec)             : spec 을 Firestore claimForms/{fileKey} 에 저장(관리용)
+ *  window.ClaimSpec.buildValues(fileKey, fd, ctx) : 폼 입력값 → spec 키 값으로 변환
+ *  window.ClaimSpec.sampleValues(spec)       : 디버그용 샘플 값
+ *  window.ClaimSpec.render(opts)             : PDF 에 실제로 그려서 PDFDocument 반환
+ *
+ *  좌표계: PDF 포인트, 원점 = 왼쪽 아래 (pdf-lib 와 동일). x,y,w,h = 입력 칸의 왼쪽-아래 모서리와 크기.
+ * ======================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ---------- 1) 로더 (Firestore → 정적 JSON 폴백) ---------- */
+  const _cache = {};
+  async function load(fileKey) {
+    if (_cache[fileKey]) return _cache[fileKey];
+    let spec = null;
+    try {
+      const db = root.__firestoreDb;
+      if (db) {
+        const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+        const snap = await getDoc(doc(db, 'claimForms', fileKey));
+        if (snap.exists()) spec = snap.data();
+      }
+    } catch (e) { console.warn('[ClaimSpec] Firestore 로드 실패 → 정적 JSON 시도', e); }
+    if (!spec) {
+      try {
+        const r = await fetch('./forms-spec/' + fileKey + '.json', { cache: 'no-cache' });
+        if (r.ok) spec = await r.json();
+      } catch (e) { /* 없으면 null → 기존 생성기 사용 */ }
+    }
+    if (spec) _cache[fileKey] = spec;
+    return spec;
+  }
+  async function upload(spec) {
+    const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+    await setDoc(doc(root.__firestoreDb, 'claimForms', spec.fileKey), spec);
+    delete _cache[spec.fileKey];
+  }
+
+  /* ---------- 2) 유틸 ---------- */
+  const digitsOnly = s => String(s || '').replace(/[^0-9]/g, '');
+  function splitPhone(p) {
+    const d = digitsOnly(p);
+    if (d.length === 11) return [d.slice(0, 3), d.slice(3, 7), d.slice(7)];
+    if (d.length === 10) return d.startsWith('02') ? [d.slice(0, 2), d.slice(2, 6), d.slice(6)] : [d.slice(0, 3), d.slice(3, 6), d.slice(6)];
+    if (d.length === 9)  return [d.slice(0, 2), d.slice(2, 5), d.slice(5)];
+    return [d, '', ''];
+  }
+  const formatPhone = p => splitPhone(p).filter(Boolean).join('-');
+
+  /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
+  // ctx: { now:Date, hasSign:(canvasId)=>bool, agentName:string }
+  function buildValues(fileKey, fd, ctx) {
+    ctx = ctx || {};
+    const now = ctx.now || new Date();
+    const hasSign = ctx.hasSign || (() => true);
+    const yyyy = String(now.getFullYear()), yy = yyyy.slice(2);
+    const mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0');
+    const j = digitsOnly(fd.jumin), cj = digitsOnly(fd.contractorJumin);
+    const usesBen = fd.insuredUnder14 === '예' || (fd.sameAsInsured && fd.sameAsInsured !== '예');
+    const effName = usesBen ? fd.contractorName : fd.insuredName;
+    const mainPad = usesBen ? 'signature-pad-contractor' : 'signature-pad';
+    const [ty, tm, td] = String(fd.treatDate || '').split('-');
+    const at = fd.accidentType || '';
+    const isTraffic = at.includes('교통');
+    const T = {}, C = new Set(), S = {};   // texts, checks, signs(fieldKey -> canvasId)
+    const put = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') T[k] = String(v).trim(); };
+    const sign = (k, pad) => { if (hasSign(pad)) S[k] = pad; };
+
+    // 공통
+    put('insuredName', fd.insuredName); put('job', fd.job); put('bankName', fd.bankName);
+    put('account', fd.account); put('accountHolder', fd.accountHolder); put('content', fd.content);
+    put('hospitalName', fd.hospitalName);
+    put('treatYear2', ty ? ty.slice(2, 4) : ''); put('treatMonth', tm); put('treatDay', td);
+    put('writeYear2', yy); put('writeMonth', mm); put('writeDay', dd);
+    if (usesBen) { put('contractorName', fd.contractorName); }
+    if (isTraffic) {
+      put('vehicleNumber', fd.vehicleNumber);
+      if (fd.autoInsuranceYn === '예') C.add('autoInsurance.yes');
+      if (fd.autoInsuranceYn === '아니오') C.add('autoInsurance.no');
+    }
+    if (at.includes('질병')) C.add('accidentType.disease');
+    if (at.includes('상해')) C.add('accidentType.injury');
+    if (isTraffic) C.add('accidentType.traffic');
+
+    if (fileKey === 'hyundai') {
+      if (fd.accountType === '자동이체') C.add('autoDebit');
+      put('jumin1', j.slice(0, 6)); put('jumin2', j.slice(6));
+      if (usesBen) { put('contractorJumin1', cj.slice(0, 6)); put('contractorJumin2', cj.slice(6)); }
+      const ph = splitPhone(usesBen ? fd.contractorPhone : fd.phone);
+      put('phone1', ph[0]); put('phone2', ph[1]); put('phone3', ph[2]);
+      put('notifyName', effName);
+      C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
+      put('signerName', effName); sign('sign', mainPad);
+      ['unique', 'sensitive', 'credit'].forEach(n => C.add('consent.' + n + '.agree'));
+      put('agreeYear', yyyy); put('agreeMonth', mm); put('agreeDay', dd);
+      put('agreeName', fd.insuredName); sign('agreeSign', 'signature-pad');
+      if (usesBen) { put('legalRepName', fd.contractorName); sign('legalRepSign', 'signature-pad-contractor'); }
+    } else if (fileKey === 'db') {
+      put('jumin', j.length === 13 ? j.slice(0, 6) + '-' + j.slice(6) : j);
+      put('address', fd.address); put('phone', formatPhone(fd.phone));
+      put('diseaseInfo', fd.diseaseInfo); put('accidentPlace', fd.accidentPlace);
+      if (isTraffic) {
+        put('autoInsuranceCompany', fd.autoInsuranceCompany);
+        const parts = String(fd.autoInsuranceContact || '').split('/');
+        put('autoInsuranceContact1', parts[0]); put('autoInsuranceContact2', parts.slice(1).join('/'));
+      }
+      if (fd.compensationRecipient === '보험설계사') { C.add('notifyTarget.other'); put('notifyOtherName', ctx.agentName); put('notifyOtherRelation', '담당설계사'); }
+      else C.add(fd.sameAsInsured === '예' ? 'notifyTarget.insured' : 'notifyTarget.contractor');
+      if (fd.accountType === '자동이체') C.add('autoDebit');
+      ['unique', 'sensitive', 'credit'].forEach(n => C.add('consent.' + n + '.agree'));
+      put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
+      // 서명 3자: 피보험자 / 법정대리인 / 보험수익자 (1페이지 + 5페이지)
+      ['', 'p5.'].forEach(pre => {
+        put(pre + 'signName.insured', fd.insuredName); sign(pre + 'sign.insured', 'signature-pad');
+        if (usesBen) { put(pre + 'signName.legalRep', fd.contractorName); sign(pre + 'sign.legalRep', 'signature-pad-contractor'); }
+        if (hasSign('signature-pad-beneficiary')) { put(pre + 'signName.beneficiary', fd.insuredName); sign(pre + 'sign.beneficiary', 'signature-pad-beneficiary'); }
+      });
+    }
+    return { texts: T, checks: C, signs: S };
+  }
+
+  // 디버그용: 모든 칸에 라벨/숫자/체크를 채워서 칸 크기·위치를 한 번에 확인
+  function sampleValues(spec) {
+    const texts = {}, checks = new Set();
+    spec.fields.forEach(f => {
+      if (f.type === 'check') checks.add(f.key);
+      else if (f.type === 'digits') texts[f.key] = '1234567890123'.slice(0, f.count || (f.cells || []).length);
+      else if (f.type === 'text' || f.type === 'multiline') texts[f.key] = String(f.label || f.key).slice(0, 14);
+    });
+    return { texts, checks, signs: {} };
+  }
+
+  /* ---------- 4) 렌더러 ---------- */
+  function fitSize(font, str, w, h, max, min) {
+    let fs = Math.min(max || 11, Math.max(6, h * 0.68));
+    while (fs > (min || 5.5) && font.widthOfTextAtSize(str, fs) > w - 2) fs -= 0.5;
+    return fs;
+  }
+  function wrapLines(font, str, w, fs) {
+    const lines = [];
+    String(str).split('\n').forEach(par => {
+      let cur = '';
+      for (const ch of par) {
+        if (font.widthOfTextAtSize(cur + ch, fs) > w - 2 && cur) { lines.push(cur); cur = ch; } else cur += ch;
+      }
+      lines.push(cur);
+    });
+    return lines;
+  }
+  function drawCheck(page, rgb, cx, cy, size) {
+    const s = size, c = rgb(0.1, 0.1, 0.1), t = Math.max(1.2, s * 0.14);
+    const p1 = { x: cx - s * 0.32, y: cy + s * 0.02 }, p2 = { x: cx - s * 0.08, y: cy - s * 0.3 }, p3 = { x: cx + s * 0.38, y: cy + s * 0.34 };
+    page.drawLine({ start: p1, end: p2, thickness: t, color: c });
+    page.drawLine({ start: p2, end: p3, thickness: t, color: c });
+  }
+
+  /**
+   * opts: { PDFLib, fontkit, pdfBytes, fontBytes | font, spec, values:{texts,checks,signs}, signBytes:{canvasId:Uint8Array}, skipReview?, debug? }
+   * 반환: { pdfDoc, report:{drawn:[], skipped:[]} }
+   */
+  async function render(opts) {
+    const { PDFLib, spec, values } = opts;
+    const { PDFDocument, rgb } = PDFLib;
+    const pdfDoc = await PDFDocument.load(opts.pdfBytes);
+    let font = opts.font;
+    if (!font) { pdfDoc.registerFontkit(opts.fontkit); font = await pdfDoc.embedFont(opts.fontBytes); }
+    const pages = pdfDoc.getPages();
+    const color = rgb(50 / 255, 50 / 255, 50 / 255);
+    const imgCache = {};
+    const getImg = async id => {
+      if (imgCache[id] !== undefined) return imgCache[id];
+      const b = opts.signBytes && opts.signBytes[id];
+      return (imgCache[id] = b ? await pdfDoc.embedPng(b) : null);
+    };
+    const report = { drawn: [], skipped: [] };
+    const texts = values.texts || {}, checks = values.checks || new Set(), signs = values.signs || {};
+
+    // 페이지 크기가 spec 과 다르면(예: 스캔본 2550x3561) 비율 보정
+    const scaleOf = pg => {
+      const sz = pg.getSize();
+      return { sx: sz.width / (spec.pageWidth || sz.width), sy: sz.height / (spec.pageHeight || sz.height) };
+    };
+
+    for (const f of spec.fields) {
+      if (opts.skipReview && f.needsReview) continue;
+      const page = pages[f.page - 1];
+      if (!page) { report.skipped.push([f.key, 'no-page']); continue; }
+      const { sx, sy } = scaleOf(page);
+      const B = bb => ({ x: bb.x * sx, y: bb.y * sy, w: bb.w * sx, h: bb.h * sy });
+      const b = B(f);
+
+      // 디버그: 칸 테두리(분홍=needsReview, 파랑=확정) + 필드 키
+      if (opts.debug) {
+        page.drawRectangle({ x: b.x, y: b.y, width: b.w, height: b.h, borderWidth: 0.4,
+          borderColor: f.needsReview ? rgb(1, 0.2, 0.6) : rgb(0, 0.55, 1) });
+        (f.cells || []).forEach(c0 => {
+          const c = B(c0);
+          page.drawRectangle({ x: c.x, y: c.y, width: c.w, height: c.h, borderWidth: 0.3, borderColor: rgb(0.6, 0.6, 0.6) });
+        });
+        page.drawText(f.key, { x: b.x + 1, y: b.y + b.h + 0.5, size: 4, font, color: rgb(0.8, 0, 0) });
+      }
+
+      if (f.type === 'text' || f.type === 'multiline') {
+        const v = texts[f.key]; if (!v) continue;
+        if (f.type === 'multiline') {
+          let fs = 10, lines = wrapLines(font, v, b.w, fs);
+          while (lines.length * fs * 1.25 > b.h && fs > 6.5) { fs -= 0.5; lines = wrapLines(font, v, b.w, fs); }
+          lines.forEach((ln, i) => {
+            const y = b.y + b.h - fs * 1.1 - i * fs * 1.25;
+            if (y < b.y - 1) return;
+            page.drawText(ln, { x: b.x + 1.5, y, size: fs, font, color });
+          });
+          if (lines.length * fs * 1.25 > b.h) report.skipped.push([f.key, 'overflow-clipped']);
+        } else {
+          const fs = fitSize(font, v, b.w, b.h);
+          page.drawText(v, { x: b.x + 1.5, y: b.y + (b.h - fs) / 2 + fs * 0.12, size: fs, font, color });
+        }
+        report.drawn.push(f.key);
+      } else if (f.type === 'digits') {
+        const v = texts[f.key]; if (!v) continue;
+        const cells = f.cells || [];
+        [...v].slice(0, cells.length).forEach((ch, i) => {
+          const c = B(cells[i]); const fs = Math.min(12, c.h * 0.6, c.w * 0.8);
+          const cw = font.widthOfTextAtSize(ch, fs);
+          page.drawText(ch, { x: c.x + (c.w - cw) / 2, y: c.y + (c.h - fs) / 2 + fs * 0.12, size: fs, font, color });
+        });
+        report.drawn.push(f.key);
+      } else if (f.type === 'check') {
+        if (!checks.has(f.key)) continue;
+        drawCheck(page, rgb, b.x + b.w / 2, b.y + b.h / 2, Math.min(b.w, b.h) * 1.15);
+        report.drawn.push(f.key);
+      } else if (f.type === 'sign') {
+        const pad = signs[f.key]; if (!pad) continue;
+        const img = await getImg(pad); if (!img) { report.skipped.push([f.key, 'no-signature']); continue; }
+        const r = Math.min(b.w / img.width, b.h / img.height);
+        const w = img.width * r, h = img.height * r;
+        page.drawImage(img, { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, width: w, height: h });
+        report.drawn.push(f.key);
+      }
+    }
+    // 아직 칸 단위로 측정하지 못한 예전 체크마크(중심점) — spec.marks: [{page,x,y}]
+    for (const m of (spec.marks || [])) {
+      const page = pages[m.page - 1]; if (!page) continue;
+      drawCheck(page, rgb, m.x, m.y, 10); report.drawn.push('mark@p' + m.page);
+    }
+    return { pdfDoc, report };
+  }
+
+  const api = { load, upload, buildValues, sampleValues, render, splitPhone };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.ClaimSpec = api;
+})(typeof window !== 'undefined' ? window : globalThis);

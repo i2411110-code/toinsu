@@ -785,7 +785,9 @@ window.processClaimPDF = async function(mode) {
     }
 
     setPdfBtnLoading(btn, true);
-    try {
+   try {
+        // ✅ spec 이 있는 회사는 새 렌더러 사용. ?legacy=1 이면 기존 방식(비교용)
+        if (!/[?&]legacy=1/.test(location.search) && await window.generateSpecPDF(info.file, company, mode)) return;
         if (company === '현대해상') {
             await window.generateHyundai5PagePDF(mode);
         } else if (company === 'DB손해보험') {
@@ -1067,6 +1069,50 @@ window.generateDB5PagePDF = async function(mode) {
     await outputPdf(pdfDoc, mode, fileName);
 };
 
+
+// ==========================================
+// [좌표 spec(JSON) 기반 범용 생성기]
+// spec 이 없으면 false 반환 → 호출부에서 기존 생성기로 폴백
+// ==========================================
+window.generateSpecPDF = async function (fileKey, companyName, mode) {
+    if (!window.ClaimSpec) return false;
+    const spec = await window.ClaimSpec.load(fileKey);
+    if (!spec) return false;
+
+    const { pdfBytes, fontBytes } = await loadPdfAndFont(null, fileKey);
+    const fd = collectFormData();
+
+    // 서명 캔버스 → PNG bytes (비어있는 캔버스는 getSignDataUrl 이 null 반환)
+    const signBytes = {};
+    for (const id of ['signature-pad', 'signature-pad-contractor', 'signature-pad-beneficiary', 'signature-pad-agent']) {
+        const url = getSignDataUrl(id);
+        if (url) signBytes[id] = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    }
+
+    // 디버그: ?claimDebug=1 (실제 입력값 + 박스) / ?claimDebug=sample (샘플값 + 박스)
+    const dbg = window.CLAIM_DEBUG || new URLSearchParams(location.search).get('claimDebug');
+
+    const values = (dbg === 'sample')
+        ? window.ClaimSpec.sampleValues(spec)
+        : window.ClaimSpec.buildValues(fileKey, fd, {
+            now: new Date(),
+            hasSign: id => !!signBytes[id],
+            agentName: window.__currentAgentName || window.currentUserDisplayName || ''
+        });
+
+    const { pdfDoc, report } = await window.ClaimSpec.render({
+        PDFLib: window.PDFLib, fontkit: window.fontkit,
+        pdfBytes, fontBytes, spec, values, signBytes, debug: !!dbg
+    });
+    console.info('[ClaimSpec]', companyName, 'drawn:', report.drawn.length, 'skipped:', report.skipped);
+
+    const fileName = `${fd.insuredName || '청구서'}_${companyName || ''}.pdf`;
+    await outputPdf(pdfDoc, mode, fileName);
+    return true;
+};
+
+
+
 // ==========================================
 // [범용 1페이지 PDF 생성 - 원본 완벽 동기화]
 // ==========================================
@@ -1247,4 +1293,4 @@ window.generateMultiPagePDF = async function(fileKey, companyName, mode) {
     }
 
     await outputPdf(pdfDoc, mode, fileName);
-};
+};
