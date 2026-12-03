@@ -1160,7 +1160,7 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
 
     const fileName = `${fd.insuredName || '청구서'}_${companyName || ''}.pdf`;
     if (typeof window.applyClaimFormJsonCoordinates === 'function') {
-        await window.applyClaimFormJsonCoordinates(pdfDoc, 'fileKey', fd, customFont, rgb);
+        await window.applyClaimFormJsonCoordinates(pdfDoc, fileKey, fd, customFont, rgb);
     }
 
     await outputPdf(pdfDoc, mode, fileName);
