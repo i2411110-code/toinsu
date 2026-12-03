@@ -25,7 +25,7 @@
         return mapPromise;
     }
 
-    const norm = value => String(value || '').replace(/[\\s*·:：()（）]/g, '').toLowerCase();
+    const norm = value => String(value || '').replace(/[\s*·:：()（）]/g, '').toLowerCase();
 
     window.applyClaimFormJsonCoordinates = async function (pdfDoc, fileKey, fd, font, rgb) {
         const all = await loadClaimFormMap();
