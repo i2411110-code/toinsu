@@ -209,7 +209,13 @@
 
       if (f.type === 'text' || f.type === 'multiline') {
         const v = texts[f.key]; if (!v) continue;
-        const centerX = f.align === 'center';          // 가로 가운데 정렬 (spec 필드에 "align":"center")
+        // 가로 정렬: spec 필드의 "align" = "left"(기본) | "center" | "right"  (right 는 칸 오른쪽 끝에 붙임)
+        const alignX = (str, fs) => {
+          const tw = font.widthOfTextAtSize(str, fs);
+          if (f.align === 'center') return b.x + (b.w - tw) / 2;
+          if (f.align === 'right')  return b.x + b.w - tw - (f.padRight != null ? f.padRight : 1.5);
+          return b.x + 1.5;
+        };
         if (f.type === 'multiline') {
           let fs = 10, lines = wrapLines(font, v, b.w, fs);
           while (lines.length * fs * 1.25 > b.h && fs > 6.5) { fs -= 0.5; lines = wrapLines(font, v, b.w, fs); }
@@ -220,14 +226,12 @@
               ? b.y + b.h / 2 + total / 2 - lh * (i + 0.5) - fs * 0.38
               : b.y + b.h - fs * 1.1 - i * lh;
             if (y < b.y - 1) return;
-            const x = centerX ? b.x + (b.w - font.widthOfTextAtSize(ln, fs)) / 2 : b.x + 1.5;
-            page.drawText(ln, { x, y, size: fs, font, color });
+            page.drawText(ln, { x: alignX(ln, fs), y, size: fs, font, color });
           });
           if (total > b.h) report.skipped.push([f.key, 'overflow-clipped']);
         } else {
           const fs = fitSize(font, v, b.w, b.h);
-          const x = centerX ? b.x + (b.w - font.widthOfTextAtSize(v, fs)) / 2 : b.x + 1.5;
-          page.drawText(v, { x, y: b.y + (b.h - fs) / 2 + fs * 0.12, size: fs, font, color });
+          page.drawText(v, { x: alignX(v, fs), y: b.y + (b.h - fs) / 2 + fs * 0.12, size: fs, font, color });
         }
         report.drawn.push(f.key);
       } else if (f.type === 'digits') {

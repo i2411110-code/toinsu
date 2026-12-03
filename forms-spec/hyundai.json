@@ -589,7 +589,9 @@
       "w": 34.0,
       "h": 15.0,
       "source": "estimate",
-      "needsReview": true
+      "needsReview": true,
+      "align": "right",
+      "padRight": 1
     },
     {
       "page": 1,
@@ -601,7 +603,9 @@
       "w": 34.0,
       "h": 15.0,
       "source": "estimate",
-      "needsReview": true
+      "needsReview": true,
+      "align": "right",
+      "padRight": 1
     },
     {
       "page": 1,
@@ -613,7 +617,9 @@
       "w": 34.0,
       "h": 15.0,
       "source": "estimate",
-      "needsReview": true
+      "needsReview": true,
+      "align": "right",
+      "padRight": 1
     },
     {
       "page": 1,
