@@ -3,7 +3,7 @@
     let mapPromise;
     async function loadClaimFormMap() {
         if (!mapPromise) {
-            mapPromise = fetch('./forms/claim-form-map.json.gz.b64')
+            mapPromise = fetch('./forms/claim-form-map.json.gz.b64?v=20261203-2', { cache: 'no-store' })
                 .then(r => { if (!r.ok) throw new Error('보험사별 PDF 좌표 파일 로드 실패'); return r.text(); })
                 .then(encoded => {
                     const bytes = Uint8Array.from(atob(encoded.trim()), ch => ch.charCodeAt(0));
