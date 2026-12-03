@@ -1,10 +1,13 @@
 // 보험사별 PDF 좌표 JSON 로더 및 실제 폼 데이터 연결
 (function () {
     let mapPromise;
+    // 문서 URL이 하위 경로/라우트에서 열려도 스크립트 위치 기준으로 forms 경로를 계산합니다.
+    const scriptBaseUrl = document.currentScript ? document.currentScript.src : new URL('./js/claim-form-map.js', document.baseURI).href;
+    const coordinateMapUrl = new URL('../forms/claim-form-map.json.gz.b64?v=20261203-4', scriptBaseUrl).href;
     async function loadClaimFormMap() {
         if (!mapPromise) {
-            mapPromise = fetch('./forms/claim-form-map.json.gz.b64?v=20261203-3', { cache: 'no-store' })
-                .then(r => { if (!r.ok) throw new Error('보험사별 PDF 좌표 파일 로드 실패'); return r.text(); })
+            mapPromise = fetch(coordinateMapUrl, { cache: 'no-store' })
+                .then(r => { if (!r.ok) throw new Error(`보험사별 PDF 좌표 파일 로드 실패: HTTP ${r.status} ${r.url}`); return r.text(); })
                 .then(encoded => {
                     const bytes = Uint8Array.from(atob(encoded.trim()), ch => ch.charCodeAt(0));
                     if (typeof DecompressionStream === 'undefined') throw new Error('압축 해제를 지원하지 않는 브라우저입니다.');
