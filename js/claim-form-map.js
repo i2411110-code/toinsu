@@ -13,7 +13,7 @@
                     if (typeof DecompressionStream === 'undefined') throw new Error('압축 해제를 지원하지 않는 브라우저입니다.');
                     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
                 })
-                .catch(error => { console.error('[청구 PDF 좌표] 로드 실패', error); mapPromise = null; throw error; });
+                .catch(error => { console.error('[청구 PDF 좌표] 로드 실패', { url: coordinateMapUrl, page: location.href, script: scriptBaseUrl, error }); mapPromise = null; throw error; });
         }
         return mapPromise;
     }
