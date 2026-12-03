@@ -113,6 +113,8 @@
       if (fd.accountType === '자동이체') C.add('autoDebit');
       ['unique', 'sensitive', 'credit'].forEach(n => C.add('consent.' + n + '.agree'));
       put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
+      // DB 1페이지 작성일은 "20"이 인쇄돼 있지 않아 4자리(2026) 전체를 기입 (5페이지는 "20"이 인쇄돼 있어 2자리 유지)
+      put('writeYear2', yyyy);
       // 서명 3자: 피보험자 / 법정대리인 / 보험수익자 (1페이지 + 5페이지)
       ['', 'p5.'].forEach(pre => {
         put(pre + 'signName.insured', fd.insuredName); sign(pre + 'sign.insured', 'signature-pad');
