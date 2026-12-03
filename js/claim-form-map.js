@@ -3,18 +3,18 @@
     let mapPromise;
     async function loadClaimFormMap() {
         if (!mapPromise) {
-            mapPromise = fetch('./forms/claim-form-map.json.gz.b64?v=20261203-2', { cache: 'no-store' })
+            mapPromise = fetch('./forms/claim-form-map.json.gz.b64?v=20261203-3', { cache: 'no-store' })
                 .then(r => { if (!r.ok) throw new Error('보험사별 PDF 좌표 파일 로드 실패'); return r.text(); })
                 .then(encoded => {
                     const bytes = Uint8Array.from(atob(encoded.trim()), ch => ch.charCodeAt(0));
                     if (typeof DecompressionStream === 'undefined') throw new Error('압축 해제를 지원하지 않는 브라우저입니다.');
                     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
                 })
-                .catch(error => { console.error('[청구 PDF 좌표] 로드 실패', error); return {}; });
+                .catch(error => { console.error('[청구 PDF 좌표] 로드 실패', error); mapPromise = null; throw error; });
         }
         return mapPromise;
     }
-    const norm = value => String(value || '').toLowerCase().replace(/[\s*·:：()（）]/g, '');
+    const norm = value => String(value || '').toLowerCase().replace(/[\s*·:：()（）\/／]/g, '');
     const ALIASES = [
         [/^(성명|성명|피보험자성명|고객명|수익자성명|보험수익자|수익자|받으실분|청구자|계약자명|계약자)$/, 'insuredName'],
         [/^(연락처|휴대폰|휴대전화|휴대전화번호|전화번호|자택전화|직장전화|직장연락처)$/, 'phone'],
@@ -30,16 +30,20 @@
         [/^(계좌번호)$/, 'account'],
         [/^(예금주|예금주명)$/, 'accountHolder']
     ];
-    function getFieldValue(item, fd) {
-        if (item.k && Object.prototype.hasOwnProperty.call(fd, item.k)) return fd[item.k];
+    function getFieldKey(item) {
+        if (item.k) return item.k;
         const label = norm(item.label || item.v || '');
-        for (const [pattern, key] of ALIASES) if (pattern.test(label)) return fd[key] || '';
+        for (const [pattern, key] of ALIASES) if (pattern.test(label)) return key;
         return '';
+    }
+    function getFieldValue(item, fd) {
+        const key = getFieldKey(item);
+        return key && Object.prototype.hasOwnProperty.call(fd, key) ? (fd[key] || '') : '';
     }
     window.applyClaimFormJsonCoordinates = async function (pdfDoc, fileKey, fd, font, rgb) {
         const all = await loadClaimFormMap();
         const company = all[fileKey];
-        if (!company) { console.info('[청구 PDF 좌표] 보험사 키를 찾지 못함:', fileKey); return {fields:0,checkboxes:0}; }
+        if (!company) throw new Error('좌표 JSON에서 보험사 키를 찾지 못했습니다: ' + fileKey);
         // 원본 JSON(company.pages) 및 압축 축약 JSON(직접 페이지 키) 모두 지원
         const pageData = company.pages || company;
         const pages = pdfDoc.getPages();
@@ -53,7 +57,9 @@
             const data=pageData[pageNo], size=page.getSize();
             for (const item of (data.fields || data.f || [])) {
                 if (item.needsReview === true) continue;
-                if (pageIndex===0 && item.k && legacyKeys.has(item.k)) continue;
+                const fieldKey=getFieldKey(item);
+                // 1페이지의 기존 전용 생성기에서 이미 출력하는 값은 중복 인쇄하지 않습니다.
+                if (pageIndex===0 && legacyKeys.has(fieldKey)) continue;
                 const value=getFieldValue(item,fd);
                 if (value==null || String(value).trim()==='') continue;
                 const x=Number(item.x),y=Number(item.y),w=Number(item.w),h=Number(item.h);
@@ -77,7 +83,7 @@
                 checksDrawn++;
             }
         }
-        console.info('[청구 PDF 좌표 적용]',fileKey,{fields:fieldsDrawn,checkboxes:checksDrawn});
+        console.info('[청구 PDF 좌표 적용]',fileKey,{fields:fieldsDrawn,checkboxes:checksDrawn,totalPages:pages.length});
         return {fields:fieldsDrawn,checkboxes:checksDrawn};
     };
 })();
