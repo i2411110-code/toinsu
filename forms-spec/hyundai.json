@@ -629,7 +629,9 @@
       "x": 355.5,
       "y": 120.4,
       "w": 117.5,
-      "h": 22.3
+      "h": 22.3,
+      "fontSize": 13,
+      "bold": 0.5
     },
     {
       "page": 1,
@@ -799,7 +801,9 @@
       "h": 38.7,
       "align": "center",
       "source": "merged-cell",
-      "needsReview": true
+      "needsReview": true,
+      "fontSize": 14,
+      "bold": 0.5
     },
     {
       "page": 5,

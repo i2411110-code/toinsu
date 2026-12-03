@@ -195,6 +195,16 @@
       const { sx, sy } = scaleOf(page);
       const B = bb => ({ x: bb.x * sx, y: bb.y * sy, w: bb.w * sx, h: bb.h * sy });
       const b = B(f);
+      b.x += f.dx || 0; b.y += f.dy || 0;            // 필드별 위치 미세조정 (pt, +dy = 위로)
+      // 글씨 굵게: 폰트에 볼드가 없어 같은 글자를 아주 조금씩 겹쳐 그림 (필드 "bold" > opts.bold > 기본 0.3pt, 0 이면 끔)
+      const boldAmt = f.bold != null ? f.bold : (opts.bold != null ? opts.bold : 0.3);
+      const drawTxt = (pg, str, o) => {
+        pg.drawText(str, { ...o, font, color });
+        if (boldAmt > 0) {
+          pg.drawText(str, { ...o, x: o.x + boldAmt, font, color });
+          pg.drawText(str, { ...o, x: o.x + boldAmt / 2, y: o.y + boldAmt * 0.6, font, color });
+        }
+      };
 
       // 디버그: 칸 테두리(분홍=needsReview, 파랑=확정) + 필드 키
       if (opts.debug) {
@@ -226,12 +236,12 @@
               ? b.y + b.h / 2 + total / 2 - lh * (i + 0.5) - fs * 0.38
               : b.y + b.h - fs * 1.1 - i * lh;
             if (y < b.y - 1) return;
-            page.drawText(ln, { x: alignX(ln, fs), y, size: fs, font, color });
+            drawTxt(page, ln, { x: alignX(ln, fs), y, size: fs });
           });
           if (total > b.h) report.skipped.push([f.key, 'overflow-clipped']);
         } else {
-          const fs = fitSize(font, v, b.w, b.h);
-          page.drawText(v, { x: alignX(v, fs), y: b.y + (b.h - fs) / 2 + fs * 0.12, size: fs, font, color });
+          const fs = fitSize(font, v, b.w, b.h, f.fontSize);   // spec 필드의 "fontSize" = 최대 글자 크기(기본 11)
+          drawTxt(page, v, { x: alignX(v, fs), y: b.y + (b.h - fs) / 2 + fs * 0.12, size: fs });
         }
         report.drawn.push(f.key);
       } else if (f.type === 'digits') {
@@ -240,7 +250,7 @@
         [...v].slice(0, cells.length).forEach((ch, i) => {
           const c = B(cells[i]); const fs = Math.min(12, c.h * 0.6, c.w * 0.8);
           const cw = font.widthOfTextAtSize(ch, fs);
-          page.drawText(ch, { x: c.x + (c.w - cw) / 2, y: c.y + (c.h - fs) / 2 + fs * 0.12, size: fs, font, color });
+          drawTxt(page, ch, { x: c.x + (c.w - cw) / 2, y: c.y + (c.h - fs) / 2 + fs * 0.12, size: fs });
         });
         report.drawn.push(f.key);
       } else if (f.type === 'check') {
