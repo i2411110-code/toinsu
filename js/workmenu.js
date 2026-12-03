@@ -12,6 +12,7 @@
         { id:'gaon-office',  group:'업무', label:'가온 오피스',   icon:'bi-lock-fill',       bg:'#F5F3FF', color:'#7C3AED', type:'page', target:'page-가온 오피스' },
         { id:'calendar',     group:'업무', label:'캘린더',        icon:'bi-calendar3',       bg:'#FFF7ED', color:'#EA580C', type:'page', target:'page-calendar' },
         { id:'medical',      group:'업무', label:'심평원 분석',   icon:'bi-clipboard2-pulse', bg:'#ECFEFF', color:'#0891B2', type:'page', target:'page-hira-medical-analysis' },
+        { id:'work-tools', group:'업무', label:'업무 도구', icon:'bi-tools', bg:'#E8F3FF', color:'#3182F6', type:'tool', target:'' },
 
         // ── 계산·조회 ──
         { id:'terms',        group:'계산·조회', label:'약관조회',    icon:'bi-search-heart',    bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-terms' },
@@ -49,11 +50,15 @@
     };
 
     const go = (id) => {
-        const m = MENU_REGISTRY.find(x => x.id === id);
-        if (!m) return;
-        if (m.type === 'url') window.open(m.target, '_blank', 'noopener');
-        else window.navigateTo(m.target, m.arg);
-    };
+    const m = MENU_REGISTRY.find(x => x.id === id);
+    if (!m) return;
+    if (m.type === 'url') window.open(m.target, '_blank', 'noopener');
+    else if (m.type === 'tool') {
+        if (window.WorkTools) window.WorkTools.open(m.target || undefined);
+        else alert('업무 도구를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
+    }
+    else window.navigateTo(m.target, m.arg);
+};
 
     // ── 스타일 + 편집 모달을 body에 직접 생성 ──
     const ensureUI = () => {

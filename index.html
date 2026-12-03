@@ -529,6 +529,7 @@
         <button class="nav-tool-item" onclick="window.switchToNewsView()"><i class="bi bi-newspaper"></i> 오늘의 뉴스</button>
         <button class="nav-tool-item" onclick="window.open('https://naver.me/xNpxyjvi','_blank')"><i class="bi bi-folder-fill"></i> 자료폴더</button>
         <button class="nav-tool-item" onclick="window.navTool('page-calendar')"><i class="bi bi-calendar3"></i> 캘린더</button>
+        <button class="nav-tool-item" data-work-tools><i class="bi bi-tools"></i> 업무 도구</button>   <!-- 추가 -->
         <button class="nav-tool-item" onclick="window.navTool('page-가온 오피스')"><i class="bi bi-lock-fill"></i> 가온 오피스 (전용)</button>
     </div>
 </div>
@@ -587,6 +588,9 @@
                 <button onclick="window.openInsurerModal()" style="padding:5px 9px; font-size:11px; background:#EFF6FF; color:#2563EB; border:none; border-radius:8px;" title="보험사 전산">
                     <i class="bi bi-grid-3x3-gap-fill"></i>
                 </button>
+                <button onclick="WorkTools.open()" style="padding:5px 9px; font-size:11px; background:#EFF6FF; color:#2563EB; border:none; border-radius:8px;" title="업무 도구">
+    <i class="bi bi-tools"></i>
+</button>
                 <button onclick="window.openMypageModal()" style="padding:5px 9px; font-size:11px; background:#EFF6FF; color:#2563EB; border:none; border-radius:8px;">
                     <i class="bi bi-person-circle"></i>
                 </button>
@@ -729,6 +733,11 @@
         <div class="floating-contact-wrap" style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
             <div class="pwa-menu-wrapper">
                 <div class="pwa-sub-menu">
+                    <div class="float-btn-container" data-tooltip="업무 도구">
+        <button class="sub-float-btn" style="background:#3182F6 !important; color:white !important;" data-work-tools>
+            <i class="bi bi-tools"></i>
+        </button>
+    </div>
                     <div class="float-btn-container" data-tooltip="전국 병원 정보">
                     <button class="sub-float-btn" style="background:#F43F5E !important; color:white !important;" onclick="window.openHospitalModal()">
                     <i class="bi bi-hospital"></i>
@@ -2028,6 +2037,7 @@ window.navTool = function (page, arg) {
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js"></script>
         <script src="./js/workmenu.js"></script>
+        <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
         <script>
