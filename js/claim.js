@@ -911,7 +911,11 @@ window.generateHyundai5PagePDF = async function(mode) {
     }
 
     const fileName = `${fd.insuredName || '청구서'}_${window.selectedClaimInsurance || ''}.pdf`;
-    if (typeof window.applyClaimFormJsonCoordinates === 'function') {\n        await window.applyClaimFormJsonCoordinates(pdfDoc, fileKey, fd, customFont, rgb);\n    }\n\n    await outputPdf(pdfDoc, mode, fileName);
+    if (typeof window.applyClaimFormJsonCoordinates === 'function') {
+        await window.applyClaimFormJsonCoordinates(pdfDoc, 'hyundai', fd, customFont, rgb);
+    }
+
+    await outputPdf(pdfDoc, mode, fileName);
 };
 
 // ==========================================
@@ -1054,7 +1058,11 @@ window.generateDB5PagePDF = async function(mode) {
     }
 
     const fileName = `${fd.insuredName || '청구서'}_${window.selectedClaimInsurance || 'DB손해보험'}.pdf`;
-    if (typeof window.applyClaimFormJsonCoordinates === 'function') {\n        await window.applyClaimFormJsonCoordinates(pdfDoc, fileKey, fd, customFont, rgb);\n    }\n\n    await outputPdf(pdfDoc, mode, fileName);
+    if (typeof window.applyClaimFormJsonCoordinates === 'function') {
+        await window.applyClaimFormJsonCoordinates(pdfDoc, 'db', fd, customFont, rgb);
+    }
+
+    await outputPdf(pdfDoc, mode, fileName);
 };
 
 // ==========================================
@@ -1151,7 +1159,11 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
     }
 
     const fileName = `${fd.insuredName || '청구서'}_${companyName || ''}.pdf`;
-    if (typeof window.applyClaimFormJsonCoordinates === 'function') {\n        await window.applyClaimFormJsonCoordinates(pdfDoc, fileKey, fd, customFont, rgb);\n    }\n\n    await outputPdf(pdfDoc, mode, fileName);
+    if (typeof window.applyClaimFormJsonCoordinates === 'function') {
+        await window.applyClaimFormJsonCoordinates(pdfDoc, 'fileKey', fd, customFont, rgb);
+    }
+
+    await outputPdf(pdfDoc, mode, fileName);
 };
 
 // ==========================================
@@ -1226,5 +1238,9 @@ window.generateMultiPagePDF = async function(fileKey, companyName, mode) {
     });
 
     const fileName = `${fd.insuredName || '청구서'}_${companyName || ''}.pdf`;
-    if (typeof window.applyClaimFormJsonCoordinates === 'function') {\n        await window.applyClaimFormJsonCoordinates(pdfDoc, fileKey, fd, customFont, rgb);\n    }\n\n    await outputPdf(pdfDoc, mode, fileName);
+    if (typeof window.applyClaimFormJsonCoordinates === 'function') {
+        await window.applyClaimFormJsonCoordinates(pdfDoc, 'fileKey', fd, customFont, rgb);
+    }
+
+    await outputPdf(pdfDoc, mode, fileName);
 };
