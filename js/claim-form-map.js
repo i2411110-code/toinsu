@@ -17,6 +17,9 @@
                     }
                     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
                     return new Response(stream).json();
+                }).catch(error => {
+                    console.error('[청구 PDF 좌표] JSON 좌표 로드 실패. 기존 좌표로 계속 진행합니다.', error);
+                    return {};
                 });
         }
         return mapPromise;
