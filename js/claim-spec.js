@@ -135,6 +135,7 @@
   }
 
   /* ---------- 4) 렌더러 ---------- */
+  const MARK_SIZE = 24.6;   // 5페이지 동의 체크박스(w≈21.4,h≈22 → min*1.15)와 같은 크기
   function fitSize(font, str, w, h, max, min) {
     let fs = Math.min(max || 11, Math.max(6, h * 0.68));
     while (fs > (min || 5.5) && font.widthOfTextAtSize(str, fs) > w - 2) fs -= 0.5;
@@ -245,7 +246,8 @@
     // 아직 칸 단위로 측정하지 못한 예전 체크마크(중심점) — spec.marks: [{page,x,y}]
     for (const m of (spec.marks || [])) {
       const page = pages[m.page - 1]; if (!page) continue;
-      drawCheck(page, rgb, m.x, m.y, 10); report.drawn.push('mark@p' + m.page);
+      // 크기: marks 에 size 가 있으면 그 값, 없으면 5페이지 동의 체크(칸 약 21×22pt → 24.6)와 동일하게
+      drawCheck(page, rgb, m.x, m.y, m.size || MARK_SIZE); report.drawn.push('mark@p' + m.page);
     }
     return { pdfDoc, report };
   }
