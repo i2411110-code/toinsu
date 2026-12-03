@@ -1,0 +1,382 @@
+<div id="cr-root" class="cr-app"><div class="cr-wrap"><div class="cr-main">
+  <div class="cr-bar">
+    <h2>보장분석 리포트<small class="cr-st" id="cr-st"></small></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="cr-btn" id="cr-tog" aria-pressed="true" type="button">저장 목록</button><button class="cr-btn" id="cr-new" type="button">새로 작성</button><button class="cr-btn p" id="cr-save" type="button">저장</button><button class="cr-btn" data-tab="b" aria-pressed="true" type="button">현재 보험</button><button class="cr-btn" data-tab="a" aria-pressed="false" type="button">리모델링 후</button><button class="cr-btn" id="cr-copy" type="button">현재 → 리모델링 후 복사</button><button class="cr-btn" id="cr-add" type="button">계약 추가</button>
+      <button class="cr-btn p" id="cr-print" type="button">인쇄 / PDF 저장</button>
+    </div>
+  </div>
+  <div class="cr-info" id="cr-info"></div>
+  <div class="cr-edit"><table id="cr-edit"></table></div>
+  <div class="cr-view" id="cr-view"></div>
+  </div>
+  <aside class="cr-side" id="cr-side" aria-label="저장된 리포트">
+    <header><b>저장된 리포트</b><button class="rm" id="cr-refresh" type="button">새로고침</button></header>
+    <input id="cr-q" type="search" placeholder="고객명 검색" aria-label="고객명 검색">
+    <small id="cr-where"></small>
+    <ul id="cr-list"></ul>
+  </aside>
+  </div>
+</div>
+<script>
+(function () {
+  const GROUPS = [['사망', ['질병사망', '상해사망']], ['후유장해', ['질병후유장해(3%)', '상해후유장해(3%)']], ['치매/간병', ['경증 치매 진단', '시설급여', '재가급여', '질병 간병인 일당', '상해 간병인 일당']], ['암', ['일반암 진단', '유사암 진단', '고액암 진단', '암 주요 치료비', '중입자 치료비', '항암 방사선 치료비', '고액 항암치료비']], ['뇌', ['뇌혈관질환 진단', '뇌졸중 진단', '뇌출혈 진단', '혈전용해치료비', '뇌혈관 수술비', '2대 주요 치료비']], ['심장', ['심혈관질환 진단', '허혈성심장 진단', '급성심근경색 진단', '혈전용해치료비', '허혈성심장 수술비', '2대 주요 치료비']], ['수술', ['질병 수술비', '질병 종 수술비', 'N대 수술비', '상해 수술비', '상해 종 수술비']], ['입원', ['질병 입원', '상해 입원', '질병 간호간병통합', '상해 간호간병통합']], ['1인실', ['상급종합병원 1인실', '종합병원 1인실']], ['골절/화상', ['깁스', '골절진단', '5대골절진단', '화상진단']], ['운전자', ['벌금(대인)', '벌금(대물)', '교통사고처리지원금', '변호사선임비용', '자동차사고부상치료비']], ['치아', ['보존치료비', '보철치료비']], ['실손의료비', ['질병입원 의료비', '질병통원 의료비', '상해입원 의료비', '상해통원 의료비']], ['배상', ['일상생활배상책임']]];
+  // 레이더 축: [표시명, 담보 id, 기준값(만원)]
+  const RADAR = [['후유장해', '1-0', 20000], ['암', '3-0', 10000], ['심장', '5-0', 5000], ['뇌', '4-0', 5000], ['수술', '6-0', 200], ['입원', '7-0', 30]];
+  const META = [['insurer', '보험사'], ['product', '보험명'], ['years', '납입기간(년)'], ['start', '보장시작 (YYYY-MM-DD)'], ['premium', '월 보험료(원)']];
+  const today = new Date().toISOString().slice(0, 10);
+  const S = { name: '', date: today, advisor: '', org: '', phone: '', fax: '', email: '', memo: '', tab: 'b', sets: { b: [], a: [] }, policies: null };
+  S.policies = S.sets.b;
+  let PFX = '';
+  let uid = 0;
+  const newPolicy = () => ({ id: ++uid, insurer: '', product: '', years: '', start: '', premium: '', a: {} });
+
+  const CSS = `
+:root,.cr-app{--ac:#1f6f78;--so:#eef6f6;--ln:#d5e3e4;--ink:#1f2d3d}
+.cr-app{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink)}
+.cr-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.cr-bar h2{margin:0;font-size:20px}
+.cr-btn{border:1px solid var(--ac);background:#fff;color:var(--ac);padding:8px 14px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
+.cr-btn.p,.cr-btn[aria-pressed=true]{background:var(--ac);color:#fff}
+.cr-wrap{display:flex;gap:16px;align-items:flex-start}
+.cr-main{flex:1;min-width:0}
+.cr-side{width:280px;flex:none;box-sizing:border-box;border:1px solid var(--ln);border-radius:8px;background:#fff;padding:12px;position:sticky;top:8px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:8px}
+.cr-side[hidden]{display:none}
+.cr-side header{display:flex;justify-content:space-between;align-items:center}
+.cr-side small{color:#6b7a89;font-size:11px}
+.cr-side ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.cr-side li{display:flex;align-items:stretch;border-bottom:1px solid var(--ln)}
+.cr-side li.on{background:var(--so)}
+.cr-side .open{flex:1;text-align:left;background:none;border:0;padding:8px 6px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cr-side .open b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-side .rm{border:0;background:none;color:#b3402a;cursor:pointer;font:inherit;font-size:12px;padding:0 6px}
+.cr-side .empty{padding:14px 6px;color:#6b7a89;font-size:13px}
+.cr-st{font-size:12px;color:#6b7a89;font-weight:400;margin-left:8px}
+@media(max-width:900px){.cr-wrap{flex-direction:column}.cr-side{width:100%;position:static;max-height:50vh}}
+.cr-btn:focus-visible,.cr-app input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.cr-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.cr-info label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5c6b7a}
+.cr-app input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--ln);border-radius:4px;width:100%;box-sizing:border-box;min-width:0}
+.cr-edit{overflow:auto;border:1px solid var(--ln);border-radius:8px;margin-bottom:20px;max-height:70vh}
+.cr-edit table{border-collapse:collapse;min-width:100%}
+.cr-edit th,.cr-edit td{border-bottom:1px solid var(--ln);padding:3px 4px;font-size:12px;white-space:nowrap}
+.cr-edit th{background:var(--so);text-align:left;position:sticky;left:0;padding:4px 8px}
+.cr-edit td{min-width:140px}
+.cr-edit .g th{background:#dcebec}
+.cr-edit .rm{border:0;background:none;color:#b3402a;cursor:pointer;font:inherit;font-size:12px}
+.cr-view{display:flex;flex-direction:column;gap:16px;align-items:flex-start;overflow-x:auto;max-width:100%}
+.crp{box-sizing:border-box;width:794px;height:1123px;padding:40px 38px 64px;background:#fff;position:relative;overflow:hidden;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--ink);zoom:var(--z,1);box-shadow:0 1px 6px rgba(0,0,0,.18);flex:none;text-align:left}
+.crp h1{font-size:26px;margin:0 0 4px;letter-spacing:-.5px}
+.crp .sub{font-size:13px;color:#6b7a89;margin:0 0 16px;padding-bottom:10px;border-bottom:2px solid var(--ac)}
+.crp footer{position:absolute;left:38px;right:38px;bottom:24px;border-top:1px solid var(--ln);padding-top:8px;display:flex;justify-content:space-between;font-size:11px;color:#8896a8}
+.crp .sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.crp .sum3 div{background:var(--so);border-radius:8px;padding:10px 12px}
+.crp .sum3 small{display:block;font-size:11px;color:#5c6b7a}
+.crp .sum3 b{font-size:18px}
+.crp .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.crp .card{border:1px solid var(--ln);border-radius:8px;padding:8px 12px;box-sizing:border-box}
+.crp .card h3{margin:0;height:24px;line-height:24px;font-size:14px;color:var(--ac)}
+.crp .card div{display:flex;justify-content:space-between;gap:6px;font-size:12px;height:21px;box-sizing:border-box;line-height:15px;padding:3px 0;border-bottom:1px dashed var(--ln)}
+.crp .card div:last-child{border:0}
+.crp .card span:last-child{font-weight:700;white-space:nowrap}
+.crp .card span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crp .dt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
+.crp .dt th,.crp .dt td{border:1px solid var(--ln);height:var(--rh,22px);text-align:center;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crp .dt th{background:var(--so);font-weight:600}
+.crp .dt .sum{background:#f6fafa;font-weight:700}
+.crp.cv{padding-top:70px}
+.crp .cv-n{font-size:18px;margin-bottom:6px}
+.crp .cv-t{font-size:46px;font-weight:700;line-height:1.2;color:var(--ac);margin:0 0 14px;letter-spacing:-1.5px}
+.crp .cv-d{font-size:14px;color:#5c6b7a;line-height:1.6;margin:0 0 36px}
+.crp .cv-row{display:flex;gap:20px;align-items:center}
+.crp .cv-box{flex:1;border:1px solid var(--ln);border-radius:12px;padding:16px 18px;height:270px;box-sizing:border-box}
+.crp .cv-box dl{margin:0}
+.crp .cv-box dl div{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--ln)}
+.crp .cv-box dt{color:#5c6b7a}.crp .cv-box dd{margin:0;font-weight:700}
+.crp .cv-adv{position:absolute;left:38px;right:38px;bottom:70px;border-collapse:collapse;font-size:13px;width:calc(100% - 76px)}
+.crp .cv-adv th,.crp .cv-adv td{border-top:1px solid var(--ln);padding:7px 8px;text-align:left}
+.crp .cv-adv th{width:90px;color:#5c6b7a;font-weight:600}
+@media print{.crp{margin:0!important;box-shadow:none;zoom:1!important;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
+
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const won = n => n ? n.toLocaleString('ko-KR') + '원' : '0원';
+
+  // "1억 5000만원", "3천만원", "500" (만원 단위) → 만원 숫자
+  function pv(s) {
+    s = String(s || '').replace(/[,\s]/g, '');
+    if (!s) return 0;
+    if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
+    const m = s.match(/^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)천만원?)?(?:(\d+(?:\.\d+)?)만원?)?$/);
+    return m ? (+m[1] || 0) * 1e4 + (+m[2] || 0) * 1e3 + (+m[3] || 0) : 0;
+  }
+  function fmt(n) {
+    if (!n) return '';
+    const e = Math.floor(n / 1e4), r = Math.round(n % 1e4 * 100) / 100;
+    return e ? e + '억' + (r ? ' ' + r.toLocaleString('ko-KR') + '만원' : '') : n.toLocaleString('ko-KR') + '만원';
+  }
+  function pay(p, date) {
+    const y = +p.years, pr = +String(p.premium).replace(/,/g, '') || 0;
+    if (!y || !/^\d{4}-\d\d-\d\d$/.test(p.start) || !/^\d{4}-\d\d-\d\d$/.test(date)) return { paid: 0, rem: 0 };
+    const [a, b, c] = date.split('-').map(Number), [d, e, f] = p.start.split('-').map(Number);
+    const tot = Math.round(y * 12), m = Math.min(tot, Math.max(0, (a - d) * 12 + b - e - (c < f ? 1 : 0)));
+    return { paid: m * pr, rem: (tot - m) * pr };
+  }
+  function totals() {
+    return S.policies.reduce((t, p) => {
+      const x = pay(p, S.date);
+      return { cnt: t.cnt + (p.insurer || p.product || p.premium ? 1 : 0), monthly: t.monthly + (+String(p.premium).replace(/,/g, '') || 0), paid: t.paid + x.paid, rem: t.rem + x.rem };
+    }, { cnt: 0, monthly: 0, paid: 0, rem: 0 });
+  }
+  const fieldSum = (id, ps = S.policies) => ps.reduce((s, p) => s + pv(p.a[id]), 0);
+  const inSet = (k, fn) => { const o = S.policies; S.policies = S.sets[k]; try { return fn(); } finally { S.policies = o; } };
+  const filled = ps => ps.some(p => p.insurer || p.product || p.premium || Object.values(p.a).some(Boolean));
+
+  function radarSVG() {
+    const pts = RADAR.map(([l, id, tg]) => ({ l, pct: Math.round(fieldSum(id) / tg * 100) }));
+    const xy = (i, r) => { const a = (-90 + 60 * i) * Math.PI / 180; return [140 + 78 * r * Math.cos(a), 118 + 78 * r * Math.sin(a)]; };
+    const poly = rs => rs.map((r, i) => xy(i, r).join(',')).join(' ');
+    return `<svg viewBox="0 0 280 236" width="100%" height="100%" role="img" aria-label="기준 대비 보장 달성률">
+${[.25, .5, .75, 1].map(k => `<polygon points="${poly(pts.map(() => k))}" fill="none" stroke="#cfdcdd" stroke-width=".8"/>`).join('')}
+<polygon points="${poly(pts.map(p => Math.min(1, p.pct / 100)))}" fill="#1f6f78" fill-opacity=".15" stroke="#1f6f78" stroke-width="1.5"/>
+${pts.map((p, i) => { const [x, y] = xy(i, 1.28); return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="#1f2d3d">${p.l}</text><text x="${x}" y="${y + 13}" text-anchor="middle" font-size="11" fill="#1f6f78" font-weight="700">${p.pct}%</text>`; }).join('')}</svg>`;
+  }
+
+  const head = (t, d) => `<h1>${esc(S.name || '고객')}님의 ${PFX}${t}</h1><p class="sub">${d}</p>`;
+  const foot = () => `<footer><span>보장 내용과 지급 기준은 각 보험계약의 증권·약관을 확인해 주세요</span><span>분석 기준일 ${esc(S.date)}</span></footer>`;
+
+  function cover() {
+    const t = totals(), all = t.paid + t.rem, pct = all ? Math.round(t.paid / all * 100) : 0;
+    return `<article class="crp cv"><div class="cv-n"><b>${esc(S.name || '고객')}</b> 고객님을 위한</div>
+<div class="cv-t">보장분석 리포트</div>
+<p class="cv-d">가입하신 보험을 담보별로 정리해<br>부족하거나 겹치는 보장을 한눈에 확인할 수 있게 구성했습니다.</p>
+<div class="cv-row"><div class="cv-box"><dl>
+<div><dt>정상계약</dt><dd>${t.cnt}건</dd></div><div><dt>월 보험료</dt><dd>${won(t.monthly)}</dd></div>
+<div><dt>납입완료</dt><dd>${won(t.paid)} (${pct}%)</dd></div><div><dt>납입예정</dt><dd>${won(t.rem)}</dd></div>
+<div><dt>총 보험료</dt><dd>${won(all)}</dd></div></dl></div>
+<div class="cv-box">${radarSVG()}</div></div>
+<table class="cv-adv">${[['담당자', S.advisor], ['소속', S.org], ['연락처', S.phone], ['FAX', S.fax], ['E-MAIL', S.email]].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>${foot()}</article>`;
+  }
+
+  function pack(items, size, cap) {
+    const pages = []; let cur = [], used = 0;
+    items.forEach(it => { const n = size(it); if (cur.length && used + n > cap) { pages.push(cur); cur = []; used = 0; } cur.push(it); used += n; });
+    pages.push(cur);
+    return pages;
+  }
+  const sfx = (i, n) => n > 1 ? ` (${i + 1}/${n})` : '';
+
+  // 보장현황표: 카드 행 높이를 계산해 넘치면 다음 A4 장으로
+  function status() {
+    const t = totals(), GAP = 12;
+    const rows = [];
+    for (let i = 0; i < GROUPS.length; i += 3) {
+      const gs = GROUPS.slice(i, i + 3).map((g, k) => [i + k, g]);
+      rows.push({ gs, h: 42 + 21 * Math.max(...gs.map(([, g]) => g[1].length)) });
+    }
+    const pages = []; let cur = [], used = 0, cap = 840;
+    rows.forEach(r => { if (cur.length && used + r.h + GAP > cap) { pages.push(cur); cur = []; used = 0; cap = 910; } cur.push(r); used += r.h + GAP; });
+    pages.push(cur);
+    return pages.map((rs, pi) => `<article class="crp">${head('보장현황표', '담보별 가입금액 합계' + sfx(pi, pages.length))}
+${pi ? '' : `<div class="sum3"><div><small>월 납입 보험료</small><b>${won(t.monthly)}</b></div><div><small>총 납입예정 보험료</small><b>${won(t.rem)}</b></div><div><small>보험 계약</small><b>${t.cnt}건</b></div></div>`}
+<div class="cards">${rs.map(r => r.gs.map(([gi, [g, fs]]) => `<section class="card" style="height:${r.h}px"><h3>${g}</h3>${fs.map((f, fi) => `<div><span>${f}</span><span>${fmt(fieldSum(gi + '-' + fi)) || '-'}</span></div>`).join('')}</section>`).join('')).join('')}</div>${foot()}</article>`).join('');
+  }
+
+  // 보장분석표: 계약 3건씩 가로로, 담보가 넘치면 세로로 여러 장 (계약 정보 행은 매 장 반복)
+  function detail() {
+    const chunks = [];
+    for (let i = 0; i < S.policies.length; i += 3) chunks.push(S.policies.slice(i, i + 3));
+    if (!chunks.length) chunks.push([]);
+    const pages = pack(GROUPS.map((_, gi) => gi), gi => GROUPS[gi][1].length, 35);
+    const total = chunks.length * pages.length;
+    let n = 0;
+    return chunks.map(ps => pages.map(gis => {
+      const cols = ps.length || 1;
+      const meta = (label, fn) => `<tr><th colspan="2">${label}</th><td class="sum"></td>${ps.map(p => `<td>${esc(fn(p))}</td>`).join('') || '<td></td>'}</tr>`;
+      const rows = gis.map(gi => { const [g, fs] = GROUPS[gi]; return fs.map((f, fi) => {
+        const id = gi + '-' + fi;
+        return `<tr>${fi ? '' : `<th rowspan="${fs.length}">${g}</th>`}<th>${f}</th><td class="sum">${fmt(fieldSum(id))}</td>${ps.map(p => `<td>${fmt(pv(p.a[id]))}</td>`).join('') || '<td></td>'}</tr>`;
+      }).join(''); }).join('');
+      return `<article class="crp">${head('보장분석표', '보험별 가입금액과 보장 내역' + sfx(n++, total))}
+<table class="dt" style="--rh:22px"><colgroup><col style="width:62px"><col style="width:128px"><col style="width:86px">${'<col>'.repeat(cols)}</colgroup>
+${meta('보험사', p => p.insurer)}${meta('보험명', p => p.product)}${meta('납입기간', p => p.years ? p.years + '년납' : '')}${meta('보장시작', p => p.start)}${meta('납입예정', p => pay(p, S.date).rem ? won(pay(p, S.date).rem) : '')}${meta('월 보험료', p => p.premium ? won(+String(p.premium).replace(/,/g, '') || 0) : '')}
+${rows}</table>${foot()}</article>`;
+    }).join('')).join('');
+  }
+  function compare() {
+    const B = S.sets.b, A = S.sets.a, tb = inSet('b', totals), ta = inSet('a', totals), dm = tb.monthly - ta.monthly, dr = tb.rem - ta.rem;
+    const sg = n => n ? (n > 0 ? '+' : '−') + fmt(Math.abs(n)) : '';
+    const hero = [['현재 월 보험료', won(tb.monthly)], ['리모델링 후', won(ta.monthly)], ['월 보험료 ' + (dm >= 0 ? '절감' : '증가'), won(Math.abs(dm))]];
+    // 값이 있는 담보만 비교, 아무것도 없으면 주요 6개 그룹을 기본 표시
+    let items = GROUPS.map((_, gi) => ({ gi, fis: GROUPS[gi][1].map((_, fi) => fi).filter(fi => fieldSum(gi + '-' + fi, B) || fieldSum(gi + '-' + fi, A)) })).filter(x => x.fis.length);
+    if (!items.length) items = [3, 4, 5, 6, 7, 9].map(gi => ({ gi, fis: GROUPS[gi][1].map((_, fi) => fi) }));
+    const pages = pack(items, x => x.fis.length, 38);
+    return pages.map((its, pi) => {
+      const rows = its.map(({ gi, fis }) => fis.map((fi, k) => { const id = gi + '-' + fi, b = fieldSum(id, B), a = fieldSum(id, A); return `<tr>${k ? '' : `<th rowspan="${fis.length}">${GROUPS[gi][0]}</th>`}<th>${GROUPS[gi][1][fi]}</th><td>${fmt(b)}</td><td class="sum">${fmt(a)}</td><td>${sg(a - b)}</td></tr>`; }).join('')).join('');
+      return `<article class="crp">${head('전후 비교제안서', '리모델링 전후 보장 내용과 보험료 비교' + sfx(pi, pages.length))}
+${pi ? '' : `<div class="sum3">${hero.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
+<table class="dt" style="--rh:20px"><colgroup><col style="width:62px"><col style="width:200px"><col><col><col></colgroup><tr><th colspan="2">보장 항목</th><th>현재</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>
+${pi < pages.length - 1 ? '' : `<p style="font-size:13px;margin:12px 0 0">총 납입예정 보험료 <b>${won(tb.rem)}</b> → <b>${won(ta.rem)}</b> (${won(Math.abs(dr))} ${dr >= 0 ? '절감' : '증가'})</p>`}${foot()}</article>`;
+    }).join('');
+  }
+  function summary() {
+    const B = S.sets.b, A = S.sets.a, tb = inSet('b', totals), ta = inSet('a', totals), dm = tb.monthly - ta.monthly, dr = tb.rem - ta.rem;
+    const n = Math.max(1, Math.ceil(Math.max(B.length, A.length) / 10));
+    return Array.from({ length: n }, (_, pg) => `<article class="crp">${head('요약 보고서', '리모델링 전후 보험 계약 요약')}
+<div style="display:flex;gap:14px">${[[B, '현재 총 보험료', tb], [A, '리모델링 후 총 보험료', ta]].map(([ps, t, tt]) => `<section style="flex:1"><div class="sum3" style="grid-template-columns:1fr"><div><small>${t}</small><b>${won(tt.monthly)}</b></div></div><table class="dt" style="--rh:34px"><colgroup><col style="width:27%"><col><col style="width:25%"></colgroup><tr><th>보험사</th><th>보험명</th><th>보험료</th></tr>${Array.from({ length: 10 }, (_, i) => { const p = ps[pg * 10 + i]; return `<tr><td>${esc(p && p.insurer)}</td><td>${esc(p && p.product)}</td><td>${p && p.premium ? won(+String(p.premium).replace(/,/g, '') || 0) : ''}</td></tr>`; }).join('')}</table></section>`).join('')}</div>
+<div class="sum3" style="grid-template-columns:1fr 1fr;margin-top:16px"><div><small>월 보험료 ${dm >= 0 ? '절감' : '증가'}</small><b>${won(Math.abs(dm))}</b></div><div><small>앞으로 납부할 총 보험료 ${dr >= 0 ? '절감' : '증가'}</small><b>${won(Math.abs(dr))}</b></div></div>
+${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc(S.memo)}</p>` : ''}${foot()}</article>`).join('');
+  }
+  // 표지 → 보장분석표 → 리모델링 후 분석표 → 보장현황표 → 리모델링 후 현황표 → 전후 비교 → 요약
+  const pagesHTML = () => {
+    const mk = (k, pf, fn) => inSet(k, () => { PFX = pf; try { return fn(); } finally { PFX = ''; } });
+    return mk('b', '', cover) + mk('b', '', detail) + mk('a', '리모델링 후 ', detail) + mk('b', '', status) + mk('a', '리모델링 후 ', status) + compare() + summary();
+  };
+
+  function renderView() {
+    const v = document.getElementById('cr-view');
+    if (!v) return;
+    v.innerHTML = pagesHTML();
+    const z = Math.min(1, (v.parentElement.clientWidth - 4) / 794);
+    v.style.setProperty('--z', z > 0 ? z : 1);
+  }
+
+  function syncTabs() { document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab)); }
+  function renderInfo() {
+    const f = [['name', '고객명'], ['date', '분석 기준일 (YYYY-MM-DD)'], ['advisor', '담당자'], ['org', '소속'], ['phone', '연락처'], ['fax', 'FAX'], ['email', 'E-MAIL'], ['memo', '분석 메모']];
+    document.getElementById('cr-info').innerHTML = f.map(([k, l]) => `<label>${l}<input data-s="${k}" value="${esc(S[k])}"></label>`).join('');
+  }
+
+  function renderEdit() {
+    const ps = S.policies;
+    let h = `<tr><th>항목</th>${ps.map((p, i) => `<td>계약 ${i + 1} <button class="rm" type="button" data-rm="${p.id}">삭제</button></td>`).join('')}</tr>`;
+    META.forEach(([k, l]) => { h += `<tr><th>${l}</th>${ps.map(p => `<td><input data-p="${p.id}" data-k="${k}" value="${esc(p[k])}"></td>`).join('')}</tr>`; });
+    GROUPS.forEach(([g, fs], gi) => {
+      h += `<tr class="g"><th colspan="${ps.length + 1}">${g}</th></tr>`;
+      fs.forEach((f, fi) => { h += `<tr><th>${f}</th>${ps.map(p => `<td><input data-p="${p.id}" data-a="${gi}-${fi}" placeholder="만원 / 1억 / 3천만원" value="${esc(p.a[gi + '-' + fi])}"></td>`).join('')}</tr>`; });
+    });
+    document.getElementById('cr-edit').innerHTML = h;
+  }
+
+  function print() {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;left:-9999px;width:794px;height:1123px;border:0';
+    document.body.appendChild(f);
+    const d = f.contentDocument;
+    d.open();
+    d.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(S.name || '고객')}님 보장분석 리포트</title><style>${CSS}@page{size:A4;margin:0}body{margin:0}</style></head><body>${pagesHTML()}</body></html>`);
+    d.close();
+    setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 3e5); }, 300);
+  }
+
+  // ---- 저장소: 로그인된 Firebase(Firestore compat SDK)가 있으면 내 계정, 없으면 이 브라우저(localStorage). setStore()로 교체 가능
+  const LS = 'gaon.coverageReports.v1';
+  let customStore = null, dirtyFlag = false, listCache = [];
+  const localStore = {
+    label: '저장 위치: 이 브라우저',
+    async list() { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } },
+    async save(rec) { const all = await this.list(), i = all.findIndex(x => x.id === rec.id); if (i < 0) all.push(rec); else all[i] = rec; localStorage.setItem(LS, JSON.stringify(all)); },
+    async remove(id) { localStorage.setItem(LS, JSON.stringify((await this.list()).filter(x => x.id !== id))); }
+  };
+  function fsStore() {
+    const f = window.firebase;
+    if (!(f && f.firestore && f.auth && f.auth().currentUser)) return null;
+    const u = f.auth().currentUser, col = f.firestore().collection('coverageReports');
+    return {
+      label: '저장 위치: 내 계정 (Firestore)',
+      async list() { const q = await col.where('uid', '==', u.uid).get(); return q.docs.map(d => { const v = d.data(); return { id: d.id, name: v.name, savedAt: v.savedAt, data: JSON.parse(v.json) }; }); },
+      async save(rec) { await col.doc(rec.id).set({ uid: u.uid, name: rec.name, savedAt: rec.savedAt, json: JSON.stringify(rec.data) }); },
+      async remove(id) { await col.doc(id).delete(); }
+    };
+  }
+  const store = () => customStore || fsStore() || localStore;
+  const setSt = t => { const e = document.getElementById('cr-st'); if (e) e.textContent = t; };
+  function dirty() { dirtyFlag = true; setSt('● 저장 안 됨'); }
+  const fmtDT = ms => { const d = new Date(ms), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const okLeave = () => !dirtyFlag || confirm('저장하지 않은 변경 내용이 있습니다. 계속할까요?');
+  const snap = () => JSON.parse(JSON.stringify({ name: S.name, date: S.date, advisor: S.advisor, org: S.org, phone: S.phone, fax: S.fax, email: S.email, memo: S.memo, sets: S.sets }));
+  function apply(d) {
+    ['name', 'date', 'advisor', 'org', 'phone', 'fax', 'email', 'memo'].forEach(k => { S[k] = d[k] || (k === 'date' ? today : ''); });
+    const cp = ps => (ps || []).map(p => ({ ...p, id: ++uid, a: { ...p.a } }));
+    S.sets = { b: cp(d.sets && d.sets.b), a: cp(d.sets && d.sets.a) };
+    if (!S.sets.b.length) S.sets.b.push(newPolicy());
+    S.tab = 'b'; S.policies = S.sets.b;
+    syncTabs(); renderInfo(); renderEdit(); renderView();
+  }
+  async function refreshList() { try { listCache = await store().list(); } catch (e) { console.error(e); listCache = []; } renderList(); }
+  function renderList() {
+    const box = document.getElementById('cr-list');
+    if (!box) return;
+    const q = (document.getElementById('cr-q').value || '').trim();
+    const rows = listCache.filter(r => !q || (r.name || '').includes(q)).sort((a, b) => b.savedAt - a.savedAt);
+    document.getElementById('cr-where').textContent = store().label;
+    box.innerHTML = rows.length ? rows.map(r => `<li class="${r.id === S.id ? 'on' : ''}"><button type="button" class="open" data-open="${esc(r.id)}"><b>${esc(r.name)}</b><small>${fmtDT(r.savedAt)}</small></button><button type="button" class="rm" data-del="${esc(r.id)}" aria-label="${esc(r.name)} 삭제">삭제</button></li>`).join('') : '<li class="empty">저장된 리포트가 없습니다</li>';
+  }
+  async function save() {
+    if (!S.name.trim()) { alert('고객명을 입력한 뒤 저장해 주세요.'); const i = document.querySelector('#cr-root [data-s=name]'); if (i) i.focus(); return; }
+    const rec = { id: S.id || 'cr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: S.name.trim(), savedAt: Date.now(), data: snap() };
+    try { await store().save(rec); S.id = rec.id; dirtyFlag = false; setSt('저장됨 ' + fmtDT(rec.savedAt).slice(11)); await refreshList(); }
+    catch (e) { console.error(e); alert('저장하지 못했습니다: ' + ((e && e.message) || e)); }
+  }
+  function openRec(id) {
+    const r = listCache.find(x => x.id === id);
+    if (!r || !okLeave()) return;
+    S.id = r.id; apply(r.data); dirtyFlag = false; setSt('불러옴 · 저장 ' + fmtDT(r.savedAt)); renderList();
+  }
+  async function del(id) {
+    const r = listCache.find(x => x.id === id);
+    if (!r || !confirm(`'${r.name}' 리포트를 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    try { await store().remove(id); if (S.id === id) S.id = null; await refreshList(); } catch (e) { alert('삭제하지 못했습니다: ' + ((e && e.message) || e)); }
+  }
+  function newDoc() { if (!okLeave()) return; S.id = null; apply({}); dirtyFlag = false; setSt(''); renderList(); }
+  function bindSide() {
+    const side = document.getElementById('cr-side'), tog = document.getElementById('cr-tog');
+    if (window.matchMedia('(max-width:900px)').matches) { side.hidden = true; tog.setAttribute('aria-pressed', 'false'); }
+    tog.onclick = () => { side.hidden = !side.hidden; tog.setAttribute('aria-pressed', String(!side.hidden)); renderView(); };
+    document.getElementById('cr-save').onclick = save;
+    document.getElementById('cr-new').onclick = newDoc;
+    document.getElementById('cr-refresh').onclick = refreshList;
+    document.getElementById('cr-q').oninput = renderList;
+    document.getElementById('cr-list').addEventListener('click', e => { const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'); if (o) openRec(o.dataset.open); else if (d) del(d.dataset.del); });
+    document.getElementById('cr-root').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+    window.addEventListener('beforeunload', e => { if (dirtyFlag) { e.preventDefault(); e.returnValue = ''; } });
+    try { if (window.firebase && window.firebase.auth) window.firebase.auth().onAuthStateChanged(() => refreshList()); } catch (e) { /* ignore */ }
+  }
+
+  function mount() {
+    const root = document.getElementById('cr-root');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    if (!document.getElementById('cr-style')) {
+      const st = document.createElement('style'); st.id = 'cr-style'; st.textContent = CSS; document.head.appendChild(st);
+    }
+    if (!S.policies.length) S.policies.push(newPolicy());
+    let tm;
+    const later = () => { clearTimeout(tm); tm = setTimeout(renderView, 150); };
+    root.addEventListener('input', e => {
+      const t = e.target;
+      if (t.dataset.s) { S[t.dataset.s] = t.value; dirty(); }
+      else if (t.dataset.p) {
+        dirty();
+        const p = S.policies.find(x => x.id == t.dataset.p);
+        if (t.dataset.k) p[t.dataset.k] = t.value; else p.a[t.dataset.a] = t.value;
+      }
+      later();
+    });
+    root.addEventListener('click', e => {
+      const tb = e.target.dataset && e.target.dataset.tab;
+      if (tb) { S.tab = tb; S.policies = S.sets[tb]; if (!S.policies.length) S.policies.push(newPolicy()); syncTabs(); renderEdit(); return; }
+      const rm = e.target.dataset && e.target.dataset.rm;
+      if (rm) { S.policies = S.policies.filter(p => p.id != rm); if (!S.policies.length) S.policies.push(newPolicy()); S.sets[S.tab] = S.policies; dirty(); renderEdit(); renderView(); }
+    });
+    document.getElementById('cr-add').onclick = () => { dirty(); S.policies.push(newPolicy()); renderEdit(); renderView(); };
+    document.getElementById('cr-print').onclick = print;
+    document.getElementById('cr-copy').onclick = () => { dirty(); S.sets.a = S.sets.b.map(p => ({ ...p, id: ++uid, a: { ...p.a } })); if (S.tab === 'a') S.policies = S.sets.a; renderEdit(); renderView(); };
+    window.addEventListener('resize', later);
+    renderInfo(); renderEdit(); renderView();
+    bindSide(); refreshList();
+  }
+
+  window.CoverageReport = { mount, setStore: st => { customStore = st; refreshList(); } };
+  mount();
+})();
+</script>

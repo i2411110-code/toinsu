@@ -979,7 +979,7 @@ if (pageId === 'page-hira-medical-analysis') {
         }
 
         // 재무 계산기 - 인라인 스크립트 재실행
-        if (pageId === 'page-calculator') {
+                if (pageId === 'page-calculator' || pageId === 'coverage-report') {
             requestAnimationFrame(() => {
                 root.querySelectorAll('script').forEach(old => {
                     const s = document.createElement('script');
