@@ -68,6 +68,11 @@
   //  jumin2Len / claimantJumin2Len : 주민번호 뒷자리를 앞에서 N자리만 기입 (나머지가 ***** 로 인쇄된 양식)
   const GENERIC_OPTS = {
     dongyanglife: { jumin2Len: 1, claimantJumin2Len: 1 },
+    chubblife: { extraChecks: ['koreaResident.yes', 'notifyMethod.sms'] },   // 추가
+    aialife:   { extraChecks: ['nationality.korea', 'notifyMethod.sms'] },   // 추가
+    fubonlife: { skipSelfRelation: true, extraChecks: ['claimScope.all'] },  // 푸본현대생명
+    imlife:    { extraChecks: ['notifyMethod.sms'] },                        // iM라이프
+  };
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
