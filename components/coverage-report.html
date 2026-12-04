@@ -123,6 +123,13 @@
 .cr-view{display:flex;flex-direction:column;gap:16px;align-items:flex-start;overflow-x:auto;max-width:100%;padding-bottom:4px}
 .cr-view.pager{flex-direction:row;gap:12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .cr-view.pager .crp{scroll-snap-align:center}
+.cr-vw{position:relative}
+.cr-arw{position:absolute;top:0;bottom:0;width:48px;z-index:5;pointer-events:none}
+.cr-arw.l{left:4px}
+.cr-arw.r{right:4px}
+.cr-arw button{pointer-events:auto;position:sticky;top:calc(50vh - 24px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(25,31,40,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:background .15s,opacity .15s}
+.cr-arw button:hover{background:rgba(49,130,246,.9)}
+.cr-arw button:disabled{opacity:.25;cursor:default;background:rgba(25,31,40,.55)}
 .cr-side{width:280px;flex:none;border:1px solid #F2F4F6;border-radius:20px;background:#fff;padding:16px;position:sticky;top:8px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:10px}
 .cr-side[hidden]{display:none}
 .cr-side header{display:flex;justify-content:space-between;align-items:center;font-size:15px}
@@ -303,6 +310,8 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     pgi.textContent = (i + 1) + ' / ' + n;
     $('cr-prev').disabled = i <= 0;
     $('cr-next').disabled = i >= n - 1;
+    $('cr-al').disabled = i <= 0;
+    $('cr-ar').disabled = i >= n - 1;
   }
   function goPg(i) {
     const ps = pageEls(); if (!ps.length) return;
@@ -322,6 +331,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     const z = Math.min(1, (v.parentElement.clientWidth - 4) / 794);
     v.style.setProperty('--z', z > 0 ? z : 1);
     $('cr-pgnav').hidden = S.vm !== 'pager';
+    $('cr-arl').hidden = $('cr-arr').hidden = S.vm !== 'pager';
     syncVm();
     if (S.vm === 'pager') { v.scrollLeft = sl; updatePg(); }
   }
@@ -586,7 +596,11 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   <div class="cr-pgnav" id="cr-pgnav" hidden>
     <button class="cr-btn" id="cr-prev" type="button">‹ 이전</button><span id="cr-pgi"></span><button class="cr-btn" id="cr-next" type="button">다음 ›</button>
   </div>
-  <div class="cr-view" id="cr-view"></div>
+  <div class="cr-vw">
+    <div class="cr-arw l" id="cr-arl" hidden><button id="cr-al" type="button" aria-label="이전 페이지">‹</button></div>
+    <div class="cr-view" id="cr-view"></div>
+    <div class="cr-arw r" id="cr-arr" hidden><button id="cr-ar" type="button" aria-label="다음 페이지">›</button></div>
+  </div>
 </div>
 <aside class="cr-side" id="cr-side" aria-label="저장된 리포트">
   <header><b>저장된 리포트</b><button class="cr-btn" id="cr-refresh" type="button" style="padding:5px 10px;font-size:12px">새로고침</button></header>
@@ -662,6 +676,8 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     $('cr-home').onclick = () => { if (typeof window.switchToMainView === 'function') window.switchToMainView(); };
     $('cr-prev').onclick = () => goPg(curPg() - 1);
     $('cr-next').onclick = () => goPg(curPg() + 1);
+    $('cr-al').onclick = () => goPg(curPg() - 1);
+    $('cr-ar').onclick = () => goPg(curPg() + 1);
 
     let raf = 0;
     $('cr-view').addEventListener('scroll', () => { if (S.vm !== 'pager') return; cancelAnimationFrame(raf); raf = requestAnimationFrame(updatePg); }, { passive: true });
