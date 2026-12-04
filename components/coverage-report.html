@@ -106,6 +106,12 @@
 .cr-sel summary span{color:#3182F6;font-size:12px}
 .cr-selbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .cr-selbar .cr-btn{padding:6px 12px;font-size:12px}
+.cr-plans{background:#F8FAFC;border:1px solid #F2F4F6;border-radius:14px;padding:14px;margin-bottom:12px}
+.cr-plans>b{display:block;font-size:13px;margin-bottom:8px}
+.cr-pli{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #EEF1F4;font-size:13px}
+.cr-pli small{color:#8B95A1;margin-left:6px}
+.cr-pli em{font-style:normal;font-size:11px;font-weight:700;color:#3182F6;background:#EFF6FF;border-radius:6px;padding:2px 6px;margin-left:4px}
+.cr-pli .cr-btn{padding:5px 10px;font-size:12px}
 .cr-selbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .cr-sg{background:#F8FAFC;border:1px solid #F2F4F6;border-radius:14px;padding:12px}
 .cr-gh{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:6px}
@@ -123,6 +129,15 @@
 .cr-view{display:flex;flex-direction:column;gap:16px;align-items:flex-start;overflow-x:auto;max-width:100%;padding-bottom:4px}
 .cr-view.pager{flex-direction:row;gap:12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .cr-view.pager .crp{scroll-snap-align:center}
+.cr-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:6000;display:flex;align-items:center;justify-content:center;padding:16px}
+.cr-mb{background:#fff;border-radius:20px;padding:20px;width:min(560px,100%);max-height:85vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 25px 50px -12px rgba(0,0,0,.3)}
+.cr-mb .cr-hd{margin:0}
+.cr-pml{overflow:auto;flex:1;border:1px solid #F2F4F6;border-radius:14px}
+.cr-pmi{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13px;border-bottom:1px solid #F2F4F6;cursor:pointer}
+.cr-pmi:last-child{border-bottom:0}
+.cr-pmi:hover{background:#F8FAFC}
+.cr-pmi .n{flex:none;width:22px;height:22px;border-radius:6px;background:#EFF6FF;color:#2563EB;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cr-pmf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .cr-vw{position:relative}
 .cr-arw{position:absolute;top:0;bottom:0;width:48px;z-index:5;pointer-events:none}
 .cr-arw.l{left:4px}
@@ -372,20 +387,48 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     });
     $('cr-edit').innerHTML = h;
   }
-  function renderAll() { applyColor(); syncTabs(); renderInfo(); renderOpt(); renderSel(); renderEdit(); renderView(); }
+  function renderAll() { applyColor(); syncTabs(); renderInfo(); renderOpt(); renderSel(); renderPlans(); renderEdit(); renderView(); }
 
   /* ───────────── 인쇄 ───────────── */
-  function print() {
+  function printPages(html) {
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;left:-9999px;width:794px;height:1123px;border:0';
     document.body.appendChild(f);
     const d = f.contentDocument;
     d.open();
-    d.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(S.name || '고객')}님 보장분석 리포트</title><link href="${FONT_URL}" rel="stylesheet"><style>${VARS}:root{--ac:${S.color}}${REPORT_CSS}@page{size:A4;margin:0}body{margin:0}</style></head><body>${pagesHTML()}</body></html>`);
+    d.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(S.name || '고객')}님 보장분석 리포트</title><link href="${FONT_URL}" rel="stylesheet"><style>${VARS}:root{--ac:${S.color}}${REPORT_CSS}@page{size:A4;margin:0}body{margin:0}</style></head><body>${html}</body></html>`);
     d.close();
     const go = () => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 3e5); };
     const wait = (d.fonts && d.fonts.ready) ? Promise.race([d.fonts.ready, new Promise(r => setTimeout(r, 2500))]) : new Promise(r => setTimeout(r, 600));
     wait.then(() => setTimeout(go, 200));
+  }
+
+  /* ───────────── 출력할 페이지 선택 ───────────── */
+  let printPgs = [];
+  function openPrint() {
+    const box = document.createElement('div');
+    box.innerHTML = pagesHTML();
+    printPgs = Array.from(box.children).map(a => {
+      const h = a.querySelector('h1'), s = a.querySelector('.sub');
+      return { html: a.outerHTML, label: a.classList.contains('cv') ? '표지' : ((h ? h.textContent : '') + (s ? ' · ' + s.textContent : '')), on: true };
+    });
+    renderPrint();
+    $('cr-pm').hidden = false;
+  }
+  function renderPrint() {
+    $('cr-pml').innerHTML = printPgs.map((p, i) => `<label class="cr-pmi"><input type="checkbox" data-pk="${i}" ${p.on ? 'checked' : ''}><span class="n">${i + 1}</span><span>${esc(p.label)}</span></label>`).join('');
+    updPrintCnt();
+  }
+  function updPrintCnt() {
+    const n = printPgs.filter(p => p.on).length;
+    $('cr-pmc').textContent = n + ' / ' + printPgs.length + '장 선택';
+    $('cr-pmgo').disabled = !n;
+  }
+  function runPrint() {
+    const sel = printPgs.filter(p => p.on);
+    if (!sel.length) return;
+    $('cr-pm').hidden = true;
+    printPages(sel.map(p => p.html).join(''));
   }
 
   /* ───────────── 로고 ───────────── */
@@ -411,6 +454,56 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
       img.src = fr.result;
     };
     fr.readAsDataURL(file);
+  }
+
+  /* ───────────── 나만의 플랜 (보장 내역 선택 프리셋) ───────────── */
+  let plans = [];
+  const TOTAL = GROUPS.reduce((s, g) => s + g[1].length, 0);
+  const plansKey = () => 'gaon.crPlans.v1:' + ((window._currentUser && window._currentUser.uid) || '');
+  const localPlans = () => { try { const v = JSON.parse(localStorage.getItem(plansKey()) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const defHidden = () => { const p = plans.find(x => x.def); const h = {}; if (p) (p.hide || []).forEach(id => { h[id] = true; }); return h; };
+  function renderPlans() {
+    const el = $('cr-pl'); if (!el) return;
+    el.innerHTML = plans.length ? plans.map((p, i) => `<div class="cr-pli"><span><b>${esc(p.name)}</b>${p.def ? '<em>기본</em>' : ''}<small>${TOTAL - (p.hide || []).length}개 항목</small></span><span class="cr-row"><button class="cr-btn" type="button" data-pa="${i}">적용</button><button class="cr-btn" type="button" data-pf="${i}">${p.def ? '기본 해제' : '기본으로'}</button><button class="cr-btn danger" type="button" data-pd="${i}">삭제</button></span></div>`).join('') : '<small style="display:block;color:#8B95A1;margin-top:8px">저장된 플랜이 없습니다. 항목을 선택한 뒤 이름을 붙여 저장해 보세요.</small>';
+  }
+  async function persistPlans() {
+    try { localStorage.setItem(plansKey(), JSON.stringify(plans)); } catch (e) { /* ignore */ }
+    try {
+      const u = await authUser();
+      if (u && u.email && window.__firestoreDb) {
+        const m = await import(FS_URL);
+        await m.setDoc(m.doc(window.__firestoreDb, 'users_portal', u.email), { coverageReportPlans: plans }, { merge: true });
+      }
+    } catch (e) { console.warn('[보장분석] 플랜 계정 저장 실패(이 브라우저에는 저장됨):', e); alert('플랜을 계정에 저장하지 못해 이 브라우저에만 저장했습니다.'); }
+  }
+  async function loadPlans(u) {
+    let remote = null;
+    try {
+      if (window.__firestoreDb && u.email) {
+        const m = await import(FS_URL);
+        const s = await m.getDoc(m.doc(window.__firestoreDb, 'users_portal', u.email));
+        if (s.exists() && Array.isArray(s.data().coverageReportPlans)) remote = s.data().coverageReportPlans;
+      }
+    } catch (e) { console.warn('[보장분석] 플랜 조회 실패:', e); }
+    plans = remote || localPlans();
+    renderPlans();
+    // 새 리포트 작업 중이고 아직 손대지 않았다면 기본 플랜 적용
+    if (!S.id && !dirtyFlag && !Object.keys(S.hidden).length && plans.some(x => x.def)) { S.hidden = defHidden(); renderSel(); renderEdit(); renderView(); }
+  }
+  function savePlan() {
+    const inp = $('cr-pn'), name = (inp.value || '').trim();
+    if (!name) { alert('플랜 이름을 입력해 주세요.'); inp.focus(); return; }
+    const hide = Object.keys(S.hidden).filter(id => S.hidden[id]);
+    const i = plans.findIndex(p => p.name === name);
+    if (i >= 0) { if (!confirm(`'${name}' 플랜을 현재 선택으로 덮어쓸까요?`)) return; plans[i] = { ...plans[i], hide }; }
+    else { if (plans.length >= 20) { alert('플랜은 최대 20개까지 저장할 수 있습니다.'); return; } plans.push({ name, hide, def: false }); }
+    inp.value = ''; renderPlans(); persistPlans();
+  }
+  function planAction(kind, i) {
+    const p = plans[i]; if (!p) return;
+    if (kind === 'a') { S.hidden = {}; (p.hide || []).forEach(id => { S.hidden[id] = true; }); dirty(); renderSel(); renderEdit(); renderView(); }
+    else if (kind === 'f') { const was = p.def; plans.forEach(x => { x.def = false; }); p.def = !was; renderPlans(); persistPlans(); }
+    else if (kind === 'd') { if (!confirm(`'${p.name}' 플랜을 삭제할까요?`)) return; plans.splice(i, 1); renderPlans(); persistPlans(); }
   }
 
   /* ───────────── 계정 정보 자동 입력 ───────────── */
@@ -479,7 +572,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   function apply(d, fresh) {
     ['name', 'date', 'advisor', 'org', 'phone', 'fax', 'email', 'memo'].forEach(k => { S[k] = d[k] || (k === 'date' ? today() : ''); });
     S.color = /^#[0-9a-fA-F]{6}$/.test(d.color || '') ? d.color : DEF_COLOR;
-    S.hidden = { ...(d.hidden || {}) };
+    S.hidden = d.hidden ? { ...d.hidden } : (fresh ? defHidden() : {});
     S.saveM = d.saveM !== false;
     S.saveT = d.saveT !== false;
     S.logo = d.logo != null ? d.logo : (fresh ? defLogo() : '');
@@ -569,6 +662,12 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
         <button class="cr-btn" type="button" data-selall="0">전체 해제</button>
         <button class="cr-btn" type="button" data-selall="v">입력된 항목만</button>
       </div>
+      <div class="cr-plans">
+        <b>나만의 플랜</b>
+        <div class="cr-row"><input id="cr-pn" maxlength="30" placeholder="플랜 이름 (예: 암·뇌·심장 중심)" style="flex:1;min-width:180px"><button class="cr-btn p" id="cr-ps" type="button">현재 선택 저장</button></div>
+        <div id="cr-pl"></div>
+        <small style="display:block;color:#8B95A1;font-size:11.5px;margin-top:8px;line-height:1.5">저장한 플랜은 새 고객 리포트에서도 불러올 수 있어요. '기본으로'를 누르면 새 리포트를 열 때 자동 적용됩니다.</small>
+      </div>
       <div class="cr-selbody" id="cr-selbody"></div>
     </details>
   </section>
@@ -607,7 +706,17 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   <input id="cr-q" type="search" placeholder="고객명 검색" aria-label="고객명 검색">
   <small id="cr-where"></small>
   <ul id="cr-list"></ul>
-</aside></div>`;
+</aside></div>
+<div class="cr-modal" id="cr-pm" hidden>
+  <div class="cr-mb" role="dialog" aria-label="출력할 페이지 선택">
+    <div class="cr-hd">출력할 페이지 선택<button class="cr-btn" id="cr-pmx" type="button" style="padding:4px 12px">닫기</button></div>
+    <div class="cr-row"><button class="cr-btn" id="cr-pmall" type="button">전체 선택</button><button class="cr-btn" id="cr-pmnone" type="button">전체 해제</button></div>
+    <div class="cr-pml" id="cr-pml"></div>
+    <div class="cr-pmf"><span id="cr-pmc" style="font-size:13px;font-weight:700;color:#4E5968"></span>
+      <span class="cr-row"><button class="cr-btn" id="cr-pmcancel" type="button">취소</button><button class="cr-btn p" id="cr-pmgo" type="button"><i class="bi bi-printer"></i> 선택한 페이지 출력</button></span></div>
+    <small style="color:#8B95A1;font-size:11.5px">PDF로 저장하려면 인쇄 창에서 대상(프린터)을 'PDF로 저장'으로 선택하세요.</small>
+  </div>
+</div>`;
 
   let offs = [], timers = [];
   const onWin = (ev, fn, opt) => { window.addEventListener(ev, fn, opt); offs.push(() => window.removeEventListener(ev, fn, opt)); };
@@ -638,6 +747,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
 
     root.addEventListener('change', e => {
       const t = e.target;
+      if (t.dataset.pk !== undefined) { printPgs[+t.dataset.pk].on = t.checked; updPrintCnt(); return; }
       if (t.id === 'cr-sm') { S.saveM = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-stt') { S.saveT = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-logo') { loadLogo(t.files && t.files[0]); t.value = ''; return; }
@@ -648,9 +758,12 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     });
 
     root.addEventListener('click', e => {
-      const c = e.target.closest('[data-tab],[data-rm],[data-sw],[data-vm],[data-selall]');
+      const c = e.target.closest('[data-tab],[data-rm],[data-sw],[data-vm],[data-selall],[data-pa],[data-pf],[data-pd]');
       if (!c) return;
-      if (c.dataset.tab) { S.tab = c.dataset.tab; S.policies = S.sets[S.tab]; if (!S.policies.length) S.policies.push(newPolicy()); syncTabs(); renderEdit(); }
+      if (c.dataset.pa !== undefined) planAction('a', +c.dataset.pa);
+      else if (c.dataset.pf !== undefined) planAction('f', +c.dataset.pf);
+      else if (c.dataset.pd !== undefined) planAction('d', +c.dataset.pd);
+      else if (c.dataset.tab) { S.tab = c.dataset.tab; S.policies = S.sets[S.tab]; if (!S.policies.length) S.policies.push(newPolicy()); syncTabs(); renderEdit(); }
       else if (c.dataset.rm) { S.policies = S.policies.filter(p => p.id != c.dataset.rm); if (!S.policies.length) S.policies.push(newPolicy()); S.sets[S.tab] = S.policies; dirty(); renderEdit(); renderView(); }
       else if (c.dataset.sw) { S.color = c.dataset.sw; applyColor(); dirty(); renderOpt(); }
       else if (c.dataset.vm) { S.vm = c.dataset.vm; try { localStorage.setItem('gaon.crVm', S.vm); } catch (err) { /* ignore */ } renderView(); }
@@ -666,11 +779,20 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     });
 
     $('cr-add').onclick = () => { dirty(); S.policies.push(newPolicy()); renderEdit(); renderView(); };
-    $('cr-print').onclick = print;
+    $('cr-print').onclick = openPrint;
+    $('cr-pmgo').onclick = runPrint;
+    const closePm = () => { $('cr-pm').hidden = true; };
+    $('cr-pmx').onclick = closePm;
+    $('cr-pmcancel').onclick = closePm;
+    $('cr-pm').addEventListener('click', e => { if (e.target === $('cr-pm')) closePm(); });
+    $('cr-pmall').onclick = () => { printPgs.forEach(p => { p.on = true; }); renderPrint(); };
+    $('cr-pmnone').onclick = () => { printPgs.forEach(p => { p.on = false; }); renderPrint(); };
     $('cr-copy').onclick = () => {
       if (filled(S.sets.a) && !confirm('리모델링 후에 입력한 내용이 현재 보험 내용으로 덮어써집니다. 계속할까요?')) return;
       dirty(); S.sets.a = S.sets.b.map(p => ({ ...p, id: ++uid, a: { ...p.a } })); if (S.tab === 'a') S.policies = S.sets.a; renderEdit(); renderView();
     };
+    $('cr-ps').onclick = savePlan;
+    $('cr-pn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); savePlan(); } });
     $('cr-logo-btn').onclick = () => $('cr-logo').click();
     $('cr-logo-rm').onclick = () => { S.logo = ''; try { localStorage.removeItem(logoKey()); } catch (e) { /* ignore */ } dirty(); renderOpt(); renderView(); };
     $('cr-home').onclick = () => { if (typeof window.switchToMainView === 'function') window.switchToMainView(); };
@@ -691,6 +813,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     $('cr-q').oninput = renderList;
     $('cr-list').addEventListener('click', e => { const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]'); if (o) openRec(o.dataset.open); else if (d) del(d.dataset.del); });
     root.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('cr-pm').hidden) { $('cr-pm').hidden = true; return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
       if (S.vm === 'pager' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); goPg(curPg() + (e.key === 'ArrowRight' ? 1 : -1)); }
     });
@@ -698,13 +821,14 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     onWin('resize', later);
     onWin('beforeunload', e => { if (dirtyFlag) { e.preventDefault(); e.returnValue = ''; } });
 
+    plans = localPlans();
     apply({}, true);
     refreshList();
     // 로그인 정보가 늦게 준비돼도 담당자·소속을 자동으로 채움
     let tries = 0;
     (async function wait() {
       const u = await authUser();
-      if (u) { await loadProfile(u); await refreshList(); }
+      if (u) { await loadProfile(u); await loadPlans(u); await refreshList(); }
       else if (tries++ < 8) timers.push(setTimeout(wait, 1000));
     })();
   }
