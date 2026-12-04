@@ -20,6 +20,11 @@
  *   - digits 필드는 숫자·영문 외 문자(하이픈 등)를 제거하고 칸에 채움 (계좌번호 등)
  *   - 범용 분기에 emailId/emailDomain, notifyMethod.*, claimantJob/Company, holderJumin1/2,
  *     autoInsuranceContact(한 칸), claimScope.all(hanalife) 추가
+ *
+ *  [추가 — kyobolife / lina / linalife 대응]
+ *   - GENERIC_OPTS.trafficAsInjury : 교통사고 칸이 없는 양식은 교통사고도 '상해(재해)'로 체크
+ *   - 신규 값 키: claimantEmail, notifyPhone, agentName(대리접수 FP), holderJob, consentBen.*.agree(수익자 동의)
+ *   - 체크 키를 그리지 않는 칸(청구내용/입원·통원, 미청구보험금, 의료급여 등)은 spec 에는 있고 값은 비워 둠
  * ======================================================================== */
 (function (root) {
   'use strict';
@@ -72,6 +77,9 @@
     aialife:   { extraChecks: ['nationality.korea', 'notifyMethod.sms'] },   // 추가
     fubonlife: { skipSelfRelation: true, extraChecks: ['claimScope.all'] },  // 푸본현대생명
     imlife:    { extraChecks: ['notifyMethod.sms'] },                        // iM라이프
+    kyobolife: { trafficAsInjury: true },                                    // 교보생명: 교통사고 박스 없음 → '재해'로 체크
+    lina:      {},                                                           // 라이나손보(처브)
+    linalife:  { trafficAsInjury: true, extraChecks: ['claimScope.all'] },   // 라이나생명: '모든 유지계약 심사·지급 요청'
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -176,13 +184,17 @@
       if (usesBen) { put('claimantRelation', fd.contractorRelation || '친권자'); C.add('claimantRelation.other'); }
       else { C.add('claimantRelation.self'); if (!opt.skipSelfRelation) put('claimantRelation', '본인'); }
       put('claimantJob', fd.job); put('claimantCompany', fd.company);
+      if (!usesBen) put('claimantEmail', fd.email);            // 수익자 E-mail 칸이 따로 있는 양식 (교보생명)
       put('notifyName', effName);
+      put('notifyPhone', formatPhone(usesBen ? fd.contractorPhone : fd.phone));   // 보상안내 연락처 (라이나손보)
+      put('agentName', ctx.agentName);                         // 대리접수 FP 성명 (교보생명)
 
       // 예금주 주민번호 (한화손보 등): 예금주가 비었거나 피보험자와 같으면 피보험자, 계약자와 같으면 계약자
       let hj = '';
       if (!fd.accountHolder || fd.accountHolder === fd.insuredName) hj = j;
       else if (usesBen && fd.accountHolder === fd.contractorName) hj = cj;
       put('holderJumin1', hj.slice(0, 6)); put('holderJumin2', hj.slice(6));
+      if (hj && hj === j) put('holderJob', fd.job);            // 예금주 하시는일 (예금주=피보험자일 때만)
 
       // 사고 내용
       put('diseaseInfo', fd.diseaseInfo); put('accidentPlace', fd.accidentPlace);
@@ -190,6 +202,7 @@
       const [th, tmin] = String(fd.treatTime || '').split(':');
       put('treatHour', th); put('treatMinute', tmin);
       put('treatDateText', fd.treatDate ? (ty + '년 ' + tm + '월 ' + td + '일') : '');
+      if (isTraffic && opt.trafficAsInjury) C.add('accidentType.injury');   // 교통 칸이 없는 양식은 상해(재해)로
       if (isTraffic) {
         put('autoInsuranceCompany', fd.autoInsuranceCompany);
         put('autoInsuranceContact', fd.autoInsuranceContact);   // 담당자/연락처가 한 칸인 양식 (hana, hanhwa)
@@ -205,6 +218,8 @@
       if (fd.email) C.add('notifyMethod.email');
       if (fileKey === 'hanalife') C.add('claimScope.all');    // 하나생명: 전체 청구
       C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
+      // 피보험자/수익자 칸이 따로 있는 동의서(라이나생명): 수익자가 다른 사람이면 수익자 칸도 체크 (같으면 피보험자 칸만)
+      if (usesBen) ['unique', 'sensitive', 'credit'].forEach(n => C.add('consentBen.' + n + '.agree'));
       (opt.extraChecks || []).forEach(k => C.add(k));         // 보험사별 추가 체크
 
       // 작성일 / 동의일
