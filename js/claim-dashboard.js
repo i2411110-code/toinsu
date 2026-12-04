@@ -201,6 +201,45 @@ window.openClaimRecord = function(recordId, status) {
 // [청구 목록 필터 뷰]
 // 각 카운터 클릭 시 호출
 // ==========================================
+// 목록 팝업: 화면 가운데에 크게 표시 (HTML에 모달이 없으면 만들어서 사용, 있으면 스타일만 가운데/큰 크기로 조정)
+function _ensureClaimListModal() {
+    let modal = document.getElementById('claim-list-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'claim-list-modal';
+        modal.innerHTML = `
+            <div style="background:white;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h3 id="claim-list-modal-title" style="font-size:22px;font-weight:800;margin:0;">목록</h3>
+                    <button onclick="window.closeClaimListModal()"
+                            style="background:none;border:none;font-size:26px;cursor:pointer;color:#8B95A1;">✕</button>
+                </div>
+                <div id="claim-list-modal-body"></div>
+            </div>`;
+        document.body.appendChild(modal);
+    }
+    // 바깥(배경): 가운데 정렬
+    Object.assign(modal.style, {
+        position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.5)', zIndex: '1000',
+        alignItems: 'center', justifyContent: 'center', padding: '16px', boxSizing: 'border-box'
+    });
+    // 안쪽(패널): 카드 형태로 크게
+    const panel = modal.firstElementChild;
+    if (panel) Object.assign(panel.style, {
+        background: 'white', borderRadius: '20px', width: '100%', maxWidth: '720px',
+        maxHeight: '88vh', overflowY: 'auto', padding: '28px 26px 32px', boxSizing: 'border-box',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.25)'
+    });
+    const title = document.getElementById('claim-list-modal-title');
+    if (title) title.style.fontSize = '22px';
+    if (!modal.__bound) {   // 배경 클릭 / ESC 로 닫기
+        modal.addEventListener('click', e => { if (e.target === modal) window.closeClaimListModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') window.closeClaimListModal(); });
+        modal.__bound = true;
+    }
+    return modal;
+}
+
 window.showClaimList = async function(filterStatus) {
     // filterStatus: 'all' | 'draft' | 'sent'
     const records = window.__claimRecords || [];
@@ -209,37 +248,31 @@ window.showClaimList = async function(filterStatus) {
         : records.filter(r => r.status === filterStatus);
 
     window.__claimListFilter = filterStatus;
-    const modal = document.getElementById('claim-list-modal');
+    const modal = _ensureClaimListModal();
     const body  = document.getElementById('claim-list-modal-body');
     const title = document.getElementById('claim-list-modal-title');
-
-    if (!modal || !body) {
-        // 모달이 없으면 인라인으로 렌더링
-        _renderFilteredList(filterStatus, filtered);
-        return;
-    }
 
     const titleMap = { all: '전체 청구', draft: '임시저장 목록', sent: '발송 완료 목록' };
     if (title) title.innerText = titleMap[filterStatus] || '청구 목록';
 
     if (filtered.length === 0) {
         body.innerHTML = `
-            <div style="text-align:center; padding:48px 0; color:#B0B8C1; font-size:14px;">
-                <i class="bi bi-inbox" style="font-size:32px; display:block; margin-bottom:12px;"></i>
+            <div style="text-align:center; padding:56px 0; color:#B0B8C1; font-size:16px;">
+                <i class="bi bi-inbox" style="font-size:40px; display:block; margin-bottom:12px;"></i>
                 내역이 없습니다.
             </div>`;
     } else {
         body.innerHTML = filtered.map(r => `
             <div onclick="window.openClaimRecord('${r.id}', '${r.status}'); window.closeClaimListModal();"
                  style="display:flex; align-items:center; justify-content:space-between;
-                        padding:16px; margin-bottom:8px; background:#F8FAFC;
-                        border-radius:12px; cursor:pointer; border:1px solid #F2F4F6;">
+                        padding:20px 18px; margin-bottom:10px; background:#F8FAFC;
+                        border-radius:14px; cursor:pointer; border:1px solid #F2F4F6;">
                 <div>
-                    <div style="font-size:15px; font-weight:700; color:#191F28; margin-bottom:4px;">
+                    <div style="font-size:18px; font-weight:700; color:#191F28; margin-bottom:6px;">
                         ${r.company || '보험사 미정'}
-                        ${r.insuredName ? `<span style="font-weight:500; color:#8B95A1; font-size:13px;">· ${r.insuredName}</span>` : ''}
+                        ${r.insuredName ? `<span style="font-weight:500; color:#8B95A1; font-size:15px;">· ${r.insuredName}</span>` : ''}
                     </div>
-                    <div style="font-size:12px; color:#B0B8C1;">
+                    <div style="font-size:14px; color:#8B95A1;">
                         ${r.treatDate ? '진료일 ' + fmtClaimDate(r.treatDate) + ' · ' : ''}저장 ${fmtClaimDate(r.updatedAt)}${_daysLeftText(r) ? ' · ' + _daysLeftText(r) : ''}
                     </div>
                 </div>
