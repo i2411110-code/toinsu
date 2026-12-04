@@ -73,7 +73,6 @@
     fubonlife: { skipSelfRelation: true, extraChecks: ['claimScope.all'] },  // 푸본현대생명
     imlife:    { extraChecks: ['notifyMethod.sms'] },                        // iM라이프
   };
-  };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
   // ctx: { now:Date, hasSign:(canvasId)=>bool, agentName:string }
@@ -127,6 +126,9 @@
       put('jumin', j.length === 13 ? j.slice(0, 6) + '-' + j.slice(6) : j);
       put('address', fd.address); put('phone', formatPhone(fd.phone));
       put('diseaseInfo', fd.diseaseInfo); put('accidentPlace', fd.accidentPlace);
+      put('company', fd.company); put('email', fd.email);
+      const [dbH, dbM] = String(fd.treatTime || '').split(':');
+      put('treatHour', dbH); put('treatMinute', dbM);
       if (isTraffic) {
         put('autoInsuranceCompany', fd.autoInsuranceCompany);
         const parts = String(fd.autoInsuranceContact || '').split('/');
@@ -171,7 +173,8 @@
       const cph = splitPhone(usesBen ? fd.contractorPhone : fd.phone);
       put('claimantPhone', cph.filter(Boolean).join('-'));
       put('claimantPhone1', cph[0]); put('claimantPhone2', cph[1]); put('claimantPhone3', cph[2]);
-      put('claimantRelation', usesBen ? (fd.contractorRelation || '친권자') : '본인');
+      if (usesBen) { put('claimantRelation', fd.contractorRelation || '친권자'); C.add('claimantRelation.other'); }
+      else { C.add('claimantRelation.self'); if (!opt.skipSelfRelation) put('claimantRelation', '본인'); }
       put('claimantJob', fd.job); put('claimantCompany', fd.company);
       put('notifyName', effName);
 
@@ -202,11 +205,31 @@
       if (fd.email) C.add('notifyMethod.email');
       if (fileKey === 'hanalife') C.add('claimScope.all');    // 하나생명: 전체 청구
       C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
+      (opt.extraChecks || []).forEach(k => C.add(k));         // 보험사별 추가 체크
 
       // 작성일 / 동의일
       put('writeYear', yyyy);
       put('agreeYear', yyyy); put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
       put('p5.writeYear', yyyy); put('p5.writeMonth', mm); put('p5.writeDay', dd);
+
+      // 계약자: 계약자 정보를 따로 입력했으면 그 값, "피보험자와 동일"이면 피보험자 값
+      const samePolicy = !usesBen && fd.sameAsInsured === '예';
+      const pName = samePolicy ? fd.insuredName : fd.contractorName;
+      const pj = samePolicy ? j : cj;
+      put('contractorName', pName); put('policyholderName', pName);
+      ['contractorJumin', 'policyholderJumin'].forEach(k => { put(k + '1', pj.slice(0, 6)); put(k + '2', pj.slice(6)); });
+
+      // 양식마다 이름이 다른 칸
+      put('accountDigits', fd.account);                        // 메리츠, 롯데 (하이픈은 render 가 제거)
+      put('agreeDateSlash', yyyy + '/' + mm + '/' + dd);       // 롯데
+      put('p4.writeYear', yyyy); put('p4.writeMonth', mm); put('p4.writeDay', dd);   // 메리츠, 흥국
+      put('placeHospital', fd.accidentPlace && fd.hospitalName ? fd.accidentPlace + ' (' + fd.hospitalName + ')' : (fd.accidentPlace || fd.hospitalName));  // iM, 신한
+      put('placeContent', [fd.accidentPlace, fd.content].filter(Boolean).join(' / '));   // 삼성생명
+      if (th) {                                                // 12시간제 + 오전/오후 (메리츠)
+        const h = Number(th);
+        put('treatHour12', String(h % 12 || 12).padStart(2, '0'));
+        C.add(h < 12 ? 'treatAmPm.am' : 'treatAmPm.pm');
+      }
 
       // 서명: 청구인(수익자) / 피보험자 / 법정대리인(친권자)
       put('signerName', effName); sign('sign', mainPad);
@@ -323,6 +346,8 @@
 
       if (f.type === 'text' || f.type === 'multiline') {
         const v = texts[f.key]; if (!v) continue;
+        // "cover": true → 양식에 인쇄된 안내 글씨를 흰색으로 가린 뒤 기입 (값이 있을 때만)
+        if (f.cover) page.drawRectangle({ x: b.x + 1.5, y: b.y + 1.5, width: b.w - 3, height: b.h - 3, color: rgb(1, 1, 1) });
         // 가로 정렬: spec 필드의 "align" = "left"(기본) | "center" | "right"  (right 는 칸 오른쪽 끝에 붙임)
         const alignX = (str, fs) => {
           const tw = font.widthOfTextAtSize(str, fs);
