@@ -887,6 +887,106 @@
     return '어드바이저';
   }
 
+    // ================================================================
+  // ✅ 내 명함 등록 / 수정 / 복사 (어드바이저별 브라우저 저장)
+  // ================================================================
+  var CARD_MAX_PX = 1200;
+  function cardKey() { return 'rptex-bizcard:' + getCurrentAdvisorName(); }
+  function loadBizCard() { try { return localStorage.getItem(cardKey()) || ''; } catch (e) { return ''; } }
+  function saveBizCard(url) { try { localStorage.setItem(cardKey(), url); return true; } catch (e) { return false; } }
+  function clearBizCard() { try { localStorage.removeItem(cardKey()); } catch (e) {} }
+
+  // 업로드한 파일 → 크기를 줄인 JPEG dataURL
+  function fileToCardDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          var s = Math.min(1, CARD_MAX_PX / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * s);
+          c.height = Math.round(img.height * s);
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.88));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderBizCard() {
+    var box = document.getElementById('rptex-card-box');
+    if (!box) return;
+    var url = loadBizCard();
+    box.innerHTML = url
+      ? '<img src="' + url + '" alt="내 명함" style="max-width:260px;width:100%;border:1px solid #E2E8F0;border-radius:10px;display:block;">'
+        + '<div class="rptex-flow-actions">'
+        + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExCopyBizCard()"><i class="bi bi-image"></i> 명함 이미지 복사</button>'
+        + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExPickBizCard()">명함 변경</button>'
+        + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#94A3B8;" onclick="window.rptExDeleteBizCard()">삭제</button>'
+        + '</div>'
+      : '<div class="rptex-flow-note" style="display:block;margin-bottom:8px;">등록된 명함이 없어요. 한 번만 등록해 두면 계속 쓸 수 있어요.</div>'
+        + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExPickBizCard()"><i class="bi bi-upload"></i> 내 명함 등록</button>';
+  }
+
+  window.rptExPickBizCard = function () {
+    var f = document.getElementById('rptex-card-file');
+    if (f) f.click();
+  };
+
+  window.rptExBizCardChosen = async function (input) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) return showToast('이미지 파일만 등록할 수 있어요.');
+    try {
+      var url = await fileToCardDataUrl(file);
+      if (!saveBizCard(url)) return showToast('저장 공간이 부족해요. 더 작은 이미지로 시도해 주세요.');
+      renderBizCard();
+      showToast('✅ 명함이 등록되었습니다.');
+    } catch (e) {
+      console.error(e);
+      showToast('명함을 읽지 못했어요. 다른 이미지로 시도해 주세요.');
+    }
+  };
+
+  window.rptExDeleteBizCard = function () {
+    if (!confirm('등록된 명함을 삭제할까요?')) return;
+    clearBizCard();
+    renderBizCard();
+  };
+
+  window.rptExCopyBizCard = function () {
+    var url = loadBizCard();
+    if (!url) return showToast('먼저 명함을 등록해 주세요.');
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(async function (blob) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('✅ 명함 이미지가 복사되었습니다!\n카카오톡 채팅창에 붙여넣기(Ctrl+V) 하세요.');
+        } catch (e) {
+          var a = document.createElement('a');
+          a.href = c.toDataURL('image/png');
+          a.download = '명함.png';
+          a.click();
+          alert('📥 클립보드 복사가 차단되어 이미지를 다운로드했습니다.\n카카오톡에 직접 첨부해주세요.');
+        }
+      }, 'image/png');
+    };
+    img.src = url;
+  };
+
   // ================================================================
   // ✅ 카톡 발송 순서(6단계) 멘트 빌더
   // 1) 인사 → 2) 분석표 이미지 첨부 → 3) 신청내역 체크 →
@@ -1054,7 +1154,7 @@
   // ─── 발송 순서 1/3/5단계 멘트를 화면에 갱신 (+ 6단계는 refreshMsg에 위임) ───
   function refreshFlowMessages() {
     if (!gState) return;
-
+    renderBizCard();
     var greetEl = document.getElementById('rptex-flow-greet');
     if (greetEl) greetEl.value = buildGreetingMsg(gState);
 
@@ -1449,6 +1549,7 @@ window.initRptExcelModule = function () {
     panel.dataset.inited = '1';
     panel.innerHTML = getHTML();
     injectStyles();
+     renderBizCard();   
   };
 
     function getHTML() {
@@ -1520,8 +1621,12 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">1</span>인사 멘트</div>'
       + '<textarea id="rptex-flow-greet" class="rptex-flow-ta" readonly></textarea>'
       + '<div class="rptex-flow-actions">'
-      + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-greet\')"><i class="bi bi-clipboard-check"></i> 복사</button>'
-      + '<span class="rptex-flow-note">📎 이 메시지와 함께 어드바이저 명함을 첨부해주세요.</span>'
+      + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-greet\')"><i class="bi bi-clipboard-check"></i> 멘트 복사</button>'
+      + '<span class="rptex-flow-note">① 멘트 붙여넣기 → ② 아래 명함 복사 후 붙여넣기 순서로 보내세요.</span>'
+      + '</div>'
+      + '<div class="rptex-card-wrap"><div style="font-size:12.5px;font-weight:800;color:#334155;margin-bottom:8px;">📇 내 명함</div>'
+      + '<div id="rptex-card-box"></div>'
+      + '<input type="file" id="rptex-card-file" accept="image/*" style="display:none;" onchange="window.rptExBizCardChosen(this)">'
       + '</div></div>'
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">2</span>신청 내역 체크 멘트</div>'
@@ -1769,6 +1874,7 @@ window.initRptExcelModule = function () {
       '.rptex-ageguide-tbl th{background:#001E42;color:#fff;font-weight:700;text-align:center;}',
       '.rptex-ageguide-hl{background:#EFF6FF;}',
       '.rptex-ageguide-tag{display:inline-block;font-size:9.5px;font-weight:700;color:#3182F6;background:#DCEBFF;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:middle;}',
+      '.rptex-card-wrap{margin-top:14px;padding-top:14px;border-top:1px dashed #E2E8F0;}',
     ].join('');
     document.head.appendChild(s);
   }
