@@ -62,6 +62,9 @@
   //  jumin2Len / claimantJumin2Len : 주민번호 뒷자리를 앞에서 N자리만 기입 (나머지가 ***** 로 인쇄된 양식)
   const GENERIC_OPTS = {
     dongyanglife: { jumin2Len: 1, claimantJumin2Len: 1 },
+    //  skipSelfRelation  : 청구인이 본인일 때 claimantRelation('본인') 을 기입하지 않음 (관계 칸이 "기타( )" 인 양식)
+    //  exclusiveAutoDebit: 자동이체 선택 시 "은행 수령(송금)" 체크는 하지 않음 (두 항목이 택일인 양식)
+    shinhanlife: { skipSelfRelation: true, exclusiveAutoDebit: true },
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -155,11 +158,20 @@
       const cph = splitPhone(usesBen ? fd.contractorPhone : fd.phone);
       put('claimantPhone', cph.filter(Boolean).join('-'));
       put('claimantPhone1', cph[0]); put('claimantPhone2', cph[1]); put('claimantPhone3', cph[2]);
-      put('claimantRelation', usesBen ? (fd.contractorRelation || '친권자') : '본인');
+      if (usesBen) { put('claimantRelation', fd.contractorRelation || '친권자'); C.add('claimantRelation.other'); }
+      else if (!opt.skipSelfRelation) put('claimantRelation', '본인');
       put('notifyName', effName);
+      put('claimantJob', usesBen ? '' : fd.job);              // 수익자 직업란 (본인 청구 시 피보험자 직업)
+      if (usesBen) {                                          // 보험계약자(친권자) 인적사항란 (삼성화재 등)
+        put('contractorJumin', cj.length === 13 ? cj.slice(0, 6) + '-' + cj.slice(6) : cj);
+        put('contractorJumin1', cj.slice(0, 6)); put('contractorJumin2', cj.slice(6));
+      }
 
       // 사고 내용
       put('diseaseInfo', fd.diseaseInfo); put('accidentPlace', fd.accidentPlace);
+      // 한 칸에 합쳐 쓰는 양식용: 사고장소+경위(삼성생명) / 사고장소(초진병원)(신한라이프)
+      put('placeContent', [fd.accidentPlace, fd.content].filter(Boolean).join(' / '));
+      put('placeHospital', fd.accidentPlace || fd.hospitalName);
       put('treatYear', ty);                                   // 4자리 (양식에 "20" 인쇄가 없는 경우)
       const [th, tmin] = String(fd.treatTime || '').split(':');
       put('treatHour', th); put('treatMinute', tmin);
@@ -172,7 +184,9 @@
 
       // 체크
       if (fd.accountType === '자동이체') C.add('autoDebit');
-      if (fd.accountType) C.add('receiveMethod.transfer');
+      if (fd.accountType && !(opt.exclusiveAutoDebit && fd.accountType === '자동이체')) C.add('receiveMethod.transfer');
+      C.add('confirmRequired');                               // "확인(필수)" 체크 (한화생명·삼성생명 등)
+      C.add('receipt.first');                                 // 최초청구 (삼성화재·신한라이프 '추가접수 아니오')
       C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
       C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
 
@@ -294,6 +308,8 @@
 
       if (f.type === 'text' || f.type === 'multiline') {
         const v = texts[f.key]; if (!v) continue;
+        // 인쇄된 안내문구("동일시 상동 기재" 등) 위에 쓰는 칸: spec 필드의 "cover":true → 흰 배경으로 먼저 덮음
+        if (f.cover) page.drawRectangle({ x: b.x, y: b.y, width: b.w, height: b.h, color: rgb(1, 1, 1) });
         // 가로 정렬: spec 필드의 "align" = "left"(기본) | "center" | "right"  (right 는 칸 오른쪽 끝에 붙임)
         const alignX = (str, fs) => {
           const tw = font.widthOfTextAtSize(str, fs);
@@ -353,4 +369,4 @@
   const api = { load, upload, buildValues, sampleValues, render, splitPhone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClaimSpec = api;
-})(typeof window !== 'undefined' ? window : globalThis);
+})(typeof window !== 'undefined' ? window : globalThis);
