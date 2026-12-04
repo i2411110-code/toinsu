@@ -50,6 +50,7 @@
 .crp .dt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
 .crp .dt th,.crp .dt td{border:1px solid var(--ln);height:var(--rh,22px);text-align:center;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crp .dt th{background:var(--so);font-weight:700}
+.crp .dt th[rowspan]{white-space:normal;line-height:1.25;word-break:keep-all}
 .crp .dt .sum{background:var(--so3);font-weight:700}
 .crp.cv{padding-top:70px}
 .crp .cv-n{font-size:18px;margin-bottom:6px}
@@ -231,10 +232,13 @@ ${rd ? `<div class="cv-box">${rd}</div>` : ''}</div>
 
   function pack(items, size, cap) {
     const pages = []; let cur = [], used = 0;
-    items.forEach(it => { const n = size(it); if (cur.length && used + n > cap) { pages.push(cur); cur = []; used = 0; } cur.push(it); used += n; });
+    const capOf = i => typeof cap === 'function' ? cap(i) : cap;
+    items.forEach(it => { const n = size(it); if (cur.length && used + n > capOf(pages.length)) { pages.push(cur); cur = []; used = 0; } cur.push(it); used += n; });
     pages.push(cur);
     return pages;
   }
+  // 표의 좁은 담보명 칸에서 잘리지 않도록 줄바꿈
+  const gl = g => ({ '실손의료비': '실손<br>의료비', '치매/간병': '치매/<br>간병', '골절/화상': '골절/<br>화상' }[g] || g);
   const sfx = (i, n) => n > 1 ? ` (${i + 1}/${n})` : '';
 
   // 보장현황표: 카드 행 높이를 계산해 넘치면 다음 A4 장으로
@@ -257,18 +261,24 @@ ${pi ? '' : `<div class="sum3"><div><small>월 납입 보험료</small><b>${won(
     const chunks = [];
     for (let i = 0; i < S.policies.length; i += 3) chunks.push(S.policies.slice(i, i + 3));
     if (!chunks.length) chunks.push([]);
-    const pages = pack(vg(), x => x.fis.length, 35);
+    // 담보를 가능한 한 균등하게 나눠 페이지마다 A4를 꽉 채움 (한 장 최대 35행)
+    const N = vg().reduce((s, x) => s + x.fis.length, 0), k = Math.max(1, Math.ceil(N / 35));
+    let pages = pack(vg(), x => x.fis.length, 35);
+    for (let c = Math.ceil(N / k); c <= 35; c++) { const t = pack(vg(), x => x.fis.length, c); if (t.length <= k) { pages = t; break; } }
     const total = chunks.length * pages.length;
     let n = 0;
     return chunks.map(ps => pages.map(items => {
       const cols = ps.length || 1;
+      const nR = items.reduce((s, x) => s + x.fis.length, 0) + 6; // 담보 행 + 계약 정보 6행
+      const rh = Math.max(22, Math.min(40, Math.floor((919 - 4) / nR)));
+      const fs = Math.max(11, Math.min(15, Math.round(rh * 0.45)));
       const meta = (label, fn) => `<tr><th colspan="2">${label}</th><td class="sum"></td>${ps.map(p => `<td>${esc(fn(p))}</td>`).join('') || '<td></td>'}</tr>`;
       const rows = items.map(({ gi, fis }) => fis.map((fi, k) => {
         const id = gi + '-' + fi;
-        return `<tr>${k ? '' : `<th rowspan="${fis.length}">${GROUPS[gi][0]}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="sum">${fmt(fieldSum(id))}</td>${ps.map(p => `<td>${fmt(pv(p.a[id]))}</td>`).join('') || '<td></td>'}</tr>`;
+        return `<tr>${k ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="sum">${fmt(fieldSum(id))}</td>${ps.map(p => `<td>${fmt(pv(p.a[id]))}</td>`).join('') || '<td></td>'}</tr>`;
       }).join('')).join('');
       return `${A()}${head('보장분석표', '보험별 가입금액과 보장 내역' + sfx(n++, total))}
-<table class="dt" style="--rh:22px"><colgroup><col style="width:62px"><col style="width:128px"><col style="width:86px">${'<col>'.repeat(cols)}</colgroup>
+<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col style="width:62px"><col style="width:128px"><col style="width:86px">${'<col>'.repeat(cols)}</colgroup>
 ${meta('보험사', p => p.insurer)}${meta('보험명', p => p.product)}${meta('납입기간', p => p.years ? p.years + '년납' : '')}${meta('보장시작', p => p.start)}${meta('납입예정', p => pay(p, S.date).rem ? won(pay(p, S.date).rem) : '')}${meta('월 보험료', p => p.premium ? won(prem(p)) : '')}
 ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 없습니다</p>'}${foot()}</article>`;
     }).join('')).join('');
@@ -283,12 +293,17 @@ ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 
     const all = vg();
     let items = all.map(({ gi, fis }) => ({ gi, fis: fis.filter(fi => fieldSum(gi + '-' + fi, PB) || fieldSum(gi + '-' + fi, PA)) })).filter(x => x.fis.length);
     if (!items.length) items = all.filter(x => [3, 4, 5, 6, 7, 9].includes(x.gi));
-    const pages = pack(items, x => x.fis.length, 38);
+    const pages = pack(items, x => x.fis.length, i => i ? 38 : 34);
     return pages.map((its, pi) => {
-      const rows = its.map(({ gi, fis }) => fis.map((fi, k) => { const id = gi + '-' + fi, b = fieldSum(id, PB), a = fieldSum(id, PA); return `<tr>${k ? '' : `<th rowspan="${fis.length}">${GROUPS[gi][0]}</th>`}<th>${GROUPS[gi][1][fi]}</th><td>${fmt(b)}</td><td class="sum">${fmt(a)}</td><td>${sg(a - b)}</td></tr>`; }).join('')).join('');
+      // A4 본문 높이에서 머리글·요약·합계 영역을 뺀 만큼 행 높이/글자 크기를 키워 꽉 채움
+      const nRows = its.reduce((s, x) => s + x.fis.length, 0) + 1;
+      const avail = (pi ? 919 : 839) - (pi === pages.length - 1 ? 34 : 0);
+      const rh = Math.max(22, Math.min(46, Math.floor((avail - 4) / nRows)));
+      const fs = Math.max(11, Math.min(16, Math.round(rh * 0.42)));
+      const rows = its.map(({ gi, fis }) => fis.map((fi, k) => { const id = gi + '-' + fi, b = fieldSum(id, PB), a = fieldSum(id, PA); return `<tr>${k ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td>${fmt(b)}</td><td class="sum">${fmt(a)}</td><td>${sg(a - b)}</td></tr>`; }).join('')).join('');
       return `${A()}${head('전후 비교제안서', '리모델링 전후 보장 내용' + (S.saveM || S.saveT ? '과 보험료 ' : ' ') + '비교' + sfx(pi, pages.length))}
 ${pi ? '' : `<div class="sum3" style="grid-template-columns:repeat(${hero.length},1fr)">${hero.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
-<table class="dt" style="--rh:20px"><colgroup><col style="width:62px"><col style="width:200px"><col><col><col></colgroup><tr><th colspan="2">보장 항목</th><th>현재</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>
+<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col style="width:72px"><col style="width:${fs > 13 ? 200 : 190}px"><col><col><col></colgroup><tr><th colspan="2">보장 항목</th><th>현재</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>
 ${pi < pages.length - 1 ? '' : `<p style="font-size:13px;margin:12px 0 0">총 납입예정 보험료 <b>${won(tb.rem)}</b> → <b>${won(ta.rem)}</b>${S.saveT ? ` (${won(Math.abs(dr))} ${dr >= 0 ? '절감' : '증가'})` : ''}</p>`}${foot()}</article>`;
     }).join('');
   }
