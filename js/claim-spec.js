@@ -322,6 +322,64 @@
     page.drawLine({ start: p2, end: p3, thickness: t, color: c });
   }
 
+  /* ---------- 서명 이미지 보정 (여백 크롭 + 획 굵기 보강) ----------
+   *  서명패드(canvas) PNG 는 여백이 넓고 선이 얇아 칸에 맞추면 거의 안 보임.
+   *   1) 투명/흰 여백을 잘라내고(크롭)  2) 획을 굵게(팽창) 만든 뒤  3) 짙은 먹색으로 통일해 칸에 크게 채움
+   *  브라우저(Canvas) 전용 — Canvas 가 없거나 실패하면 원본 PNG 로 그리고 render 에서 겹쳐 그리기로 굵기를 보강.
+   *  spec sign 필드 옵션: "signScale"(칸 대비 배율, 기본 SIGN_FIT), "signThick"(추가 굵기 pt, 기본 SIGN_THICK, 0=끔) */
+  const SIGN_FIT = 1.12;     // 서명을 칸보다 살짝 크게(바깥 여백으로 약간 넘침 허용)
+  const SIGN_THICK = 0.8;    // 최종 PDF 에서 획이 늘어날 두께(pt)
+  const INK = '#111111';
+  function _mkCanvas(w, h) {
+    if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
+    if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+    return null;
+  }
+  async function _canvasToPng(cv) {
+    if (cv.convertToBlob) return new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+  // 서명 PNG → { cv: 먹색 잉크만 남긴 크롭 canvas, w, h } (잉크가 없으면 null)
+  async function loadInk(bytes) {
+    if (typeof createImageBitmap === 'undefined') return null;
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const W = bmp.width, H = bmp.height;
+    const src = _mkCanvas(W, H); if (!src) return null;
+    const sctx = src.getContext('2d', { willReadFrequently: true });
+    sctx.drawImage(bmp, 0, 0);
+    const im = sctx.getImageData(0, 0, W, H), d = im.data;
+    // 불투명 흰 배경이면 밝기로, 투명 배경이면 알파로 잉크 판정 → 알파 마스크로 통일
+    let opaqueBg = true;
+    for (let i = 3; i < d.length; i += 4 * 97) if (d[i] < 250) { opaqueBg = false; break; }
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      let a = d[i + 3];
+      if (opaqueBg) a = Math.max(0, Math.min(255, Math.round((255 - (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11)) * 1.4)));
+      d[i] = d[i + 1] = d[i + 2] = 17; d[i + 3] = a;
+      if (a > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) return null;
+    sctx.putImageData(im, 0, 0);
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    const cv = _mkCanvas(w, h); cv.getContext('2d').drawImage(src, x0, y0, w, h, 0, 0, w, h);
+    return { cv, w, h };
+  }
+  // 크롭된 잉크를 반지름 d(px)만큼 팽창(획 굵게) → PNG 바이트 + 크기
+  async function thickenInk(ink, d) {
+    const pad = Math.ceil(d) + 1, w = ink.w + 2 * pad, h = ink.h + 2 * pad;
+    const cv = _mkCanvas(w, h), ctx = cv.getContext('2d');
+    const steps = Math.max(8, Math.min(24, Math.ceil(d * 6)));
+    for (const rad of d > 1.5 ? [d, d * 0.5, 0] : [d, 0]) {
+      for (let i = 0; i < (rad ? steps : 1); i++) {
+        const a = (i / steps) * Math.PI * 2;
+        ctx.drawImage(ink.cv, pad + Math.cos(a) * rad, pad + Math.sin(a) * rad);
+      }
+    }
+    return { bytes: await _canvasToPng(cv), w, h, pad };
+  }
+
   /**
    * opts: { PDFLib, fontkit, pdfBytes, fontBytes | font, spec, values:{texts,checks,signs}, signBytes:{canvasId:Uint8Array}, skipReview?, debug? }
    * 반환: { pdfDoc, report:{drawn:[], skipped:[]} }
@@ -339,6 +397,24 @@
       if (imgCache[id] !== undefined) return imgCache[id];
       const b = opts.signBytes && opts.signBytes[id];
       return (imgCache[id] = b ? await pdfDoc.embedPng(b) : null);
+    };
+    // 보정된 서명: 크롭 + 팽창 → { img, w, h } (칸 크기 bw×bh 에 맞춰 팽창량 결정). 실패하면 null
+    const inkCache = {}, thickCache = {};
+    const getSmartSign = async (id, bw, bh, k, thickPt) => {
+      try {
+        const b = opts.signBytes && opts.signBytes[id]; if (!b || opts.rawSign) return null;
+        if (inkCache[id] === undefined) inkCache[id] = await loadInk(b);
+        const ink = inkCache[id]; if (!ink) return null;
+        const r = Math.min(bw / ink.w, bh / ink.h);                       // 크롭본을 칸에 맞출 때의 배율
+        let dpx = (thickPt * k / 2) / r;                                  // 추가 굵기를 원본 픽셀로 환산
+        dpx = Math.max(0, Math.min(dpx, ink.h * 0.07, 40));
+        const key = id + '|' + (Math.round(dpx * 2) / 2);
+        if (!thickCache[key]) {
+          const t = dpx > 0.3 ? await thickenInk(ink, Math.round(dpx * 2) / 2) : { bytes: await _canvasToPng(ink.cv), w: ink.w, h: ink.h, pad: 0 };
+          thickCache[key] = { img: await pdfDoc.embedPng(t.bytes), w: t.w, h: t.h, pad: t.pad, inkW: ink.w, inkH: ink.h };
+        }
+        return thickCache[key];
+      } catch (e) { return null; }
     };
     const report = { drawn: [], skipped: [] };
     const texts = values.texts || {}, checks = values.checks || new Set(), signs = values.signs || {};
@@ -429,12 +505,26 @@
         report.drawn.push(f.key);
       } else if (f.type === 'sign') {
         const pad = signs[f.key]; if (!pad) continue;
-        const img = await getImg(pad); if (!img) { report.skipped.push([f.key, 'no-signature']); continue; }
+        const raw = await getImg(pad); if (!raw) { report.skipped.push([f.key, 'no-signature']); continue; }
         // "cover": true → 인쇄된 안내 글씨("서명(인)" 등)를 흰색으로 가린 뒤 서명 (서명이 있을 때만)
         if (f.cover) page.drawRectangle({ x: b.x + 1.5 * k, y: b.y + 1.5 * k, width: b.w - 3 * k, height: b.h - 3 * k, color: rgb(1, 1, 1) });
-        const r = Math.min(b.w / img.width, b.h / img.height);
-        const w = img.width * r, h = img.height * r;
-        page.drawImage(img, { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, width: w, height: h });
+        const fit = f.signScale != null ? f.signScale : SIGN_FIT;
+        const thick = f.signThick != null ? f.signThick : (opts.signThick != null ? opts.signThick : SIGN_THICK);
+        const bw = b.w * fit, bh = b.h * fit, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        const sm = await getSmartSign(pad, bw, bh, k, thick);
+        if (sm) {
+          // 크롭된 잉크가 칸(bw×bh)에 꽉 차도록 배율 결정 (팽창 여백 pad 는 바깥으로 약간 나옴)
+          const r = Math.min(bw / sm.inkW, bh / sm.inkH);
+          const w = sm.w * r, h = sm.h * r;
+          page.drawImage(sm.img, { x: cx - w / 2, y: cy - h / 2, width: w, height: h });
+        } else {
+          // 폴백(Canvas 없음): 원본을 칸에 맞추되, 같은 이미지를 미세하게 겹쳐 그려 굵게
+          const r = Math.min(bw / raw.width, bh / raw.height);
+          const w = raw.width * r, h = raw.height * r, x = cx - w / 2, y = cy - h / 2;
+          const o = (thick > 0 ? thick * k * 0.35 : 0);
+          const offs = o > 0 ? [[0, 0], [o, 0], [-o, 0], [0, o], [0, -o], [o * .7, o * .7], [-o * .7, -o * .7], [o * .7, -o * .7], [-o * .7, o * .7]] : [[0, 0]];
+          offs.forEach(([ox, oy]) => page.drawImage(raw, { x: x + ox, y: y + oy, width: w, height: h }));
+        }
         report.drawn.push(f.key);
       }
     }
@@ -447,7 +537,7 @@
     return { pdfDoc, report };
   }
 
-  const api = { load, upload, buildValues, sampleValues, render, splitPhone };
+  const api = { load, upload, buildValues, sampleValues, render, splitPhone, loadInk, thickenInk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClaimSpec = api;
 })(typeof window !== 'undefined' ? window : globalThis);
