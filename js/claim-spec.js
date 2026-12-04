@@ -87,6 +87,9 @@
     kb:        {},                                                           // KB손해보험 (범용 그대로)
     kblife:    { extraChecks: ['beneficialOwner.yes', 'address.home'] },     // KB라이프생명: 실제소유자 '예', 주소 '자택'
     kdblife:   {},                                                           // KDB생명 (범용 그대로)
+    nhlife:         { trafficAsInjury: true, extraChecks: ['beneficialOwner.yes', 'claimScope.all'] },  // NH농협생명
+    miraeassetlife: { extraChecks: ['beneficialOwner.yes'] },                                           // 미래에셋생명
+    nh:             { trafficAsInjury: true },                                                          // NH농협손해보험
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -201,6 +204,8 @@
       if (!fd.accountHolder || fd.accountHolder === fd.insuredName) hj = j;
       else if (usesBen && fd.accountHolder === fd.contractorName) hj = cj;
       put('holderJumin1', hj.slice(0, 6)); put('holderJumin2', hj.slice(6));
+      put('holderJumin', hj.length === 13 ? hj.slice(0, 6) + '-' + hj.slice(6) : hj);   // 한 칸짜리 양식 (NH손보)
+      if (hj && hj === j) put('holderRelation', '본인');                                // 예금주↔피보험자 관계 칸 (NH손보)
       if (hj && hj === j) put('holderJob', fd.job);            // 예금주 하시는일 (예금주=피보험자일 때만)
 
       // 사고 내용
