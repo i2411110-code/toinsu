@@ -25,6 +25,10 @@
  *   - GENERIC_OPTS.trafficAsInjury : 교통사고 칸이 없는 양식은 교통사고도 '상해(재해)'로 체크
  *   - 신규 값 키: claimantEmail, notifyPhone, agentName(대리접수 FP), holderJob, consentBen.*.agree(수익자 동의)
  *   - 체크 키를 그리지 않는 칸(청구내용/입원·통원, 미청구보험금, 의료급여 등)은 spec 에는 있고 값은 비워 둠
+ *
+ *  [추가 — kb / kblife / kdblife 대응]
+ *   - GENERIC_OPTS.kblife : '실제소유자 여부: 예'(beneficialOwner.yes), '주소: 자택'(address.home) 자동 체크
+ *   - sign 필드도 "cover": true 지원 → 인쇄된 회색 "서명(인)" 안내문을 흰색으로 가린 뒤 서명 (서명이 있을 때만)
  * ======================================================================== */
 (function (root) {
   'use strict';
@@ -80,6 +84,9 @@
     kyobolife: { trafficAsInjury: true },                                    // 교보생명: 교통사고 박스 없음 → '재해'로 체크
     lina:      {},                                                           // 라이나손보(처브)
     linalife:  { trafficAsInjury: true, extraChecks: ['claimScope.all'] },   // 라이나생명: '모든 유지계약 심사·지급 요청'
+    kb:        {},                                                           // KB손해보험 (범용 그대로)
+    kblife:    { extraChecks: ['beneficialOwner.yes', 'address.home'] },     // KB라이프생명: 실제소유자 '예', 주소 '자택'
+    kdblife:   {},                                                           // KDB생명 (범용 그대로)
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -407,6 +414,8 @@
       } else if (f.type === 'sign') {
         const pad = signs[f.key]; if (!pad) continue;
         const img = await getImg(pad); if (!img) { report.skipped.push([f.key, 'no-signature']); continue; }
+        // "cover": true → 인쇄된 안내 글씨("서명(인)" 등)를 흰색으로 가린 뒤 서명 (서명이 있을 때만)
+        if (f.cover) page.drawRectangle({ x: b.x + 1.5, y: b.y + 1.5, width: b.w - 3, height: b.h - 3, color: rgb(1, 1, 1) });
         const r = Math.min(b.w / img.width, b.h / img.height);
         const w = img.width * r, h = img.height * r;
         page.drawImage(img, { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, width: w, height: h });
