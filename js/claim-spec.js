@@ -29,6 +29,12 @@
  *  [추가 — kb / kblife / kdblife 대응]
  *   - GENERIC_OPTS.kblife : '실제소유자 여부: 예'(beneficialOwner.yes), '주소: 자택'(address.home) 자동 체크
  *   - sign 필드도 "cover": true 지원 → 인쇄된 회색 "서명(인)" 안내문을 흰색으로 가린 뒤 서명 (서명이 있을 때만)
+ *
+ *  [추가 — heungkuklife 대응]
+ *   - 스캔본(2480x3463 px 이미지 PDF) 양식: spec 은 pt(pageWidth 595.2) 로 작성하고, render 가 페이지/ spec 비율(k)만큼
+ *     글자 크기·굵기·여백·체크 두께를 함께 키움 (일반 PDF 는 k=1 이라 기존과 동일)
+ *   - 칸이 한 글자씩 나뉜 양식은 digits 필드 사용: treatYear/Month/Day/Hour, accountDigits, jumin1/2, claimantJumin1/2, phone1~3, claimantPhone1~3
+ *   - "수익자 관계 기타( )" 칸의 글씨(claimantRelation) 는 when:["claimantRelation.other"] 로 '기타' 체크일 때만 기입
  * ======================================================================== */
 (function (root) {
   'use strict';
@@ -90,6 +96,7 @@
     nhlife:         { trafficAsInjury: true, extraChecks: ['beneficialOwner.yes', 'claimScope.all'] },  // NH농협생명
     miraeassetlife: { extraChecks: ['beneficialOwner.yes'] },                                           // 미래에셋생명
     nh:             { trafficAsInjury: true },                                                          // NH농협손해보험
+    heungkuklife:   { skipSelfRelation: true, extraChecks: ['beneficialOwner.yes', 'claimScope.all', 'progressMsg.agree'] },  // 흥국생명: 본인은 체크박스로 표시, 실제소유자 '예', 전체청구, 진행과정 문자 안내 동의
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -289,17 +296,20 @@
 
   /* ---------- 4) 렌더러 ---------- */
   const MARK_SIZE = 24.6;   // 5페이지 동의 체크박스(w≈21.4,h≈22 → min*1.15)와 같은 크기
-  function fitSize(font, str, w, h, max, min) {
-    let fs = Math.min(max || 11, Math.max(6, h * 0.68));
-    while (fs > (min || 5.5) && font.widthOfTextAtSize(str, fs) > w - 2) fs -= 0.5;
+  // k = 페이지/spec 배율 (스캔본은 1 보다 큼). 일반 PDF 는 k=1
+  function fitSize(font, str, w, h, max, min, k) {
+    k = k || 1;
+    let fs = Math.min((max || 11) * k, Math.max(6 * k, h * 0.68));
+    while (fs > (min || 5.5) * k && font.widthOfTextAtSize(str, fs) > w - 2 * k) fs -= 0.5 * k;
     return fs;
   }
-  function wrapLines(font, str, w, fs) {
+  function wrapLines(font, str, w, fs, k) {
+    k = k || 1;
     const lines = [];
     String(str).split('\n').forEach(par => {
       let cur = '';
       for (const ch of par) {
-        if (font.widthOfTextAtSize(cur + ch, fs) > w - 2 && cur) { lines.push(cur); cur = ch; } else cur += ch;
+        if (font.widthOfTextAtSize(cur + ch, fs) > w - 2 * k && cur) { lines.push(cur); cur = ch; } else cur += ch;
       }
       lines.push(cur);
     });
@@ -347,11 +357,12 @@
       const page = pages[f.page - 1];
       if (!page) { report.skipped.push([f.key, 'no-page']); continue; }
       const { sx, sy } = scaleOf(page);
+      const k = sx;                                   // 글자·굵기·여백 배율 (스캔본 보정, 일반 PDF 는 1)
       const B = bb => ({ x: bb.x * sx, y: bb.y * sy, w: bb.w * sx, h: bb.h * sy });
       const b = B(f);
-      b.x += f.dx || 0; b.y += f.dy || 0;            // 필드별 위치 미세조정 (pt, +dy = 위로)
+      b.x += (f.dx || 0) * k; b.y += (f.dy || 0) * k;   // 필드별 위치 미세조정 (pt, +dy = 위로)
       // 글씨 굵게: 폰트에 볼드가 없어 같은 글자를 아주 조금씩 겹쳐 그림 (필드 "bold" > opts.bold > 기본 0.3pt, 0 이면 끔)
-      const boldAmt = f.bold != null ? f.bold : (opts.bold != null ? opts.bold : 0.3);
+      const boldAmt = (f.bold != null ? f.bold : (opts.bold != null ? opts.bold : 0.3)) * k;
       const drawTxt = (pg, str, o) => {
         pg.drawText(str, { ...o, font, color });
         if (boldAmt > 0) {
@@ -362,29 +373,29 @@
 
       // 디버그: 칸 테두리(분홍=needsReview, 파랑=확정) + 필드 키
       if (opts.debug) {
-        page.drawRectangle({ x: b.x, y: b.y, width: b.w, height: b.h, borderWidth: 0.4,
+        page.drawRectangle({ x: b.x, y: b.y, width: b.w, height: b.h, borderWidth: 0.4 * k,
           borderColor: f.needsReview ? rgb(1, 0.2, 0.6) : rgb(0, 0.55, 1) });
         (f.cells || []).forEach(c0 => {
           const c = B(c0);
-          page.drawRectangle({ x: c.x, y: c.y, width: c.w, height: c.h, borderWidth: 0.3, borderColor: rgb(0.6, 0.6, 0.6) });
+          page.drawRectangle({ x: c.x, y: c.y, width: c.w, height: c.h, borderWidth: 0.3 * k, borderColor: rgb(0.6, 0.6, 0.6) });
         });
-        page.drawText(f.key, { x: b.x + 1, y: b.y + b.h + 0.5, size: 4, font, color: rgb(0.8, 0, 0) });
+        page.drawText(f.key, { x: b.x + 1, y: b.y + b.h + 0.5, size: 4 * k, font, color: rgb(0.8, 0, 0) });
       }
 
       if (f.type === 'text' || f.type === 'multiline') {
         const v = texts[f.key]; if (!v) continue;
         // "cover": true → 양식에 인쇄된 안내 글씨를 흰색으로 가린 뒤 기입 (값이 있을 때만)
-        if (f.cover) page.drawRectangle({ x: b.x + 1.5, y: b.y + 1.5, width: b.w - 3, height: b.h - 3, color: rgb(1, 1, 1) });
+        if (f.cover) page.drawRectangle({ x: b.x + 1.5 * k, y: b.y + 1.5 * k, width: b.w - 3 * k, height: b.h - 3 * k, color: rgb(1, 1, 1) });
         // 가로 정렬: spec 필드의 "align" = "left"(기본) | "center" | "right"  (right 는 칸 오른쪽 끝에 붙임)
         const alignX = (str, fs) => {
           const tw = font.widthOfTextAtSize(str, fs);
           if (f.align === 'center') return b.x + (b.w - tw) / 2;
-          if (f.align === 'right')  return b.x + b.w - tw - (f.padRight != null ? f.padRight : 1.5);
-          return b.x + 1.5;
+          if (f.align === 'right')  return b.x + b.w - tw - (f.padRight != null ? f.padRight : 1.5) * k;
+          return b.x + 1.5 * k;
         };
         if (f.type === 'multiline') {
-          let fs = 10, lines = wrapLines(font, v, b.w, fs);
-          while (lines.length * fs * 1.25 > b.h && fs > 6.5) { fs -= 0.5; lines = wrapLines(font, v, b.w, fs); }
+          let fs = 10 * k, lines = wrapLines(font, v, b.w, fs, k);
+          while (lines.length * fs * 1.25 > b.h && fs > 6.5 * k) { fs -= 0.5 * k; lines = wrapLines(font, v, b.w, fs, k); }
           const lh = fs * 1.25, total = lines.length * lh;
           lines.forEach((ln, i) => {
             // 세로 가운데 정렬 (spec 필드에 "valign":"middle"), 기본은 위쪽 정렬
@@ -396,7 +407,7 @@
           });
           if (total > b.h) report.skipped.push([f.key, 'overflow-clipped']);
         } else {
-          const fs = fitSize(font, v, b.w, b.h, f.fontSize);   // spec 필드의 "fontSize" = 최대 글자 크기(기본 11)
+          const fs = fitSize(font, v, b.w, b.h, f.fontSize, null, k);   // spec 필드의 "fontSize" = 최대 글자 크기(기본 11)
           drawTxt(page, v, { x: alignX(v, fs), y: b.y + (b.h - fs) / 2 + fs * 0.12, size: fs });
         }
         report.drawn.push(f.key);
@@ -406,7 +417,7 @@
         if (!v) continue;
         const cells = f.cells || [];
         [...v].slice(0, cells.length).forEach((ch, i) => {
-          const c = B(cells[i]); const fs = Math.min(12, c.h * 0.6, c.w * 0.8);
+          const c = B(cells[i]); const fs = Math.min(12 * k, c.h * 0.6, c.w * 0.8);
           const cw = font.widthOfTextAtSize(ch, fs);
           drawTxt(page, ch, { x: c.x + (c.w - cw) / 2, y: c.y + (c.h - fs) / 2 + fs * 0.12, size: fs });
         });
@@ -420,7 +431,7 @@
         const pad = signs[f.key]; if (!pad) continue;
         const img = await getImg(pad); if (!img) { report.skipped.push([f.key, 'no-signature']); continue; }
         // "cover": true → 인쇄된 안내 글씨("서명(인)" 등)를 흰색으로 가린 뒤 서명 (서명이 있을 때만)
-        if (f.cover) page.drawRectangle({ x: b.x + 1.5, y: b.y + 1.5, width: b.w - 3, height: b.h - 3, color: rgb(1, 1, 1) });
+        if (f.cover) page.drawRectangle({ x: b.x + 1.5 * k, y: b.y + 1.5 * k, width: b.w - 3 * k, height: b.h - 3 * k, color: rgb(1, 1, 1) });
         const r = Math.min(b.w / img.width, b.h / img.height);
         const w = img.width * r, h = img.height * r;
         page.drawImage(img, { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, width: w, height: h });
@@ -431,7 +442,7 @@
     for (const m of (spec.marks || [])) {
       const page = pages[m.page - 1]; if (!page) continue;
       // 크기: marks 에 size 가 있으면 그 값, 없으면 5페이지 동의 체크(칸 약 21×22pt → 24.6)와 동일하게
-      drawCheck(page, rgb, m.x, m.y, m.size || MARK_SIZE); report.drawn.push('mark@p' + m.page);
+      { const mk = scaleOf(page).sx; drawCheck(page, rgb, m.x * mk, m.y * scaleOf(page).sy, (m.size || MARK_SIZE) * mk); } report.drawn.push('mark@p' + m.page);
     }
     return { pdfDoc, report };
   }
