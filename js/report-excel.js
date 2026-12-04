@@ -1444,6 +1444,7 @@
         logging: false,
       });
       document.body.removeChild(wrapper);
+      canvas = fitCanvas(canvas, '#ffffff');
 
       canvas.toBlob(async function (blob) {
         try {
@@ -2782,6 +2783,23 @@ window.initRptExcelModule = function () {
   // ✅ 이미지 복사 공통 (html2canvas, 카톡 전송용)
   // ================================================================
 
+  var OUT_W = 1600;   // 최종 이미지 가로(px)
+  var OUT_H = 2000;   // 최종 이미지 세로(px) — 비율 4:5, 숫자만 바꿔서 조절
+
+  // 캔버스를 고정 크기(OUT_W×OUT_H) 안에 맞춰 넣기 (짧으면 배경 채움, 길면 축소)
+  function fitCanvas(src, bg) {
+    var out = document.createElement('canvas');
+    out.width = OUT_W; out.height = OUT_H;
+    var ctx = out.getContext('2d');
+    ctx.fillStyle = bg || '#F2F4F6';
+    ctx.fillRect(0, 0, OUT_W, OUT_H);
+    var s = Math.min(OUT_W / src.width, OUT_H / src.height);
+    var w = Math.round(src.width * s), h = Math.round(src.height * s);
+    ctx.drawImage(src, Math.round((OUT_W - w) / 2), 0, w, h);
+    return out;
+  }
+
+
   // HTML 문자열 → 이미지로 렌더 → 클립보드 복사 (차단 시 다운로드)
   function copyHtmlAsImage(html, bg, fileName, okMsg) {
     return new Promise(async function(resolve, reject) {
@@ -2800,6 +2818,8 @@ window.initRptExcelModule = function () {
         });
         document.body.removeChild(wrapper);
         wrapper = null;
+
+        canvas = fitCanvas(canvas, bg);
 
         canvas.toBlob(async function(blob) {
           try {
@@ -2824,7 +2844,7 @@ window.initRptExcelModule = function () {
   }
 
     var IMG_WIDTH = 640;        // 모든 카드 가로(px)
-  var IMG_MIN_HEIGHT = 860;   // 모든 카드 최소 세로(px) — 숫자만 바꿔서 조절
+  var IMG_MIN_HEIGHT = 800;   // 모든 카드 최소 세로(px) — 숫자만 바꿔서 조절
 
   var IMG_FONT = '\'Malgun Gothic\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif';
   var IMG_DISCLAIMER = '본 분석은 고객 제공 가입설계서 기준의 참고 자료이며, 실제 보장 내용은 약관을 기준으로 합니다.';
@@ -4561,6 +4581,7 @@ if (nextBud !== curBud) {
         logging: false,
       });
       document.body.removeChild(wrapper);
+      canvas = fitCanvas(canvas, '#F2F4F6');
 
       canvas.toBlob(async function(blob) {
         try {
