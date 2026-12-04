@@ -1,7 +1,39 @@
 // ==========================================
 // [청구하기 - 보험사 선택 화면 전역 로직]
 // ==========================================
-window.selectedClaimInsurance = "";
+window.selectedClaimInsurance = "";      // 대표(첫 번째) 보험사 — 기존 코드 호환용
+window.selectedClaimInsurances = [];     // [신규] 여러 보험사 동시 청구: 선택된 보험사 목록(선택 순서)
+
+// 선택 상태 → 대표값/버튼/카드 표시 동기화
+window._syncClaimSelection = function() {
+    const list = window.selectedClaimInsurances;
+    window.selectedClaimInsurance = list[0] || "";
+    const nextBtn = document.getElementById('next-step-btn');
+    if (!nextBtn) return;
+    if (list.length === 0) {
+        nextBtn.disabled = true;
+        nextBtn.style.background = '#E5E8EB';
+        nextBtn.style.color = '#8B95A1';
+        nextBtn.style.cursor = 'not-allowed';
+        nextBtn.innerText = '보험사를 선택해주세요';
+        return;
+    }
+    nextBtn.disabled = false;
+    nextBtn.style.background = '#3182F6';
+    nextBtn.style.color = 'white';
+    nextBtn.style.cursor = 'pointer';
+    nextBtn.innerText = list.length === 1 ? list[0] + ' 청구 진행하기' : `${list[0]} 외 ${list.length - 1}곳 청구 진행하기 (총 ${list.length}곳)`;
+    nextBtn.onclick = function() {
+        window.currentDraftId = null;
+        window.navigateTo('page-claim-form');
+    };
+};
+
+window.claimCompanyLabel = function() {
+    const list = window.selectedClaimInsurances;
+    if (!list.length) return window.selectedClaimInsurance || '선택안됨';
+    return list.length === 1 ? list[0] : `${list[0]} 외 ${list.length - 1}곳`;
+};
 
 window.switchClaimTab = function(clickedBtn, targetGridId) {
     const parent = clickedBtn.parentElement;
@@ -24,10 +56,11 @@ window.switchClaimTab = function(clickedBtn, targetGridId) {
     if (targetGrid) {
         targetGrid.style.display = (targetGridId === 'grid-liability') ? 'block' : 'grid';
     }
-    window.resetClaimSelection();
+    // [변경] 여러 보험사 선택을 위해 탭을 옮겨도 선택 상태를 유지합니다.
 };
 
 window.resetClaimSelection = function() {
+    window.selectedClaimInsurances = [];
     window.selectedClaimInsurance = "";
     document.querySelectorAll('.ins-select-card').forEach(card => {
         card.style.borderColor = '#E5E8EB';
@@ -43,27 +76,19 @@ window.resetClaimSelection = function() {
     }
 };
 
+// [변경] 카드를 누르면 선택/해제(토글) — 여러 보험사를 동시에 고를 수 있습니다.
 window.selectClaimCompany = function(cardElement, companyName) {
-    document.querySelectorAll('.ins-select-card').forEach(card => {
-        card.style.border = '1px solid #E5E8EB';
-        card.style.background = 'white';
-    });
-    cardElement.style.border = '2px solid #3182F6';
-    cardElement.style.background = 'white';
-    window.selectedClaimInsurance = companyName;
-
-    const nextBtn = document.getElementById('next-step-btn');
-    if (nextBtn) {
-        nextBtn.disabled = false;
-        nextBtn.style.background = '#3182F6';
-        nextBtn.style.color = 'white';
-        nextBtn.style.cursor = 'pointer';
-        nextBtn.innerText = companyName + ' 청구 진행하기';
-        nextBtn.onclick = function() {
-            window.currentDraftId = null;
-            window.navigateTo('page-claim-form');
-        };
+    const list = window.selectedClaimInsurances;
+    const idx = list.indexOf(companyName);
+    if (idx >= 0) {
+        list.splice(idx, 1);
+        cardElement.style.border = '1px solid #E5E8EB';
+    } else {
+        list.push(companyName);
+        cardElement.style.border = '2px solid #3182F6';
     }
+    cardElement.style.background = 'white';
+    window._syncClaimSelection();
 };
 
 // ==========================================
@@ -129,21 +154,22 @@ const CLAIM_PDF_MAP = {
 // ─── 화면 초기화 ───
 window.initClaimCanvas = function() {
     const company = window.selectedClaimInsurance || '선택안됨';
+    const companyList = window.selectedClaimInsurances.length ? window.selectedClaimInsurances : [company];
     const titleEl = document.getElementById('claim-form-title');
-    if (titleEl) titleEl.innerText = company + ' 청구서 작성';
+    if (titleEl) titleEl.innerText = window.claimCompanyLabel() + ' 청구서 작성';
 
     // 👇 [수정된 로직] 노출이 필요한 보험사 이름을 이곳에 쉼표로 구분하여 추가하세요.
     const specialCompanies = ['DB손해보험', '현대해상', '메리츠화재']; 
     
     // 현재 선택된 보험사가 위 목록에 포함되어 있는지 확인
-    const isSpecial = specialCompanies.includes(company);
+    const isSpecial = companyList.some(c => specialCompanies.includes(c));
     
     document.querySelectorAll('.special-company-field').forEach(el => {
         el.style.display = isSpecial ? 'block' : 'none';
     });
 
     // ✅ 주소(address)는 DB손해보험 양식에서만 사용하는 필드라 별도 클래스로 분리 노출
-    const isDb = (company === 'DB손해보험');
+    const isDb = companyList.includes('DB손해보험');
     document.querySelectorAll('.db-only-field').forEach(el => {
         el.style.display = isDb ? 'block' : 'none';
     });
@@ -552,6 +578,11 @@ async function loadPdfAndFont(pdfDoc, fileKey) {
 
 async function outputPdf(pdfDoc, mode, fileName) {
     const resultBytes = await pdfDoc.save();
+    // [신규] 여러 보험사 일괄 생성 시: 저장/열기 대신 결과를 모아 둠
+    if (mode === 'capture' && window.__pdfCapture) {
+        window.__pdfCapture.push({ bytes: resultBytes, fileName });
+        return;
+    }
     const blob = new Blob([resultBytes], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
 
@@ -609,6 +640,7 @@ window.saveDraft = async function() {
         const record = {
             status:       'draft',
             company:      window.selectedClaimInsurance || '',
+            companies:    (window.selectedClaimInsurances || []).slice(),   // [신규] 여러 보험사 선택 복원용
             fileKey:      CLAIM_PDF_MAP[window.selectedClaimInsurance]?.file || '',
             insuredName:  fd.insuredName,
             jumin:        fd.jumin,
@@ -679,6 +711,7 @@ window._restoreDraftToForm = async function(draftId) {
         const d = snap.data();
 
         if (d.company) window.selectedClaimInsurance = d.company;
+        window.selectedClaimInsurances = (Array.isArray(d.companies) && d.companies.length) ? d.companies.slice() : (d.company ? [d.company] : []);
 
         const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
         setVal('form-name',    d.insuredName);
@@ -765,6 +798,7 @@ function _showDraftToast(msg) {
 // ==========================================
 window.processClaimPDF = async function(mode) {
     mode = mode || 'preview';
+    if ((window.selectedClaimInsurances || []).length > 1) return window.processClaimPDFMulti(mode);   // [신규] 여러 보험사
     const company = window.selectedClaimInsurance;
     const info    = CLAIM_PDF_MAP[company];
     const btn     = mode === 'download'
@@ -803,6 +837,74 @@ window.processClaimPDF = async function(mode) {
         console.error('PDF 생성 오류:', error);
         alert('오류 원인:\n' + error.message);
     } finally {
+        setPdfBtnLoading(btn, false);
+    }
+};
+
+// ==========================================
+// [신규] 여러 보험사 동시 청구
+//  - 같은 입력값/서명으로 선택한 보험사 양식을 각각 생성 (spec → 전용 생성기 순으로 기존 분기를 그대로 사용)
+//  - 미리보기: 한 개의 PDF 로 합쳐서 열기 / 다운로드: 보험사별 PDF 를 각각 저장
+//  - 일부 실패해도 나머지는 계속 진행하고, 마지막에 실패 목록을 알려줌
+// ==========================================
+async function _generateOneForMulti(company, info) {
+    window.selectedClaimInsurance = company;      // 전용 생성기가 파일명에 사용
+    window.__pdfCapture = [];
+    try {
+        let done = !/[?&]legacy=1/.test(location.search) && await window.generateSpecPDF(info.file, company, 'capture');
+        if (!done) {
+            if (company === '현대해상') await window.generateHyundai5PagePDF('capture');
+            else if (company === 'DB손해보험') await window.generateDB5PagePDF('capture');
+            else if (window.MULTI_PAGE_COORDS && window.MULTI_PAGE_COORDS[info.file]) await window.generateMultiPagePDF(info.file, company, 'capture');
+            else await window.generateGenericPDF(info.file, company, 'capture');
+        }
+        const cap = window.__pdfCapture[0];
+        if (!cap) throw new Error('생성된 PDF 가 없습니다.');
+        return { company, bytes: cap.bytes, fileName: cap.fileName };
+    } finally {
+        window.__pdfCapture = null;
+    }
+}
+
+window.processClaimPDFMulti = async function(mode) {
+    mode = mode || 'preview';
+    const list = [...window.selectedClaimInsurances];
+    const btn = mode === 'download'
+        ? document.querySelector('button[onclick="window.downloadClaimPDF()"]')
+        : document.querySelector('button[onclick="window.previewClaimPDF()"]');
+    const prevCompany = window.selectedClaimInsurance;
+    const results = [], failed = [];
+    setPdfBtnLoading(btn, true);
+    try {
+        for (const company of list) {
+            const info = CLAIM_PDF_MAP[company];
+            if (!info || info.unavailable || !info.file) { failed.push(`${company}: 양식 PDF 가 아직 없습니다`); continue; }
+            try { results.push(await _generateOneForMulti(company, info)); }
+            catch (e) { console.error('PDF 생성 오류:', company, e); failed.push(`${company}: ${e.message}`); }
+        }
+        if (results.length) {
+            if (mode === 'download') {
+                for (const r of results) {
+                    const url = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' }));
+                    const a = document.createElement('a'); a.href = url; a.download = r.fileName || (r.company + '.pdf');
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 3000);
+                    await new Promise(res => setTimeout(res, 500));   // 브라우저의 연속 다운로드 차단 완화
+                }
+            } else {
+                const { PDFDocument } = window.PDFLib;
+                const merged = await PDFDocument.create();
+                for (const r of results) {
+                    const src = await PDFDocument.load(r.bytes);
+                    (await merged.copyPages(src, src.getPageIndices())).forEach(pg => merged.addPage(pg));
+                }
+                const url = URL.createObjectURL(new Blob([await merged.save()], { type: 'application/pdf' }));
+                window.open(url, '_blank');
+            }
+        }
+        if (failed.length) alert(`${results.length}곳 생성 완료, ${failed.length}곳 실패\n\n` + failed.join('\n'));
+    } finally {
+        window.selectedClaimInsurance = prevCompany;
         setPdfBtnLoading(btn, false);
     }
 };

@@ -826,3 +826,35 @@ body {
     .cca-card { padding: 30px 20px; border-radius: 24px; }
     .cca-header { text-align: center; }
 }
+
+/* ── 우측 상단 고정 뒤로가기 버튼 ── */
+#floating-back-btn {
+    display: none;
+    position: fixed;
+    top: calc(76px + env(safe-area-inset-top));
+    right: 18px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid #E2E8F0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    color: #191F28;
+    font-size: 20px;
+    align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    cursor: pointer;
+    z-index: 1002;            /* 네비게이션 위, 모달(2000+) 아래 */
+    transition: transform .15s, background .15s;
+}
+#floating-back-btn:hover { background: #EFF6FF; color: #2563EB; transform: scale(1.08); }
+#floating-back-btn:active { transform: scale(0.94); }
+body.in-sub-page #floating-back-btn { display: flex; }
+
+@media (max-width: 768px) {
+    #floating-back-btn { top: calc(58px + env(safe-area-inset-top)); right: 12px; width: 40px; height: 40px; font-size: 18px; }
+}
+
+/* 기존 상단 '메인화면 / 돌아가기' 버튼 숨김 */
+.toss-home-btn,
+.toss-hero-home-btn,
+.inline-home-btn { display: none !important; }
