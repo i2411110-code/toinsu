@@ -917,11 +917,12 @@
         <!-- ================================================================
             푸터 바
         ================================================================ -->
-        <!-- 우측 상단 고정 뒤로가기 버튼 (메인 화면에서는 숨김) -->
-<button id="floating-back-btn" aria-label="메인 화면으로"
-        onclick="window.switchToMainView()">
-    <i class="bi bi-chevron-left"></i>
-</button>
+
+        <div class="footer-bar">
+                    <!-- 우측 상단 고정 뒤로가기 버튼 -->
+        <button id="floating-back-btn" aria-label="뒤로" onclick="window.floatingBack()">
+            <i class="bi bi-chevron-left"></i>
+        </button>
 
         <div class="footer-bar">
             <a href="#" class="footer-link"><i class="bi bi-shield-lock"></i> 가온 보안전산</a>
@@ -1149,6 +1150,8 @@
                 document.getElementById('pwa-main-content-view').style.display = 'none';
                 document.getElementById('pwa-claim-view').style.display = 'none';
                 document.getElementById('pwa-news-view').style.display = 'flex';
+                window.__currentPage = 'news-view';
+                document.body.classList.add('in-sub-page');
                 if (typeof NewsWidget !== 'undefined') {
                     NewsWidget.init();
                 } else {
@@ -1836,6 +1839,8 @@
                 document.getElementById('pwa-main-content-view').style.display = 'none';
                 document.getElementById('pwa-news-view').style.display = 'none';
                 document.getElementById('pwa-claim-view').style.display = 'flex';
+                window.__currentPage = 'claim-view';
+                document.body.classList.add('in-sub-page');
                 renderClaimTabs();
                 renderClaimContent('공통');
             };
@@ -1845,8 +1850,28 @@
     document.getElementById('pwa-news-view').style.display = 'none';
     document.getElementById('pwa-claim-view').style.display = 'none';
     document.getElementById('pwa-main-content-view').style.display = 'block';
+    window.__currentPage = 'main-dashboard';
+    document.body.classList.remove('in-sub-page');
     if (typeof window.loadComponent === 'function') {
         window.loadComponent('main-dashboard');
+    }
+};
+
+/* 우측 상단 < 버튼: 청구 하위 화면은 '청구의 모든것'으로, 나머지는 메인으로 */
+window.floatingBack = function () {
+    var parent = {
+        'page-silbi': 'page-claim-main',
+        'page-claim-form': 'page-claim-main',
+        'page-claim-select': 'page-claim-main',
+        'page-terms': 'page-claim-main'
+    }[window.__currentPage];
+    if (parent) {
+        document.getElementById('pwa-news-view').style.display = 'none';
+        document.getElementById('pwa-claim-view').style.display = 'none';
+        document.getElementById('pwa-main-content-view').style.display = 'block';
+        window.navigateTo(parent);
+    } else {
+        window.switchToMainView();
     }
 };
 

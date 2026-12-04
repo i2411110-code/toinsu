@@ -858,6 +858,8 @@ if (!allowedUsers.includes(currentUserEmail) && !allowedUsers.includes(currentUs
         if (!response.ok) throw new Error('파일을 찾을 수 없습니다.');
         const html = await response.text();
         root.innerHTML = html;
+        window.__currentPage = pageId;
+        document.body.classList.toggle('in-sub-page', pageId !== 'main-dashboard');
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         // 심평원 진료내역 분석 초기화
