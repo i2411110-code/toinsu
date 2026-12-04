@@ -1,0 +1,1468 @@
+{
+ "fileKey": "hanalife",
+ "company": "하나생명",
+ "pageCount": 7,
+ "pageWidth": 595.28,
+ "pageHeight": 841.89,
+ "origin": "bottom-left",
+ "unit": "pt",
+ "fields": [
+  {
+   "page": 1,
+   "key": "insuredName",
+   "label": "피보험자 성명",
+   "type": "text",
+   "x": 93.6,
+   "y": 589.0,
+   "w": 163.6,
+   "h": 18.5
+  },
+  {
+   "page": 1,
+   "key": "jumin1",
+   "label": "피보험자 주민번호 앞",
+   "type": "digits",
+   "x": 316.6,
+   "y": 590.3,
+   "w": 92.4,
+   "h": 17.0,
+   "count": 6,
+   "cells": [
+    {
+     "x": 316.6,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 332.5,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 348.3,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 364.2,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 380.1,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 396.0,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "jumin2",
+   "label": "피보험자 주민번호 뒤",
+   "type": "digits",
+   "x": 420.3,
+   "y": 590.3,
+   "w": 108.3,
+   "h": 17.0,
+   "count": 7,
+   "cells": [
+    {
+     "x": 420.3,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 436.2,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 452.1,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 468.0,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 483.8,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 499.7,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 515.6,
+     "y": 590.3,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "company",
+   "label": "피보험자 직장명(업무)",
+   "type": "text",
+   "x": 93.6,
+   "y": 570.3,
+   "w": 163.6,
+   "h": 18.8
+  },
+  {
+   "page": 1,
+   "key": "phone1",
+   "label": "피보험자 휴대전화 1",
+   "type": "digits",
+   "x": 316.6,
+   "y": 570.6,
+   "w": 44.7,
+   "h": 17.0,
+   "count": 3,
+   "cells": [
+    {
+     "x": 316.6,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 332.5,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 348.3,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "phone2",
+   "label": "피보험자 휴대전화 2",
+   "type": "digits",
+   "x": 372.7,
+   "y": 570.6,
+   "w": 60.6,
+   "h": 17.0,
+   "count": 4,
+   "cells": [
+    {
+     "x": 372.7,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 388.6,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 404.5,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 420.3,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "phone3",
+   "label": "피보험자 휴대전화 3",
+   "type": "digits",
+   "x": 444.7,
+   "y": 570.6,
+   "w": 60.6,
+   "h": 17.0,
+   "count": 4,
+   "cells": [
+    {
+     "x": 444.7,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 460.6,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 476.5,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 492.3,
+     "y": 570.6,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "claimantName",
+   "label": "수익자 성명",
+   "type": "text",
+   "x": 93.6,
+   "y": 511.8,
+   "w": 163.6,
+   "h": 18.5
+  },
+  {
+   "page": 1,
+   "key": "claimantJumin1",
+   "label": "수익자 주민번호 앞",
+   "type": "digits",
+   "x": 316.6,
+   "y": 513.1,
+   "w": 92.4,
+   "h": 17.0,
+   "count": 6,
+   "cells": [
+    {
+     "x": 316.6,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 332.5,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 348.3,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 364.2,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 380.1,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 396.0,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "claimantJumin2",
+   "label": "수익자 주민번호 뒤",
+   "type": "digits",
+   "x": 420.3,
+   "y": 513.1,
+   "w": 108.3,
+   "h": 17.0,
+   "count": 7,
+   "cells": [
+    {
+     "x": 420.3,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 436.2,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 452.1,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 468.0,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 483.8,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 499.7,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 515.6,
+     "y": 513.1,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "email",
+   "label": "수익자 e-mail",
+   "type": "text",
+   "x": 93.6,
+   "y": 493.2,
+   "w": 163.6,
+   "h": 18.6
+  },
+  {
+   "page": 1,
+   "key": "claimantPhone1",
+   "label": "수익자 휴대전화 1",
+   "type": "digits",
+   "x": 316.6,
+   "y": 493.4,
+   "w": 44.7,
+   "h": 17.0,
+   "count": 3,
+   "cells": [
+    {
+     "x": 316.6,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 332.5,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 348.3,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "claimantPhone2",
+   "label": "수익자 휴대전화 2",
+   "type": "digits",
+   "x": 372.7,
+   "y": 493.4,
+   "w": 60.6,
+   "h": 17.0,
+   "count": 4,
+   "cells": [
+    {
+     "x": 372.7,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 388.6,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 404.5,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 420.3,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "claimantPhone3",
+   "label": "수익자 휴대전화 3",
+   "type": "digits",
+   "x": 444.7,
+   "y": 493.4,
+   "w": 60.6,
+   "h": 17.0,
+   "count": 4,
+   "cells": [
+    {
+     "x": 444.7,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 460.6,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 476.5,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 492.3,
+     "y": 493.4,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 1,
+   "key": "claimantJob",
+   "label": "수익자 하시는 일",
+   "type": "text",
+   "x": 93.6,
+   "y": 471.7,
+   "w": 163.6,
+   "h": 21.5
+  },
+  {
+   "page": 1,
+   "key": "claimantCompany",
+   "label": "수익자 직장명",
+   "type": "text",
+   "x": 308.1,
+   "y": 471.7,
+   "w": 244.7,
+   "h": 21.5
+  },
+  {
+   "page": 1,
+   "key": "address",
+   "label": "주소(우편물 수령지)",
+   "type": "text",
+   "x": 133.3,
+   "y": 431.9,
+   "w": 419.5,
+   "h": 21.0
+  },
+  {
+   "page": 1,
+   "key": "realOwner.yes",
+   "label": "실제 소유자 예",
+   "type": "check",
+   "x": 146.3,
+   "y": 255.1,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 1,
+   "key": "realOwner.no",
+   "label": "실제 소유자 아니오",
+   "type": "check",
+   "x": 200.0,
+   "y": 255.1,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 1,
+   "key": "annuity.lump",
+   "label": "사고연금 일시금",
+   "type": "check",
+   "x": 146.3,
+   "y": 195.7,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 1,
+   "key": "annuity.split",
+   "label": "사고연금 분할",
+   "type": "check",
+   "x": 146.3,
+   "y": 175.8,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 1,
+   "key": "bankName",
+   "label": "송금계좌 은행명",
+   "type": "text",
+   "x": 133.3,
+   "y": 153.3,
+   "w": 174.8,
+   "h": 21.6
+  },
+  {
+   "page": 1,
+   "key": "accountHolder",
+   "label": "송금계좌 예금주",
+   "type": "text",
+   "x": 358.9,
+   "y": 153.3,
+   "w": 108.0,
+   "h": 21.6
+  },
+  {
+   "page": 1,
+   "key": "account",
+   "label": "송금계좌 계좌번호(숫자만, 16칸)",
+   "type": "digits",
+   "x": 146.3,
+   "y": 136.2,
+   "w": 251.5,
+   "h": 17.0,
+   "count": 16,
+   "cells": [
+    {
+     "x": 146.3,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 162.2,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 178.1,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 194.0,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 209.9,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 225.8,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 241.7,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 257.6,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 273.5,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 289.4,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 305.3,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 321.2,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 337.1,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 353.0,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 368.9,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 384.8,
+     "y": 136.2,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "key": "claimScope.all",
+   "label": "전체 청구",
+   "type": "check",
+   "x": 106.4,
+   "y": 675.9,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "claimScope.part",
+   "label": "일부 청구",
+   "type": "check",
+   "x": 106.4,
+   "y": 656.0,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "accidentType.disease",
+   "label": "발생원인 질병",
+   "type": "check",
+   "x": 106.4,
+   "y": 556.7,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "accidentType.injury",
+   "label": "발생원인 재해",
+   "type": "check",
+   "x": 312.3,
+   "y": 556.7,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "accidentType.traffic",
+   "label": "발생원인 재해(교통)",
+   "type": "check",
+   "x": 312.3,
+   "y": 556.7,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "treatYear",
+   "label": "재해사고 일자 년",
+   "type": "digits",
+   "x": 143.9,
+   "y": 517.1,
+   "w": 60.7,
+   "h": 17.0,
+   "count": 4,
+   "cells": [
+    {
+     "x": 143.9,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 159.8,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 175.7,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 191.6,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ],
+   "when": [
+    "accidentType.injury",
+    "accidentType.traffic"
+   ]
+  },
+  {
+   "page": 2,
+   "key": "treatMonth",
+   "label": "재해사고 일자 월",
+   "type": "digits",
+   "x": 215.9,
+   "y": 517.1,
+   "w": 28.9,
+   "h": 17.0,
+   "count": 2,
+   "cells": [
+    {
+     "x": 215.9,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 231.8,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ],
+   "when": [
+    "accidentType.injury",
+    "accidentType.traffic"
+   ]
+  },
+  {
+   "page": 2,
+   "key": "treatDay",
+   "label": "재해사고 일자 일",
+   "type": "digits",
+   "x": 256.1,
+   "y": 517.1,
+   "w": 28.9,
+   "h": 17.0,
+   "count": 2,
+   "cells": [
+    {
+     "x": 256.1,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 272.0,
+     "y": 517.1,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ],
+   "when": [
+    "accidentType.injury",
+    "accidentType.traffic"
+   ]
+  },
+  {
+   "page": 2,
+   "key": "accidentPlace",
+   "label": "재해사고 장소",
+   "type": "text",
+   "x": 359.3,
+   "y": 516.8,
+   "w": 193.5,
+   "h": 18.4,
+   "when": [
+    "accidentType.injury",
+    "accidentType.traffic"
+   ]
+  },
+  {
+   "page": 2,
+   "key": "content",
+   "label": "재해사고 경위",
+   "type": "multiline",
+   "x": 132.9,
+   "y": 494.8,
+   "w": 419.8,
+   "h": 22.0,
+   "when": [
+    "accidentType.injury",
+    "accidentType.traffic"
+   ]
+  },
+  {
+   "page": 2,
+   "key": "autoInsurance.yes",
+   "label": "자동차보험 가입 예",
+   "type": "check",
+   "x": 143.9,
+   "y": 457.5,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "autoInsurance.no",
+   "label": "자동차보험 가입 아니오",
+   "type": "check",
+   "x": 191.0,
+   "y": 457.5,
+   "w": 13.0,
+   "h": 17.0,
+   "measured": true
+  },
+  {
+   "page": 2,
+   "key": "writeYear",
+   "label": "작성일자 년",
+   "type": "digits",
+   "x": 103.3,
+   "y": 209.3,
+   "w": 60.7,
+   "h": 17.0,
+   "count": 4,
+   "cells": [
+    {
+     "x": 103.3,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 119.2,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 135.1,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 151.0,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "key": "writeMonth",
+   "label": "작성일자 월",
+   "type": "digits",
+   "x": 175.3,
+   "y": 209.3,
+   "w": 28.8,
+   "h": 17.0,
+   "count": 2,
+   "cells": [
+    {
+     "x": 175.3,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 191.1,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "key": "writeDay",
+   "label": "작성일자 일",
+   "type": "digits",
+   "x": 215.5,
+   "y": 209.3,
+   "w": 28.9,
+   "h": 17.0,
+   "count": 2,
+   "cells": [
+    {
+     "x": 215.5,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    },
+    {
+     "x": 231.4,
+     "y": 209.3,
+     "w": 13.0,
+     "h": 17.0
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "key": "signerName",
+   "label": "수익자(청구인) 성명",
+   "type": "text",
+   "x": 325.0,
+   "y": 206.1,
+   "w": 58.0,
+   "h": 22.9,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 2,
+   "key": "sign",
+   "label": "수익자(청구인) 서명",
+   "type": "sign",
+   "x": 385.0,
+   "y": 206.1,
+   "w": 60.0,
+   "h": 22.9,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 2,
+   "key": "claimantRelation",
+   "label": "수익자(청구인) 관계",
+   "type": "text",
+   "x": 481.8,
+   "y": 206.1,
+   "w": 71.0,
+   "h": 22.9
+  },
+  {
+   "page": 4,
+   "key": "consent.unique.disagree",
+   "label": "고유식별정보 동의하지 않음",
+   "type": "check",
+   "x": 408.5,
+   "y": 358.6,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 4,
+   "key": "consent.unique.agree",
+   "label": "고유식별정보 동의함",
+   "type": "check",
+   "x": 495.8,
+   "y": 358.6,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 4,
+   "key": "consent.sensitive.disagree",
+   "label": "민감정보 동의하지 않음",
+   "type": "check",
+   "x": 408.5,
+   "y": 259.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 4,
+   "key": "consent.sensitive.agree",
+   "label": "민감정보 동의함",
+   "type": "check",
+   "x": 495.8,
+   "y": 259.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 4,
+   "key": "consent.credit.disagree",
+   "label": "개인(신용)정보 동의하지 않음",
+   "type": "check",
+   "x": 408.5,
+   "y": 159.1,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 4,
+   "key": "consent.credit.agree",
+   "label": "개인(신용)정보 동의함",
+   "type": "check",
+   "x": 495.8,
+   "y": 159.1,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 5,
+   "key": "consent.unique.disagree",
+   "label": "고유식별정보 동의하지 않음",
+   "type": "check",
+   "x": 409.0,
+   "y": 290.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 5,
+   "key": "consent.unique.agree",
+   "label": "고유식별정보 동의함",
+   "type": "check",
+   "x": 496.2,
+   "y": 290.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 5,
+   "key": "consent.sensitive.disagree",
+   "label": "민감정보 동의하지 않음",
+   "type": "check",
+   "x": 409.0,
+   "y": 215.1,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 5,
+   "key": "consent.sensitive.agree",
+   "label": "민감정보 동의함",
+   "type": "check",
+   "x": 496.2,
+   "y": 215.1,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 5,
+   "key": "consent.credit.disagree",
+   "label": "개인(신용)정보 동의하지 않음",
+   "type": "check",
+   "x": 409.0,
+   "y": 115.1,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 5,
+   "key": "consent.credit.agree",
+   "label": "개인(신용)정보 동의함",
+   "type": "check",
+   "x": 496.2,
+   "y": 115.1,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "consent.unique.disagree",
+   "label": "고유식별정보 동의하지 않음",
+   "type": "check",
+   "x": 408.2,
+   "y": 486.9,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "consent.unique.agree",
+   "label": "고유식별정보 동의함",
+   "type": "check",
+   "x": 495.5,
+   "y": 486.9,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "consent.sensitive.disagree",
+   "label": "민감정보 동의하지 않음",
+   "type": "check",
+   "x": 408.2,
+   "y": 419.6,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "consent.sensitive.agree",
+   "label": "민감정보 동의함",
+   "type": "check",
+   "x": 495.5,
+   "y": 419.6,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "consent.credit.disagree",
+   "label": "개인(신용)정보 동의하지 않음",
+   "type": "check",
+   "x": 408.2,
+   "y": 330.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "consent.credit.agree",
+   "label": "개인(신용)정보 동의함",
+   "type": "check",
+   "x": 495.5,
+   "y": 330.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 7,
+   "key": "consent.sensitive.disagree",
+   "label": "민감정보 동의하지 않음",
+   "type": "check",
+   "x": 408.5,
+   "y": 280.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 7,
+   "key": "consent.sensitive.agree",
+   "label": "민감정보 동의함",
+   "type": "check",
+   "x": 495.8,
+   "y": 280.4,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 7,
+   "key": "consent.credit.disagree",
+   "label": "개인(신용)정보 동의하지 않음",
+   "type": "check",
+   "x": 408.5,
+   "y": 208.9,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 7,
+   "key": "consent.credit.agree",
+   "label": "개인(신용)정보 동의함",
+   "type": "check",
+   "x": 495.8,
+   "y": 208.9,
+   "w": 13.2,
+   "h": 13.2,
+   "measured": true
+  },
+  {
+   "page": 6,
+   "key": "signName.insured",
+   "label": "피보험자 본인 성명",
+   "type": "text",
+   "x": 325.0,
+   "y": 285.7,
+   "w": 110.0,
+   "h": 22.7,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "sign.insured",
+   "label": "피보험자 본인 서명",
+   "type": "sign",
+   "x": 437.0,
+   "y": 285.7,
+   "w": 115.0,
+   "h": 22.7,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "signName.claimant",
+   "label": "수익자 본인 성명",
+   "type": "text",
+   "x": 325.0,
+   "y": 263.0,
+   "w": 110.0,
+   "h": 22.7,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "sign.claimant",
+   "label": "수익자 본인 서명",
+   "type": "sign",
+   "x": 437.0,
+   "y": 263.0,
+   "w": 115.0,
+   "h": 22.7,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "signName.legalRep",
+   "label": "피보험자 법정대리인 성명",
+   "type": "text",
+   "x": 325.0,
+   "y": 240.3,
+   "w": 110.0,
+   "h": 22.7,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "sign.legalRep",
+   "label": "피보험자 법정대리인 서명",
+   "type": "sign",
+   "x": 437.0,
+   "y": 240.3,
+   "w": 115.0,
+   "h": 22.7,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "signName.claimantLegalRep",
+   "label": "수익자 법정대리인 성명",
+   "type": "text",
+   "x": 325.0,
+   "y": 217.7,
+   "w": 110.0,
+   "h": 22.7,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "sign.claimantLegalRep",
+   "label": "수익자 법정대리인 서명",
+   "type": "sign",
+   "x": 437.0,
+   "y": 217.7,
+   "w": 115.0,
+   "h": 22.7,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "agreeYear",
+   "label": "동의일 년",
+   "type": "text",
+   "x": 70.0,
+   "y": 196.5,
+   "w": 36.0,
+   "h": 16.0,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "agreeMonth",
+   "label": "동의일 월",
+   "type": "text",
+   "x": 119.5,
+   "y": 196.5,
+   "w": 21.0,
+   "h": 16.0,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 6,
+   "key": "agreeDay",
+   "label": "동의일 일",
+   "type": "text",
+   "x": 152.5,
+   "y": 196.5,
+   "w": 22.0,
+   "h": 16.0,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "signName.insured",
+   "label": "피보험자 본인 성명",
+   "type": "text",
+   "x": 366.0,
+   "y": 159.0,
+   "w": 100.0,
+   "h": 22.7,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "sign.insured",
+   "label": "피보험자 본인 서명",
+   "type": "sign",
+   "x": 468.0,
+   "y": 159.0,
+   "w": 84.0,
+   "h": 22.7,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "signName.legalRep",
+   "label": "법정대리인 성명",
+   "type": "text",
+   "x": 366.0,
+   "y": 136.3,
+   "w": 100.0,
+   "h": 22.7,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "sign.legalRep",
+   "label": "법정대리인 서명",
+   "type": "sign",
+   "x": 468.0,
+   "y": 136.3,
+   "w": 84.0,
+   "h": 22.7,
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "agreeYear",
+   "label": "동의일 년",
+   "type": "text",
+   "x": 78.0,
+   "y": 154.0,
+   "w": 38.0,
+   "h": 16.0,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "agreeMonth",
+   "label": "동의일 월",
+   "type": "text",
+   "x": 130.0,
+   "y": 154.0,
+   "w": 21.0,
+   "h": 16.0,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  },
+  {
+   "page": 7,
+   "key": "agreeDay",
+   "label": "동의일 일",
+   "type": "text",
+   "x": 163.0,
+   "y": 154.0,
+   "w": 22.0,
+   "h": 16.0,
+   "align": "center",
+   "source": "estimate",
+   "needsReview": true
+  }
+ ],
+ "formPages": 6
+}

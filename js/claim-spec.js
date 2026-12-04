@@ -14,6 +14,12 @@
  *   - 동의서 체크는 checks 에 와일드카드 'consent.*.agree' 를 넣으면
  *     render 가 spec 의 consent.***.agree 키를 전부 체크합니다.
  *   - 보험사별 예외는 GENERIC_OPTS 에 추가하세요.
+ *
+ *  [추가 — hana / hanalife / hanhwa 대응]
+ *   - spec 필드 "when": ["키1","키2"]  → 해당 체크 키 중 하나라도 켜져 있을 때만 그림 (예: 재해사고 칸은 상해/교통일 때만)
+ *   - digits 필드는 숫자·영문 외 문자(하이픈 등)를 제거하고 칸에 채움 (계좌번호 등)
+ *   - 범용 분기에 emailId/emailDomain, notifyMethod.*, claimantJob/Company, holderJumin1/2,
+ *     autoInsuranceContact(한 칸), claimScope.all(hanalife) 추가
  * ======================================================================== */
 (function (root) {
   'use strict';
@@ -62,11 +68,6 @@
   //  jumin2Len / claimantJumin2Len : 주민번호 뒷자리를 앞에서 N자리만 기입 (나머지가 ***** 로 인쇄된 양식)
   const GENERIC_OPTS = {
     dongyanglife: { jumin2Len: 1, claimantJumin2Len: 1 },
-    //  skipSelfRelation  : 청구인이 본인일 때 claimantRelation('본인') 을 기입하지 않음 (관계 칸이 "기타( )" 인 양식)
-    //  exclusiveAutoDebit: 자동이체 선택 시 "은행 수령(송금)" 체크는 하지 않음 (두 항목이 택일인 양식)
-    shinhanlife: { skipSelfRelation: true, exclusiveAutoDebit: true },
-    chubblife: { extraChecks: ['koreaResident.yes', 'notifyMethod.sms'] },   // 추가
-    aialife:   { extraChecks: ['nationality.korea', 'notifyMethod.sms'] },   // 추가
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -151,6 +152,11 @@
       put('phone', formatPhone(fd.phone));
       const ph = splitPhone(fd.phone); put('phone1', ph[0]); put('phone2', ph[1]); put('phone3', ph[2]);
       put('address', fd.address); put('email', fd.email); put('company', fd.company);
+      // 이메일 아이디/도메인 분리 (e-mail ( @ ) 형태 양식: hana 등)
+      if (fd.email && String(fd.email).includes('@')) {
+        const em = String(fd.email).trim().split('@');
+        put('emailId', em[0]); put('emailDomain', em.slice(1).join('@'));
+      }
 
       // 수익자(청구인): 만 14세 미만/계약자 대리 시 계약자, 아니면 본인
       const cjumin = usesBen ? cj : j;
@@ -160,38 +166,38 @@
       const cph = splitPhone(usesBen ? fd.contractorPhone : fd.phone);
       put('claimantPhone', cph.filter(Boolean).join('-'));
       put('claimantPhone1', cph[0]); put('claimantPhone2', cph[1]); put('claimantPhone3', cph[2]);
-      if (usesBen) { put('claimantRelation', fd.contractorRelation || '친권자'); C.add('claimantRelation.other'); }
-      else if (!opt.skipSelfRelation) put('claimantRelation', '본인');
+      put('claimantRelation', usesBen ? (fd.contractorRelation || '친권자') : '본인');
+      put('claimantJob', fd.job); put('claimantCompany', fd.company);
       put('notifyName', effName);
-      put('claimantJob', usesBen ? '' : fd.job);              // 수익자 직업란 (본인 청구 시 피보험자 직업)
-      if (usesBen) {                                          // 보험계약자(친권자) 인적사항란 (삼성화재 등)
-        put('contractorJumin', cj.length === 13 ? cj.slice(0, 6) + '-' + cj.slice(6) : cj);
-        put('contractorJumin1', cj.slice(0, 6)); put('contractorJumin2', cj.slice(6));
-      }
+
+      // 예금주 주민번호 (한화손보 등): 예금주가 비었거나 피보험자와 같으면 피보험자, 계약자와 같으면 계약자
+      let hj = '';
+      if (!fd.accountHolder || fd.accountHolder === fd.insuredName) hj = j;
+      else if (usesBen && fd.accountHolder === fd.contractorName) hj = cj;
+      put('holderJumin1', hj.slice(0, 6)); put('holderJumin2', hj.slice(6));
 
       // 사고 내용
       put('diseaseInfo', fd.diseaseInfo); put('accidentPlace', fd.accidentPlace);
-      // 한 칸에 합쳐 쓰는 양식용: 사고장소+경위(삼성생명) / 사고장소(초진병원)(신한라이프)
-      put('placeContent', [fd.accidentPlace, fd.content].filter(Boolean).join(' / '));
-      put('placeHospital', fd.accidentPlace || fd.hospitalName);
       put('treatYear', ty);                                   // 4자리 (양식에 "20" 인쇄가 없는 경우)
       const [th, tmin] = String(fd.treatTime || '').split(':');
       put('treatHour', th); put('treatMinute', tmin);
       put('treatDateText', fd.treatDate ? (ty + '년 ' + tm + '월 ' + td + '일') : '');
       if (isTraffic) {
         put('autoInsuranceCompany', fd.autoInsuranceCompany);
+        put('autoInsuranceContact', fd.autoInsuranceContact);   // 담당자/연락처가 한 칸인 양식 (hana, hanhwa)
         const parts = String(fd.autoInsuranceContact || '').split('/');
         put('autoInsuranceContact1', parts[0]); put('autoInsuranceContact2', parts.slice(1).join('/'));
       }
 
       // 체크
       if (fd.accountType === '자동이체') C.add('autoDebit');
-      if (fd.accountType && !(opt.exclusiveAutoDebit && fd.accountType === '자동이체')) C.add('receiveMethod.transfer');
-      C.add('confirmRequired');                               // "확인(필수)" 체크 (한화생명·삼성생명 등)
-      C.add('receipt.first');                                 // 최초청구 (삼성화재·신한라이프 '추가접수 아니오')
+      if (fd.accountType) C.add('receiveMethod.transfer');
       C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
+      C.add('notifyMethod.sms');                              // 알림톡(문자) 안내 — 한화손보 등
+      if (fd.email) C.add('notifyMethod.email');
+      if (fileKey === 'hanalife') C.add('claimScope.all');    // 하나생명: 전체 청구
       C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
-     (opt.extraChecks || []).forEach(k => C.add(k));
+
       // 작성일 / 동의일
       put('writeYear', yyyy);
       put('agreeYear', yyyy); put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
@@ -220,7 +226,7 @@
     const texts = {}, checks = new Set();
     spec.fields.forEach(f => {
       if (f.type === 'check') checks.add(f.key);
-      else if (f.type === 'digits') texts[f.key] = '1234567890123'.slice(0, f.count || (f.cells || []).length);
+      else if (f.type === 'digits') texts[f.key] = '1234567890123456'.slice(0, f.count || (f.cells || []).length);
       else if (f.type === 'text' || f.type === 'multiline') texts[f.key] = String(f.label || f.key).slice(0, 14);
     });
     return { texts, checks, signs: {} };
@@ -281,6 +287,8 @@
 
     for (const f of spec.fields) {
       if (opts.skipReview && f.needsReview) continue;
+      // 조건부 칸: "when" 에 나열된 체크 키 중 하나라도 켜져 있어야 그림 (디버그 모드는 항상 그림)
+      if (f.when && !opts.debug && !f.when.some(k => checks.has(k))) continue;
       const page = pages[f.page - 1];
       if (!page) { report.skipped.push([f.key, 'no-page']); continue; }
       const { sx, sy } = scaleOf(page);
@@ -310,8 +318,6 @@
 
       if (f.type === 'text' || f.type === 'multiline') {
         const v = texts[f.key]; if (!v) continue;
-        // 인쇄된 안내문구("동일시 상동 기재" 등) 위에 쓰는 칸: spec 필드의 "cover":true → 흰 배경으로 먼저 덮음
-        if (f.cover) page.drawRectangle({ x: b.x, y: b.y, width: b.w, height: b.h, color: rgb(1, 1, 1) });
         // 가로 정렬: spec 필드의 "align" = "left"(기본) | "center" | "right"  (right 는 칸 오른쪽 끝에 붙임)
         const alignX = (str, fs) => {
           const tw = font.widthOfTextAtSize(str, fs);
@@ -338,13 +344,16 @@
         }
         report.drawn.push(f.key);
       } else if (f.type === 'digits') {
-        const v = texts[f.key]; if (!v) continue;
+        const raw = texts[f.key]; if (!raw) continue;
+        const v = String(raw).replace(/[^0-9A-Za-z]/g, '');   // 하이픈·공백 제거 (계좌번호 등)
+        if (!v) continue;
         const cells = f.cells || [];
         [...v].slice(0, cells.length).forEach((ch, i) => {
           const c = B(cells[i]); const fs = Math.min(12, c.h * 0.6, c.w * 0.8);
           const cw = font.widthOfTextAtSize(ch, fs);
           drawTxt(page, ch, { x: c.x + (c.w - cw) / 2, y: c.y + (c.h - fs) / 2 + fs * 0.12, size: fs });
         });
+        if (v.length > cells.length) report.skipped.push([f.key, 'digits-overflow']);
         report.drawn.push(f.key);
       } else if (f.type === 'check') {
         if (!(checks.has(f.key) || (consentAll && CONSENT_RE.test(f.key)))) continue;
