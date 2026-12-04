@@ -8,6 +8,12 @@
  *  window.ClaimSpec.render(opts)             : PDF 에 실제로 그려서 PDFDocument 반환
  *
  *  좌표계: PDF 포인트, 원점 = 왼쪽 아래 (pdf-lib 와 동일). x,y,w,h = 입력 칸의 왼쪽-아래 모서리와 크기.
+ *
+ *  [변경] hyundai / db 외 모든 보험사는 "범용 분기"로 처리합니다.
+ *   - spec 에 없는 키는 render 가 무시하므로, 가능한 키를 모두 put 해도 안전합니다.
+ *   - 동의서 체크는 checks 에 와일드카드 'consent.*.agree' 를 넣으면
+ *     render 가 spec 의 consent.***.agree 키를 전부 체크합니다.
+ *   - 보험사별 예외는 GENERIC_OPTS 에 추가하세요.
  * ======================================================================== */
 (function (root) {
   'use strict';
@@ -50,6 +56,13 @@
     return [d, '', ''];
   }
   const formatPhone = p => splitPhone(p).filter(Boolean).join('-');
+  const CONSENT_RE = /^consent\..*\.agree$/;
+
+  // 보험사별 예외 (범용 분기용)
+  //  jumin2Len / claimantJumin2Len : 주민번호 뒷자리를 앞에서 N자리만 기입 (나머지가 ***** 로 인쇄된 양식)
+  const GENERIC_OPTS = {
+    dongyanglife: { jumin2Len: 1, claimantJumin2Len: 1 },
+  };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
   // ctx: { now:Date, hasSign:(canvasId)=>bool, agentName:string }
@@ -121,6 +134,67 @@
         if (usesBen) { put(pre + 'signName.legalRep', fd.contractorName); sign(pre + 'sign.legalRep', 'signature-pad-contractor'); }
         if (hasSign('signature-pad-beneficiary')) { put(pre + 'signName.beneficiary', fd.insuredName); sign(pre + 'sign.beneficiary', 'signature-pad-beneficiary'); }
       });
+    } else {
+      /* ===== 범용 분기 (hyundai / db 외 모든 보험사) =====
+       * spec 에 없는 키는 render 가 무시하므로 가능한 키를 전부 채운다. */
+      const opt = GENERIC_OPTS[fileKey] || {};
+      const cut = (s, n) => (n ? String(s).slice(0, n) : s);
+
+      // 피보험자 인적사항
+      put('jumin', j.length === 13 ? j.slice(0, 6) + '-' + j.slice(6) : j);
+      put('jumin1', j.slice(0, 6)); put('jumin2', cut(j.slice(6), opt.jumin2Len));
+      put('phone', formatPhone(fd.phone));
+      const ph = splitPhone(fd.phone); put('phone1', ph[0]); put('phone2', ph[1]); put('phone3', ph[2]);
+      put('address', fd.address); put('email', fd.email); put('company', fd.company);
+
+      // 수익자(청구인): 만 14세 미만/계약자 대리 시 계약자, 아니면 본인
+      const cjumin = usesBen ? cj : j;
+      put('claimantName', effName);
+      put('claimantJumin', cjumin.length === 13 ? cjumin.slice(0, 6) + '-' + cjumin.slice(6) : cjumin);
+      put('claimantJumin1', cjumin.slice(0, 6)); put('claimantJumin2', cut(cjumin.slice(6), opt.claimantJumin2Len));
+      const cph = splitPhone(usesBen ? fd.contractorPhone : fd.phone);
+      put('claimantPhone', cph.filter(Boolean).join('-'));
+      put('claimantPhone1', cph[0]); put('claimantPhone2', cph[1]); put('claimantPhone3', cph[2]);
+      put('claimantRelation', usesBen ? (fd.contractorRelation || '친권자') : '본인');
+      put('notifyName', effName);
+
+      // 사고 내용
+      put('diseaseInfo', fd.diseaseInfo); put('accidentPlace', fd.accidentPlace);
+      put('treatYear', ty);                                   // 4자리 (양식에 "20" 인쇄가 없는 경우)
+      const [th, tmin] = String(fd.treatTime || '').split(':');
+      put('treatHour', th); put('treatMinute', tmin);
+      put('treatDateText', fd.treatDate ? (ty + '년 ' + tm + '월 ' + td + '일') : '');
+      if (isTraffic) {
+        put('autoInsuranceCompany', fd.autoInsuranceCompany);
+        const parts = String(fd.autoInsuranceContact || '').split('/');
+        put('autoInsuranceContact1', parts[0]); put('autoInsuranceContact2', parts.slice(1).join('/'));
+      }
+
+      // 체크
+      if (fd.accountType === '자동이체') C.add('autoDebit');
+      if (fd.accountType) C.add('receiveMethod.transfer');
+      C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
+      C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
+
+      // 작성일 / 동의일
+      put('writeYear', yyyy);
+      put('agreeYear', yyyy); put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
+      put('p5.writeYear', yyyy); put('p5.writeMonth', mm); put('p5.writeDay', dd);
+
+      // 서명: 청구인(수익자) / 피보험자 / 법정대리인(친권자)
+      put('signerName', effName); sign('sign', mainPad);
+      put('signName.claimant', effName); sign('sign.claimant', mainPad);
+      put('signName.insured', fd.insuredName); sign('sign.insured', 'signature-pad');
+      if (usesBen) {
+        put('legalRepName', fd.contractorName); sign('legalRepSign', 'signature-pad-contractor');
+        put('legalRepRelation', fd.contractorRelation || '친권자');
+        put('legalRepJumin', cj); put('legalRepPhone', formatPhone(fd.contractorPhone));
+        put('signName.legalRep', fd.contractorName); sign('sign.legalRep', 'signature-pad-contractor');
+        put('signName.claimantLegalRep', fd.contractorName); sign('sign.claimantLegalRep', 'signature-pad-contractor');
+      }
+      if (hasSign('signature-pad-beneficiary')) {
+        put('signName.beneficiary', fd.insuredName); sign('sign.beneficiary', 'signature-pad-beneficiary');
+      }
     }
     return { texts: T, checks: C, signs: S };
   }
@@ -181,6 +255,7 @@
     };
     const report = { drawn: [], skipped: [] };
     const texts = values.texts || {}, checks = values.checks || new Set(), signs = values.signs || {};
+    const consentAll = checks.has('consent.*.agree');   // 와일드카드: spec 의 모든 consent.***.agree 체크
 
     // 페이지 크기가 spec 과 다르면(예: 스캔본 2550x3561) 비율 보정
     const scaleOf = pg => {
@@ -254,7 +329,7 @@
         });
         report.drawn.push(f.key);
       } else if (f.type === 'check') {
-        if (!checks.has(f.key)) continue;
+        if (!(checks.has(f.key) || (consentAll && CONSENT_RE.test(f.key)))) continue;
         drawCheck(page, rgb, b.x + b.w / 2, b.y + b.h / 2, Math.min(b.w, b.h) * 1.15);
         report.drawn.push(f.key);
       } else if (f.type === 'sign') {
