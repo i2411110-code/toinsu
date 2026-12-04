@@ -2823,6 +2823,9 @@ window.initRptExcelModule = function () {
     });
   }
 
+    var IMG_WIDTH = 640;        // 모든 카드 가로(px)
+  var IMG_MIN_HEIGHT = 860;   // 모든 카드 최소 세로(px) — 숫자만 바꿔서 조절
+
   var IMG_FONT = '\'Malgun Gothic\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif';
   var IMG_DISCLAIMER = '본 분석은 고객 제공 가입설계서 기준의 참고 자료이며, 실제 보장 내용은 약관을 기준으로 합니다.';
 
@@ -2866,8 +2869,8 @@ window.initRptExcelModule = function () {
   function statusMeta(st) { return ROW_STATUS_META[st] || ROW_STATUS_META.none; }
 
   // ── 이미지 공통 조각 ──
-  function imgWrap(inner, width) {
-    return '<div style="width:' + (width || 640) + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">' + inner + '</div>';
+    function imgWrap(inner) {
+    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">' + inner + '</div>';
   }
   function imgHeader(icon, title, sub) {
     return '<div style="background:linear-gradient(135deg,#001E42,#0B3A6F);color:#fff;border-radius:18px;padding:22px 24px;">'
@@ -4070,7 +4073,7 @@ if (nextBud !== curBud) {
       return '<span style="display:inline-block;background:' + m.bg + ';color:' + m.color + ';font-weight:800;font-size:12.5px;border-radius:12px;padding:5px 12px;margin-right:6px;">' + p[1] + ' ' + cnt[p[0]] + '</span>';
     }).join('');
 
-    return '<div style="width:640px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">'
+    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">'
       + '<div style="background:linear-gradient(135deg,#001E42,#0B3A6F);color:#fff;border-radius:18px;padding:22px 24px;">'
         + '<div style="font-size:21px;font-weight:800;letter-spacing:-0.3px;">' + esc(gState.customerName) + '님 · ' + esc(catName) + ' 점검' + (parts > 1 ? ' <span style="font-size:14px;opacity:.8;">(' + (part + 1) + '/' + parts + ')</span>' : '') + '</div>'
         + '<div style="margin-top:12px;">' + chipsHtml + '</div>'
@@ -4415,7 +4418,7 @@ if (nextBud !== curBud) {
         + '</div></div>';
     }
 
-    return '<div style="width:720px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">'
+    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">'
       + '<div style="background:linear-gradient(135deg,#001E42,#0B3A6F);color:#fff;border-radius:18px;padding:24px 26px;">'
         + '<div style="font-size:22px;font-weight:800;letter-spacing:-0.3px;">' + esc(gState.customerName) + '님 보장 분석 리포트</div>'
         + '<div style="display:flex;margin-top:12px;">'
@@ -4460,7 +4463,7 @@ if (nextBud !== curBud) {
       rowsHtml += '</tr>';
     });
 
-    return '<div style="width:660px;background:#fff;border-radius:18px;overflow:hidden;font-family:' + IMG_FONT + ';box-shadow:0 1px 3px rgba(0,0,0,0.06);">'
+    return '<div style="width:' + IMG_WIDTH + 'px;background:#fff;border-radius:18px;overflow:hidden;font-family:' + IMG_FONT + ';box-shadow:0 1px 3px rgba(0,0,0,0.06);">'
       + '<div style="background:linear-gradient(135deg,#001E42,#0B3A6F);color:#fff;padding:26px 28px;">'
         + '<div style="font-size:18px;font-weight:800;letter-spacing:-0.3px;">' + esc(gState.customerName) + '님 보장 분석 리포트</div>'
         + '<div style="display:flex;gap:18px;margin-top:10px;">'
@@ -4540,8 +4543,7 @@ if (nextBud !== curBud) {
           + '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:26px 16px;">' + itemsHtml + '</div>'
           + '</div>';
       }).join('');
-
-      var html = '<div style="width:640px;background:#F2F4F6;border-radius:24px;padding:26px;font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif;">'
+      var html = '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:26px;font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif;">'
         + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:4px 4px 18px;letter-spacing:-0.2px;">' + esc(gState.customerName) + '님의 필수 보장 분석</div>'
         + groupsHtml
         + '<div style="padding:10px 6px 2px;font-size:11px;color:#94A3B8;line-height:1.6;">' + esc(IMG_DISCLAIMER) + '</div>'
