@@ -36,6 +36,27 @@ async function getClaimsCol(userEmail) {
     return collection(db, 'claims', userEmail, 'records');
 }
 
+// ─── 보관 기간 (90일) ───
+// 마지막 저장(updatedAt) 후 90일이 지난 기록은 자동 삭제됩니다.
+//  1) 저장 시 expireAt 필드를 기록 → Firestore TTL 정책(필드: expireAt)을 켜면 서버가 알아서 삭제
+//  2) 대시보드를 열 때도 만료된 기록을 직접 삭제 (TTL 설정 전 기록/지연 대비)
+const CLAIM_RETENTION_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+function _expireTime(r) {
+    if (r.expireAt) {
+        const t = typeof r.expireAt.toDate === 'function' ? r.expireAt.toDate() : new Date(r.expireAt);
+        if (!isNaN(t)) return t.getTime();
+    }
+    const base = new Date(r.updatedAt || r.createdAt || '');
+    return isNaN(base) ? null : base.getTime() + CLAIM_RETENTION_DAYS * DAY_MS;   // expireAt 없는 예전 기록
+}
+function _isExpired(r) { const t = _expireTime(r); return t !== null && t <= Date.now(); }
+function _daysLeftText(r) {
+    const t = _expireTime(r); if (t === null) return '';
+    const n = Math.max(0, Math.ceil((t - Date.now()) / DAY_MS));
+    return `${n}일 후 자동 삭제`;
+}
+
 // ─── 날짜 포매터 ───
 function fmtClaimDate(isoStr) {
     if (!isoStr) return '';
@@ -62,10 +83,18 @@ window.loadClaimDashboard = async function() {
     if (!user) return;
 
     try {
-        const { getDocs, orderBy, query } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+        const { getDocs, orderBy, query, doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
         const col = await getClaimsCol(user.email);
         const snap = await getDocs(query(col, orderBy('updatedAt', 'desc')));
-        const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        let records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        // 90일 지난 기록 정리 (실패해도 목록 표시는 계속)
+        const expired = records.filter(_isExpired);
+        if (expired.length) {
+            await Promise.allSettled(expired.map(r => deleteDoc(doc(window.__firestoreDb, 'claims', user.email, 'records', r.id))));
+            records = records.filter(r => !_isExpired(r));
+            console.info(`[청구 보관기간] ${CLAIM_RETENTION_DAYS}일 경과 기록 ${expired.length}건 삭제`);
+        }
 
         _updateClaimCounters(records);
         _renderRecentClaims(records);
@@ -95,6 +124,14 @@ function _updateClaimCounters(records) {
 function _setText(id, val) {
     const el = document.getElementById(id);
     if (el) el.innerText = val + '건';
+}
+
+// 삭제 버튼 (모든 상태 공통)
+function _trashBtn(id) {
+    return `<button onclick="event.stopPropagation(); window.deleteClaimRecord('${id}');" title="삭제"
+               style="background:none; border:none; color:#EF4444; font-size:18px; cursor:pointer; padding:4px;">
+               <i class="bi bi-trash3"></i>
+           </button>`;
 }
 
 // ─── 최근 청구 리스트 렌더링 ───
@@ -134,11 +171,13 @@ function _renderRecentClaims(records) {
                     <div style="font-size:12px; color:#B0B8C1;">
                         ${r.treatDate ? '진료일 ' + fmtClaimDate(r.treatDate) + ' · ' : ''}
                         ${fmtClaimDate(r.updatedAt)}
+                        ${_daysLeftText(r) ? ' · ' + _daysLeftText(r) : ''}
                     </div>
                 </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                 ${statusBadge(r.status)}
+                ${_trashBtn(r.id)}
                 <i class="bi bi-chevron-right" style="color:#CBD5E1;"></i>
             </div>
         </div>
@@ -169,6 +208,7 @@ window.showClaimList = async function(filterStatus) {
         ? records
         : records.filter(r => r.status === filterStatus);
 
+    window.__claimListFilter = filterStatus;
     const modal = document.getElementById('claim-list-modal');
     const body  = document.getElementById('claim-list-modal-body');
     const title = document.getElementById('claim-list-modal-title');
@@ -200,17 +240,12 @@ window.showClaimList = async function(filterStatus) {
                         ${r.insuredName ? `<span style="font-weight:500; color:#8B95A1; font-size:13px;">· ${r.insuredName}</span>` : ''}
                     </div>
                     <div style="font-size:12px; color:#B0B8C1;">
-                        ${r.treatDate ? '진료일 ' + fmtClaimDate(r.treatDate) + ' · ' : ''}저장 ${fmtClaimDate(r.updatedAt)}
+                        ${r.treatDate ? '진료일 ' + fmtClaimDate(r.treatDate) + ' · ' : ''}저장 ${fmtClaimDate(r.updatedAt)}${_daysLeftText(r) ? ' · ' + _daysLeftText(r) : ''}
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     ${statusBadge(r.status)}
-                    ${r.status === 'draft'
-                        ? `<button onclick="event.stopPropagation(); window.deleteDraftRecord('${r.id}');"
-                               style="background:none; border:none; color:#EF4444; font-size:18px; cursor:pointer; padding:4px;">
-                               <i class="bi bi-trash3"></i>
-                           </button>`
-                        : ''}
+                    ${_trashBtn(r.id)}
                 </div>
             </div>
         `).join('');
@@ -224,29 +259,27 @@ window.closeClaimListModal = function() {
     if (modal) modal.style.display = 'none';
 };
 
-// ─── 임시저장 삭제 ───
-window.deleteDraftRecord = async function(recordId) {
-    if (!confirm('이 임시저장을 삭제하시겠습니까?')) return;
+// ─── 기록 삭제 (임시저장·발송완료 공통) ───
+window.deleteClaimRecord = async function(recordId) {
+    if (!confirm('이 청구 기록을 삭제하시겠습니까?\n삭제하면 복구할 수 없습니다.')) return;
     try {
         const { doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
         const { getAuth } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js");
         const user = getAuth().currentUser;
         if (!user) return;
-        const db = window.__firestoreDb;
-        await deleteDoc(doc(db, 'claims', user.email, 'records', recordId));
+        await deleteDoc(doc(window.__firestoreDb, 'claims', user.email, 'records', recordId));
 
-        // 캐시 업데이트
+        // 캐시/화면 갱신
         window.__claimRecords = (window.__claimRecords || []).filter(r => r.id !== recordId);
         _updateClaimCounters(window.__claimRecords);
-
-        // 모달 내 목록 갱신
-        await window.showClaimList('draft');
-        // 대시보드 최근 목록도 갱신
         _renderRecentClaims(window.__claimRecords);
+        const modal = document.getElementById('claim-list-modal');
+        if (modal && modal.style.display !== 'none') await window.showClaimList(window.__claimListFilter || 'all');
     } catch (e) {
         alert('삭제 실패: ' + e.message);
     }
 };
+window.deleteDraftRecord = window.deleteClaimRecord;   // 기존 호출부 호환
 
 // ─── 발송완료 상세 모달 (기본 구현 - 추후 팩스 발송 시 확장) ───
 window.openClaimDetailModal = function(recordId) {

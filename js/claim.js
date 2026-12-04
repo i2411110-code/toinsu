@@ -673,6 +673,7 @@ window.saveDraft = async function() {
             beneficiarySignDataUrl: beneficiarySignDataUrl,
             attachments:  (window.claimAttachments || []).map(a => ({ name: a.name, type: a.type, dataUrl: a.dataUrl })),
             updatedAt:    new Date().toISOString(),
+            expireAt:     new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),   // [신규] 마지막 저장 후 90일이 지나면 자동 삭제 대상 (Firestore TTL 정책 + 대시보드 정리)
         };
 
         const colRef = collection(db, 'claims', user.email, 'records');
