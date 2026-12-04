@@ -65,6 +65,8 @@
     //  skipSelfRelation  : 청구인이 본인일 때 claimantRelation('본인') 을 기입하지 않음 (관계 칸이 "기타( )" 인 양식)
     //  exclusiveAutoDebit: 자동이체 선택 시 "은행 수령(송금)" 체크는 하지 않음 (두 항목이 택일인 양식)
     shinhanlife: { skipSelfRelation: true, exclusiveAutoDebit: true },
+    chubblife: { extraChecks: ['koreaResident.yes', 'notifyMethod.sms'] },   // 추가
+    aialife:   { extraChecks: ['nationality.korea', 'notifyMethod.sms'] },   // 추가
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -189,7 +191,7 @@
       C.add('receipt.first');                                 // 최초청구 (삼성화재·신한라이프 '추가접수 아니오')
       C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
       C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
-
+     (opt.extraChecks || []).forEach(k => C.add(k));
       // 작성일 / 동의일
       put('writeYear', yyyy);
       put('agreeYear', yyyy); put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
@@ -369,4 +371,4 @@
   const api = { load, upload, buildValues, sampleValues, render, splitPhone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClaimSpec = api;
-})(typeof window !== 'undefined' ? window : globalThis);
+})(typeof window !== 'undefined' ? window : globalThis);
