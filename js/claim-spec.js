@@ -507,7 +507,8 @@
         const pad = signs[f.key]; if (!pad) continue;
         const raw = await getImg(pad); if (!raw) { report.skipped.push([f.key, 'no-signature']); continue; }
         // "cover": true → 인쇄된 안내 글씨("서명(인)" 등)를 흰색으로 가린 뒤 서명 (서명이 있을 때만)
-        if (f.cover) page.drawRectangle({ x: b.x + 1.5 * k, y: b.y + 1.5 * k, width: b.w - 3 * k, height: b.h - 3 * k, color: rgb(1, 1, 1) });
+        // [변경] 서명 칸은 기본적으로 덮지 않음 → 인쇄된 "(서명/인)" 글씨가 서명 뒤로 비침. 예전처럼 덮으려면 render({ coverSign:true })
+        if (f.cover && opts.coverSign) page.drawRectangle({ x: b.x + 1.5 * k, y: b.y + 1.5 * k, width: b.w - 3 * k, height: b.h - 3 * k, color: rgb(1, 1, 1) });
         const fit = f.signScale != null ? f.signScale : SIGN_FIT;
         const thick = f.signThick != null ? f.signThick : (opts.signThick != null ? opts.signThick : SIGN_THICK);
         const bw = b.w * fit, bh = b.h * fit, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
