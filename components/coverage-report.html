@@ -447,8 +447,21 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   }
 
   /* ───────────── 로고 ───────────── */
-  const logoKey = () => 'gaon.crLogo.v1:' + ((window._currentUser && window._currentUser.uid) || '');
-  const defLogo = () => { try { return localStorage.getItem(logoKey()) || ''; } catch (e) { return ''; } };
+  const logoKey = () => 'gaon.crLogo.v1:' + (window.__currentUserUid || (window._currentUser && window._currentUser.uid) || '');
+  const defLogo = () => { try { return localStorage.getItem(logoKey()) || localStorage.getItem('gaon.crLogo.v1:') || ''; } catch (e) { return ''; } };
+  async function persistLogo(url) {
+    try {
+      if (url) localStorage.setItem(logoKey(), url);
+      else { localStorage.removeItem(logoKey()); localStorage.removeItem('gaon.crLogo.v1:'); }
+    } catch (e) { /* ignore */ }
+    try {
+      const u = await authUser();
+      if (u && u.email && window.__firestoreDb) {
+        const m = await import(FS_URL);
+        await m.setDoc(m.doc(window.__firestoreDb, 'users_portal', u.email), { coverageReportLogo: url || '' }, { merge: true });
+      }
+    } catch (e) { console.warn('[보장분석] 로고 계정 저장 실패(이 브라우저에는 저장됨):', e); alert('로고를 계정에 저장하지 못해 이 브라우저에만 저장했습니다.'); }
+  }
   function loadLogo(file) {
     if (!file || !/^image\//.test(file.type)) { alert('이미지 파일(PNG, JPG, SVG 등)을 선택해 주세요.'); return; }
     if (file.size > 5 * 1024 * 1024) { alert('5MB 이하 이미지를 사용해 주세요.'); return; }
@@ -456,13 +469,13 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     fr.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const w = img.naturalWidth || 300, h = img.naturalHeight || 100, k = Math.min(1, 600 / w, 240 / h);
+        const w = img.naturalWidth || 300, h = img.naturalHeight || 100, k = Math.min(1, 480 / w, 160 / h);
         const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         let url = c.toDataURL('image/png');
-        if (url.length > 400000) url = c.toDataURL('image/webp', .85);
+        if (url.length > 150000) url = c.toDataURL('image/webp', .85);
         S.logo = url;
-        try { localStorage.setItem(logoKey(), url); } catch (e) { /* ignore */ }
+        persistLogo(url);
         dirty(); renderOpt(); renderView();
       };
       img.onerror = () => alert('이미지를 불러오지 못했습니다.');
@@ -491,17 +504,31 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
       }
     } catch (e) { console.warn('[보장분석] 플랜 계정 저장 실패(이 브라우저에는 저장됨):', e); alert('플랜을 계정에 저장하지 못해 이 브라우저에만 저장했습니다.'); }
   }
-  async function loadPlans(u) {
-    let remote = null;
+    async function loadPlans(u) {
+    let remote = null, remoteLogo = null;
     try {
       if (window.__firestoreDb && u.email) {
         const m = await import(FS_URL);
         const s = await m.getDoc(m.doc(window.__firestoreDb, 'users_portal', u.email));
-        if (s.exists() && Array.isArray(s.data().coverageReportPlans)) remote = s.data().coverageReportPlans;
+        if (s.exists()) {
+          const d = s.data();
+          if (Array.isArray(d.coverageReportPlans)) remote = d.coverageReportPlans;
+          if (typeof d.coverageReportLogo === 'string') remoteLogo = d.coverageReportLogo;
+        }
       }
     } catch (e) { console.warn('[보장분석] 플랜 조회 실패:', e); }
     plans = remote || localPlans();
     renderPlans();
+    // 계정에 저장된 로고를 기본 로고로 사용 (다른 기기·브라우저에서도 유지)
+    if (remoteLogo !== null) {
+      try {
+        if (remoteLogo) localStorage.setItem(logoKey(), remoteLogo);
+        else { localStorage.removeItem(logoKey()); localStorage.removeItem('gaon.crLogo.v1:'); }
+      } catch (e) { /* ignore */ }
+      if (!S.id && !dirtyFlag && S.logo !== remoteLogo) { S.logo = remoteLogo; renderOpt(); renderView(); }
+    } else if (S.logo && !S.id) {
+      persistLogo(S.logo); // 계정에 아직 없으면 이 브라우저의 로고를 계정으로 올려 둠
+    }
     // 새 리포트 작업 중이고 아직 손대지 않았다면 기본 플랜 적용
     if (!S.id && !dirtyFlag && !Object.keys(S.hidden).length && plans.some(x => x.def)) { S.hidden = defHidden(); renderSel(); renderEdit(); renderView(); }
   }
@@ -590,7 +617,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     S.hidden = d.hidden ? { ...d.hidden } : (fresh ? defHidden() : {});
     S.saveM = d.saveM !== false;
     S.saveT = d.saveT !== false;
-    S.logo = d.logo != null ? d.logo : (fresh ? defLogo() : '');
+    S.logo = d.logo != null ? d.logo : defLogo();
     const cp = ps => (ps || []).map(p => ({ ...p, id: ++uid, a: { ...p.a } }));
     S.sets = { b: cp(d.sets && d.sets.b), a: cp(d.sets && d.sets.a) };
     if (!S.sets.b.length) S.sets.b.push(newPolicy());
@@ -620,7 +647,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   function openRec(id) {
     const r = listCache.find(x => x.id === id);
     if (!r || !okLeave()) return;
-    S.id = r.id; apply(r.data, false); dirtyFlag = false; setSt('불러옴 · 저장 ' + fmtDT(r.savedAt)); renderList();
+    S.id = r.id; apply(r.data, false); fillProfile(); dirtyFlag = false; setSt('불러옴 · 저장 ' + fmtDT(r.savedAt)); renderList();
   }
   async function del(id) {
     const r = listCache.find(x => x.id === id);
@@ -809,7 +836,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     $('cr-ps').onclick = savePlan;
     $('cr-pn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); savePlan(); } });
     $('cr-logo-btn').onclick = () => $('cr-logo').click();
-    $('cr-logo-rm').onclick = () => { S.logo = ''; try { localStorage.removeItem(logoKey()); } catch (e) { /* ignore */ } dirty(); renderOpt(); renderView(); };
+    $('cr-logo-rm').onclick = () => { S.logo = ''; persistLogo(''); dirty(); renderOpt(); renderView(); };
     $('cr-home').onclick = () => { if (typeof window.switchToMainView === 'function') window.switchToMainView(); };
     $('cr-prev').onclick = () => goPg(curPg() - 1);
     $('cr-next').onclick = () => goPg(curPg() + 1);
@@ -834,6 +861,15 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     });
 
     onWin('resize', later);
+    onWin('gaon-profile-updated', e => {
+      if (!prof) return;
+      const d = e.detail || {}, old = { ...prof };
+      if (d.affiliation) prof.org = d.affiliation;
+      if (d.phone) prof.phone = d.phone;
+      // 직접 고친 값은 건드리지 않고, 비어 있거나 이전 자동값 그대로인 칸만 새 값으로 교체
+      ['org', 'phone'].forEach(k => { if (!S[k] || S[k] === old[k]) S[k] = prof[k]; });
+      renderInfo(); renderView();
+    });
     onWin('beforeunload', e => { if (dirtyFlag) { e.preventDefault(); e.returnValue = ''; } });
 
     plans = localPlans();

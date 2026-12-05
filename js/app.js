@@ -268,6 +268,8 @@ window.handleKakaoLogin = function() {
 async function loadUserIntegratedData(email) {
     currentUserEmail = email;
     window.__currentUserEmail = email;
+    window.currentUserAffiliation = '';
+    window.currentUserPhone = '';
     if(document.getElementById('user-private-title')) {
         document.getElementById('user-private-title').innerText = email + " 전용 제어실";
     }
@@ -279,6 +281,8 @@ async function loadUserIntegratedData(email) {
             window.globalClientRegistry = data.clientRegistry || {};
             // ✅ 이름 저장해두기
 window.currentUserDisplayName = data.displayName || email.split('@')[0];
+            window.currentUserAffiliation = data.affiliation || '';
+            window.currentUserPhone = data.phone || '';
             window.currentUserSchedules = data.schedules || [];
             if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = data.memo || "";
         } else {
@@ -404,6 +408,7 @@ window.toggleAuthTab = function(mode) {
     const passConfirmGroup = document.getElementById('password-confirm-group');
     const nameGroup = document.getElementById('name-input-group');
     const affiliationGroup = document.getElementById('affiliation-input-group');
+    const phoneGroup = document.getElementById('phone-input-group');
     const loginHelperGroup = document.getElementById('login-helper-group');
     const emailHelperText = document.getElementById('email-helper-text');
     const termsGroup = document.getElementById('terms-group');
@@ -418,6 +423,7 @@ window.toggleAuthTab = function(mode) {
         if(inviteGroup) inviteGroup.style.display = 'none';
         if(nameGroup) nameGroup.style.display = 'none';
         if(affiliationGroup) affiliationGroup.style.display = 'none';
+        if(phoneGroup) phoneGroup.style.display = 'none';
         if(passConfirmGroup) passConfirmGroup.style.display = 'none';
         if(emailHelperText) emailHelperText.style.display = 'none';
         if(termsGroup) termsGroup.style.display = 'none';
@@ -431,6 +437,7 @@ window.toggleAuthTab = function(mode) {
         if(inviteGroup) inviteGroup.style.display = 'block';
         if(nameGroup) nameGroup.style.display = 'block';
         if(affiliationGroup) affiliationGroup.style.display = 'block';
+        if(phoneGroup) phoneGroup.style.display = 'block';
         if(passConfirmGroup) passConfirmGroup.style.display = 'block';
         if(termsGroup) termsGroup.style.display = 'block';
         if(privacyTermsGroup) privacyTermsGroup.style.display = 'block';
@@ -480,6 +487,11 @@ window.handleAuthSubmit = function() {
             errorMsg.innerText = "❌ 추천인 코드가 올바르지 않습니다.";
             errorMsg.style.display = "block"; return;
         }
+        const signupPhoneDigits = (document.getElementById('auth-phone')?.value || '').replace(/\D/g, '');
+        if(!/^01[016789]\d{7,8}$/.test(signupPhoneDigits)) {
+            errorMsg.innerText = "❌ 휴대폰 번호를 정확히 입력해주세요.";
+            errorMsg.style.display = "block"; return;
+        }
         if(!termsChk || !termsChk.checked) {
             errorMsg.innerText = "❌ 서비스 이용약관에 동의하셔야 가입이 가능합니다.";
             errorMsg.style.display = "block"; return;
@@ -497,6 +509,7 @@ window.handleAuthSubmit = function() {
                 await setDoc(userRef, {
                     displayName: userName,
                     affiliation: affiliation,
+                    phone: formatPhoneNumber(signupPhoneDigits),
                     termsAgreedAt: new Date().toISOString(),
                     termsVersion: TERMS_VERSION,
                     privacyTermsAgreedAt: new Date().toISOString(),
@@ -520,7 +533,7 @@ document.addEventListener('keydown', function(e) {
     if (e.key !== 'Enter') return;
     const target = e.target;
     if (!target || !target.id) return;
-    const authInputIds = ['auth-email', 'auth-password', 'auth-password-confirm', 'auth-name', 'auth-invite-code'];
+    const authInputIds = ['auth-email', 'auth-password', 'auth-password-confirm', 'auth-name', 'auth-affiliation', 'auth-phone', 'auth-invite-code'];
     if (authInputIds.includes(target.id)) {
         e.preventDefault();
         if (typeof window.handleAuthSubmit === 'function') {
@@ -547,6 +560,11 @@ async function proceedAfterAuth(user) {
     window.checkAndShowNotice();
     window.loadComponent('main-dashboard');
     window.startSessionTimer();
+
+    // 소속 또는 휴대폰 번호가 비어 있으면 마이페이지를 자동으로 띄움 (로그인 1회)
+    if (!window.currentUserAffiliation || !window.currentUserPhone) {
+        setTimeout(() => window.openMypageModal(true), 600);
+    }
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -651,15 +669,39 @@ window.submitRequiredTerms = async function() {
     }
 };
 
-window.openMypageModal = async function() {
+// 휴대폰 입력 중 자동 하이픈
+window.formatPhoneInput = function(v) {
+    const d = v.replace(/\D/g, '').slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.replace(/(\d{3})(\d+)/, '$1-$2');
+    if (d.length < 11) return d.replace(/(\d{3})(\d{3,4})(\d+)/, '$1-$2-$3');
+    return d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');
+};
+
+window.openMypageModal = async function(autoPrompt) {
     const user = auth.currentUser;
     if (!user) { alert('로그인 정보가 확인되지 않습니다.'); return; }
+    window.__profilePromptMode = (autoPrompt === true);
+
     document.getElementById('mypage-email').innerText = user.email;
     document.getElementById('mypage-name').innerText = window.currentUserDisplayName || '-';
+
+    const msg = document.getElementById('mypage-profile-msg');
+    if (msg) {
+        if (window.__profilePromptMode) {
+            msg.innerText = '📢 소속과 휴대폰 번호를 입력하고 저장해 주세요.';
+            msg.style.color = '#EA580C';
+            msg.style.display = 'block';
+        } else {
+            msg.style.display = 'none';
+        }
+    }
+
     try {
         const snap = await getDoc(doc(db, "users_portal", user.email));
         const data = snap.exists() ? snap.data() : {};
-        document.getElementById('mypage-affiliation').innerText = data.affiliation || '-';
+        document.getElementById('mypage-affiliation-input').value = data.affiliation || '';
+        document.getElementById('mypage-phone-input').value = data.phone || '';
         document.getElementById('mypage-agreed-date').innerText = data.termsAgreedAt
             ? new Date(data.termsAgreedAt).toLocaleDateString('ko-KR')
             : '동의 기록 없음';
@@ -670,11 +712,53 @@ window.openMypageModal = async function() {
         document.getElementById('mypage-agreed-date').innerText = '-';
         document.getElementById('mypage-privacy-agreed-date').innerText = '-';
     }
-    document.getElementById('mypage-modal').style.display = 'flex';
+
+    const modal = document.getElementById('mypage-modal');
+    
+    modal.style.display = 'flex';
+};
+
+window.saveMypageProfile = async function() {
+    const user = auth.currentUser;
+    if (!user) return;
+    const msg = document.getElementById('mypage-profile-msg');
+    const show = (text, ok) => {
+        msg.innerText = text;
+        msg.style.color = ok ? '#16A34A' : '#EF4444';
+        msg.style.display = 'block';
+    };
+
+    const affiliation = document.getElementById('mypage-affiliation-input').value.trim();
+    const digits = document.getElementById('mypage-phone-input').value.replace(/\D/g, '');
+
+    if (!affiliation) return show('❌ 소속을 입력해주세요.', false);
+    if (!/^01[016789]\d{7,8}$/.test(digits)) return show('❌ 휴대폰 번호 형식이 올바르지 않습니다.', false);
+
+    const phone = formatPhoneNumber(digits);
+    try {
+        await setDoc(doc(db, "users_portal", user.email), {
+            affiliation,
+            phone,
+            profileUpdatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        window.currentUserAffiliation = affiliation;
+        window.currentUserPhone = phone;
+        window.dispatchEvent(new CustomEvent('gaon-profile-updated', { detail: { affiliation, phone } }));
+        show('✅ 저장되었습니다.', true);
+
+        if (window.__profilePromptMode) {
+            window.__profilePromptMode = false;
+            setTimeout(() => window.closeMypageModal(), 900);
+        }
+    } catch (e) {
+        show('❌ 저장 실패: ' + e.message, false);
+    }
 };
 
 window.closeMypageModal = function() {
     document.getElementById('mypage-modal').style.display = 'none';
+    window.__profilePromptMode = false;
 };
 
 window.toggleMypageTerms = function() {

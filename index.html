@@ -431,6 +431,12 @@
                     <label>소속 (보험대리점/법인명)</label>
                     <input type="text" id="auth-affiliation" class="form-control" placeholder="예: 가온사업단/토스인슈어런스">
                 </div>
+                <div class="form-group" id="phone-input-group" style="text-align:left; display:none; margin-bottom:20px;">
+                    <label>휴대폰 번호</label>
+                    <input type="tel" id="auth-phone" class="form-control" inputmode="numeric" maxlength="13"
+                           placeholder="010-0000-0000"
+                           oninput="this.value = window.formatPhoneInput(this.value)">
+                </div>
                 <div class="form-group" style="text-align:left;">
                     <label>이메일 주소</label>
                     <input type="email" id="auth-email" class="form-control" placeholder="example@email.com">
@@ -1042,7 +1048,19 @@
                     <div style="font-size:14px; font-weight:800; color:#191F28; margin-bottom:10px;">프로필 정보</div>
                     <div class="mypage-field"><label>이메일</label><div id="mypage-email">-</div></div>
                     <div class="mypage-field"><label>이름</label><div id="mypage-name">-</div></div>
-                    <div class="mypage-field"><label>소속</label><div id="mypage-affiliation">-</div></div>
+                    <div class="mypage-field">
+                        <label>소속</label>
+                        <input id="mypage-affiliation-input" type="text" placeholder="소속 보험대리점/법인명"
+                               style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #E5E8EB; border-radius:8px; font-size:14px; font-weight:600; color:#191F28; font-family:inherit;">
+                    </div>
+                    <div class="mypage-field">
+                        <label>휴대폰 번호</label>
+                        <input id="mypage-phone-input" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"
+                               oninput="this.value = window.formatPhoneInput(this.value)"
+                               style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #E5E8EB; border-radius:8px; font-size:14px; font-weight:600; color:#191F28; font-family:inherit;">
+                    </div>
+                    <button class="btn-action" style="width:100%;" onclick="window.saveMypageProfile()">소속·휴대폰 저장</button>
+                    <div id="mypage-profile-msg" style="display:none; font-size:12.5px; font-weight:600; margin-top:8px;"></div>
 
                     <div style="font-size:14px; font-weight:800; color:#191F28; margin:20px 0 10px;">약관 동의</div>
                     <div style="font-size:12px; color:#8B95A1; margin-bottom:8px;">가입 시 동의: <span id="mypage-agreed-date">-</span></div>
@@ -1077,7 +1095,7 @@
                     <ul style="margin:8px 0 0 18px; padding:0;">
                         <li>등록하신 고객 명부 및 메모</li>
                         <li>일정 및 할 일 기록</li>
-                        <li>계정 정보(이메일, 이름, 소속)</li>
+                        <li>계정 정보(이메일, 이름, 소속, 휴대폰 번호)</li>
                     </ul>
                 </div>
                 <div class="form-group" id="withdraw-password-group" style="text-align:left; display:none; margin-bottom:16px;">
