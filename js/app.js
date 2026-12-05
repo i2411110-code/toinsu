@@ -581,6 +581,17 @@ onAuthStateChanged(auth, async (user) => {
                 if (box && !box.textContent) box.textContent = TERMS_TEXT;
                 const privacyBox = document.getElementById('required-privacy-terms-fulltext');
                 if (privacyBox && !privacyBox.textContent) privacyBox.textContent = PRIVACY_TERMS_TEXT;
+                // 카카오 로그인(커스텀 토큰) 신규 회원은 추천인 코드·소속·휴대폰 번호도 함께 입력
+                const isKakaoUser = !user.providerData.some(p => p.providerId === 'password');
+                window.__termsNeedExtra = isKakaoUser && !data.inviteVerifiedAt;
+                const extraBox = document.getElementById('kakao-extra-group');
+                if (extraBox) extraBox.style.display = window.__termsNeedExtra ? 'block' : 'none';
+                const exAff = document.getElementById('required-affiliation');
+                const exPh  = document.getElementById('required-phone');
+                if (exAff && data.affiliation) exAff.value = data.affiliation;
+                if (exPh  && data.phone)       exPh.value  = data.phone;
+                const exErr = document.getElementById('required-terms-error');
+                if (exErr) exErr.style.display = 'none';
                 document.getElementById('terms-required-modal').style.display = 'flex';
             }
         } catch (e) {
@@ -649,24 +660,49 @@ window.toggleSignupPrivacyTerms = function() {
 window.submitRequiredTerms = async function() {
     const chk = document.getElementById('required-terms-chk');
     const privacyChk = document.getElementById('required-privacy-terms-chk');
+    const errEl = document.getElementById('required-terms-error');
+    const fail = (t) => { if (errEl) { errEl.innerText = t; errEl.style.display = 'block'; } else { alert(t); } };
+    if (errEl) errEl.style.display = 'none';
+
     if (!chk || !chk.checked || !privacyChk || !privacyChk.checked) {
-        alert('필수 약관에 모두 동의하셔야 서비스를 계속 이용하실 수 있습니다.');
-        return;
+        return fail('❌ 필수 약관에 모두 동의하셔야 서비스를 계속 이용하실 수 있습니다.');
     }
     const user = auth.currentUser;
     if (!user) return;
+
+    const payload = {
+        termsAgreedAt: new Date().toISOString(),
+        termsVersion: TERMS_VERSION,
+        privacyTermsAgreedAt: new Date().toISOString(),
+        privacyTermsVersion: PRIVACY_TERMS_VERSION
+    };
+
+    // 카카오 신규 회원: 추천인 코드 + 소속 + 휴대폰 번호 필수
+    if (window.__termsNeedExtra) {
+        const code   = (document.getElementById('required-invite-code')?.value || '').trim();
+        const aff    = (document.getElementById('required-affiliation')?.value || '').trim();
+        const digits = (document.getElementById('required-phone')?.value || '').replace(/\D/g, '');
+        if (code !== MASTER_INVITE_CODE) return fail('❌ 추천인 코드가 올바르지 않습니다.');
+        if (!aff) return fail('❌ 소속을 입력해주세요.');
+        if (!/^01[016789]\d{7,8}$/.test(digits)) return fail('❌ 휴대폰 번호를 정확히 입력해주세요.');
+        payload.affiliation = aff;
+        payload.phone = formatPhoneNumber(digits);
+        payload.inviteVerifiedAt = new Date().toISOString();
+    }
+
     try {
-        await setDoc(doc(db, "users_portal", user.email), {
-            termsAgreedAt: new Date().toISOString(),
-            termsVersion: TERMS_VERSION,
-            privacyTermsAgreedAt: new Date().toISOString(),
-            privacyTermsVersion: PRIVACY_TERMS_VERSION
-        }, { merge: true });
+        await setDoc(doc(db, "users_portal", user.email), payload, { merge: true });
+        window.__termsNeedExtra = false;
         document.getElementById('terms-required-modal').style.display = 'none';
         proceedAfterAuth(user);
     } catch (e) {
-        alert('동의 처리 중 오류가 발생했습니다: ' + e.message);
+        fail('❌ 동의 처리 중 오류가 발생했습니다: ' + e.message);
     }
+};
+
+// 필수 정보 입력을 취소하고 로그아웃
+window.cancelRequiredTerms = function() {
+    signOut(auth).then(() => { location.reload(); });
 };
 
 // 휴대폰 입력 중 자동 하이픈
