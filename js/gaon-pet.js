@@ -1,4 +1,4 @@
-/*! gaon-pet.js — 북극곰 '가온이' v3 (걷기 8프레임 + 10가지 자세)
+/*! gaon-pet.js — 북극곰 '가온이' v3.1 (걷기 8프레임 + 10가지 자세)
  *  걷기 → 멈춤 → (배 긁기·인사·갸우뚱·생각·좋아요 중 하나) → … → 앉아 졸기 → 수면(Zzz)
  *  자는 곰을 클릭하거나 마우스를 올리면 깜짝 놀라 깨어나 다시 걷기
  *  평소에 클릭하면 인사, 연달아 누르면 부끄러워해요. 이미지는 이 파일에 내장되어 있습니다.
@@ -13,7 +13,7 @@
     size: 110,         // 캐릭터 높이(px)
     bottom: 76,        // 화면 아래에서 띄울 높이(px) — 하단 탭바에 가리지 않게 조절
     speed: 0,          // 걷는 속도(px/초). 0이면 크기에 맞춰 자동
-    frameMs: 120,      // 걷기 프레임 간격(ms) — 8프레임 한 바퀴 = 8×frameMs
+    frameMs: 150,      // 걷기 프레임 간격(ms) — 클수록 느긋하게 걷고, 이동 속도(speed)도 자동으로 맞춰짐
     sleepAfterActs: 2, // 건드리지 않은 채 동작을 이만큼 하면 졸기 시작
     zIndex: 900,
     clickable: true,   // false면 터치가 캐릭터를 그대로 통과(반응 없음)
@@ -28,7 +28,7 @@
   var maxW = A.WW;
   Object.keys(A.P).forEach(function (k) { maxW = Math.max(maxW, A.P[k][2]); });
   var W = Math.round(maxW * u);
-  var SPEED = cfg.speed || Math.round(cfg.size * 0.6);
+  var SPEED = cfg.speed || Math.round(cfg.size * 100 / cfg.frameMs); // 발이 땅에서 미끄러지지 않는 속도 (한 걸음≈몸높이×0.39, 4프레임)
 
   var KEY = 'gaonPet:off';
   function isOff() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
