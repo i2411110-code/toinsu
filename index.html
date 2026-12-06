@@ -405,6 +405,8 @@
             .nav-tool-item:hover { background: #F1F5F9; color: #2563EB; }
             .nav-tool-item i { font-size: 17px; color: #2563EB; }
             @media (max-width: 768px) { .nav-dd-grid { grid-template-columns: repeat(2, 1fr); } }
+            @media print { #gaon-pet { display: none !important; } }
+
         </style>
     </head>
     <body>
@@ -2112,6 +2114,7 @@ window.navTool = function (page, arg) {
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
+        <script src="./js/gaon-pet.js"></script>
         <script>
 /* 보장분석 리포트 AI: 패널이 나중에 그려지거나 초기화 타이밍이 어긋나도 자동으로 초기화 */
 (function () {
