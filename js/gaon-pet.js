@@ -48,7 +48,7 @@
       'pointer-events:' + (cfg.clickable ? 'auto' : 'none') + ';cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}' +
 
     R + ' .gp-pose{animation:gpBreathe 3.4s ease-in-out infinite}' +
-    R + '.gp-p-walk .gp-pose{animation:gpBob .425s ease-in-out infinite}' +
+    R + '.gp-p-walk .gp-pose{animation:gpBob ' + (cfg.frameMs * 5 / 1000) + 's ease-in-out infinite}' +
     R + '.gp-p-scratch .gp-pose{animation:gpScratch .2s ease-in-out infinite alternate}' +
     R + '.gp-p-wave .gp-pose{animation:gpWave .5s ease-in-out infinite alternate}' +
     R + '.gp-p-sleep .gp-pose{animation:gpBreathe 4s ease-in-out infinite}' +
