@@ -8,6 +8,9 @@
  *    실결제 후원(웹훅): sponsor.portone = { storeId, channelKey } + GaonPet.setWallet({uid, subscribe, spend}) → 서버(웹훅)가 확인한 결제만 코인 지급 (functions/ 폴더, README 참고)
  *    개인 송금 + 승인: sponsor = { url:'송금 링크', claims:true } → 후원자가 '후원했어요(송금자 이름)'를 보내면 관리자가 입금을 확인하고 승인해야 코인 지급 (gaon-pet-admin.html)
  *    후원 설정: window.GaonPetConfig = { sponsor: { url: '후원 링크', test: false } }  (test:true면 결제 없이 코인 지급)
+ *  v7 추가 — 무료 루프: 📅 출석(7일 주기, 지렁이 ×3 + 눈꽃) · ❄ 눈꽃(무료 재화: 지렁이만 구매 가능, 물고기 판매로도 획득)
+ *    📖 도감 16종(한정 2종: 밤·겨울) + 도감 달성 보상/칭호 · 🎲 낚시 확률 공개 · 💝 누적 후원액에 따른 후원자 뱃지(캐릭터 머리 위)
+ *    후원 누적액을 서버 값으로 쓰려면: GaonPet.setSponsorTotal(원) 또는 지갑 subscribe 콜백의 2번째 인자 { donated: 원 }
  *  숨기기: 메뉴의 🙈 숨기기 → 화면 아래에 귀만 빼꼼 · 귀를 누르면 다시 등장 (GaonPet.peek() / GaonPet.unpeek())
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
  */
@@ -453,7 +456,7 @@
     root.setAttribute('role', 'img');
     root.setAttribute('aria-label', '가온이 북극곰 캐릭터');
     root.innerHTML = '<div class="gp-bubble"></div><div class="gp-zzz"><i>z</i><i>z</i><i>Z</i></div><div class="gp-bang">!</div>' +
-      '<div class="gp-special" aria-hidden="true"></div><div class="gp-hop"><div class="gp-flip"><div class="gp-react"><div class="gp-pose"><div class="gp-spr"></div></div></div></div></div>';
+      '<div class="gp-badge" aria-hidden="true"></div><div class="gp-special" aria-hidden="true"></div><div class="gp-hop"><div class="gp-flip"><div class="gp-react"><div class="gp-pose"><div class="gp-spr"></div></div></div></div></div>';
     bubble = root.children[0];
     hopEl = root.querySelector('.gp-hop');
     reactEl = hopEl.querySelector('.gp-react');
@@ -501,19 +504,32 @@
     { id: 'shrimp', n: '새우 미끼', e: '🦐', qty: 3, cost: 5, d: '희귀한 물고기가 잘 물어요' },
     { id: 'gold',   n: '황금 미끼', e: '✨', qty: 1, cost: 8, d: '전설 물고기에 도전!' }
   ];
-  // w = [지렁이, 새우, 황금] 미끼별 출현 가중치
+  // w = [지렁이, 새우, 황금] 미끼별 출현 가중치 · p = 판매가(눈꽃) · junk = 먹거나 팔 수 없음 · lim = 한정(조건이 맞을 때만 따로 굴림)
   var FISH = [
-    { id: 'boot',     n: '낡은 장화',   e: '🥾', r: '잡동사니', w: [16, 8, 0] },
-    { id: 'anchovy',  n: '멸치',        e: '🐟', r: '일반',     w: [40, 24, 8] },
-    { id: 'crucian',  n: '붕어',        e: '🐠', r: '일반',     w: [30, 28, 14] },
-    { id: 'puffer',   n: '복어',        e: '🐡', r: '희귀',     w: [10, 18, 22] },
-    { id: 'squid',    n: '오징어',      e: '🦑', r: '희귀',     w: [4, 12, 22] },
-    { id: 'shark',    n: '아기 상어',   e: '🦈', r: '전설',     w: [1, 6, 20] },
-    { id: 'goldfish', n: '황금 물고기', e: '👑', r: '전설',     w: [0, 2, 14] }
+    { id: 'boot',     n: '낡은 장화',     e: '🥾', r: '잡동사니', w: [16, 8, 0],   p: 0, junk: 1 },
+    { id: 'can',      n: '빈 깡통',       e: '🥫', r: '잡동사니', w: [14, 6, 0],   p: 0, junk: 1 },
+    { id: 'anchovy',  n: '멸치',          e: '🐟', r: '일반',     w: [34, 20, 6],  p: 1 },
+    { id: 'crucian',  n: '붕어',          e: '🐠', r: '일반',     w: [26, 24, 10], p: 1 },
+    { id: 'clam',     n: '조개',          e: '🐚', r: '일반',     w: [20, 18, 8],  p: 1 },
+    { id: 'puffer',   n: '복어',          e: '🐡', r: '희귀',     w: [8, 14, 16],  p: 2 },
+    { id: 'squid',    n: '오징어',        e: '🦑', r: '희귀',     w: [4, 10, 16],  p: 3 },
+    { id: 'crab',     n: '꽃게',          e: '🦀', r: '희귀',     w: [5, 12, 14],  p: 3 },
+    { id: 'octopus',  n: '문어',          e: '🐙', r: '희귀',     w: [2, 8, 14],   p: 4 },
+    { id: 'turtle',   n: '바다거북',      e: '🐢', r: '희귀',     w: [1, 6, 12],   p: 5 },
+    { id: 'shark',    n: '아기 상어',     e: '🦈', r: '전설',     w: [1, 5, 14],   p: 6 },
+    { id: 'dolphin',  n: '돌고래',        e: '🐬', r: '전설',     w: [0, 2, 8],    p: 8 },
+    { id: 'whale',    n: '아기 고래',     e: '🐳', r: '전설',     w: [0, 1, 10],   p: 10 },
+    { id: 'goldfish', n: '황금 물고기',   e: '👑', r: '전설',     w: [0, 2, 14],   p: 12 },
+    { id: 'aurora',   n: '오로라 물고기', e: '🌌', r: '한정',     w: [0, 0, 0],    p: 15,
+      lim: { t: '🌙 밤 9시~새벽 5시에만', ok: function () { var h = new Date().getHours(); return h >= 21 || h < 5; } } },
+    { id: 'snowfish', n: '눈꽃 물고기',   e: '❄️', r: '한정',     w: [0, 0, 0],    p: 15,
+      lim: { t: '❄ 겨울(12~2월)에만', ok: function () { var m = new Date().getMonth(); return m === 11 || m < 2; } } }
   ];
+  var LIM_P = [0.04, 0.07, 0.12];   // 한정 물고기 조건이 맞을 때, 미끼별(지렁이·새우·황금) 낚을 때마다 먼저 굴리는 확률
 
   /* 아이콘: 🪱(지렁이)·🪙(동전) 이모지는 구형 기기에서 □로 깨져 보여서 SVG로 직접 그림 */
   var ICO = {
+    snow: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#5aa9f0" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.4 4.4L12 6.8l2.6-2.4M9.4 19.6L12 17.2l2.6 2.4M4.2 10.4l3.4-.9-.9-3.4M19.8 13.6l-3.4.9.9 3.4M19.8 10.4l-3.4-.9.9-3.4M4.2 13.6l3.4.9-.9 3.4"/></g></svg>',
     worm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 16.2C5.4 9 8.6 8.8 10.2 12.9s4.5 4.6 6.4-.9c.9-2.6 2.2-3.9 4.1-3.6" fill="none" stroke="#ee9aa8" stroke-width="3.8" stroke-linecap="round"/><path d="M3.6 16.2C5.4 9 8.6 8.8 10.2 12.9s4.5 4.6 6.4-.9c.9-2.6 2.2-3.9 4.1-3.6" fill="none" stroke="#d96f82" stroke-width="3.8" stroke-dasharray=".7 3.1" stroke-dashoffset="1"/><circle cx="20.2" cy="8.6" r="1" fill="#4a2230"/></svg>',
     coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="#f8ca4a" stroke="#d99a12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#e6a81f" stroke-width="1.4"/><path d="M8.6 8.4a5 5 0 0 1 3-1.2" fill="none" stroke="#fff6cf" stroke-width="1.5" stroke-linecap="round"/></svg>'
   };
@@ -533,16 +549,17 @@
   // 낚시 단계: 11=기다림(랜덤) · 12~13=입질(이때 눌러야 함) · 14=당겨 올림 · 15=월척(획득) · 16~17=마무리
   var holeMade = false, cast = null, hud = null, panel = null, pullBtn = null, tab = 'inv', panelMsg = '', pendingPack = null;
 
-  function freshG() { return { coins: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, unseen: 0, fresh: {} }; }
+  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0 }; }
   function loadG() { try { var d = JSON.parse(localStorage.getItem(GKEY)); if (d && d.bait) return Object.assign(freshG(), d); } catch (e) {} return freshG(); }
   var G = loadG();
   SP.server = !!(SP.portone || SP.claims);   // 서버 지갑 모드(코인은 Firestore 값만 신뢰)
   if (SP.server) G.coins = 0;               // 실결제 모드: 코인은 서버(Firestore) 값만 신뢰
-  var WAL = null, walUnsub = null, walPrev = null, walBusy = false, PORTONE_SDK = 'https://cdn.portone.io/v2/browser-sdk.js';
+  var SRV_DONATED = 0, WAL = null, walUnsub = null, walPrev = null, walBusy = false, PORTONE_SDK = 'https://cdn.portone.io/v2/browser-sdk.js';
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function onWalletCoins(n) {                // 서버 코인이 바뀔 때마다 호출 (웹훅이 지급하면 여기로 들어옴)
+  function onWalletCoins(n, meta) {                // 서버 코인이 바뀔 때마다 호출 (웹훅이 지급하면 여기로 들어옴)
     n = Math.max(0, Math.floor(+n || 0));
-    if (walPrev != null && n > walPrev) { panelMsg = '후원 고마워요! ' + ico('coin') + ' ' + (n - walPrev) + ' 지급 💝'; say('후원 고마워요!'); }
+    if (meta && +meta.donated >= 0) SRV_DONATED = Math.floor(+meta.donated);   // 서버가 누적 후원액(원)을 알려주면 그 값을 우선 사용
+    if (walPrev != null && n > walPrev) { G.donated = (G.donated || 0) + coinsToKrw(n - walPrev); panelMsg = '후원 고마워요! ' + ico('coin') + ' ' + (n - walPrev) + ' 지급 💝'; say('후원 고마워요!'); }
     walPrev = n; G.coins = n; saveG(); hudUpdate();
     if (panel && panel.style.display === 'block') renderPanel();
   }
@@ -605,10 +622,11 @@
   }
   function rollFish(baitId) {
     var bi = Math.max(0, BAITS.indexOf(byId(BAITS, baitId))), tot = 0, i;
+    for (i = 0; i < FISH.length; i++) if (FISH[i].lim && FISH[i].lim.ok() && Math.random() < LIM_P[bi]) return FISH[i];   // 한정 물고기
     for (i = 0; i < FISH.length; i++) tot += FISH[i].w[bi];
     var r = Math.random() * tot;
     for (i = 0; i < FISH.length; i++) { r -= FISH[i].w[bi]; if (r < 0) return FISH[i]; }
-    return FISH[1];
+    return byId(FISH, 'anchovy');
   }
 
   /* 트랙 재생: 낚시 · 굽기 · 먹기가 같은 방식으로 단계(프레임)를 이어서 보여줌 */
@@ -648,9 +666,9 @@
       pullBtn.classList.toggle('bite', tag === 'bite');
     }
     if (tag === 'catch' && cast) {
-      var f = rollFish(cast.bait);
-      G.fish[f.id] = (G.fish[f.id] || 0) + 1; G.seen[f.id] = 1; G.unseen++; G.fresh[f.id] = 1; saveG(); hudUpdate();
-      say(f.id === 'boot' ? f.e + ' 낡은 장화…' : f.e + ' ' + f.n + '!');
+      var f = rollFish(cast.bait), first = !G.seen[f.id];
+      G.fish[f.id] = (G.fish[f.id] || 0) + 1; G.seen[f.id] = 1; G.cnt[f.id] = (G.cnt[f.id] || 0) + 1; G.unseen++; G.fresh[f.id] = 1; saveG(); hudUpdate();
+      say(f.junk ? f.e + ' ' + f.n + '…' : f.e + ' ' + f.n + '!' + (f.lim ? ' ✨ 한정!' : first ? ' 📖 도감 등록' : ''));
     }
     if (tag === 'got' && cookJob) {
       G.cooked[cookJob.id] = (G.cooked[cookJob.id] || 0) + 1; saveG();
@@ -693,7 +711,7 @@
   function playCook(id, mode) {
     var f = byId(FISH, id);
     if (!root || !f || s.mode === 'special') return false;
-    if (id === 'boot') { panelMsg = '🥾 이건 먹을 수 없어요!'; return false; }
+    if (f.junk) { panelMsg = f.e + ' 이건 먹을 수 없어요!'; return false; }
     var raw = G.fish[id] || 0, ck = G.cooked[id] || 0, track;
     if (mode === 'grill') {
       if (raw < 1) return false;
@@ -709,13 +727,139 @@
     return startTrack(track, 'cook', 0);
   }
 
-  /* UI: 하단 버튼줄(HUD) + 패널(소지품/상점/후원) */
+  /* ───────── v7: 눈꽃(무료 재화) · 출석 · 도감 보상 · 후원자 뱃지 ───────── */
+  var SNOW_BAIT = { id: 'worm', qty: 3, cost: 6 };   // 눈꽃으로는 지렁이만 살 수 있어요 (새우·황금 미끼는 후원 코인 전용)
+  var ATT_WORMS = 3;                                  // 출석할 때마다 주는 지렁이
+  var ATT = [{ s: 2 }, { s: 2 }, { s: 3 }, { s: 3 }, { s: 4 }, { s: 4 }, { s: 8, b: { shrimp: 1 } }];   // 7일 주기 보상(눈꽃, 보너스 미끼)
+  var MILES = [   // 도감 달성 보상: n종 발견 시
+    { n: 3,  s: 5,  b: { shrimp: 2 }, t: '초보 낚시꾼' },
+    { n: 6,  s: 10, b: { shrimp: 3 }, t: '견습 낚시꾼' },
+    { n: 10, s: 20, b: { gold: 1 },   t: '베테랑 낚시꾼' },
+    { n: 14, s: 40, b: { gold: 2 },   t: '전설의 낚시꾼' },
+    { n: 16, s: 80, b: { gold: 3 },   t: '북극 낚시왕' }
+  ];
+  var TIERS = [   // 누적 후원액(원)별 후원자 뱃지
+    { k: 3000,   n: '눈송이 후원자', e: '❄️' },
+    { k: 10000,  n: '든든한 후원자', e: '⭐' },
+    { k: 30000,  n: '가온이 단짝',   e: '🏆' },
+    { k: 100000, n: '북극 수호자',   e: '💎' }
+  ];
+
+  function money(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function coinsToKrw(c) {   // 서버가 누적액을 따로 안 줄 때를 위한 보정: 코인 수가 같은 상품의 금액, 없으면 첫 상품 비율
+    var i; for (i = 0; i < SP.packs.length; i++) if (SP.packs[i].coins === c) return SP.packs[i].amount || 0;
+    var p0 = SP.packs[0]; return p0 && p0.coins ? Math.round(c * p0.amount / p0.coins) : 0;
+  }
+  function donated() { return Math.max(G.donated || 0, SRV_DONATED || 0); }
+  function tierOf(k) { var t = null; for (var i = 0; i < TIERS.length; i++) if (k >= TIERS[i].k) t = TIERS[i]; return t; }
+  function badgeUpdate() {
+    var el = root && root.querySelector('.gp-badge'); if (!el) return;
+    var t = tierOf(donated());
+    el.style.display = t ? 'block' : 'none'; el.textContent = t ? t.e : '';
+  }
+  function rewardText(b) {
+    var g = ''; if (b) Object.keys(b).forEach(function (id) { g += ' · ' + bi(byId(BAITS, id)) + ' ×' + b[id]; });
+    return g;
+  }
+
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dayNum(k) { var a = String(k).split('-'); return Math.floor(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 86400000); }
+  function canCheckIn() { return !G.last || dayNum(todayKey()) > dayNum(G.last); }
+  function nextStreak() { if (!G.last) return 1; return dayNum(todayKey()) - dayNum(G.last) === 1 ? (G.streak || 0) + 1 : 1; }
+  function checkIn() {
+    if (!canCheckIn()) return;
+    var ns = nextStreak(), r = ATT[(ns - 1) % ATT.length];
+    G.streak = ns; G.last = todayKey();
+    G.snow += r.s; G.bait.worm += ATT_WORMS;
+    if (r.b) Object.keys(r.b).forEach(function (id) { G.bait[id] += r.b[id]; });
+    saveG(); hudUpdate();
+    panelMsg = '📅 ' + ns + '일 연속 출석! ' + ico('snow') + ' +' + r.s + ' · ' + ico('worm') + ' ×' + ATT_WORMS + rewardText(r.b);
+    say(ns > 1 ? ns + '일째 와줬네요!' : '어서 와요, 출석 완료!');
+  }
+  function attHtml() {
+    var can = canCheckIn(), ns = can ? nextStreak() : (G.streak || 0), pos = Math.max(0, (ns - 1) % ATT.length);
+    var days = ATT.map(function (a, i) {
+      var done = i < pos || (i === pos && !can), cur = i === pos && can;
+      return '<span class="ga-dd' + (done ? ' done' : '') + (cur ? ' cur' : '') + '"><small>' + (i + 1) + '일' + (a.b ? ' 🎁' : '') + '</small>' + ico('snow') + '<b>' + a.s + '</b></span>';
+    }).join('');
+    return '<div class="ga-att"><div class="ga-attt"><b>📅 연속 출석 ' + (can ? ns - 1 : ns) + '일</b>' +
+      (can ? '<button data-act="checkin" class="chip on">도장 찍기 · ' + ico('worm') + '×' + ATT_WORMS + '</button>' : '<span>오늘 출석 완료 ✓</span>') +
+      '</div><div class="ga-days">' + days + '</div></div>';
+  }
+
+  function sellFish(id) {
+    var f = byId(FISH, id), raw = G.fish[id] || 0;
+    if (!f || f.junk || raw < 1) return;
+    G.fish[id] = raw - 1; G.snow += f.p; saveG(); hudUpdate();
+    panelMsg = f.e + ' ' + f.n + ' 판매! ' + ico('snow') + ' +' + f.p;
+  }
+  function snowBuy(id) {
+    var b = byId(BAITS, id);
+    if (!b || id !== SNOW_BAIT.id) return;
+    if (G.snow < SNOW_BAIT.cost) { panelMsg = '눈꽃이 부족해요'; return; }
+    G.snow -= SNOW_BAIT.cost; G.bait[id] += SNOW_BAIT.qty; saveG(); hudUpdate();
+    panelMsg = bi(b) + ' ' + b.n + ' ×' + SNOW_BAIT.qty + ' 구매 완료!';
+  }
+  function snowShopHtml() {
+    var b = byId(BAITS, SNOW_BAIT.id);
+    return '<h4>' + ico('snow') + ' 눈꽃 상점 · 무료로 모은 눈꽃으로</h4><div class="ga-item"><span class="e">' + bi(b) + '</span><div><b>' + b.n + ' ×' + SNOW_BAIT.qty + '</b><small>출석 · 도감 보상 · 물고기 판매로 모아요 · 보유 ' + G.bait[b.id] + '</small></div><button data-act="sbuy:' + b.id + '"' + (G.snow < SNOW_BAIT.cost ? ' disabled' : '') + '>' + ico('snow') + ' ' + SNOW_BAIT.cost + '</button></div>';
+  }
+
+  function seenCount() { return FISH.filter(function (f) { return G.seen[f.id] || G.fish[f.id] || G.cooked[f.id]; }).length; }
+  function claimable() { var n = seenCount(); return MILES.filter(function (m) { return n >= m.n && !G.mile[m.n]; }).length; }
+  function claimMile(n) {
+    var m = null; MILES.forEach(function (x) { if (x.n === n) m = x; });
+    if (!m || G.mile[n] || seenCount() < n) return;
+    G.mile[n] = 1; G.snow += m.s;
+    if (m.b) Object.keys(m.b).forEach(function (id) { G.bait[id] += m.b[id]; });
+    MILES.forEach(function (x) { if (G.mile[x.n]) G.title = x.t; });   // 받은 보상 중 가장 높은 칭호
+    saveG(); hudUpdate();
+    panelMsg = '🏅 "' + esc(m.t) + '" 도감 보상! ' + ico('snow') + ' +' + m.s + rewardText(m.b);
+    say('도감 보상 받았어요!');
+  }
+  function oddsHtml() {
+    var tots = [0, 0, 0];
+    FISH.forEach(function (f) { f.w.forEach(function (x, i) { tots[i] += x; }); });
+    var rows = FISH.filter(function (f) { return !f.lim; }).map(function (f) {
+      return '<tr><td>' + f.e + ' ' + f.n + '</td>' + f.w.map(function (x, i) { return '<td>' + (x ? (x / tots[i] * 100).toFixed(1) + '%' : '-') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var lim = FISH.filter(function (f) { return f.lim; }).map(function (f) { return f.e + ' ' + f.n + ' — ' + f.lim.t; }).join('<br>');
+    return '<details class="ga-odds"><summary>🎲 낚시 확률 보기</summary><table><tr><th></th><th>' + ico('worm') + '</th><th>🦐</th><th>✨</th></tr>' + rows + '</table>' +
+      '<p>한정 물고기는 조건이 맞으면 낚을 때마다 먼저 이 확률로 나와요 — 지렁이 ' + Math.round(LIM_P[0] * 100) + '% · 새우 ' + Math.round(LIM_P[1] * 100) + '% · 황금 ' + Math.round(LIM_P[2] * 100) + '%<br>' + lim + '</p></details>';
+  }
+  function dexHtml() {
+    var n = seenCount(), h = '<p class="ga-sub">📖 도감 <b>' + n + ' / ' + FISH.length + '</b>' + (G.title ? ' · 칭호 <b>' + esc(G.title) + '</b>' : '') + '</p><div class="ga-dex">';
+    h += FISH.map(function (f) {
+      var got = G.seen[f.id] || G.fish[f.id] || G.cooked[f.id];
+      if (got) return '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + '</em></div>';
+      return '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : '') + '</em></div>';
+    }).join('') + '</div><h4>도감 보상</h4>';
+    h += MILES.map(function (m) {
+      var ok = n >= m.n, done = G.mile[m.n];
+      return '<div class="ga-item"><span class="e">' + (done ? '✅' : '🏅') + '</span><div><b>' + m.n + '종 · ' + esc(m.t) + '</b><small>' + ico('snow') + ' ' + m.s + rewardText(m.b) + '</small></div>' +
+        (done ? '<button disabled>완료</button>' : '<button data-act="mile:' + m.n + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '받기' : n + '/' + m.n) + '</button>') + '</div>';
+    }).join('');
+    return h + oddsHtml();
+  }
+  function tierHtml() {
+    var k = donated(), t = tierOf(k), nx = null;
+    for (var i = 0; i < TIERS.length; i++) if (k < TIERS[i].k) { nx = TIERS[i]; break; }
+    var prev = t ? t.k : 0, pct = nx ? Math.min(100, Math.round((k - prev) / (nx.k - prev) * 100)) : 100;
+    return '<div class="ga-tier"><div><b>' + (t ? t.e + ' ' + t.n : '아직 후원 등급이 없어요') + '</b><small>누적 ' + money(k) + '</small></div>' +
+      '<div class="ga-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<small>' + (nx ? '다음 등급 ' + nx.e + ' ' + nx.n + '까지 ' + money(nx.k - k) : '최고 등급이에요! 고마워요 💝') + '</small>' +
+      (t ? '' : '<small>후원하면 가온이 머리 위에 뱃지가 생겨요</small>') + '</div>';
+  }
+
+  /* UI: 하단 버튼줄(HUD) + 패널(소지품/도감/상점/후원) */
   function addCoins(n) { G.coins += n; saveG(); hudUpdate(); }
   function hudUpdate() {
     if (!hud) return;
-    var b = byId(BAITS, G.use) || BAITS[0], bd = hud.querySelector('.bd');
-    hud.querySelector('.st').innerHTML = '<span>' + bi(b) + '<b>' + G.bait[b.id] + '</b></span><span>' + ico('coin') + '<b>' + G.coins + '</b></span>';
-    bd.textContent = G.unseen || ''; bd.style.display = G.unseen ? 'inline-block' : 'none';
+    var b = byId(BAITS, G.use) || BAITS[0], bInv = hud.querySelector('.bi'), bDex = hud.querySelector('.bx'), att = canCheckIn(), c = claimable();
+    hud.querySelector('.st').innerHTML = '<span>' + bi(b) + '<b>' + G.bait[b.id] + '</b></span><span>' + ico('coin') + '<b>' + G.coins + '</b></span><span>' + ico('snow') + '<b>' + G.snow + '</b></span>';
+    bInv.textContent = G.unseen || (att ? '!' : ''); bInv.style.display = (G.unseen || att) ? 'inline-block' : 'none';
+    bDex.textContent = c || ''; bDex.style.display = c ? 'inline-block' : 'none';
+    badgeUpdate();
   }
   function openPanel(t) {
     if (!panel) return;
@@ -726,13 +870,13 @@
   }
   function closePanel() { if (panel) { panel.style.display = 'none'; G.fresh = {}; saveG(); } }
   function renderPanel() {
-    var h = '<div class="ga-tabs">' + [['inv', '🎒 소지품'], ['shop', '🛒 상점'], ['sp', '💝 후원']].map(function (t) {
+    var h = '<div class="ga-tabs">' + [['inv', '🎒 소지품'], ['dex', '📖 도감'], ['shop', '🛒 상점'], ['sp', '💝 후원']].map(function (t) {
       return '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
     }).join('') + '<button data-act="close" class="x" aria-label="닫기">✕</button></div><div class="ga-body">';
     if (panelMsg) h += '<p class="ga-msg">' + panelMsg + '</p>';
     var i;
     if (tab === 'inv') {
-      h += '<h4>미끼 · 눌러서 장착</h4><div class="ga-row">' + BAITS.map(function (b) {
+      h += attHtml() + '<h4>미끼 · 눌러서 장착</h4><div class="ga-row">' + BAITS.map(function (b) {
         return '<button data-act="use:' + b.id + '" class="chip' + (G.use === b.id ? ' on' : '') + '">' + bi(b) + ' ' + b.n + ' ×' + G.bait[b.id] + '</button>';
       }).join('') + '</div><h4>잡은 물고기 · 눌러서 굽기 / 먹기</h4>';
       var got = FISH.filter(function (f) { return (G.fish[f.id] || 0) + (G.cooked[f.id] || 0) > 0; });
@@ -740,20 +884,24 @@
       if (selFish && !got.some(function (f) { return f.id === selFish; })) selFish = '';
       if (!got.length) h += '<p class="ga-empty">' + (seen.length ? '가진 물고기가 없어요.<br>🎣 다시 낚시하러 가요!' : '아직 잡은 물고기가 없어요.<br>🎣 낚시하고 찌가 움직이면 바로 눌러요!') + '</p>';
       else h += '<div class="ga-grid">' + got.map(function (f) {
-        var raw = G.fish[f.id] || 0, ck = G.cooked[f.id] || 0, on = selFish === f.id, eatable = f.id !== 'boot';
+        var raw = G.fish[f.id] || 0, ck = G.cooked[f.id] || 0, on = selFish === f.id, eatable = !f.junk;
         return '<div class="ga-fish' + (on ? ' sel' : '') + '" data-act="sel:' + f.id + '"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i>' +
           '<em>' + (raw ? '생선 ×' + raw : '') + (raw && ck ? ' · ' : '') + (ck ? '🔥구이 ×' + ck : '') + '</em>' + (G.fresh[f.id] ? '<u>NEW</u>' : '') +
           (on ? (eatable
-            ? '<div class="ga-acts"><button data-act="grill:' + f.id + '"' + (raw ? '' : ' disabled') + '>🔥 굽기</button><button data-act="eat:' + f.id + '">😋 먹기</button></div>'
+            ? '<div class="ga-acts"><button data-act="grill:' + f.id + '"' + (raw ? '' : ' disabled') + '>🔥 굽기</button><button data-act="eat:' + f.id + '">😋 먹기</button></div><div class="ga-acts"><button data-act="sell:' + f.id + '"' + (raw ? '' : ' disabled') + '>' + ico('snow') + ' 팔기 +' + f.p + '</button></div>'
             : '<div class="ga-acts"><small>먹을 수 없어요</small></div>') : '') + '</div>';
       }).join('') + '</div>';
       h += '<p class="ga-sub">도감 ' + seen.length + ' / ' + FISH.length + '</p>';
+    } else if (tab === 'dex') {
+      h += dexHtml();
     } else if (tab === 'shop') {
-      h += '<p class="ga-sub">보유 ' + ico('coin') + ' ' + G.coins + '</p>' + BAITS.map(function (b) {
+      h += '<p class="ga-sub">보유 ' + ico('coin') + ' ' + G.coins + ' · ' + ico('snow') + ' ' + G.snow + '</p>' + BAITS.map(function (b) {
         return '<div class="ga-item"><span class="e">' + bi(b) + '</span><div><b>' + b.n + ' ×' + b.qty + '</b><small>' + b.d + ' · 보유 ' + G.bait[b.id] + '</small></div><button data-act="buy:' + b.id + '"' + (G.coins < b.cost ? ' disabled' : '') + '>' + ico('coin') + ' ' + b.cost + '</button></div>';
       }).join('');
       if (G.coins < BAITS[0].cost) h += '<p class="ga-empty">코인이 부족해요. 💝 후원 탭에서 ' + ico('coin') + ' 코인을 받을 수 있어요.</p>';
+      h += snowShopHtml();
     } else {
+      h += tierHtml();
       h += '<p class="ga-sub">가온이를 만든 개발자를 후원하면 ' + ico('coin') + ' 코인을 받아 상점에서 미끼를 살 수 있어요.</p>';
       if (SP.test) h += '<p class="ga-empty">🧪 테스트 모드 — 실제 결제 없이 코인이 지급돼요.</p>';
       if (pendingPack !== null) {
@@ -778,7 +926,11 @@
     if (el.dataset.tab) return openPanel(el.dataset.tab);
     var a = el.dataset.act.split(':'), k = a[0], v = a[1];
     if (k === 'close') return closePanel();
-    if (k === 'sel') selFish = (selFish === v ? '' : v);
+    if (k === 'checkin') checkIn();
+    else if (k === 'sell') sellFish(v);
+    else if (k === 'sbuy') snowBuy(v);
+    else if (k === 'mile') claimMile(+v);
+    else if (k === 'sel') selFish = (selFish === v ? '' : v);
     else if (k === 'grill' || k === 'eat') { if (playCook(v, k)) return; }
     else if (k === 'use') { G.use = v; saveG(); hudUpdate(); }
     else if (k === 'buy') {
@@ -797,7 +949,7 @@
       if (b && G.coins >= b.cost) { G.coins -= b.cost; G.bait[v] += b.qty; saveG(); hudUpdate(); panelMsg = bi(b) + ' ' + b.n + ' ×' + b.qty + ' 구매 완료!'; }
     } else if (k === 'pack') {
       var p = SP.packs[+v];
-      if (SP.test) { addCoins(p.coins); panelMsg = '🧪 ' + ico('coin') + ' ' + p.coins + ' 지급! (실제 결제 없음)'; }
+      if (SP.test) { G.donated = (G.donated || 0) + (p.amount || 0); addCoins(p.coins); panelMsg = '🧪 ' + ico('coin') + ' ' + p.coins + ' 지급! (실제 결제 없음)'; }
       else if (SP.portone) { return sponsorPay(+v); }
       else if (SP.claims && !(WAL && WAL.uid && WAL.uid())) panelMsg = '후원하려면 먼저 로그인해 주세요';
       else if (SP.account) { pendingPack = +v; }
@@ -808,7 +960,7 @@
       try { navigator.clipboard.writeText(num).then(function () { panelMsg = '계좌번호를 복사했어요 📋'; if (panel && panel.style.display === 'block') renderPanel(); }, function () { panelMsg = '복사하지 못했어요. 직접 입력해 주세요'; renderPanel(); }); return; }
       catch (err) { panelMsg = '복사하지 못했어요. 직접 입력해 주세요'; }
     } else if (k === 'confirm' && SP.claims) { return submitClaim(); }
-    else if (k === 'confirm' && !SP.portone) { var q = SP.packs[pendingPack]; addCoins(q.coins); panelMsg = '후원해주셔서 고마워요! ' + ico('coin') + ' ' + q.coins + ' 지급 💝'; pendingPack = null; }
+    else if (k === 'confirm' && !SP.portone) { var q = SP.packs[pendingPack]; G.donated = (G.donated || 0) + (q.amount || 0); addCoins(q.coins); panelMsg = '후원해주셔서 고마워요! ' + ico('coin') + ' ' + q.coins + ' 지급 💝'; pendingPack = null; }
     else if (k === 'cancel') pendingPack = null;
     renderPanel();
   }
@@ -877,12 +1029,12 @@
       '#ga-hud button{position:relative;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
       '#ga-hud button:hover{background:rgba(49,130,246,.2)}#ga-hud .go{background:#245b91;color:#fff}#ga-hud .go:hover{background:#1d4c7a}' +
       '#ga-hud .pk{grid-column:1/-1}' +
-      '#ga-hud .st{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:16px;padding-top:2px;opacity:.85}#ga-hud .st span{display:inline-flex;align-items:center;gap:5px}' +
+      '#ga-hud .st{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px;padding-top:2px;opacity:.85}#ga-hud .st span{display:inline-flex;align-items:center;gap:5px}' +
       '.ga-ico{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em}.ga-ico svg{display:block;width:100%;height:100%}' +
       '#ga-hud .bd{display:none;position:absolute;top:-5px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:#f04452;color:#fff;font:800 10px/16px sans-serif;text-align:center}' +
       '#ga-panel{display:none;position:fixed;left:0;bottom:0;z-index:' + (z + 4) + ';width:min(340px,calc(100vw - 32px));max-height:min(62vh,440px);overflow:auto;border-radius:16px;background:#fff;color:#191f28;box-shadow:0 12px 36px rgba(20,45,75,.3);font:500 13px/1.45 Pretendard,-apple-system,sans-serif}' +
       '#ga-panel .ga-tabs{display:flex;position:sticky;top:0;background:inherit;border-bottom:1px solid rgba(128,128,128,.2)}' +
-      '#ga-panel .ga-tabs button{flex:1;border:0;background:none;color:inherit;padding:12px 4px;font:700 13px/1 inherit;cursor:pointer;opacity:.55}' +
+      '#ga-panel .ga-tabs button{flex:1;border:0;background:none;color:inherit;padding:12px 2px;font:700 12px/1 inherit;cursor:pointer;opacity:.55}' +
       '#ga-panel .ga-tabs button.on{opacity:1;box-shadow:inset 0 -2px #3182f6}' +
       '#ga-panel .ga-tabs .x{flex:0 0 40px}' +
       '#ga-panel .ga-body{padding:12px 14px 14px}#ga-panel h4{margin:6px 0 8px;font-size:12px;opacity:.6}' +
@@ -901,6 +1053,19 @@
       '#ga-panel .ga-item button{border:0;border-radius:10px;background:#3182f6;color:#fff;padding:8px 12px;font:700 12px/1 inherit;cursor:pointer}' +
       '#ga-panel .ga-item button:disabled{opacity:.35;cursor:default}' +
       '#ga-panel .ga-name{box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid rgba(128,128,128,.4);border-radius:10px;background:none;color:inherit;font:600 13px/1.2 inherit}' +
+      '#gaon-pet .gp-badge{display:none;position:absolute;top:2px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(20,45,75,.25);font:600 13px/18px sans-serif;pointer-events:none;z-index:3}' +
+      '#gaon-pet.gp-peek .gp-badge{display:none!important}' +
+      '#ga-panel i[data-r="한정"]{color:#a855f7}' +
+      '#ga-panel .ga-att{margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(49,130,246,.08)}' +
+      '#ga-panel .ga-attt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}#ga-panel .ga-attt span{opacity:.7;font-weight:700}' +
+      '#ga-panel .ga-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}' +
+      '#ga-panel .ga-dd{display:grid;justify-items:center;gap:1px;padding:5px 0;border-radius:8px;background:rgba(128,128,128,.12);font-size:11px;line-height:1.2}#ga-panel .ga-dd small{font-size:9px;opacity:.7;white-space:nowrap}' +
+      '#ga-panel .ga-dd.done{opacity:.45}#ga-panel .ga-dd.cur{background:#3182f6;color:#fff;box-shadow:0 0 0 2px rgba(49,130,246,.35)}#ga-panel .ga-dd.cur small{opacity:.9}' +
+      '#ga-panel .ga-dex{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+      '#ga-panel .ga-dx{display:grid;gap:1px;justify-items:center;padding:8px 2px;border-radius:10px;background:rgba(128,128,128,.12);text-align:center;font-size:11px}#ga-panel .ga-dx .e{font-size:24px;line-height:1.1}#ga-panel .ga-dx i{font-style:normal;font-size:10px}#ga-panel .ga-dx em{font-style:normal;opacity:.6;font-size:10px;min-height:12px}#ga-panel .ga-dx.off{opacity:.55}#ga-panel .ga-dx.off .e{filter:grayscale(1)}' +
+      '#ga-panel .ga-tier{display:grid;gap:5px;margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(245,158,11,.12)}#ga-panel .ga-tier small{opacity:.7}#ga-panel .ga-tier>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}' +
+      '#ga-panel .ga-bar{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden}#ga-panel .ga-bar i{display:block;height:100%;border-radius:3px;background:#f59e0b}' +
+      '#ga-panel .ga-odds{margin:12px 0 0;font-size:12px}#ga-panel .ga-odds summary{cursor:pointer;font-weight:700;opacity:.75}#ga-panel .ga-odds table{width:100%;border-collapse:collapse;margin-top:6px}#ga-panel .ga-odds td,#ga-panel .ga-odds th{padding:3px 4px;text-align:right}#ga-panel .ga-odds td:first-child,#ga-panel .ga-odds th:first-child{text-align:left}#ga-panel .ga-odds p{margin:6px 0 0;opacity:.7;line-height:1.5}' +
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
@@ -909,7 +1074,7 @@
       '#gaon-pet .ga-pull.bite span{display:block}@keyframes gaPull{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(css);
     hud = document.createElement('div'); hud.id = 'ga-hud';
-    hud.innerHTML = '<button data-p="inv">🎒 소지품<b class="bd"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="fish" class="go">🎣 낚시하기</button><button data-p="peek" class="pk">🙈 숨기기</button><span class="st"></span>';
+    hud.innerHTML = '<button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="fish" class="go">🎣 낚시하기</button><button data-p="peek">🙈 숨기기</button><span class="st"></span>';
     hud.addEventListener('click', function (e) {
       var b = e.target.closest('[data-p]'); if (!b) return;
       if (b.dataset.p === 'fish') return playFishing();
@@ -931,6 +1096,7 @@
     pullBtn.addEventListener('click', onPull);
     root.appendChild(pullBtn);
     hudUpdate();
+    setTimeout(function () { if (root && canCheckIn() && s.mode !== 'peek' && s.mode !== 'special') say('오늘 출석 도장 찍으러 와요! 🎒'); }, 2500);
   }
   function arcadeUnmount() {
     ['ga-hud', 'ga-panel', 'gaon-pet-arcade-style'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
@@ -946,6 +1112,7 @@
     say: say,
     playFishing: playFishing,
     setWallet: setWallet,
+    setSponsorTotal: function (krw) { SRV_DONATED = Math.max(0, Math.floor(+krw || 0)); hudUpdate(); },   // 서버가 관리하는 누적 후원액(원)
     peek: peek,
     unpeek: unpeek,
     // 테스트용: 'walk' 'stop' 'tilt' 'thumbs' 'shy' 'wave' 'scratch' 'think' 'surprised' 'doze' 'sleep' 'wake' 'fishing'
@@ -960,6 +1127,8 @@
     arcade: {
       open: function (t) { openPanel(t || 'inv'); },
       give: function (n) { addCoins(+n || 0); },
+      snow: function (n) { G.snow = Math.max(0, G.snow + (+n || 0)); saveG(); hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); },
+      setDonated: function (krw) { G.donated = Math.max(0, Math.floor(+krw || 0)); saveG(); hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); },
       reset: function () { G = freshG(); saveG(); holeMade = false; hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); }
     }
   };
