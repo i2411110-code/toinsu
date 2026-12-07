@@ -1581,7 +1581,7 @@ window.initRptExcelModule = function () {
       /* ── PDF 가입설계서·증권 업로드 (자동 매핑) — 분석 후에도 접히지 않음 ── */
       + '<div class="rpt-card" id="rptex-pdf-card">'
       + '<div class="rpt-step-label">STEP 1 · 추가</div>'
-      + '<h3 class="rpt-step-title">PDF 가입설계서·증권 올리기</h3>'
+      + '<h3 class="rpt-step-title">PDF 가입설계서·증권 올리기 <span style="font-size:11px;font-weight:600;color:#94A3B8;">(' + RPTEX_VERSION + ')</span></h3>'
       + '<p class="rpt-step-desc">텍스트가 선택되는 PDF를 여러 개 올릴 수 있어요. 읽은 내용은 <b>검수 후</b> 보장표에 반영돼요. <span style="color:#64748B;font-size:12px;">(CRM 화면을 먼저 붙여넣고 PDF를 추가하는 걸 권장해요)</span></p>'
       + '<label class="rptex-pdf-drop" id="rptex-pdf-drop">'
       + '<input type="file" id="rptex-pdf-file" accept="application/pdf,.pdf" multiple style="display:none;" onchange="window.rptExPdfChosen(this)">'
@@ -2523,6 +2523,9 @@ window.initRptExcelModule = function () {
   // PDF.js 위치 (워커 버전과 라이브러리 버전이 반드시 같아야 해요)
   //  · 자체 호스팅하려면 페이지에서 window.RPTEX_PDFJS_LIB / window.RPTEX_PDFJS_WORKER 를 지정하세요.
   var PDFJS_VERSION = '3.11.174';
+  var RPTEX_VERSION = 'v6.10';
+  window.RPTEX_VERSION = RPTEX_VERSION;
+  try { console.info('[보장분석 AI] report-excel.js ' + RPTEX_VERSION + ' 로드됨'); } catch (e) {}
   var PDF_MAX_PAGES = 60;
   var PDF_LEARN_KEY = 'rptex-pdf-alias';
 
