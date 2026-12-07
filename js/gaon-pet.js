@@ -100,11 +100,13 @@
 
   /* ───────── 스타일 ───────── */
   var R = '#gaon-pet';
+  // 숨기기: 화면 맨 아래가 아니라 캐릭터가 서 있는 선(cfg.bottom) 기준으로 귀만 보이게 — 하단 탭바 등에 가려지지 않게
+  var PEEK_D = Math.min(cfg.size, Math.round(256 * u - cfg.size * 0.31));
   var CSS = '' +
     R + '{position:fixed;left:0;bottom:calc(' + cfg.bottom + 'px + env(safe-area-inset-bottom,0px));width:' + W + 'px;height:' + cfg.size + 'px;' +
       'z-index:' + cfg.zIndex + ';pointer-events:none;will-change:transform}' +
-    R + '{transition:bottom .4s cubic-bezier(.3,1.3,.5,1)}' +
-    R + '.gp-peek{bottom:' + (-Math.round(256 * u - cfg.size * 0.31)) + 'px!important}' +
+    R + '{clip-path:inset(-300px -300px 0 -300px);transition:bottom .4s cubic-bezier(.3,1.3,.5,1),clip-path .4s ease}' +
+    R + '.gp-peek{bottom:calc(' + (cfg.bottom - PEEK_D) + 'px + env(safe-area-inset-bottom,0px))!important;clip-path:inset(-300px -300px ' + PEEK_D + 'px -300px)}' +
     R + '.gp-peek .gp-spr{cursor:pointer}' +
     R + ' .gp-hop,' + R + ' .gp-flip,' + R + ' .gp-react,' + R + ' .gp-pose{position:relative;width:100%;height:100%;pointer-events:none}' +
     // 스프라이트 원본은 왼쪽을 바라보므로, 오른쪽으로 갈 때 뒤집고 왼쪽으로 갈 때는 그대로 둔다
