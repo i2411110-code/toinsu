@@ -2,7 +2,7 @@
  *  걷기(17프레임 루프) → 멈춤 → (배 긁기·인사·갸우뚱·생각·좋아요 등) → … → 하품·앉아 졸기 → 수면(Zzz)
  *  자는 곰을 클릭하거나 마우스를 올리면 깜짝 놀라(놀람 12프레임) 깨어나 다시 걷기
  *  평소에 클릭하면 인사, 연달아 누르면 부끄러워해요. 이미지는 이 파일에 내장되어 있습니다.
- *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, frameMs: 90 }
+ *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, frameMs: 88, speed: 0, stride: 0.45 }
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
  */
 (function () {
@@ -13,8 +13,8 @@
     size: 110,         // 서 있을 때 캐릭터 키(px)
     bottom: 76,        // 화면 아래에서 띄울 높이(px) — 하단 탭바에 가리지 않게 조절
     speed: 0,          // 걷는 속도(px/초). 0이면 크기·걸음 속도·stride에 맞춰 자동
-    stride: 0.78,      // 걷기 한 사이클(두 걸음)의 이동 거리 = 캐릭터 키 × stride
-    frameMs: 76,       // 걷기 프레임 간격(ms) — 17프레임 기준 약 1.29초/사이클
+    stride: 0.45,      // 걷기 한 사이클(두 걸음)의 이동 거리 = 캐릭터 키 × stride
+    frameMs: 88,       // 걷기 프레임 간격(ms) — 17프레임 기준 약 1.50초/사이클
     motionScale: 1,    // 동작 모션 속도 배율 (1=기본, 1.5=더 느긋하게, 0.7=더 빠르게)
     sleepAfterActs: 2, // 건드리지 않은 채 동작을 이만큼 하면 졸기 시작
     zIndex: 900,
@@ -224,13 +224,9 @@
       }
       // 화면 이동은 애니메이션 위상에서 파생: 프레임이 느려지면 이동도 함께 느려짐
       s.x += s.dir * WALK_STEP_DISTANCE * phaseAdvance;
-      // 발 구름에 맞춘 아주 작은 몸통 바운스와 기울기
-      if (poseEl) {
-        var phase = (s.walkPhase + frameT / cfg.frameMs) / WALK_LOOP * Math.PI * 2;
-        var bob = Math.max(0, Math.sin(phase * 2)) * 1.25;
-        var lean = Math.sin(phase) * 0.65;
-        poseEl.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + lean.toFixed(2) + 'deg)';
-      }
+      // 스프라이트 원본에 이미 몸통/다리의 보행 포즈가 포함되어 있습니다.
+      // 별도의 회전·바운스를 중첩하면 발이 뜨거나 몸이 흔들려 보이므로 추가 변형하지 않습니다.
+      if (poseEl) poseEl.style.transform = '';
       var m = maxX();
       if (s.x <= 4) { s.x = 4; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
       else if (s.x >= m) { s.x = m; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
