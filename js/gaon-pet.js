@@ -8,6 +8,7 @@
  *    실결제 후원(웹훅): sponsor.portone = { storeId, channelKey } + GaonPet.setWallet({uid, subscribe, spend}) → 서버(웹훅)가 확인한 결제만 코인 지급 (functions/ 폴더, README 참고)
  *    개인 송금 + 승인: sponsor = { url:'송금 링크', claims:true } → 후원자가 '후원했어요(송금자 이름)'를 보내면 관리자가 입금을 확인하고 승인해야 코인 지급 (gaon-pet-admin.html)
  *    후원 설정: window.GaonPetConfig = { sponsor: { url: '후원 링크', test: false } }  (test:true면 결제 없이 코인 지급)
+ *  입질 파이팅: 찌가 움직이면 팝업이 떠요 → '챔질!' → 꾹 눌러 감고(장력↑) 떼서 풀며(장력↓) 물고기 체력을 0으로 · 날뛸 땐 손 떼기 · 장력 초과=줄 끊어짐 · 키보드 Space/Enter 가능
  *  v7 추가 — 무료 루프: 📅 출석(7일 주기, 지렁이 ×3 + 눈꽃) · ❄ 눈꽃(무료 재화: 지렁이만 구매 가능, 물고기 판매로도 획득)
  *    📖 도감 16종(한정 2종: 밤·겨울) + 도감 달성 보상/칭호 · 🎲 낚시 확률 공개 · 💝 누적 후원액에 따른 후원자 뱃지(캐릭터 머리 위)
  *    후원 누적액을 서버 값으로 쓰려면: GaonPet.setSponsorTotal(원) 또는 지갑 subscribe 콜백의 2번째 인자 { donated: 원 }
@@ -149,6 +150,7 @@
       'font:600 13px/1.35 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.14);' +
       'opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none}' +
     R + ' .gp-bubble.on{opacity:1;transform:none}' +
+    R + '.gp-has-badge .gp-bubble{margin-bottom:28px}' +
     R + ' .gp-zzz,' + R + ' .gp-bang{position:absolute;display:none;pointer-events:none;font:800 italic 15px Pretendard,-apple-system,sans-serif}' +
     R + ' .gp-zzz{top:34%;left:58%;color:#6B7684}' +
     R + ' .gp-bang{top:-2%;left:56%;color:#F04452;font-style:normal;font-size:22px}' +
@@ -323,6 +325,7 @@
       s.until = Math.max(s.until, t + 500);
     }
     if (s.mode === 'special') {
+      if (fight) { fightTick(dt); return; }
       s.st += dt;
       if (TRACK && s.st >= trackMs(s.specialIndex)) {
         var nx = trackNext(s.specialIndex);
@@ -661,12 +664,17 @@
   }
   function arcadeStep(i) {
     var tag = TRACK[i][3];
+    if (tag === 'bite' && TKIND === 'fish' && cast) {   // 입질 → 파이팅 팝업 (끝날 때까지 트랙은 멈춰 있음)
+      if (pullBtn) pullBtn.style.display = 'none';
+      openFight();
+      return;
+    }
     if (pullBtn) {
       pullBtn.style.display = (tag === 'wait' || tag === 'bite') ? 'block' : 'none';
       pullBtn.classList.toggle('bite', tag === 'bite');
     }
     if (tag === 'catch' && cast) {
-      var f = rollFish(cast.bait), first = !G.seen[f.id];
+      var f = cast.fish || rollFish(cast.bait), first = !G.seen[f.id];
       G.fish[f.id] = (G.fish[f.id] || 0) + 1; G.seen[f.id] = 1; G.cnt[f.id] = (G.cnt[f.id] || 0) + 1; G.unseen++; G.fresh[f.id] = 1; saveG(); hudUpdate();
       say(f.junk ? f.e + ' ' + f.n + '…' : f.e + ' ' + f.n + '!' + (f.lim ? ' ✨ 한정!' : first ? ' 📖 도감 등록' : ''));
     }
@@ -675,6 +683,7 @@
     }
   }
   function endFish(msg) {
+    closeFight();
     if (pullBtn) pullBtn.style.display = 'none';
     cast = null; TRACK = null; finishFishing(msg);
   }
@@ -687,6 +696,109 @@
       panelMsg = job.mode === 'grill' ? '🔥 구운 ' + f.n + '이(가) 소지품에 담겼어요' : '😋 ' + f.n + ' 잘 먹었어요!';
       renderPanel();
     }
+  }
+
+  /* ───────── 입질 → 파이팅 미니게임(팝업) ─────────
+     입질이 오면 창이 떠요: ① '챔질!'을 눌러 바늘을 걸고 → ② 꾹 눌러 감고(장력↑, 물고기 체력↓) 떼면 풀려요(장력↓)
+     장력이 빨간 구간 끝까지 차면 줄이 끊어지고, 너무 오래 느슨하면 바늘이 빠져요. 물고기가 날뛸 땐(경고 후) 손을 떼야 해요.
+     물고기 체력을 0으로 만들면 성공! 등급(일반/희귀/전설)이 높을수록 힘이 세요. */
+  var fight = null, fightEl = null;
+  var DIFF = { '잡동사니': 1, '일반': 1, '희귀': 2, '전설': 3, '한정': 3 };
+  function openFight() {
+    if (fight || !cast) return;
+    var f = rollFish(cast.bait), d = DIFF[f.r] || 1;
+    cast.fish = f;
+    fight = { f: f, d: d, phase: 'hook', t: 0, hookMs: 1700 - (d - 1) * 200, hp: 100, ten: 0, hold: false, slack: 0, el: 0, st: 'calm', timer: 2200 };
+    fightEl = document.createElement('div');
+    fightEl.id = 'ga-fight'; fightEl.className = 'hooking';
+    fightEl.setAttribute('role', 'dialog'); fightEl.setAttribute('aria-modal', 'true'); fightEl.setAttribute('aria-label', '낚시 파이팅');
+    fightEl.innerHTML = '<div class="gf-card"><div class="gf-title">🎣 입질이다!</div>' +
+      '<div class="gf-water"><span class="gf-fish">🐟</span></div>' +
+      '<div class="gf-hook"><div class="gf-lab"><span>지금 챔질!</span></div><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
+      '<div class="gf-gauges"><div class="gf-lab"><span>물고기 체력</span><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span></div><div class="gf-bar"><i class="hp"></i></div>' +
+      '<div class="gf-lab"><span>줄 장력</span><span>끊어짐 ▶</span></div><div class="gf-bar gf-ten"><i class="tn"></i></div></div>' +
+      '<div class="gf-msg">눌러서 바늘을 걸어요!</div>' +
+      '<button type="button" class="gf-btn">챔질!</button><button type="button" class="gf-quit">포기</button></div>';
+    var btn = fightEl.querySelector('.gf-btn');
+    btn.addEventListener('pointerdown', function (e) { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} fightPress(true); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { btn.addEventListener(n, function () { fightPress(false); }); });
+    fightEl.querySelector('.gf-quit').addEventListener('click', function () { endFight(false, '포기했어요… 물고기가 가버렸어요 🌊'); });
+    document.body.appendChild(fightEl);
+    document.addEventListener('keydown', fightKey, true);
+    document.addEventListener('keyup', fightKey, true);
+    window.addEventListener('blur', fightRelease);
+    menuHide(); closePanel();
+    fightUI();
+  }
+  function fightRelease() { fightPress(false); }
+  function fightKey(e) {
+    if (!fight) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.repeat) return; fightPress(e.type === 'keydown'); }
+    else if (e.key === 'Escape' && e.type === 'keydown') { e.preventDefault(); endFight(false, '포기했어요… 물고기가 가버렸어요 🌊'); }
+  }
+  function fightPress(down) {
+    var F = fight; if (!F) return;
+    if (F.phase === 'hook') {
+      if (!down) return;
+      F.phase = 'fight'; F.hold = true;
+      fightEl.className = 'fighting'; fightEl.querySelector('.gf-title').textContent = '🎣 파이팅!';
+      fightEl.querySelector('.gf-btn').textContent = '꾹 눌러서 감기';
+    } else F.hold = !!down;
+    fightEl.querySelector('.gf-btn').classList.toggle('down', F.hold);
+    fightUI();
+  }
+  function fightTick(dt) {
+    var F = fight; if (!F) return;
+    var sec = dt / 1000;
+    if (F.phase === 'hook') {
+      F.t += dt;
+      if (F.t >= F.hookMs) return endFight(false, '놓쳤어요… 챔질이 늦었어요 💦');
+      fightUI(); return;
+    }
+    var d = F.d, thr = F.st === 'thrash';
+    F.el += dt; F.timer -= dt;
+    if (F.st === 'calm' && F.timer <= 0) { F.st = 'warn'; F.timer = 650; }
+    else if (F.st === 'warn' && F.timer <= 0) { F.st = 'thrash'; F.timer = 1400 + d * 250 + Math.random() * 500; F.ten += 10; }
+    else if (F.st === 'thrash' && F.timer <= 0) { F.st = 'calm'; F.timer = 3400 - d * 350 + Math.random() * 1500; }
+    var rise = 32 + d * 4, fall = 42, drain = [0, 24, 20, 17][d], regen = [0, 2, 3, 4][d];
+    if (F.hold) { F.ten += rise * (thr ? 2.2 : 1) * sec; F.hp -= drain * (thr ? 0.4 : 1) * sec; }
+    else { F.ten -= fall * sec; if (thr) F.ten += 28 * sec; F.hp += regen * sec; }
+    F.ten = Math.max(0, F.ten); F.hp = Math.min(100, F.hp);
+    if (F.ten >= 100) return endFight(false, '줄이 끊어졌어요! 💥');
+    if (F.hp <= 0) return endFight(true);
+    if (F.ten < 10 && !F.hold) F.slack += dt; else F.slack = Math.max(0, F.slack - dt * 2);
+    if (F.slack > 3200) return endFight(false, '바늘이 빠졌어요… 💦');
+    if (F.el > 45000) return endFight(false, '물고기가 도망갔어요 🌊');
+    fightUI();
+  }
+  function fightUI() {
+    var F = fight, el = fightEl; if (!F || !el) return;
+    if (F.phase === 'hook') { el.querySelector('.hk').style.width = Math.max(0, 100 - F.t / F.hookMs * 100).toFixed(1) + '%'; return; }
+    el.querySelector('.hp').style.width = Math.max(0, F.hp).toFixed(1) + '%';
+    el.querySelector('.tn').style.left = Math.min(100, F.ten).toFixed(1) + '%';
+    el.classList.toggle('thrash', F.st === 'thrash');
+    var m = el.querySelector('.gf-msg'), w = false, t;
+    if (F.st === 'warn') { t = '⚠ 물고기가 날뛰려 해요! 손을 떼요'; w = true; }
+    else if (F.st === 'thrash') { t = '🔥 발악 중! 손을 떼세요!'; w = true; }
+    else if (F.ten > 70) { t = '장력 위험! 살짝 풀어요'; w = true; }
+    else if (F.ten < 12 && !F.hold) { t = '줄이 느슨해요! 감아요!'; }
+    else t = F.hold ? '감는 중…' : '꾹 눌러서 감아요';
+    m.textContent = t; m.classList.toggle('warn', w);
+  }
+  function closeFight() {
+    document.removeEventListener('keydown', fightKey, true);
+    document.removeEventListener('keyup', fightKey, true);
+    window.removeEventListener('blur', fightRelease);
+    if (fightEl) { fightEl.remove(); fightEl = null; }
+    fight = null;
+  }
+  function endFight(win, msg) {
+    if (!fight) return;
+    closeFight();
+    if (win && TRACK && cast) {
+      for (var i = 0; i < TRACK.length; i++) if (TRACK[i][3] === 'catch') return gotoStep(i);
+    }
+    endFish(msg);
   }
   function onPull() {
     if (!root || s.mode !== 'special' || TKIND !== 'fish' || !cast || !TRACK) return;
@@ -756,6 +868,7 @@
     var el = root && root.querySelector('.gp-badge'); if (!el) return;
     var t = tierOf(donated());
     el.style.display = t ? 'block' : 'none'; el.textContent = t ? t.e : '';
+    root.classList.toggle('gp-has-badge', !!t);
   }
   function rewardText(b) {
     var g = ''; if (b) Object.keys(b).forEach(function (id) { g += ' · ' + bi(byId(BAITS, id)) + ' ×' + b[id]; });
@@ -1053,7 +1166,7 @@
       '#ga-panel .ga-item button{border:0;border-radius:10px;background:#3182f6;color:#fff;padding:8px 12px;font:700 12px/1 inherit;cursor:pointer}' +
       '#ga-panel .ga-item button:disabled{opacity:.35;cursor:default}' +
       '#ga-panel .ga-name{box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid rgba(128,128,128,.4);border-radius:10px;background:none;color:inherit;font:600 13px/1.2 inherit}' +
-      '#gaon-pet .gp-badge{display:none;position:absolute;top:2px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(20,45,75,.25);font:600 13px/18px sans-serif;pointer-events:none;z-index:3}' +
+      '#gaon-pet .gp-badge{display:none;position:absolute;top:-26px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(20,45,75,.25);font:600 13px/18px sans-serif;pointer-events:none;z-index:3}' +
       '#gaon-pet.gp-peek .gp-badge{display:none!important}' +
       '#ga-panel i[data-r="한정"]{color:#a855f7}' +
       '#ga-panel .ga-att{margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(49,130,246,.08)}' +
@@ -1069,6 +1182,24 @@
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
+      '#ga-fight{position:fixed;inset:0;z-index:' + (z + 6) + ';display:flex;align-items:center;justify-content:center;background:rgba(10,25,45,.45);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;-webkit-tap-highlight-color:transparent;animation:gfIn .18s ease-out}@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
+      '#ga-fight .gf-card{box-sizing:border-box;width:min(320px,calc(100vw - 32px));display:grid;gap:8px;padding:16px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 16px 48px rgba(0,0,0,.35)}' +
+      '#ga-fight .gf-title{font-size:17px;font-weight:800;text-align:center}' +
+      '#ga-fight .gf-water{position:relative;height:96px;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe3ff,#5aa9f0 70%,#2f7fd0)}' +
+      '#ga-fight .gf-fish{position:absolute;left:50%;top:50%;font-size:40px;transform:translate(-50%,-50%);filter:brightness(0) opacity(.55);animation:gfSwim 2.4s ease-in-out infinite alternate}@keyframes gfSwim{from{left:34%}to{left:66%}}' +
+      '#ga-fight.thrash .gf-fish{animation:gfThrash .12s linear infinite alternate}@keyframes gfThrash{from{transform:translate(-50%,-50%) rotate(-18deg) translateX(-8px)}to{transform:translate(-50%,-50%) rotate(18deg) translateX(8px)}}' +
+      '#ga-fight .gf-lab{display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:.7;margin:2px 0 3px}' +
+      '#ga-fight .gf-bar{position:relative;height:12px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden}' +
+      '#ga-fight .gf-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:6px;background:#f59e0b}' +
+      '#ga-fight .gf-hookbar i{background:#f04452}' +
+      '#ga-fight .gf-ten{overflow:visible;background:linear-gradient(90deg,#8ec5ff 0 20%,#4cd08a 20% 70%,#f04452 70% 100%)}' +
+      '#ga-fight .gf-ten .tn{left:0;width:4px;margin-left:-2px;top:-2px;bottom:-2px;border-radius:2px;background:#191f28;box-shadow:0 0 0 2px #fff}' +
+      '#ga-fight.hooking .gf-gauges,#ga-fight.fighting .gf-hook{display:none}' +
+      '#ga-fight .gf-msg{min-height:20px;text-align:center;font-weight:800}#ga-fight .gf-msg.warn{color:#f04452}' +
+      '#ga-fight .gf-btn{border:0;border-radius:14px;padding:18px 0;background:#3182f6;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}' +
+      '#ga-fight.hooking .gf-btn{background:#f04452;animation:gaPull .28s ease-in-out infinite alternate}#ga-fight .gf-btn.down{background:#1d4c7a;transform:scale(.98)}' +
+      '#ga-fight .gf-quit{border:0;background:none;color:inherit;opacity:.5;font:inherit;font-size:12px;cursor:pointer;padding:4px}' +
+      '@media(prefers-color-scheme:dark){#ga-fight .gf-card{background:#202027;color:#f2f4f6}#ga-fight .gf-ten .tn{background:#fff;box-shadow:0 0 0 2px #202027}}' +
       '#gaon-pet .ga-pull{position:absolute;left:-8px;right:-8px;top:-34px;bottom:0;display:none;border:0;padding:0;background:transparent;cursor:pointer;pointer-events:auto;z-index:6;-webkit-tap-highlight-color:transparent}' +
       '#gaon-pet .ga-pull span{display:none;position:absolute;top:0;right:-6px;height:36px;padding:0 13px;border-radius:999px;background:#f04452;color:#fff;font:800 15px/36px Pretendard,sans-serif;box-shadow:0 4px 14px rgba(240,68,82,.5);animation:gaPull .28s ease-in-out infinite alternate}' +
       '#gaon-pet .ga-pull.bite span{display:block}@keyframes gaPull{from{transform:scale(1)}to{transform:scale(1.16)}}';
@@ -1099,9 +1230,10 @@
     setTimeout(function () { if (root && canCheckIn() && s.mode !== 'peek' && s.mode !== 'special') say('오늘 출석 도장 찍으러 와요! 🎒'); }, 2500);
   }
   function arcadeUnmount() {
-    ['ga-hud', 'ga-panel', 'gaon-pet-arcade-style'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+    ['ga-hud', 'ga-panel', 'ga-fight', 'gaon-pet-arcade-style'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
     document.removeEventListener('pointerdown', menuOutside, true);
     clearTimeout(menuTimer); menuOn = false;
+    closeFight();
     hud = panel = pullBtn = null; cast = null; TRACK = null; cookJob = null;
   }
 
