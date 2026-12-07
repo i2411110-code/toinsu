@@ -1,5 +1,5 @@
-/*! gaon-pet.js — 북극곰 '가온이' v5 (동작별 12프레임 정밀 모션)
- *  걷기(16프레임 루프) → 멈춤 → (배 긁기·인사·갸우뚱·생각·좋아요 중 하나, 각 12프레임) → … → 하품·앉아 졸기 → 수면(Zzz)
+/*! gaon-pet.js — 북극곰 '가온이' v6 (보행 위상 동기화 개선)
+ *  걷기(17프레임 루프) → 멈춤 → (배 긁기·인사·갸우뚱·생각·좋아요 중 하나, 각 12프레임) → … → 하품·앉아 졸기 → 수면(Zzz)
  *  자는 곰을 클릭하거나 마우스를 올리면 깜짝 놀라(놀람 12프레임) 깨어나 다시 걷기
  *  평소에 클릭하면 인사, 연달아 누르면 부끄러워해요. 이미지는 이 파일에 내장되어 있습니다.
  *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, frameMs: 90 }
@@ -13,8 +13,8 @@
     size: 110,         // 서 있을 때 캐릭터 키(px)
     bottom: 76,        // 화면 아래에서 띄울 높이(px) — 하단 탭바에 가리지 않게 조절
     speed: 0,          // 걷는 속도(px/초). 0이면 크기·걸음 속도·stride에 맞춰 자동
-    stride: 0.78,      // 걷기 한 사이클(두 걸음)에 나아가는 거리 = 키 × stride. 발이 미끄러지면 조절(클수록 빨라짐)
-    frameMs: 90,       // 걷기 프레임 간격(ms) — 클수록 느긋하게 걸음
+    stride: 0.78,      // 걷기 한 사이클(두 걸음)의 이동 거리 = 캐릭터 키 × stride
+    frameMs: 76,       // 걷기 프레임 간격(ms) — 17프레임 기준 약 1.29초/사이클
     motionScale: 1,    // 동작 모션 속도 배율 (1=기본, 1.5=더 느긋하게, 0.7=더 빠르게)
     sleepAfterActs: 2, // 건드리지 않은 채 동작을 이만큼 하면 졸기 시작
     zIndex: 900,
@@ -42,15 +42,18 @@
     wakeS:   S('sleep',   [[10,110],[11,120],[3,150,null,'surprised'],[4,320,null,'surprised'],[5,320,null,'surprised'],[6,360,null,'surprised'],[7,360,null,'surprised'],[8,420,null,'surprised'],[9,360,null,'surprised'],[10,250,null,'surprised'],[11,220,null,'surprised']], null, 'wake'),
     wakeD:   S('doze',    [[10,150],[3,150,null,'surprised'],[4,320,null,'surprised'],[5,320,null,'surprised'],[6,360,null,'surprised'],[7,360,null,'surprised'],[8,420,null,'surprised'],[9,360,null,'surprised'],[10,250,null,'surprised'],[11,220,null,'surprised']], null, 'wake')
   };
-  var WALK_LOOP = 16;          // 걷기 프레임 0~15 반복 (17번째=첫 프레임과 같은 자세, 18번째=서 있는 자세)
+  var WALK_LOOP = 17;          // 실제 보행 프레임 0~16 반복 (17번 프레임은 정지 자세)
   var STAND = [17, 'walk'];    // 멈춰 서 있는 자세
-  var MIDSTANCE = [2, 10];     // 두 발이 모인 프레임 — 걷다 멈출 때 여기서 멈춰야 자연스러워요
+  var MIDSTANCE = [2, 10];     // 좌우 발의 중간 지지 자세 — 정지 전 감속 후 여기서 멈춤
 
   var maxW = 0;
   Object.keys(A.R).forEach(function (k) { maxW = Math.max(maxW, A.R[k][1]); });
   var u = cfg.size / A.ST;
   var W = Math.round(maxW * u);
-  var SPEED = cfg.speed || Math.round(cfg.size * cfg.stride / (WALK_LOOP * cfg.frameMs / 1000));
+  var WALK_CYCLE_MS = WALK_LOOP * cfg.frameMs;
+  // speed가 지정되더라도 프레임 진행량에 맞춰 이동 거리를 계산해 발 미끄러짐을 방지
+  var WALK_DISTANCE = cfg.speed > 0 ? cfg.speed * WALK_CYCLE_MS / 1000 : cfg.size * cfg.stride;
+  var WALK_STEP_DISTANCE = WALK_DISTANCE / WALK_LOOP;
 
   var KEY = 'gaonPet:off';
   function isOff() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
@@ -104,8 +107,8 @@
      walk → (두 발 모일 때) stop → act(배 긁기|인사|갸우뚱|생각|좋아요) → walk … (건드리지 않으면) → doze → sleep
      sleep/doze + 클릭/호버 → wake(깜짝 놀람) → walk          평소 클릭 → react(인사 / 연타 시 부끄러움) */
   var ACT_NAMES = ['scratch', 'scratch', 'wave', 'tilt', 'think', 'thumbs'];
-  var root, bubble, spr, reactEl, hopEl, rafId = 0, last = 0, bubbleTimer = 0, frameT = 0, settleT = 0;
-  var s = { x: 20, dir: 1, mode: 'stop', pose: '', frame: 0, until: 0, acts: 0, lastAct: '', clicks: [], hoverAt: 0, seq: null, si: 0, st: 0, settle: false };
+  var root, bubble, spr, reactEl, poseEl, hopEl, rafId = 0, last = 0, bubbleTimer = 0, frameT = 0, settleT = 0;
+  var s = { x: 20, dir: 1, mode: 'stop', pose: '', frame: 0, walkPhase: 0, walkRate: 0, until: 0, acts: 0, lastAct: '', clicks: [], hoverAt: 0, seq: null, si: 0, st: 0, settle: false, turnPending: false };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function maxX() { return Math.max(0, window.innerWidth - W - 4); }
@@ -144,9 +147,12 @@
     var d = Infinity;
     switch (mode) {
       case 'walk':
-        if (Math.random() < 0.35) s.dir *= -1;
-        setPose('walk'); s.frame = 0; frameT = 0; setSpr('walk', 0); d = rnd(4000, 8000); break;
-      case 'stop': setPose('stop'); setSpr(STAND[1], STAND[0]); d = rnd(1200, 1900); break;
+        setPose('walk'); s.frame = 0; s.walkPhase = 0; s.walkRate = 0.12; frameT = 0;
+        setSpr('walk', 0); d = rnd(4000, 8000); break;
+      case 'stop':
+        if (s.turnPending) { s.dir *= -1; s.turnPending = false; root.classList.toggle('gp-left', s.dir < 0); }
+        setPose('stop'); if (poseEl) poseEl.style.transform = '';
+        setSpr(STAND[1], STAND[0]); d = rnd(1200, 1900); break;
       case 'act': play(name); s.lastAct = name; s.acts++; break;
       case 'react': play(name); break;
       case 'doze': play('doze'); break;
@@ -182,19 +188,35 @@
     var dt = Math.min(64, t - last); last = t;
     if (document.hidden) return;
     if (s.mode === 'walk') {
-      frameT += dt;
       if (s.settle) settleT += dt;
-      if (frameT >= cfg.frameMs) {
+      // 가속/감속은 프레임과 이동량에 동일하게 적용해 발 접지 타이밍을 유지
+      var targetRate = s.settle ? 0.52 : 1;
+      var rateBlend = Math.min(1, dt / (s.settle ? 260 : 360));
+      s.walkRate += (targetRate - s.walkRate) * rateBlend;
+      var phaseAdvance = (dt * s.walkRate) / cfg.frameMs;
+      frameT += dt * s.walkRate;
+      while (frameT >= cfg.frameMs) {
         frameT -= cfg.frameMs;
         s.frame = (s.frame + 1) % WALK_LOOP;
+        s.walkPhase = (s.walkPhase + 1) % WALK_LOOP;
         setSpr('walk', s.frame);
-        // 멈출 때가 되면 두 발이 모이는 프레임에서 멈춤
-        if (s.settle && (MIDSTANCE.indexOf(s.frame) > -1 || settleT > 1800)) { s.settle = false; next(); return; }
+        // 중간 지지 자세에 도달하면 안정적으로 정지 자세로 전환
+        if (s.settle && (MIDSTANCE.indexOf(s.frame) > -1 || settleT > 2200)) {
+          s.settle = false; if (poseEl) poseEl.style.transform = ''; next(); return;
+        }
       }
-      s.x += s.dir * SPEED * dt / 1000;
+      // 화면 이동은 애니메이션 위상에서 파생: 프레임이 느려지면 이동도 함께 느려짐
+      s.x += s.dir * WALK_STEP_DISTANCE * phaseAdvance;
+      // 발 구름에 맞춘 아주 작은 몸통 바운스와 기울기
+      if (poseEl) {
+        var phase = (s.walkPhase + frameT / cfg.frameMs) / WALK_LOOP * Math.PI * 2;
+        var bob = Math.max(0, Math.sin(phase * 2)) * 1.25;
+        var lean = Math.sin(phase) * 0.65;
+        poseEl.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + lean.toFixed(2) + 'deg)';
+      }
       var m = maxX();
-      if (s.x <= 4) { s.x = 4; s.dir = 1; root.classList.remove('gp-left'); }
-      else if (s.x >= m) { s.x = m; s.dir = -1; root.classList.add('gp-left'); }
+      if (s.x <= 4) { s.x = 4; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
+      else if (s.x >= m) { s.x = m; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
       render();
       if (t > s.until && !s.settle) { s.settle = true; settleT = 0; }
     } else if (s.seq) {                  // 동작 시퀀스 재생
@@ -266,6 +288,7 @@
     bubble = root.children[0];
     hopEl = root.children[3];
     reactEl = hopEl.querySelector('.gp-react');
+    poseEl = hopEl.querySelector('.gp-pose');
     spr = hopEl.querySelector('.gp-spr');
     spr.addEventListener('click', poke);
     spr.addEventListener('pointerenter', hover);
@@ -273,7 +296,7 @@
 
     s.x = rnd(10, Math.max(20, maxX() / 2));
     s.dir = Math.random() < 0.5 ? 1 : -1;
-    s.pose = ''; s.acts = 0; s.lastAct = ''; s.mode = 'stop';
+    s.pose = ''; s.acts = 0; s.lastAct = ''; s.mode = 'stop'; s.walkPhase = 0; s.walkRate = 0; s.turnPending = false;
     render();
     enter(reduce ? 'stop' : 'walk');
     last = performance.now();
@@ -291,7 +314,7 @@
     var st = document.getElementById('gaon-pet-style');
     if (st) st.remove();
     if (root) root.remove();
-    root = null;
+    root = null; poseEl = null;
   }
 
   window.GaonPet = {
