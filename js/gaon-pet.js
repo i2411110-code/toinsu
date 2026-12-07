@@ -5,6 +5,8 @@
  *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, frameMs: 90 }
  *  메뉴: 캐릭터에 마우스를 올리면(모바일은 탭) 🎒 소지품 · 🛒 상점 · 💝 후원 · 🎣 낚시하기 메뉴가 떠요 (또는 GaonPet.playFishing())
  *  미니 아케이드: 찌가 움직일 때 '눌러!'를 눌러야 잡힘 · 🎒 소지품에서 잡은 물고기를 눌러 🔥 굽기 / 😋 먹기 · 🛒 상점(미끼) · 💝 후원으로 코인 획득
+ *    실결제 후원(웹훅): sponsor.portone = { storeId, channelKey } + GaonPet.setWallet({uid, subscribe, spend}) → 서버(웹훅)가 확인한 결제만 코인 지급 (functions/ 폴더, README 참고)
+ *    개인 송금 + 승인: sponsor = { url:'송금 링크', claims:true } → 후원자가 '후원했어요(송금자 이름)'를 보내면 관리자가 입금을 확인하고 승인해야 코인 지급 (gaon-pet-admin.html)
  *    후원 설정: window.GaonPetConfig = { sponsor: { url: '후원 링크', test: false } }  (test:true면 결제 없이 코인 지급)
  *  숨기기: 메뉴의 🙈 숨기기 → 화면 아래에 귀만 빼꼼 · 귀를 누르면 다시 등장 (GaonPet.peek() / GaonPet.unpeek())
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
@@ -100,13 +102,17 @@
 
   /* ───────── 스타일 ───────── */
   var R = '#gaon-pet';
-  // 숨기기: 화면 맨 아래가 아니라 캐릭터가 서 있는 선(cfg.bottom) 기준으로 귀만 보이게 — 하단 탭바 등에 가려지지 않게
-  var PEEK_D = Math.min(cfg.size, Math.round(256 * u - cfg.size * 0.31));
+  var PEEK_VIS = Math.round(cfg.size * 0.34);                 // 화면 안으로 보이는 귀 쪽 길이(px)
+  var PEEK_K = PEEK_VIS - cfg.size / 2 + W / 2;                // 오른쪽 가장자리 기준 가로 위치 보정값
   var CSS = '' +
     R + '{position:fixed;left:0;bottom:calc(' + cfg.bottom + 'px + env(safe-area-inset-bottom,0px));width:' + W + 'px;height:' + cfg.size + 'px;' +
       'z-index:' + cfg.zIndex + ';pointer-events:none;will-change:transform}' +
-    R + '{clip-path:inset(-300px -300px 0 -300px);transition:bottom .4s cubic-bezier(.3,1.3,.5,1),clip-path .4s ease}' +
-    R + '.gp-peek{bottom:calc(' + (cfg.bottom - PEEK_D) + 'px + env(safe-area-inset-bottom,0px))!important;clip-path:inset(-300px -300px ' + PEEK_D + 'px -300px)}' +
+    R + '{transition:bottom .4s cubic-bezier(.3,1.3,.5,1)}' +
+    // 숨기기(오른쪽 가운데): 곰을 -90° 눕혀 머리가 왼쪽(화면 안쪽)을 향하게 하고, 몸은 화면 오른쪽 밖으로 보냄
+    R + '.gp-peek,' + R + '.gp-unpeek{transition:bottom .45s cubic-bezier(.3,1.2,.5,1),transform .45s cubic-bezier(.3,1.2,.5,1)}' +
+    R + '.gp-peek .gp-flip,' + R + '.gp-unpeek .gp-flip{transition:transform .45s cubic-bezier(.3,1.2,.5,1)}' +
+    R + '.gp-peek{bottom:calc(50% - ' + (cfg.size / 2) + 'px)!important;transform:translate3d(calc(var(--gp-vw,100vw) - ' + PEEK_K + 'px),0,0)!important}' +
+    R + '.gp-peek .gp-flip{transform:rotate(-90deg)!important}' +
     R + '.gp-peek .gp-spr{cursor:pointer}' +
     R + ' .gp-hop,' + R + ' .gp-flip,' + R + ' .gp-react,' + R + ' .gp-pose{position:relative;width:100%;height:100%;pointer-events:none}' +
     // 스프라이트 원본은 왼쪽을 바라보므로, 오른쪽으로 갈 때 뒤집고 왼쪽으로 갈 때는 그대로 둔다
@@ -408,12 +414,15 @@
   var PKEY = 'gaonPet:peek', peekAt = 0;
   function setPeekSaved(v) { try { v ? localStorage.setItem(PKEY, '1') : localStorage.removeItem(PKEY); } catch (e) {} }
   function isPeekSaved() { try { return localStorage.getItem(PKEY) === '1'; } catch (e) { return false; } }
+  function setVw() { if (root) root.style.setProperty('--gp-vw', document.documentElement.clientWidth + 'px'); }   // 스크롤바 폭 제외
   function peek(silent) {
     if (!root || s.mode === 'special' || s.mode === 'peek') return false;
     menuHide(); closePanel(); closeContextMenu();
     clearTimeout(bubbleTimer); bubble.classList.remove('on');
     if (poseEl) poseEl.style.transform = '';
     enter('peek');
+    setVw();
+    root.classList.remove('gp-unpeek');
     root.classList.add('gp-peek');
     setPeekSaved(true);
     return true;
@@ -422,6 +431,8 @@
     if (!root || s.mode !== 'peek') return false;
     peekAt = performance.now();
     root.classList.remove('gp-peek');
+    root.classList.add('gp-unpeek');
+    setTimeout(function () { if (root) root.classList.remove('gp-unpeek'); }, 500);
     setPeekSaved(false);
     s.acts = 0;
     enter('react', 'wave'); say('짠!');
@@ -467,7 +478,7 @@
     window.addEventListener('resize', onResize);
   }
 
-  function onResize() { s.x = Math.min(s.x, maxX()); render(); }
+  function onResize() { s.x = Math.min(s.x, maxX()); setVw(); render(); }
 
   function hide() {
     closeContextMenu();
@@ -508,13 +519,14 @@
   };
   function ico(n) { return '<span class="ga-ico">' + ICO[n] + '</span>'; }
   function bi(b) { return b.id === 'worm' ? ico('worm') : b.e; }
-  // 후원 설정: window.GaonPetConfig.sponsor = { url: '후원 링크', test: false, packs: [...] }
+  // 후원 설정: window.GaonPetConfig.sponsor = { url: '후원 링크', test: false, portone: { storeId, channelKey }, packs: [...] }
+  // packs 의 id·amount 는 서버(functions/index.js)의 PACKS 와 반드시 같아야 해요 (코인 수와 금액은 서버 기준으로만 지급)
   var SP = Object.assign({
-    url: '', test: false,
+    url: '', test: false, portone: null, claims: false,
     packs: [
-      { e: '☕', n: '커피 한 잔',   price: '3,000원',  coins: 10 },
-      { e: '🍰', n: '간식 한 접시', price: '5,000원',  coins: 18 },
-      { e: '🍱', n: '점심 한 끼',   price: '10,000원', coins: 40 }
+      { id: 'coffee', e: '☕', n: '커피 한 잔',   price: '3,000원',  amount: 3000,  coins: 10 },
+      { id: 'snack',  e: '🍰', n: '간식 한 접시', price: '5,000원',  amount: 5000,  coins: 18 },
+      { id: 'lunch',  e: '🍱', n: '점심 한 끼',   price: '10,000원', amount: 10000, coins: 40 }
     ]
   }, (window.GaonPetConfig && window.GaonPetConfig.sponsor) || {});
   // 낚시 단계: 11=기다림(랜덤) · 12~13=입질(이때 눌러야 함) · 14=당겨 올림 · 15=월척(획득) · 16~17=마무리
@@ -523,6 +535,65 @@
   function freshG() { return { coins: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, unseen: 0, fresh: {} }; }
   function loadG() { try { var d = JSON.parse(localStorage.getItem(GKEY)); if (d && d.bait) return Object.assign(freshG(), d); } catch (e) {} return freshG(); }
   var G = loadG();
+  SP.server = !!(SP.portone || SP.claims);   // 서버 지갑 모드(코인은 Firestore 값만 신뢰)
+  if (SP.server) G.coins = 0;               // 실결제 모드: 코인은 서버(Firestore) 값만 신뢰
+  var WAL = null, walUnsub = null, walPrev = null, walBusy = false, PORTONE_SDK = 'https://cdn.portone.io/v2/browser-sdk.js';
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function onWalletCoins(n) {                // 서버 코인이 바뀔 때마다 호출 (웹훅이 지급하면 여기로 들어옴)
+    n = Math.max(0, Math.floor(+n || 0));
+    if (walPrev != null && n > walPrev) { panelMsg = '후원 고마워요! ' + ico('coin') + ' ' + (n - walPrev) + ' 지급 💝'; say('후원 고마워요!'); }
+    walPrev = n; G.coins = n; saveG(); hudUpdate();
+    if (panel && panel.style.display === 'block') renderPanel();
+  }
+  function setWallet(w) {                    // 사이트가 로그인 후 호출: { uid():string|null, subscribe(cb):unsubscribe, spend(n):Promise<boolean> }
+    if (walUnsub) { try { walUnsub(); } catch (e) {} walUnsub = null; }
+    WAL = w || null; walPrev = null;
+    if (WAL && typeof WAL.subscribe === 'function') walUnsub = WAL.subscribe(onWalletCoins);
+    else if (SP.server) onWalletCoins(0);
+  }
+  function loadPortOne() {
+    if (window.PortOne) return Promise.resolve(window.PortOne);
+    return new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = PORTONE_SDK; sc.async = true;
+      sc.onload = function () { window.PortOne ? ok(window.PortOne) : no(new Error('PortOne')); };
+      sc.onerror = function () { no(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function submitClaim() {                    // 송금했다고 요청 → 관리자가 입금 확인 후 승인하면 코인 지급
+    var q = SP.packs[pendingPack], inp = panel && panel.querySelector('.ga-name'), name = inp ? inp.value.trim() : '';
+    if (!q || !q.id || !q.amount) { panelMsg = '후원 상품 설정(id, amount)이 비어 있어요'; return renderPanel(); }
+    if (!name) { panelMsg = '송금자 이름을 적어 주세요'; return renderPanel(); }
+    if (!WAL || typeof WAL.claim !== 'function') { panelMsg = '로그인 후에 요청할 수 있어요'; return renderPanel(); }
+    if (walBusy) return;
+    walBusy = true;
+    Promise.resolve(WAL.claim({ packId: q.id, amount: q.amount, name: name })).then(function () {
+      panelMsg = '후원 확인을 요청했어요 💝 입금이 확인되면 코인이 들어와요'; pendingPack = null;
+    }).catch(function () { panelMsg = '요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요'; })
+      .then(function () { walBusy = false; if (panel && panel.style.display === 'block') renderPanel(); });
+  }
+  function sponsorPay(k) {                   // 포트원 결제창 → (서버 웹훅이 검증 후 코인 지급)
+    var p = SP.packs[k], uid = WAL && WAL.uid && WAL.uid();
+    if (!uid) { panelMsg = '후원하려면 먼저 로그인해 주세요'; return renderPanel(); }
+    if (!p || !p.id || !p.amount) { panelMsg = '후원 상품 설정(id, amount)이 비어 있어요'; return renderPanel(); }
+    panelMsg = '결제창을 여는 중이에요…'; renderPanel();
+    var paymentId = 'gaon-' + String(uid).replace(/[^\w]/g, '').slice(0, 12) + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    loadPortOne().then(function (PO) {
+      return PO.requestPayment({
+        storeId: SP.portone.storeId, channelKey: SP.portone.channelKey,
+        paymentId: paymentId, orderName: '가온이 후원 - ' + p.n,
+        totalAmount: p.amount, currency: 'KRW', payMethod: SP.portone.payMethod || 'EASY_PAY',
+        customData: { uid: uid, packId: p.id }, redirectUrl: location.href
+      });
+    }).then(function (res) {
+      if (res && res.code) panelMsg = '결제가 완료되지 않았어요' + (res.message ? ' (' + esc(res.message) + ')' : '');
+      else panelMsg = '결제 확인 중이에요. 잠시 후 코인이 들어와요 💝';
+      if (panel && panel.style.display === 'block') renderPanel();
+    }).catch(function () {
+      panelMsg = '결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요';
+      if (panel && panel.style.display === 'block') renderPanel();
+    });
+  }
   function saveG() { try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {} }
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
@@ -685,12 +756,14 @@
       h += '<p class="ga-sub">가온이를 만든 개발자를 후원하면 ' + ico('coin') + ' 코인을 받아 상점에서 미끼를 살 수 있어요.</p>';
       if (SP.test) h += '<p class="ga-empty">🧪 테스트 모드 — 실제 결제 없이 코인이 지급돼요.</p>';
       if (pendingPack !== null) {
-        h += '<p class="ga-msg">후원을 마치셨나요?</p><div class="ga-row"><button data-act="confirm" class="chip on">후원했어요 · ' + ico('coin') + ' ' + SP.packs[pendingPack].coins + ' 받기</button><button data-act="cancel" class="chip">취소</button></div>';
+        if (SP.claims) h += '<p class="ga-msg">송금을 마치셨나요? 보내신 분 이름을 적어 주세요. 입금이 확인되면 ' + ico('coin') + ' ' + SP.packs[pendingPack].coins + ' 코인이 지급돼요.</p><input class="ga-name" maxlength="20" placeholder="송금자 이름" autocomplete="off"><div class="ga-row"><button data-act="confirm" class="chip on">후원했어요 · 확인 요청</button><button data-act="cancel" class="chip">취소</button></div>';
+        else h += '<p class="ga-msg">후원을 마치셨나요?</p><div class="ga-row"><button data-act="confirm" class="chip on">후원했어요 · ' + ico('coin') + ' ' + SP.packs[pendingPack].coins + ' 받기</button><button data-act="cancel" class="chip">취소</button></div>';
       } else {
         h += SP.packs.map(function (p, k) {
           return '<div class="ga-item"><span class="e">' + p.e + '</span><div><b>' + p.n + '</b><small>' + p.price + ' → ' + ico('coin') + ' ' + p.coins + '</small></div><button data-act="pack:' + k + '">후원</button></div>';
         }).join('');
-        if (!SP.test && !SP.url) h += '<p class="ga-empty">후원 링크가 아직 설정되지 않았어요.</p>';
+        if (!SP.test && !SP.url && !SP.portone) h += '<p class="ga-empty">후원 링크가 아직 설정되지 않았어요.</p>';
+        else if (SP.server && !(WAL && WAL.uid && WAL.uid())) h += '<p class="ga-empty">로그인하면 후원할 수 있어요.</p>';
       }
     }
     panel.innerHTML = h + '</div>';
@@ -705,13 +778,27 @@
     else if (k === 'use') { G.use = v; saveG(); hudUpdate(); }
     else if (k === 'buy') {
       var b = byId(BAITS, v);
+      if (WAL && typeof WAL.spend === 'function') {          // 서버 코인: 차감이 성공해야 미끼 지급
+        if (!b || walBusy) return;
+        if (G.coins < b.cost) { panelMsg = '코인이 부족해요'; return renderPanel(); }
+        walBusy = true;
+        WAL.spend(b.cost).then(function (ok) {
+          if (ok) { G.bait[v] += b.qty; saveG(); hudUpdate(); panelMsg = bi(b) + ' ' + b.n + ' ×' + b.qty + ' 구매 완료!'; }
+          else panelMsg = '코인이 부족해요';
+        }).catch(function () { panelMsg = '구매하지 못했어요. 잠시 후 다시 시도해 주세요'; })
+          .then(function () { walBusy = false; if (panel && panel.style.display === 'block') renderPanel(); });
+        return;
+      }
       if (b && G.coins >= b.cost) { G.coins -= b.cost; G.bait[v] += b.qty; saveG(); hudUpdate(); panelMsg = bi(b) + ' ' + b.n + ' ×' + b.qty + ' 구매 완료!'; }
     } else if (k === 'pack') {
       var p = SP.packs[+v];
       if (SP.test) { addCoins(p.coins); panelMsg = '🧪 ' + ico('coin') + ' ' + p.coins + ' 지급! (실제 결제 없음)'; }
+      else if (SP.portone) { return sponsorPay(+v); }
+      else if (SP.claims && !(WAL && WAL.uid && WAL.uid())) panelMsg = '후원하려면 먼저 로그인해 주세요';
       else if (SP.url) { window.open(SP.url, '_blank', 'noopener'); pendingPack = +v; }
       else panelMsg = '후원 링크가 아직 설정되지 않았어요.';
-    } else if (k === 'confirm') { var q = SP.packs[pendingPack]; addCoins(q.coins); panelMsg = '후원해주셔서 고마워요! ' + ico('coin') + ' ' + q.coins + ' 지급 💝'; pendingPack = null; }
+    } else if (k === 'confirm' && SP.claims) { return submitClaim(); }
+    else if (k === 'confirm' && !SP.portone) { var q = SP.packs[pendingPack]; addCoins(q.coins); panelMsg = '후원해주셔서 고마워요! ' + ico('coin') + ' ' + q.coins + ' 지급 💝'; pendingPack = null; }
     else if (k === 'cancel') pendingPack = null;
     renderPanel();
   }
@@ -803,6 +890,7 @@
       '#ga-panel .ga-item div{flex:1;display:grid}#ga-panel .ga-item small{opacity:.65}' +
       '#ga-panel .ga-item button{border:0;border-radius:10px;background:#3182f6;color:#fff;padding:8px 12px;font:700 12px/1 inherit;cursor:pointer}' +
       '#ga-panel .ga-item button:disabled{opacity:.35;cursor:default}' +
+      '#ga-panel .ga-name{box-sizing:border-box;width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid rgba(128,128,128,.4);border-radius:10px;background:none;color:inherit;font:600 13px/1.2 inherit}' +
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
@@ -847,6 +935,7 @@
     toggle: function () { root ? hide() : show(); return !!root; },
     say: say,
     playFishing: playFishing,
+    setWallet: setWallet,
     peek: peek,
     unpeek: unpeek,
     // 테스트용: 'walk' 'stop' 'tilt' 'thumbs' 'shy' 'wave' 'scratch' 'think' 'surprised' 'doze' 'sleep' 'wake' 'fishing'
