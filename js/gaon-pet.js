@@ -2,7 +2,7 @@
  *  걷기(17프레임 루프) → 멈춤 → (배 긁기·인사·갸우뚱·생각·좋아요 등) → … → 하품·앉아 졸기 → 수면(Zzz)
  *  자는 곰을 클릭하거나 마우스를 올리면 깜짝 놀라(놀람 12프레임) 깨어나 다시 걷기
  *  평소에 클릭하면 인사, 연달아 누르면 부끄러워해요. 이미지는 이 파일에 내장되어 있습니다.
- *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, frameMs: 88, speed: 0, stride: 0.45 }
+ *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, speed: 40, frameMs: 100 }
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
  */
 (function () {
@@ -13,8 +13,8 @@
     size: 110,         // 서 있을 때 캐릭터 키(px)
     bottom: 76,        // 화면 아래에서 띄울 높이(px) — 하단 탭바에 가리지 않게 조절
     speed: 0,          // 걷는 속도(px/초). 0이면 크기·걸음 속도·stride에 맞춰 자동
-    stride: 0.45,      // 걷기 한 사이클(두 걸음)의 이동 거리 = 캐릭터 키 × stride
-    frameMs: 88,       // 걷기 프레임 간격(ms) — 17프레임 기준 약 1.50초/사이클
+    stride: 0.45,      // 걷기 한 사이클의 이동 거리 = 캐릭터 키 × stride
+    frameMs: 100,      // 걷기 프레임 간격(ms) — 8프레임 기준 0.8초/사이클
     motionScale: 1,    // 동작 모션 속도 배율 (1=기본, 1.5=더 느긋하게, 0.7=더 빠르게)
     sleepAfterActs: 2, // 건드리지 않은 채 동작을 이만큼 하면 졸기 시작
     zIndex: 900,
@@ -43,9 +43,12 @@
     wakeS: S('sleep', [[10,140],[11,180],[3,180,null,'surprised'],[4,360,null,'surprised'],[5,380,null,'surprised'],[6,420,null,'surprised'],[7,420,null,'surprised'],[8,460,null,'surprised'],[9,400,null,'surprised'],[10,300,null,'surprised'],[11,320,null,'surprised']], null, 'wake'),
     wakeD: S('doze', [[10,180],[3,180,null,'surprised'],[4,360,null,'surprised'],[5,380,null,'surprised'],[6,420,null,'surprised'],[7,420,null,'surprised'],[8,460,null,'surprised'],[9,400,null,'surprised'],[10,300,null,'surprised'],[11,320,null,'surprised']], null, 'wake')
   };
-  var WALK_LOOP = 17;          // 실제 보행 프레임 0~16 반복 (17번 프레임은 정지 자세)
+  // 원본 walk 행 18장 중 팔을 크게 벌리거나 쪼그려 앉는 전환 컷(5~9, 12~14)을 제외합니다.
+  // 남긴 발걸음 프레임만 순서대로 재생해 걷는 동안 팔과 몸이 튀는 현상을 줄입니다.
+  var WALK_FRAMES = [3, 4, 11, 15, 16, 15, 11, 4];
+  var WALK_LOOP = WALK_FRAMES.length;
   var STAND = [17, 'walk'];    // 멈춰 서 있는 자세
-  var MIDSTANCE = [2, 10];     // 좌우 발의 중간 지지 자세 — 정지 전 감속 후 여기서 멈춤
+  var MIDSTANCE = [0, 4];      // 중립에 가까운 지지 프레임에서 감속 종료
 
   var maxW = 0;
   Object.keys(A.R).forEach(function (k) { maxW = Math.max(maxW, A.R[k][1]); });
@@ -164,7 +167,7 @@
     switch (mode) {
       case 'walk':
         setPose('walk'); s.frame = 0; s.walkPhase = 0; s.walkRate = 0.12; frameT = 0;
-        setSpr('walk', 0); d = rnd(4000, 8000); break;
+        setSpr('walk', WALK_FRAMES[0]); d = rnd(4000, 8000); break;
       case 'stop':
         if (poseEl) poseEl.style.transform = '';
         if (s.turnPending) { s.dir *= -1; s.turnPending = false; root.classList.toggle('gp-left', s.dir < 0); }
@@ -216,7 +219,7 @@
         frameT -= cfg.frameMs;
         s.frame = (s.frame + 1) % WALK_LOOP;
         s.walkPhase = (s.walkPhase + 1) % WALK_LOOP;
-        setSpr('walk', s.frame);
+        setSpr('walk', WALK_FRAMES[s.frame]);
         // 중간 지지 자세에 도달하면 안정적으로 정지 자세로 전환
         if (s.settle && (MIDSTANCE.indexOf(s.frame) > -1 || settleT > 2200)) {
           s.settle = false; if (poseEl) poseEl.style.transform = ''; next(); return;
@@ -224,8 +227,8 @@
       }
       // 화면 이동은 애니메이션 위상에서 파생: 프레임이 느려지면 이동도 함께 느려짐
       s.x += s.dir * WALK_STEP_DISTANCE * phaseAdvance;
-      // 스프라이트 원본에 이미 몸통/다리의 보행 포즈가 포함되어 있습니다.
-      // 별도의 회전·바운스를 중첩하면 발이 뜨거나 몸이 흔들려 보이므로 추가 변형하지 않습니다.
+      // 걷기 중 CSS 회전/바운스를 덧씌우지 않습니다. 원본 프레임의 발 위치가
+      // 화면 회전으로 흔들려 보이지 않도록 스프라이트 자체의 움직임만 사용합니다.
       if (poseEl) poseEl.style.transform = '';
       var m = maxX();
       if (s.x <= 4) { s.x = 4; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
