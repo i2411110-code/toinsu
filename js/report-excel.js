@@ -1,5 +1,7 @@
 // ================================================
 // 토스 CRM 화면 붙여넣기 → 니즈환기 리포트 생성기
+// v6.10: PDF 자동 매핑 보강 — ① 보장시작일 20261207·2026.12.07 등 어떤 형식이든 입력 즉시 YYYY-MM-DD ② n대·종 수술비 범위(1~5종·1-8종·1종~9종·괄호 안 범위) 인식
+//        ③ 화재보험 담보(실화(화재)배상책임 · 화재손해(건물/가재도구)) 매핑 + 화재 이미지 반영
 // v6.9: PDF 가입설계서·증권 업로드 → 보장표 자동 매핑 (PDF.js · 검수 화면 · 수동 매핑 기억)
 // v6.8: ① 발송 2단계 이미지를 '상태 기반 맞춤형'으로 개편
 //          — 암: 상단 요약(일반암·유사암·고액암 금액+상태) → 부족한 항목(유사암=갑상선암 스토리) 중심 / 적정·충분 항목은 '잘 준비되어 있어요'
@@ -486,6 +488,7 @@
     jobTitle: '화재(실화) 배상책임 — 법 개정 · 비교 예시표',
     liabLabels: ['일상생활배상책임담보', '가족생활배상책임담보', '(가족)일상생활배상책임'],
     fineLabel: '화재벌금',
+    fireLiabLabel: '실화(화재)배상책임',   // 화재보험 증권의 '화재(실화)배상책임' 담보
     damageMan: 5000,   // 예시표 가정: 이웃집 피해액(만원)
     events: [
       { date: '2007.08.30', title: '헌법재판소 ‘경과실 실화 면책’ 헌법불합치', desc: '가벼운 실수로 낸 불은 이웃에 배상하지 않아도 되던 기존 규정이 위헌 결정을 받았어요.' },
@@ -2266,8 +2269,19 @@ window.initRptExcelModule = function () {
   function crmNSurgeryKey(v) {
     var t = String(v.title || v.rawName || '');
     if (!/수술/.test(t)) return null;
-    if (!/\d\s*[~\-–∼]?\s*\d*\s*(대|종)/.test(t)) return null;
-    return t.replace(/\(.*?\)/g, '').replace(/\s+/g, '');
+    // 표기 통일: ～ 〜 ∼ – — − → ~  /  1-5종 → 1~5종  /  1종~5종 → 1~5종
+    t = t.replace(/[～〜∼–—―−]/g, '~')
+         .replace(/(\d)\s*-\s*(\d)/g, '$1~$2')
+         .replace(/(\d{1,2})\s*종\s*~\s*(\d{1,2})\s*종/g, '$1~$2종');
+    var NRE = /(\d{1,2})\s*~\s*(\d{1,2})\s*(종|대)|(\d{1,2})\s*(종|대)/;
+    var m = t.match(NRE);
+    if (!m) return null;
+    var side = /(상해|재해)/.test(t) ? '상해' : /질병/.test(t) ? '질병' : '';
+    var s2 = t.replace(/\(.*?\)/g, '').replace(/\s+/g, '');
+    if (NRE.test(s2)) return (side && !/(질병|상해|재해)/.test(s2) ? side : '') + s2;   // 이름 안에 범위가 있는 경우
+    // 범위가 괄호 안에만 있는 경우 ('질병수술비(1~5종)') → 일반 '질병수술비'와 섞이지 않게 이름을 다시 만든다
+    var range = m[1] ? m[1] + '~' + m[2] + m[3] : m[4] + m[5];
+    return side + range + '수술비';
   }
 
   // 분석표에 쓰는 '권장기준 없는 수동 행' (가입하면 적정, 아니면 미가입 / 상태는 클릭으로 전환 가능)
@@ -2528,6 +2542,8 @@ window.initRptExcelModule = function () {
     ['골절진단', '기타'], ['화상진단', '기타'],
     ['일상생활배상책임담보', '배상책임'], ['가족생활배상책임담보', '배상책임', false], ['(가족)일상생활배상책임', '배상책임', false],
     ['화재벌금', '배상책임'],
+    ['실화(화재)배상책임', '배상책임', false],
+    ['화재손해(건물)', '화재보험', false], ['화재손해(가재도구)', '화재보험', false],
     ['교통사고처리지원금', '운전자'], ['벌금(대물)', '운전자'], ['벌금(대인)', '운전자'],
     ['변호사선임비용', '운전자'], ['자동차부상치료비', '운전자'],
     ['보존치료', '치아'], ['보철치료', '치아'],
@@ -2568,6 +2584,7 @@ window.initRptExcelModule = function () {
   function pdfNormDate(s) {
     var t = String(s == null ? '' : s).trim();
     if (!t) return '';
+    t = t.replace(/[T\s]+\d{1,2}:\d{2}(:\d{2})?.*$/, '');   // '2026-12-07 00:00' · '2026-12-07T09:00' → 시간 부분 제거
     var m = t.match(/^(\d{4})[\s.\-\/년]+(\d{1,2})[\s.\-\/월]+(\d{1,2})[\s일.]*$/);
     if (!m) { var d = t.replace(/\D/g, ''); if (/^\d{8}$/.test(t.replace(/[\s.\-\/]/g, '')) && d.length === 8) m = [0, d.slice(0, 4), d.slice(4, 6), d.slice(6, 8)]; }
     if (!m) return '';
@@ -2681,6 +2698,16 @@ window.initRptExcelModule = function () {
         ? pdfPick(['(가족)일상생활배상책임', '가족생활배상책임담보', '일상생활배상책임담보'], ex)
         : pdfPick(['일상생활배상책임담보', '(가족)일상생활배상책임', '가족생활배상책임담보'], ex)];
     },
+    // 10-2) 화재보험 담보: 화재(실화)배상책임 · 건물/가재도구 화재손해  (회사명 '삼성화재' 등은 지우고 판단)
+    function (n) {
+      var m = n.replace(/(삼성|메리츠|흥국|동부|쌍용|제일)화재(해상)?(보험)?/g, '');
+      if (!/(화재|실화)/.test(m) || /벌금/.test(m)) return null;
+      if (/(비용|잔존물|임시거주|피난|복구|취소)/.test(m)) return null;   // 부대비용은 자동 매핑하지 않고 검수에서 직접 고르게 둠
+      if (/(배상|책임)/.test(m)) return ['실화(화재)배상책임'];
+      if (/(손해|보험금|건물|주택|아파트|가재|가구|집기|동산)/.test(m))
+        return [/(가재|가구|집기|동산)/.test(m) ? '화재손해(가재도구)' : '화재손해(건물)'];
+      return null;
+    },
     // 11) 운전자
     function (n) {
       if (/교통사고처리지원금|형사합의/.test(n)) return ['교통사고처리지원금'];
@@ -2779,6 +2806,17 @@ window.initRptExcelModule = function () {
 
   var PDF_INSURER_RE = /(삼성화재|삼성생명|한화생명|한화손해보험|교보생명|현대해상|DB손해보험|DB생명|KB손해보험|KB라이프|메리츠화재|흥국화재|흥국생명|롯데손해보험|NH농협생명|NH농협손해보험|하나손해보험|하나생명|신한라이프|동양생명|ABL생명|처브라이프|라이나생명|MG손해보험|카카오페이손해보험|캐롯손해보험|AIA생명|푸본현대생명|KDB생명|미래에셋생명|iM라이프|AXA손해보험|IBK연금보험)/;
 
+  // 보장시작일 찾기: 라벨 우선순위대로 찾아 YYYY-MM-DD 로 (2026.12.07 · 2026-12-07 · 2026년 12월 7일 · 20261207 모두)
+  function pdfFindStartDate(full) {
+    var labels = ['보장\\s*개시\\s*일(?:자)?', '보장\\s*시작\\s*일(?:자)?', '보험\\s*시\\s*기', '계약\\s*일(?:자)?', '보험\\s*기간', '청약\\s*일(?:자)?'];
+    for (var i = 0; i < labels.length; i++) {
+      var re = new RegExp(labels[i] + '\\s*[:：]?\\s*(\\d{4}\\s*[.\\-\\/년]\\s*\\d{1,2}\\s*[.\\-\\/월]\\s*\\d{1,2}\\s*일?|\\d{8}(?!\\d))');
+      var m = full.match(re);
+      if (m) { var d = pdfNormDate(m[1]); if (d) return d; }
+    }
+    return '';
+  }
+
   // pages: [[{s,x,y,w,h}, ...], ...] → { lines, meta, noAmount, chars }
   function pdfParsePages(pages, existing) {
     existing = existing || [];
@@ -2821,7 +2859,7 @@ window.initRptExcelModule = function () {
     var full = fullText.join(' ');
     var pm = full.match(/(?:합\s*계\s*보험료|월\s*(?:납\s*)?보험료|보험료\s*합계)\s*[:：]?\s*([\d,]{4,})\s*원/);
     var im = full.match(PDF_INSURER_RE);
-    var dm = full.match(/(?:보장\s*개시\s*일|보험\s*시\s*기|계약\s*일|보험\s*기간|보장\s*시작\s*일?)\s*[:：]?\s*(\d{4}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2})/);
+    var startDate = pdfFindStartDate(full);
     var prod = '';
     for (var i = 0; i < fullText.length && i < 60; i++) {
       var pmatch = fullText[i].match(/(?:무배당\s*)?[가-힣A-Za-z0-9()·\s]{3,40}(?:보험|플랜|건강|종합)(?:\([^)]{0,12}\))?/);
@@ -2830,7 +2868,7 @@ window.initRptExcelModule = function () {
     return {
       lines: lines, chars: chars,
       noAmount: Object.keys(noAmount).slice(0, 12),
-      meta: { insurer: im ? im[1] : '', start: dm ? pdfNormDate(dm[1]) : '', product: prod, premium: pm ? Number(pm[1].replace(/,/g, '')) : 0 },
+      meta: { insurer: im ? im[1] : '', start: startDate, product: prod, premium: pm ? Number(pm[1].replace(/,/g, '')) : 0 },
     };
   }
 
@@ -3007,11 +3045,14 @@ window.initRptExcelModule = function () {
 
   window.rptExPdfDate = function (ji, el, commit) {
     var j = pdfJobs[ji]; if (!j) return;
-    var raw = el.value, n = pdfNormDate(raw);
-    if (n && (commit || /^\d{8}$/.test(raw.trim()))) { el.value = n; raw = n; }   // 숫자 8자리는 입력 즉시 변환
+    var raw = el.value, t = raw.trim(), n = pdfNormDate(raw);
+    // 입력 중에도 '다 쓴 날짜'는 바로 YYYY-MM-DD 로 바꿔줘요 (20261207 · 2026.12.07 · 2026/12/07 · 2026년 12월 7일)
+    // 일이 한 자리(2026.12.7)는 뒤에 숫자가 더 올 수 있어서 입력칸을 벗어날 때(또는 Enter) 바꿔요
+    var complete = /^\d{8}$/.test(t) || /^\d{4}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{2}\.?$/.test(t) || /일\s*$/.test(t);
+    if (n && (commit || complete) && el.value !== n) { el.value = n; raw = n; t = n; }
     j.start = n;
-    el.style.borderColor = (raw.trim() && !n) ? '#F04452' : '';
-    if (commit && raw.trim() && !n) showToast('날짜 형식을 확인해 주세요. 예) 2026-12-07 또는 20261207');
+    el.style.borderColor = (t && !n && (commit || t.length >= 10)) ? '#F04452' : '';
+    if (commit && t && !n) showToast('날짜 형식을 확인해 주세요. 예) 2026-12-07 또는 20261207');
   };
   window.rptExPdfCust = function (v) { pdfCustName = v; };
   window.rptExPdfJob = function (ji, field, val) {
@@ -3047,6 +3088,7 @@ window.initRptExcelModule = function () {
     for (var i = 0; i < n; i++) zeros.push(0);
     if (cat === '항암 치료비' || cat === 'n대·종 수술비') return crmManualRow(cat, label, zeros);
     var rec = RECOMMEND[label];
+    if (rec === undefined) return crmManualRow(cat, label, zeros);   // 기준금액 없는 항목(화재보험 등) → 가입하면 '적정', 아니면 '미가입'
     return { cat: cat, label: label, customerSum: 0, recommend: rec, status: computeRowStatus(0, rec), perProduct: zeros };
   }
   function pdfBaselineState(name) {
@@ -3084,6 +3126,8 @@ window.initRptExcelModule = function () {
       r.status = pdfRecalcStatus(r);
       touched++;
     });
+    var hasRealNS = state.rows.some(function (x) { return x.cat === 'n대·종 수술비' && x.label !== 'n대·종 수술비' && (x.customerSum || 0) > 0; });
+    if (hasRealNS) state.rows = state.rows.filter(function (x) { return !(x.label === 'n대·종 수술비' && !(x.customerSum > 0)); });
     var drv = ['교통사고처리지원금', '벌금(대인)', '벌금(대물)', '변호사선임비용'];
     var hasDrv = Object.keys(agg).some(function (lb) { return drv.indexOf(lb) >= 0; });
     var start = pdfNormDate(job.start), driver = false;
@@ -4292,10 +4336,14 @@ if (nextBud !== curBud) {
     });
     if (!best) best = { sum: 0, status: 'unregistered', rec: undefined, exists: false };
     var fine = rowState(cfg.fineLabel);
+    var fireLiab = rowState(cfg.fireLiabLabel);   // 화재보험의 실화(화재)배상책임 — 있을 때만 표시
     var items = [
       { name: '일상생활배상책임', good: cfg.goodLine, sum: best.sum, status: best.status, rec: best.rec },
       { name: '화재벌금', good: '실화로 형사 벌금이 나온 경우의 부담을 대비할 수 있어요.', sum: fine.sum, status: fine.exists || fine.sum > 0 ? fine.status : 'unregistered', rec: fine.rec },
     ];
+    if (fireLiab.exists && fireLiab.sum > 0) {
+      items.splice(1, 0, { name: '실화(화재)배상책임', good: '이웃집으로 번진 불의 피해 배상까지 대비할 수 있어요.', sum: fireLiab.sum, status: fireLiab.status, rec: fireLiab.rec });
+    }
     var needs = items.filter(function (it) { return isNeed(it.status); });
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     var body = '';
@@ -4312,8 +4360,8 @@ if (nextBud !== curBud) {
 
     if (needs.length) {
       var dmg = cfg.damageMan;
-      var covered = best.status !== 'unregistered' && best.sum > 0;
-      var cover = covered ? Math.min(dmg, best.sum) : 0;
+      var covered = (best.status !== 'unregistered' && best.sum > 0) || (fireLiab.sum > 0);
+      var cover = covered ? Math.min(dmg, Math.max(best.sum, fireLiab.sum || 0)) : 0;
       var colA = 'background:' + (!covered ? '#FFF0F0;border:2px solid #F04452;' : '#F8FAFC;border:2px solid transparent;');
       var colB = 'background:' + (!covered ? '#F8FAFC;border:2px solid transparent;' : '#EFF6FF;border:2px solid #3182F6;');
       body += card(cardTitle('🧾 예를 들어, 우리 집 불이 이웃집으로 번져 ' + fmtMan(dmg) + ' 피해가 났다면?', '미가입자가 가장 많이 놓치는 부분이에요.')
@@ -4343,7 +4391,7 @@ if (nextBud !== curBud) {
     body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
 
     return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '내 집 불이 이웃에게 번졌을 때의 책임을 점검해요')
-      + summaryCard('', items, 2) + body + footerSources(cfg.sources));
+      + summaryCard('', items, items.length) + body + footerSources(cfg.sources));
   }
 
   // ───────────────────────── 운전자 ─────────────────────────
@@ -4812,7 +4860,8 @@ if (nextBud !== curBud) {
     IMG_JOBS.push({ risk: true, tag: '예시표', icon: MED_CFG.icon, title: MED_CFG.jobTitle,
       desc: statusLine(items(MED_CFG.rows.slice(0, 4))), file: 'medical.png', build: buildMedImageHTML });
     IMG_JOBS.push({ risk: true, tag: '법 개정 + 예시표', icon: FIRE_CFG.icon, title: FIRE_CFG.jobTitle,
-      desc: '일상생활배상책임 ' + statusMeta(rowState(FIRE_CFG.liabLabels[0]).status).label + ' · 화재벌금 ' + statusMeta(rowState(FIRE_CFG.fineLabel).status).label,
+      desc: '일상생활배상책임 ' + statusMeta(rowState(FIRE_CFG.liabLabels[0]).status).label + ' · 화재벌금 ' + statusMeta(rowState(FIRE_CFG.fineLabel).status).label
+        + (rowState(FIRE_CFG.fireLiabLabel).exists ? ' · 실화배상 ' + statusMeta(rowState(FIRE_CFG.fireLiabLabel).status).label : ''),
       file: 'fire.png', build: buildFireImageHTML });
     IMG_JOBS.push({ risk: true, tag: '법 개정 타임라인', icon: DRIVER_CFG.icon, title: DRIVER_CFG.jobTitle,
       desc: (exState.driverStarts && exState.driverStarts.length ? '운전자 담보 가입 ' + exState.driverStarts[0].start + ' · ' : '운전자 담보 가입 이력 없음 · ') + statusLine(items(DRIVER_CFG.rows).slice(0, 2)),
@@ -4823,7 +4872,7 @@ if (nextBud !== curBud) {
     [RISK_CFG.cancer.rows, RISK_CFG.brain.rows, RISK_CFG.heart.rows, MED_CFG.rows, DRIVER_CFG.rows].forEach(function (rs) {
       rs.forEach(function (d) { covered[d[0]] = true; });
     });
-    FIRE_CFG.liabLabels.concat([FIRE_CFG.fineLabel]).forEach(function (l) { covered[l] = true; });
+    FIRE_CFG.liabLabels.concat([FIRE_CFG.fineLabel, FIRE_CFG.fireLiabLabel]).forEach(function (l) { covered[l] = true; });
 
     var order = [], byCat = {};
     exState.rows.forEach(function (r) {
