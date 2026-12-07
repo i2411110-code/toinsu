@@ -565,7 +565,7 @@
   }
   function setWallet(w) {                    // 사이트가 로그인 후 호출: { uid():string|null, subscribe(cb):unsubscribe, spend(n):Promise<boolean> }
     if (walUnsub) { try { walUnsub(); } catch (e) {} walUnsub = null; }
-    WAL = w || null; walPrev = null;
+    WAL = w || null; walPrev = null; SRV_DONATED = 0; hudUpdate();   // 로그인/로그아웃 시 이전 계정의 누적 후원액 초기화
     if (WAL && typeof WAL.subscribe === 'function') walUnsub = WAL.subscribe(onWalletCoins);
     else if (SP.server) onWalletCoins(0);
   }
@@ -750,7 +750,7 @@
     var i; for (i = 0; i < SP.packs.length; i++) if (SP.packs[i].coins === c) return SP.packs[i].amount || 0;
     var p0 = SP.packs[0]; return p0 && p0.coins ? Math.round(c * p0.amount / p0.coins) : 0;
   }
-  function donated() { return Math.max(G.donated || 0, SRV_DONATED || 0); }
+  function donated() { return SP.server ? (SRV_DONATED || 0) : Math.max(G.donated || 0, SRV_DONATED || 0); }   // 서버 지갑 모드에선 서버 값만 신뢰
   function tierOf(k) { var t = null; for (var i = 0; i < TIERS.length; i++) if (k >= TIERS[i].k) t = TIERS[i]; return t; }
   function badgeUpdate() {
     var el = root && root.querySelector('.gp-badge'); if (!el) return;

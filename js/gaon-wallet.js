@@ -9,7 +9,9 @@ function makeWallet(user) {
   const ref = doc(db, 'gaonPetWallets', user.uid);
   return {
     uid: () => user.uid,
-    subscribe: (cb) => onSnapshot(ref, (s) => cb(s.exists() ? (s.data().coins || 0) : 0), () => cb(0)),
+    subscribe: (cb) => onSnapshot(ref,
+  (s) => { const d = s.exists() ? s.data() : {}; cb(d.coins || 0, { donated: d.donated || 0 }); },
+  () => cb(0, { donated: 0 })),
     spend: (n) => runTransaction(db, async (tx) => {
       const s = await tx.get(ref);
       const cur = s.exists() ? (s.data().coins || 0) : 0;
