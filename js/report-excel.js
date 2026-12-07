@@ -1,5 +1,6 @@
 // ================================================
 // 토스 CRM 화면 붙여넣기 → 니즈환기 리포트 생성기
+// v6.11: [보장표에 반영] 후 분석표 자동 펼침 + 완료 문구 유지 (결과가 접힌 영역에 숨어 안 바뀐 것처럼 보이던 문제)
 // v6.10: PDF 자동 매핑 보강 — ① 보장시작일 20261207·2026.12.07 등 어떤 형식이든 입력 즉시 YYYY-MM-DD ② n대·종 수술비 범위(1~5종·1-8종·1종~9종·괄호 안 범위) 인식
 //        ③ 화재보험 담보(실화(화재)배상책임 · 화재손해(건물/가재도구)) 매핑 + 화재 이미지 반영
 // v6.9: PDF 가입설계서·증권 업로드 → 보장표 자동 매핑 (PDF.js · 검수 화면 · 수동 매핑 기억)
@@ -2523,7 +2524,7 @@ window.initRptExcelModule = function () {
   // PDF.js 위치 (워커 버전과 라이브러리 버전이 반드시 같아야 해요)
   //  · 자체 호스팅하려면 페이지에서 window.RPTEX_PDFJS_LIB / window.RPTEX_PDFJS_WORKER 를 지정하세요.
   var PDFJS_VERSION = '3.11.174';
-  var RPTEX_VERSION = 'v6.10';
+  var RPTEX_VERSION = 'v6.11';
   window.RPTEX_VERSION = RPTEX_VERSION;
   try { console.info('[보장분석 AI] report-excel.js ' + RPTEX_VERSION + ' 로드됨'); } catch (e) {}
   var PDF_MAX_PAGES = 60;
@@ -3156,7 +3157,10 @@ window.initRptExcelModule = function () {
     setCrmCollapsed(true);
     crmStatus('✅ PDF ' + jobs.length + '개를 보장표에 반영했어요 · ' + touched + '개 항목'
       + (added ? ' (새 항목 ' + added + '개 추가)' : '') + (fresh ? ' · PDF만으로 분석' : ''));
-    pdfStatus('');
+    pdfStatus('✅ 반영 완료 · ' + touched + '개 항목 — 아래 [📊 보장 분석표]를 펼쳐 확인하세요.');
+    // 반영 결과가 접힌 영역에 숨어 '안 바뀐 것처럼' 보이지 않도록 분석표를 자동으로 펼치고 이동
+    var tblEl = document.getElementById('rptex-table'), tblDet = tblEl && tblEl.closest ? tblEl.closest('details') : null;
+    if (tblDet) { tblDet.open = true; setTimeout(function () { try { tblDet.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 80); }
     crmShowWarn(['PDF에서 읽은 값은 서식에 따라 틀릴 수 있어요. 보장 분석표에서 금액을 한 번 확인한 뒤 고객에게 보내세요.'
       + (noDate ? ' (운전자 담보가 있는 PDF ' + noDate + '개는 보장시작일이 없어 운전자보험 이미지의 가입 시점 비교에서 빠져요.)' : '')
       + (fresh ? ' (갱신형/비갱신형 비교 이미지는 CRM 화면이 있어야 정확해요.)' : '')], false);
