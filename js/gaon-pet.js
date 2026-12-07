@@ -6,6 +6,7 @@
  *  메뉴: 캐릭터에 마우스를 올리면(모바일은 탭) 🎒 소지품 · 🛒 상점 · 💝 후원 · 🎣 낚시하기 메뉴가 떠요 (또는 GaonPet.playFishing())
  *  미니 아케이드: 찌가 움직일 때 '눌러!'를 눌러야 잡힘 · 🎒 소지품에서 잡은 물고기를 눌러 🔥 굽기 / 😋 먹기 · 🛒 상점(미끼) · 💝 후원으로 코인 획득
  *    후원 설정: window.GaonPetConfig = { sponsor: { url: '후원 링크', test: false } }  (test:true면 결제 없이 코인 지급)
+ *  숨기기: 메뉴의 🙈 숨기기 → 화면 아래에 귀만 빼꼼 · 귀를 누르면 다시 등장 (GaonPet.peek() / GaonPet.unpeek())
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
  */
 (function () {
@@ -102,6 +103,9 @@
   var CSS = '' +
     R + '{position:fixed;left:0;bottom:calc(' + cfg.bottom + 'px + env(safe-area-inset-bottom,0px));width:' + W + 'px;height:' + cfg.size + 'px;' +
       'z-index:' + cfg.zIndex + ';pointer-events:none;will-change:transform}' +
+    R + '{transition:bottom .4s cubic-bezier(.3,1.3,.5,1)}' +
+    R + '.gp-peek{bottom:' + (-Math.round(256 * u - cfg.size * 0.31)) + 'px!important}' +
+    R + '.gp-peek .gp-spr{cursor:pointer}' +
     R + ' .gp-hop,' + R + ' .gp-flip,' + R + ' .gp-react,' + R + ' .gp-pose{position:relative;width:100%;height:100%;pointer-events:none}' +
     // 스프라이트 원본은 왼쪽을 바라보므로, 오른쪽으로 갈 때 뒤집고 왼쪽으로 갈 때는 그대로 둔다
     R + ' .gp-flip{transform:scaleX(-1)}' +
@@ -167,6 +171,7 @@
      walk → (두 발 모일 때) stop → act(배 긁기|인사|갸우뚱|생각|좋아요) → walk … (건드리지 않으면) → doze → sleep
      sleep/doze + 클릭/호버 → wake(깜짝 놀람) → walk          평소 클릭 → react(인사 / 연타 시 부끄러움) */
   var ACT_NAMES = ['scratch', 'scratch', 'wave', 'tilt', 'think', 'thumbs'];
+  var contextMenu = null;
   var root, bubble, spr, reactEl, poseEl, hopEl, specialEl, fishingBtn, rafId = 0, last = 0, bubbleTimer = 0, frameT = 0, settleT = 0;
   var s = { x: 20, dir: 1, mode: 'stop', pose: '', frame: 0, walkPhase: 0, walkRate: 0, until: 0, acts: 0, lastAct: '', clicks: [], hoverAt: 0, seq: null, si: 0, st: 0, settle: false, turnPending: false };
 
@@ -220,6 +225,7 @@
       case 'act': play(name); s.lastAct = name; s.acts++; break;
       case 'react': play(name); break;
       case 'doze': play('doze'); break;
+      case 'peek': setPose('stop'); setSpr(STAND[1], STAND[0]); break;
       case 'sleep': play('sleep'); break;
       case 'wake': play(prev === 'sleep' ? 'wakeS' : 'wakeD'); say('앗! 깜짝이야'); break;
     }
@@ -294,12 +300,13 @@
     document.addEventListener('keydown', contextMenuKeydown, true);
   }
 
-  function render() { root.classList.toggle('gp-left', s.dir < 0); root.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,0,0)'; if (menuOn) placeMenu(); }
+  function render() { root.classList.toggle('gp-left', s.dir < 0); root.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,0,0)'; if (menuOn) placeMenu(); if (panel && panel.style.display === 'block') placePanel(); }
 
   function loop(t) {
     rafId = requestAnimationFrame(loop);
     var dt = Math.min(64, t - last); last = t;
     if (document.hidden) return;
+    if (s.mode === 'peek') return;
     if (menuOn && (s.mode === 'walk' || s.mode === 'stop')) {   // 메뉴를 쓰는 동안은 걸어가지 않고 멈춰 서 있음
       if (s.mode === 'walk') enter('stop');
       s.until = Math.max(s.until, t + 500);
@@ -370,6 +377,7 @@
   function poke() {                       // 클릭/터치
     var now = performance.now();
     s.acts = 0;
+    if (s.mode === 'peek') return unpeek();
     if (s.mode === 'wake') return;
     if (s.mode === 'sleep' || s.mode === 'doze') return enter('wake');
     s.clicks = s.clicks.filter(function (t) { return now - t < 3500; });
@@ -384,6 +392,7 @@
   function hover(e) {                     // 마우스 올림
     if (e.pointerType && e.pointerType !== 'mouse') return;
     var now = performance.now();
+    if (s.mode === 'peek') return;
     s.acts = 0;
     if (s.mode === 'sleep' || s.mode === 'doze') return enter('wake');
     if (s.mode === 'walk' || s.mode === 'stop') {
@@ -391,6 +400,30 @@
       s.hoverAt = now;
       enter('react', 'tilt');
     }
+  }
+
+  /* ───────── 숨기기: 귀만 빼꼼 ───────── */
+  var PKEY = 'gaonPet:peek', peekAt = 0;
+  function setPeekSaved(v) { try { v ? localStorage.setItem(PKEY, '1') : localStorage.removeItem(PKEY); } catch (e) {} }
+  function isPeekSaved() { try { return localStorage.getItem(PKEY) === '1'; } catch (e) { return false; } }
+  function peek(silent) {
+    if (!root || s.mode === 'special' || s.mode === 'peek') return false;
+    menuHide(); closePanel(); closeContextMenu();
+    clearTimeout(bubbleTimer); bubble.classList.remove('on');
+    if (poseEl) poseEl.style.transform = '';
+    enter('peek');
+    root.classList.add('gp-peek');
+    setPeekSaved(true);
+    return true;
+  }
+  function unpeek() {
+    if (!root || s.mode !== 'peek') return false;
+    peekAt = performance.now();
+    root.classList.remove('gp-peek');
+    setPeekSaved(false);
+    s.acts = 0;
+    enter('react', 'wave'); say('짠!');
+    return true;
   }
 
   /* ───────── 생성 / 제거 ───────── */
@@ -426,6 +459,7 @@
     s.pose = ''; s.acts = 0; s.lastAct = ''; s.mode = 'stop'; s.walkPhase = 0; s.walkRate = 0; s.turnPending = false;
     render();
     enter(reduce ? 'stop' : 'walk');
+    if (isPeekSaved()) { s.x = Math.max(4, Math.min(s.x, maxX())); render(); peek(); }
     last = performance.now();
     rafId = requestAnimationFrame(loop);
     window.addEventListener('resize', onResize);
@@ -681,14 +715,34 @@
   }
   /* 캐릭터에 마우스를 올리면(모바일은 탭) 뜨는 메뉴 */
   var menuOn = false, menuTimer = 0;
+  // 캐릭터를 가리지 않도록 팝업을 캐릭터 옆에 배치: 캐릭터가 화면 왼쪽에 있으면 오른쪽, 오른쪽에 있으면 왼쪽
+  // 옆에 둘 공간이 부족한 좁은 화면에서는 기존처럼 캐릭터 위쪽에 표시
+  function sideLeft(w, margin) {
+    var vw = window.innerWidth, gap = 10;
+    var r = spr ? spr.getBoundingClientRect() : null;
+    var cl = r && r.width ? r.left : s.x, cr = r && r.width ? r.right : s.x + W;
+    var rightSpace = vw - cr - gap - margin, leftSpace = cl - gap - margin;
+    var preferRight = (cl + cr) / 2 < vw / 2;
+    if (preferRight && rightSpace >= w) return Math.round(cr + gap);
+    if (!preferRight && leftSpace >= w) return Math.round(cl - gap - w);
+    if (preferRight && leftSpace >= w) return Math.round(cl - gap - w);
+    if (!preferRight && rightSpace >= w) return Math.round(cr + gap);
+    return null;
+  }
+  var HUD_H = 150;
   function placeMenu() {
     if (!hud || !menuOn) return;
-    var w = hud.offsetWidth || 200;
-    hud.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 8), window.innerWidth - w - 8) + 'px';
-    hud.style.bottom = 'calc(' + (cfg.bottom + cfg.size - 6) + 'px + env(safe-area-inset-bottom,0px))';
+    var w = hud.offsetWidth || 200, sl = sideLeft(w, 8);
+    if (sl !== null) {
+      hud.style.left = sl + 'px';
+      hud.style.bottom = 'calc(' + cfg.bottom + 'px + env(safe-area-inset-bottom,0px))';
+    } else {
+      hud.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 8), window.innerWidth - w - 8) + 'px';
+      hud.style.bottom = 'calc(' + (cfg.bottom + cfg.size - 6) + 'px + env(safe-area-inset-bottom,0px))';
+    }
   }
   function menuShow(e) {
-    if (!hud || !root || s.mode === 'special') return;
+    if (!hud || !root || s.mode === 'special' || s.mode === 'peek' || performance.now() - peekAt < 500) return;
     clearTimeout(menuTimer);
     menuOn = true; hud.classList.add('on'); placeMenu();
     if (e && e.pointerType === 'touch') menuTimer = setTimeout(menuHide, 4000);
@@ -704,8 +758,15 @@
     menuHide();
   }
   function placePanel() {
-    var w = Math.min(340, window.innerWidth - 32), bottom = cfg.bottom + cfg.size + 112;
-    panel.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 16), window.innerWidth - w - 16) + 'px';
+    if (!panel) return;
+    var w = Math.min(340, window.innerWidth - 32), sl = sideLeft(w, 16), bottom;
+    if (sl !== null) {   // 캐릭터 옆, 메뉴(hud) 바로 위에 쌓아서 서로 겹치지 않게
+      bottom = cfg.bottom + (hud && hud.offsetHeight ? hud.offsetHeight : HUD_H) + 8;
+      panel.style.left = sl + 'px';
+    } else {
+      bottom = cfg.bottom + cfg.size + 112;
+      panel.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 16), window.innerWidth - w - 16) + 'px';
+    }
     panel.style.bottom = 'calc(' + bottom + 'px + env(safe-area-inset-bottom,0px))';
     panel.style.maxHeight = Math.max(160, Math.min(440, window.innerHeight - bottom - 12)) + 'px';
   }
@@ -716,6 +777,7 @@
       '#ga-hud.on{display:grid;animation:gaMenu .16s ease-out}@keyframes gaMenu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
       '#ga-hud button{position:relative;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
       '#ga-hud button:hover{background:rgba(49,130,246,.2)}#ga-hud .go{background:#245b91;color:#fff}#ga-hud .go:hover{background:#1d4c7a}' +
+      '#ga-hud .pk{grid-column:1/-1}' +
       '#ga-hud .st{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:16px;padding-top:2px;opacity:.85}#ga-hud .st span{display:inline-flex;align-items:center;gap:5px}' +
       '.ga-ico{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em}.ga-ico svg{display:block;width:100%;height:100%}' +
       '#ga-hud .bd{display:none;position:absolute;top:-5px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:#f04452;color:#fff;font:800 10px/16px sans-serif;text-align:center}' +
@@ -747,10 +809,11 @@
       '#gaon-pet .ga-pull.bite span{display:block}@keyframes gaPull{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(css);
     hud = document.createElement('div'); hud.id = 'ga-hud';
-    hud.innerHTML = '<button data-p="inv">🎒 소지품<b class="bd"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="fish" class="go">🎣 낚시하기</button><span class="st"></span>';
+    hud.innerHTML = '<button data-p="inv">🎒 소지품<b class="bd"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="fish" class="go">🎣 낚시하기</button><button data-p="peek" class="pk">🙈 숨기기</button><span class="st"></span>';
     hud.addEventListener('click', function (e) {
       var b = e.target.closest('[data-p]'); if (!b) return;
       if (b.dataset.p === 'fish') return playFishing();
+      if (b.dataset.p === 'peek') return peek();
       if (panel.style.display === 'block' && tab === b.dataset.p) closePanel(); else openPanel(b.dataset.p);
     });
     hud.addEventListener('pointerenter', menuShow);
@@ -782,6 +845,8 @@
     toggle: function () { root ? hide() : show(); return !!root; },
     say: say,
     playFishing: playFishing,
+    peek: peek,
+    unpeek: unpeek,
     // 테스트용: 'walk' 'stop' 'tilt' 'thumbs' 'shy' 'wave' 'scratch' 'think' 'surprised' 'doze' 'sleep' 'wake' 'fishing'
     state: function (m) {
       if (!root) return;
