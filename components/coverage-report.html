@@ -5,7 +5,7 @@
 
   const FS_URL = 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
   const AUTH_URL = 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-  const GROUPS = [['사망', ['질병사망', '상해사망']], ['후유장해', ['질병후유장해(3%)', '상해후유장해(3%)']], ['치매/간병', ['경증 치매 진단', '시설급여', '재가급여', '질병 간병인 일당', '상해 간병인 일당']], ['암', ['일반암 진단', '유사암 진단', '고액암 진단', '암 주요 치료비', '중입자 치료비', '항암 방사선 치료비', '고액 항암치료비']], ['뇌', ['뇌혈관질환 진단', '뇌졸중 진단', '뇌출혈 진단', '혈전용해치료비', '뇌혈관 수술비', '2대 주요 치료비']], ['심장', ['심혈관질환 진단', '허혈성심장 진단', '급성심근경색 진단', '혈전용해치료비', '허혈성심장 수술비', '2대 주요 치료비']], ['수술', ['질병 수술비', '질병 종 수술비', 'N대 수술비', '상해 수술비', '상해 종 수술비']], ['입원', ['질병 입원', '상해 입원', '질병 간호간병통합', '상해 간호간병통합']], ['1인실', ['상급종합병원 1인실', '종합병원 1인실']], ['골절/화상', ['깁스', '골절진단', '5대골절진단', '화상진단']], ['운전자', ['벌금(대인)', '벌금(대물)', '교통사고처리지원금', '변호사선임비용', '자동차사고부상치료비']], ['치아', ['보존치료비', '보철치료비']], ['실손의료비', ['질병입원 의료비', '질병통원 의료비', '상해입원 의료비', '상해통원 의료비']], ['배상', ['일상생활배상책임']]];
+  const GROUPS = [['사망', ['질병사망', '상해사망']], ['후유장해', ['질병후유장해(3%)', '상해후유장해(3%)']], ['치매/간병', ['경증 치매 진단', '시설급여', '재가급여', '질병 간병인 일당', '상해 간병인 일당']], ['암', ['일반암 진단', '유사암 진단', '고액암 진단', '암 주요 치료비', '중입자 치료비', '항암 방사선 치료비', '고액 항암치료비']], ['뇌', ['뇌혈관질환 진단', '뇌졸중 진단', '뇌출혈 진단', '혈전용해치료비', '뇌혈관 수술비', '2대 주요 치료비']], ['심장', ['심혈관질환 진단', '허혈성심장 진단', '급성심근경색 진단', '혈전용해치료비', '허혈성심장 수술비', '2대 주요 치료비']], ['수술', ['질병 수술비', '질병 종 수술비', 'N대 수술비', '상해 수술비', '상해 종 수술비']], ['입원', ['질병 입원', '상해 입원', '질병 간호간병통합', '상해 간호간병통합']], ['1인실', ['상급종합병원 1인실', '종합병원 1인실']], ['골절/화상', ['깁스', '골절진단', '5대골절진단', '화상진단']], ['운전자', ['벌금(대인)', '벌금(대물)', '교통사고처리지원금', '변호사선임비용', '자동차사고부상치료비']], ['치아', ['보존치료비', '보철치료비']], ['실손의료비', ['질병입원 의료비', '질병통원 의료비', '상해입원 의료비', '상해통원 의료비']], ['배상', ['일상생활배상책임']], ['화재보험', ['화재손해(건물)', '화재손해(가재도구)', '실화(화재)배상책임', '화재벌금']]];
   // 레이더 축: [표시명, 담보 id, 기준값(만원)]
   const RADAR = [['후유장해', '1-0', 20000], ['암', '3-0', 10000], ['심장', '5-0', 5000], ['뇌', '4-0', 5000], ['수술', '6-0', 200], ['입원', '7-0', 30]];
   const META = [['insurer', '보험사'], ['product', '보험명'], ['years', '납입기간(년)'], ['start', '보장시작 (YYYY-MM-DD)'], ['premium', '월 보험료(원)']];
@@ -157,6 +157,25 @@
 .cr-side .open b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cr-side .rm{border:0;background:none;color:#F04452;cursor:pointer;font:inherit;font-size:12px;font-weight:700;padding:0 8px}
 .cr-side .empty{padding:16px 6px;color:#8B95A1;font-size:13px}
+.cr-pdf{margin-bottom:14px}
+.cr-pdf-drop{display:block;text-align:center;border:2px dashed #BAD7FB;background:#F8FBFF;color:#3182F6;font-size:13px;font-weight:700;border-radius:12px;padding:16px 10px;cursor:pointer}
+.cr-pdf-drop:hover,.cr-pdf-drop.over{background:#EFF6FF;border-color:#3182F6}
+.cr-pdf-drop small{display:block;color:#6B7684;font-weight:500;font-size:11.5px;margin-top:3px}
+.cr-xjob{border:1px solid #E5E8EB;border-radius:14px;padding:12px;margin-top:10px;background:#fff}
+.cr-xhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800}
+.cr-xfile{color:#4E5968;font-size:12.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-xmeta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.cr-xmeta label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:#6B7684}
+.cr-xmeta input,.cr-xtbl input,.cr-xtbl select{font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid #E5E8EB;border-radius:8px;background:#fff;max-width:100%}
+.cr-xsum{margin-top:8px;font-size:12px;color:#3182F6;font-weight:700}
+.cr-xwarn{margin-top:6px;font-size:12px;color:#B45309;background:#FFFBEB;border-radius:8px;padding:6px 10px}
+.cr-xtbl{margin-top:8px;max-height:46vh;overflow:auto;border:1px solid #F2F4F6;border-radius:10px}
+.cr-xtbl table{border-collapse:collapse;width:100%}
+.cr-xtbl th,.cr-xtbl td{border-bottom:1px solid #F2F4F6;padding:5px 8px;font-size:12.5px;text-align:center}
+.cr-xtbl th{background:#F8FAFC;position:sticky;top:0}
+.cr-xtbl td small{display:block;color:#8B95A1;font-size:10.5px}
+.cr-xtbl tr.un td{background:#FFF7F7}
+.cr-chip{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:#3182F6;background:#EFF6FF;border-radius:6px;padding:2px 6px}
 @media(max-width:900px){.cr-wrap{flex-direction:column}.cr-side{width:100%;position:static;max-height:50vh}.cr-card{padding:16px 14px;border-radius:16px}}`;
 
   /* ───────────── 계산 유틸 ───────────── */
@@ -165,13 +184,45 @@
   const prem = p => +String(p.premium).replace(/,/g, '') || 0;
 
   // "1억 5000만원", "3천만원", "500" (만원 단위) → 만원 숫자
+  // 종수술비 칸에 '1종 10만 5종 100만' · '1~5종 100만'처럼 적으면 가장 높은 종의 금액을 사용
+  function pvTier(s) {
+    const t = String(s || '').replace(/[～〜∼–—―−]/g, '~');
+    if (!/\d\s*종/.test(t)) return null;
+    const re = /(\d{1,2})\s*종\s*[:=]?\s*((?:(?!\d+\s*종)\d[\d,.]*\s*(?:억|천만|백만|만)?\s*원?\s*)+)/g;
+    let m, best = null;
+    while ((m = re.exec(t))) { const tier = +m[1], v = pv(m[2]); if (v && (!best || tier > best.tier || (tier === best.tier && v > best.v))) best = { tier, v }; }
+    return best ? best.v : null;
+  }
   function pv(s) {
+    const tv = pvTier(s); if (tv !== null) return tv;
     s = String(s || '').replace(/[,\s]/g, '');
     if (!s) return 0;
     if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
     const m = s.match(/^(?:(\d+(?:\.\d+)?)억)?(?:(\d+(?:\.\d+)?)천만원?)?(?:(\d+(?:\.\d+)?)만원?)?$/);
     return m ? (+m[1] || 0) * 1e4 + (+m[2] || 0) * 1e3 + (+m[3] || 0) : 0;
   }
+  function normDate(s) {
+    var t = String(s == null ? '' : s).trim();
+    if (!t) return '';
+    t = t.replace(/[T\s]+\d{1,2}:\d{2}(:\d{2})?.*$/, '');   // '2026-12-07 00:00' · '2026-12-07T09:00' → 시간 부분 제거
+    var m = t.match(/^(\d{4})[\s.\-\/년]+(\d{1,2})[\s.\-\/월]+(\d{1,2})[\s일.]*$/);
+    if (!m) { var d = t.replace(/\D/g, ''); if (/^\d{8}$/.test(t.replace(/[\s.\-\/]/g, '')) && d.length === 8) m = [0, d.slice(0, 4), d.slice(4, 6), d.slice(6, 8)]; }
+    if (!m) return '';
+    var y = +m[1], mo = +m[2], da = +m[3];
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1) return '';
+    if (da > new Date(y, mo, 0).getDate()) return '';
+    return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (da < 10 ? '0' : '') + da;
+  }
+
+  // 보장시작·분석 기준일 입력칸: 20261207 · 2026.12.07 · 2026/12/7 · 2026년 12월 7일 → 2026-12-07
+  function fixDate(t, commit) {
+    const raw = t.value, tr = raw.trim(), n = normDate(raw);
+    const complete = /^\d{8}$/.test(tr) || /^\d{4}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{2}\.?$/.test(tr) || /일\s*$/.test(tr);
+    if (n && (commit || complete) && raw !== n) t.value = n;
+    t.style.borderColor = (tr && !n && (commit || tr.length >= 10)) ? '#F04452' : '';
+    return n;
+  }
+
   function fmt(n) {
     if (!n) return '';
     const e = Math.floor(n / 1e4), r = Math.round(n % 1e4 * 100) / 100;
@@ -656,6 +707,403 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   }
   function newDoc() { if (!okLeave()) return; S.id = null; apply({}, true); fillProfile(); dirtyFlag = false; setSt(''); renderList(); }
 
+  /* ───────────── PDF 가입설계서·증권 → 보장 자동 매핑 ─────────────
+     1) PDF.js 로 글자+좌표를 읽어 '표의 한 줄'로 복원 → [담보명 · 가입금액(만원)] 추출
+     2) 담보명을 이 화면의 보장 항목(GROUPS)에 매핑 → 검수 화면에서 확인·수정
+     3) [계약으로 반영] → 현재 탭(현재 보험/리모델링 후)에 새 계약 1건으로 추가
+     ※ 보험사 서식마다 달라 100% 자동은 어려워요. 직접 고른 매핑은 이 브라우저에 기억해요. */
+  const PDFJS_VER = '3.11.174', PDF_MAX_PAGES = 60, PDF_LEARN = 'gaon.crPdfAlias.v1';
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('스크립트를 불러오지 못했어요: ' + src)); document.head.appendChild(s); });
+  const GID = {};
+  GROUPS.forEach(([g, fs], gi) => fs.forEach((f, fi) => { if (!GID[g + '|' + f]) GID[g + '|' + f] = gi + '-' + fi; }));
+  const gid = (g, f) => GID[g + '|' + f];
+  const validId = id => /^\d+-\d+$/.test(id || '') && !!GROUPS[+id.split('-')[0]] && !!GROUPS[+id.split('-')[0]][1][+id.split('-')[1]];
+  const pLearned = () => { try { return JSON.parse(localStorage.getItem(PDF_LEARN) || '{}') || {}; } catch (e) { return {}; } };
+  function pLearn(raw, id) { const n = pNorm(raw); if (!n || !id) return; try { const m = pLearned(); m[n] = id; localStorage.setItem(PDF_LEARN, JSON.stringify(m)); } catch (e) { /* ignore */ } }
+
+  function pNorm(s) {
+    return String(s || '')
+      .replace(/^\s*(\d{1,2}[.)]|[①-⑩•·※▶▷■□○●])\s*/, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\((무|유)\)|무배당|유배당/g, '')
+      .replace(/갱신형|비갱신형|기본계약|특별약관|특약/g, '')
+      .replace(/\(\s*\)/g, '')
+      .replace(/[\s·ㆍ‧]/g, '');
+  }
+
+  // 담보명 → [보장 항목 id들] (+ 종수술비는 가장 높은 종 번호를 tier 로). 못 맞추면 null
+  function mapName(raw) {
+    const n = pNorm(raw);
+    if (n.replace(/[^가-힣A-Za-z]/g, '').length < 2 || n.length > 40) return null;
+    if (/^[※*▶▷■□○●]|니다\.?$|[가-힣]\.$|(지급|안내|참고|경우|해당)(됩|합|하|함|시)/.test(n)) return null;   // 설명 문장은 담보가 아님
+    const lr = pLearned()[n];
+    if (lr && validId(lr)) return { ids: [lr], tier: 0, src: 'learned' };
+    if (/(납입면제|합계|소계|총보험료|보험료)/.test(n)) return null;
+    const hit = (ids, tier) => { ids = ids.filter(Boolean); return ids.length ? { ids, tier: tier || 0, src: 'auto' } : null; };
+    const side = /(상해|재해)/.test(n) ? '상해' : /질병/.test(n) ? '질병' : '';
+
+    // 1) n종 · n대 수술비 — 1~5종 · 1-8종 · 1종~9종 · 1종 · 5종 · 질병수술비(1~5종) 모두 인식. 같은 계약에서 여러 종이면 '가장 높은 종'을 채택
+    if (/수술/.test(n)) {
+      const t = n.replace(/[～〜∼–—―−]/g, '~').replace(/(\d)\s*-\s*(\d)/g, '$1~$2');
+      const nums = (t.match(/\d{1,2}(?=종)/g) || []).map(Number);
+      if (nums.length) return hit([gid('수술', (side || '질병') + ' 종 수술비')], Math.max.apply(null, nums));
+      if (/\d{1,2}대/.test(t) && !/(암|뇌|심장|허혈|2대)/.test(t.replace(/\d{1,2}대/, ''))) return hit([gid('수술', 'N대 수술비')]);
+    }
+    // 2) 암
+    if (/중입자/.test(n)) return hit([gid('암', '중입자 치료비')]);
+    if (/(항암.*방사선|방사선.*치료|세기조절|양성자)/.test(n)) return hit([gid('암', '항암 방사선 치료비')]);
+    if (/(표적항암|카티|CAR-?T|면역항암|고액항암|항암.*(허가|표적))/i.test(n)) return hit([gid('암', '고액 항암치료비')]);
+    if (/암/.test(n) && !/진단/.test(n) && /(수술|직접치료|주요치료|항암|치료비)/.test(n) && !/(유사암|소액암|갑상선|기타피부|제자리|경계성)/.test(n.replace(/(유사암|소액암|특정암)제외/g, ''))) return hit([gid('암', '암 주요 치료비')]);
+    if (/진단/.test(n) && /암/.test(n) && !/(뇌|심장|심근|허혈)/.test(n)) {
+      const n2 = n.replace(/\([^)]*제외[^)]*\)/g, '').replace(/(유사암|소액암|특정암)제외/g, '');
+      if (/고액암/.test(n2)) return hit([gid('암', '고액암 진단')]);
+      if (/(유사암|소액암|갑상선|기타피부|제자리|경계성)/.test(n2)) return hit([gid('암', '유사암 진단')]);
+      if (/(특정|\d+대|다발|양성|재진단|재발|전이|통합|항암|입원|수술|치료)/.test(n2)) return null;
+      return /암진단/.test(n2) ? hit([gid('암', '일반암 진단')]) : null;
+    }
+    // 3) 뇌 · 심장
+    if (/혈전용해/.test(n)) return /(뇌|졸중)/.test(n) ? hit([gid('뇌', '혈전용해치료비')]) : /(심|허혈)/.test(n) ? hit([gid('심장', '혈전용해치료비')]) : null;
+    if (/2대.*(주요)?치료비/.test(n) && !/수술/.test(n)) return hit([gid('뇌', '2대 주요 치료비'), gid('심장', '2대 주요 치료비')]);
+    if (/뇌혈관(질환)?(수술|치료)/.test(n)) return hit([gid('뇌', '뇌혈관 수술비')]);
+    if (/(허혈성심장|심장|심혈관)(질환)?(수술|치료)/.test(n)) return hit([gid('심장', '허혈성심장 수술비')]);
+    if (/뇌혈관(질환)?진단/.test(n)) return hit([gid('뇌', '뇌혈관질환 진단')]);
+    if (/뇌졸중(질환)?진단/.test(n)) return hit([gid('뇌', '뇌졸중 진단')]);
+    if (/뇌출혈(질환)?진단/.test(n)) return hit([gid('뇌', '뇌출혈 진단')]);
+    if (/허혈성심장(질환)?진단/.test(n)) return hit([gid('심장', '허혈성심장 진단')]);
+    if (/(심혈관|심장)(질환)?진단/.test(n)) return hit([gid('심장', '심혈관질환 진단')]);
+    if (/급성심근경색(증)?진단/.test(n)) return hit([gid('심장', '급성심근경색 진단')]);
+    // 4) 1인실 · 입원
+    if (/1인실/.test(n)) return hit([gid('1인실', /상급/.test(n) ? '상급종합병원 1인실' : '종합병원 1인실')]);
+    if (/간호.*간병.*통합|간병.*통합/.test(n)) return side ? hit([gid('입원', side + ' 간호간병통합')]) : null;
+    if (/입원/.test(n) && !/(중환자|간병|종합병원|요양|암입원|응급|수술|의료비)/.test(n) && /(일당|입원비|입원급여금)/.test(n) && side) return hit([gid('입원', side + ' 입원')]);
+    // 5) 실손의료비
+    if (/(의료비|실손)/.test(n) && side) {
+      if (/(통원|외래)/.test(n)) return hit([gid('실손의료비', side + '통원 의료비')]);
+      if (/입원/.test(n)) return hit([gid('실손의료비', side + '입원 의료비')]);
+    }
+    // 6) 화재보험 — 화재손해(건물/가재도구) · 실화(화재)배상책임 · 화재벌금 (회사명 '삼성화재' 등은 지우고 판단)
+    const m6 = n.replace(/(삼성|메리츠|흥국|동부|쌍용|제일)화재(해상)?(보험)?/g, '');
+    if (/(화재|실화)/.test(m6)) {
+      if (/벌금/.test(m6)) return hit([gid('화재보험', '화재벌금')]);
+      if (/(비용|잔존물|임시거주|피난|복구|취소)/.test(m6)) return null;   // 부대비용은 자동 매핑하지 않고 검수에서 직접 선택
+      if (/(배상|책임)/.test(m6)) return hit([gid('화재보험', '실화(화재)배상책임')]);
+      if (/(손해|보험금|건물|주택|아파트|가재|가구|집기|동산)/.test(m6)) return hit([gid('화재보험', /(가재|가구|집기|동산)/.test(m6) ? '화재손해(가재도구)' : '화재손해(건물)')]);
+    }
+    // 7) 일상생활배상책임
+    if (/(일상생활|가족생활)(배상)?책임/.test(n)) return hit([gid('배상', '일상생활배상책임')]);
+    // 8) 운전자
+    if (/교통사고처리지원금|형사합의/.test(n)) return hit([gid('운전자', '교통사고처리지원금')]);
+    if (/(벌금.*대인|대인.*벌금|스쿨존.*벌금|어린이보호구역.*벌금)/.test(n)) return hit([gid('운전자', '벌금(대인)')]);
+    if (/(벌금.*대물|대물.*벌금)/.test(n)) return hit([gid('운전자', '벌금(대물)')]);
+    if (/변호사.*선임|선임.*비용/.test(n)) return hit([gid('운전자', '변호사선임비용')]);
+    if (/자동차.*부상치료|부상치료비/.test(n)) return hit([gid('운전자', '자동차사고부상치료비')]);
+    // 9) 치아
+    if (/(치아|치과).*보존|보존치료/.test(n)) return hit([gid('치아', '보존치료비')]);
+    if (/보철/.test(n)) return hit([gid('치아', '보철치료비')]);
+    // 10) 치매 · 간병
+    if (/(경증|경도).*치매|치매.*(경증|경도)/.test(n)) return hit([gid('치매/간병', '경증 치매 진단')]);
+    if (/시설급여/.test(n)) return hit([gid('치매/간병', '시설급여')]);
+    if (/재가급여/.test(n)) return hit([gid('치매/간병', '재가급여')]);
+    if (/간병인/.test(n) && /일당/.test(n) && side) return hit([gid('치매/간병', side + ' 간병인 일당')]);
+    // 11) 사망 · 후유장해 ('상해사망후유장해' 한 담보로 묶인 경우 둘 다 반영)
+    if (!/(교통|대중|특정|치매|암|뇌|심장|납입면제|골절|화상)/.test(n) && side) {
+      const out = [];
+      if (/사망/.test(n)) out.push(gid('사망', side + '사망'));
+      if (/후유(장해|장애)/.test(n) && !/80%?이상/.test(n)) out.push(gid('후유장해', side + '후유장해(3%)'));
+      if (out.length) return hit(out);
+    }
+    // 12) 일반 수술비
+    if (/질병수술/.test(n)) return hit([gid('수술', '질병 수술비')]);
+    if (/(상해|재해)수술/.test(n)) return hit([gid('수술', '상해 수술비')]);
+    // 13) 골절 · 깁스 · 화상
+    if (/깁스/.test(n)) return hit([gid('골절/화상', '깁스')]);
+    if (/5대골절/.test(n)) return hit([gid('골절/화상', '5대골절진단')]);
+    if (/골절진단/.test(n) && !/(수술|치료)/.test(n)) return hit([gid('골절/화상', '골절진단')]);
+    if (/화상진단/.test(n) && !/(수술|치료)/.test(n)) return hit([gid('골절/화상', '화상진단')]);
+    return null;
+  }
+  const pdfMapName = raw => { const m = mapName(raw); return m ? { labels: m.ids, tier: m.tier, src: m.src } : null; };
+
+  // ── 금액 파서: '1억5천만원' · '5,000만원' · '20만원' → 만원 단위 숫자 (못 찾으면 null) ──
+  var PDF_AMT_RE = /\d[\d,]*(?:\.\d+)?\s*억(?:\s*\d[\d,]*\s*(?:천만|백만|만))?(?:\s*원)?|\d[\d,]*(?:\.\d+)?\s*(?:천만|백만|만)(?:\s*원)?/g;
+  function pdfParseAmount(s) {
+    var t = String(s || '').replace(/[,\s]/g, ''), total = 0, ok = false, m;
+    if ((m = t.match(/([\d.]+)억/)))   { total += parseFloat(m[1]) * 10000; ok = true; t = t.replace(m[0], ''); }
+    if ((m = t.match(/([\d.]+)천만/))) { total += parseFloat(m[1]) * 1000;  ok = true; t = t.replace(m[0], ''); }
+    if ((m = t.match(/([\d.]+)백만/))) { total += parseFloat(m[1]) * 100;   ok = true; t = t.replace(m[0], ''); }
+    if ((m = t.match(/([\d.]+)만/)))   { total += parseFloat(m[1]);         ok = true; }
+    return ok ? Math.round(total * 100) / 100 : null;
+  }
+
+  function pdfBuildRows(items) {
+    var sorted = items.filter(function (it) { return it.s && String(it.s).trim(); })
+      .sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); });
+    var rows = [];
+    sorted.forEach(function (it) {
+      var last = rows[rows.length - 1];
+      var tol = Math.max(2.5, (it.h || 8) * 0.45);
+      if (last && Math.abs(last.y - it.y) <= tol) last.items.push(it);
+      else rows.push({ y: it.y, items: [it] });
+    });
+    rows.forEach(function (r) {
+      r.items.sort(function (a, b) { return a.x - b.x; });
+      var cells = [];
+      r.items.forEach(function (it) {
+        var c = cells[cells.length - 1], gap = c ? it.x - c.x1 : 1e9;
+        if (c && gap < 8) { c.s += (gap > 1.2 ? ' ' : '') + it.s; c.x1 = it.x + (it.w || 0); }
+        else cells.push({ s: it.s, x0: it.x, x1: it.x + (it.w || 0) });
+      });
+      cells.forEach(function (c) { c.s = c.s.replace(/\s+/g, ' ').trim(); });
+      r.cells = cells.filter(function (c) { return c.s; });
+      r.text = r.cells.map(function (c) { return c.s; }).join(' ');
+    });
+    return rows;
+  }
+
+  function pdfHangulLen(s) { return (String(s).match(/[가-힣]/g) || []).length; }
+
+  // 한 줄에서 가입금액 찾기: ① '만원/억' 단위가 붙은 값 ② 헤더(가입금액) 아래 칸의 숫자
+  function pdfFindAmount(row, hdr) {
+    for (var i = 0; i < row.cells.length; i++) {
+      var hit = row.cells[i].s.match(PDF_AMT_RE);
+      if (hit) { var v = pdfParseAmount(hit[0]); if (v != null) return { man: v, ci: i }; }
+    }
+    if (hdr && hdr.unit) {
+      for (var j = 0; j < row.cells.length; j++) {
+        var c = row.cells[j], cx = (c.x0 + c.x1) / 2;
+        if (Math.abs(cx - hdr.x) < 45 && /^\d[\d,]*(\.\d+)?$/.test(c.s)) {
+          var num = parseFloat(c.s.replace(/,/g, ''));
+          if (num > 0) return { man: hdr.unit === 'won' ? num / 10000 : num, ci: j };
+        }
+      }
+    }
+    return null;
+  }
+
+  // 한 줄에서 담보명 후보 → 매핑되는 첫 후보 (없으면 가장 긴 한글 칸)
+  function pdfNameFromRow(row, upto, amtTokenCell, existing) {
+    var cands = [];
+    for (var i = 0; i < row.cells.length; i++) {
+      if (upto != null && i > upto) break;
+      var t = row.cells[i].s;
+      if (i === upto) t = t.replace(PDF_AMT_RE, '').trim();
+      if (pdfHangulLen(t) >= 2 && t.length <= 60 && !/^[※*▶▷■□○●]/.test(t)) cands.push(t);
+    }
+    for (var k = 0; k < cands.length; k++) {
+      var m = pdfMapName(cands[k], existing);
+      if (m) return { raw: cands[k], map: m };
+    }
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return pdfHangulLen(b) - pdfHangulLen(a); });
+    return { raw: cands[0], map: null };
+  }
+
+  var PDF_INSURER_RE = /(삼성화재|삼성생명|한화생명|한화손해보험|교보생명|현대해상|DB손해보험|DB생명|KB손해보험|KB라이프|메리츠화재|흥국화재|흥국생명|롯데손해보험|NH농협생명|NH농협손해보험|하나손해보험|하나생명|신한라이프|동양생명|ABL생명|처브라이프|라이나생명|MG손해보험|카카오페이손해보험|캐롯손해보험|AIA생명|푸본현대생명|KDB생명|미래에셋생명|iM라이프|AXA손해보험|IBK연금보험)/;
+
+  // 보장시작일 찾기: 라벨 우선순위대로 찾아 YYYY-MM-DD 로 (2026.12.07 · 2026-12-07 · 2026년 12월 7일 · 20261207 모두)
+  function pdfFindStartDate(full) {
+    var labels = ['보장\\s*개시\\s*일(?:자)?', '보장\\s*시작\\s*일(?:자)?', '보험\\s*시\\s*기', '계약\\s*일(?:자)?', '보험\\s*기간', '청약\\s*일(?:자)?'];
+    for (var i = 0; i < labels.length; i++) {
+      var re = new RegExp(labels[i] + '\\s*[:：]?\\s*(\\d{4}\\s*[.\\-\\/년]\\s*\\d{1,2}\\s*[.\\-\\/월]\\s*\\d{1,2}\\s*일?|\\d{8}(?!\\d))');
+      var m = full.match(re);
+      if (m) { var d = normDate(m[1]); if (d) return d; }
+    }
+    return '';
+  }
+
+  // pages: [[{s,x,y,w,h}, ...], ...] → { lines, meta, noAmount, chars }
+  function pdfParsePages(pages, existing) {
+    existing = existing || [];
+    var lines = [], seen = {}, noAmount = {}, fullText = [], chars = 0, hdr = null, nUn = 0;
+    pages.forEach(function (items, pi) {
+      var rows = pdfBuildRows(items), pending = null;
+      rows.forEach(function (r) {
+        fullText.push(r.text); chars += r.text.length;
+        // 표 머리글(가입금액)이 있으면 열 위치와 단위를 기억
+        for (var h = 0; h < r.cells.length; h++) {
+          if (/가입\s*금액|보험가입금액|보장금액|보험금액/.test(r.cells[h].s)) {
+            hdr = { x: (r.cells[h].x0 + r.cells[h].x1) / 2,
+                    unit: /\(\s*만\s*원\s*\)/.test(r.text) ? 'man' : /\(\s*원\s*\)/.test(r.text) ? 'won' : null };
+            pending = null; return;
+          }
+        }
+        var amt = pdfFindAmount(r, hdr);
+        if (!amt) {
+          // 이름만 있는 줄 → 다음 줄의 금액과 이어 붙이기(줄바꿈된 표 대비)
+          var nm0 = pdfNameFromRow(r, null, null, existing);
+          pending = (nm0 && nm0.map) ? nm0 : null;
+          if (pending) noAmount[nm0.raw] = true;
+          return;
+        }
+        var nm = pdfNameFromRow(r, amt.ci, amt, existing);
+        if (!nm || !nm.map) {
+          if (pending && pdfHangulLen(r.cells.map(function (c) { return c.s.replace(PDF_AMT_RE, ''); }).join('')) < 4) nm = pending;
+        }
+        if (!nm) { pending = null; return; }
+        if (nm.map) delete noAmount[nm.raw];
+        pending = null;
+        var key = nm.raw + '|' + amt.man;
+        if (seen[key]) return;
+        seen[key] = 1;
+        if (!nm.map) { if (++nUn > 80) return; }
+        lines.push({ raw: nm.raw, man: amt.man, labels: nm.map ? nm.map.labels.slice() : [], tier: nm.map ? (nm.map.tier || 0) : 0, src: nm.map ? nm.map.src : 'none', page: pi + 1 });
+      });
+    });
+
+    var full = fullText.join(' ');
+    var pm = full.match(/(?:합\s*계\s*보험료|월\s*(?:납\s*)?보험료|보험료\s*합계)\s*[:：]?\s*([\d,]{4,})\s*원/);
+    var im = full.match(PDF_INSURER_RE);
+    var ym = full.match(/납입\s*기간\s*[:：]?\s*(\d{1,2})\s*년|(\d{1,2})\s*년\s*납/); if (ym) ym[1] = ym[1] || ym[2];
+    var startDate = pdfFindStartDate(full);
+    var prod = '';
+    for (var i = 0; i < fullText.length && i < 60; i++) {
+      var pmatch = fullText[i].match(/(?:무배당\s*)?[가-힣A-Za-z0-9()·\s]{3,40}(?:보험|플랜|건강|종합)(?:\([^)]{0,12}\))?/);
+      if (pmatch && /무배당|\d+\.\d+|[Ⅱ2Ⅲ3]?보험$/.test(pmatch[0])) { prod = pmatch[0].trim(); break; }
+    }
+    return {
+      lines: lines, chars: chars,
+      noAmount: Object.keys(noAmount).slice(0, 12),
+      meta: { insurer: im ? im[1] : '', start: startDate, product: prod, premium: pm ? Number(pm[1].replace(/,/g, '')) : 0, years: ym ? ym[1] : '' },
+    };
+  }
+
+
+  // ── PDF 읽기 (pdf.js) ──
+  async function pdfLoadLib() {
+    let lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+    if (!lib) {
+      await loadScript(window.GAON_PDFJS_LIB || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.min.js'));
+      lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+    }
+    if (!lib) throw new Error('PDF.js를 불러오지 못했어요. (네트워크 확인)');
+    lib.GlobalWorkerOptions.workerSrc = window.GAON_PDFJS_WORKER || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.worker.min.js');
+    return lib;
+  }
+  async function pdfExtract(file) {
+    const lib = await pdfLoadLib();
+    const buf = await file.arrayBuffer();
+    const task = lib.getDocument({ data: new Uint8Array(buf) });
+    task.onPassword = function (update, reason) {
+      const pw = prompt(reason === 2 ? '비밀번호가 맞지 않아요. 다시 입력해 주세요.' : '이 PDF는 비밀번호가 걸려 있어요. 비밀번호를 입력해 주세요. (보통 생년월일 6자리)');
+      if (pw) update(pw); else task.destroy();
+    };
+    const doc = await task.promise, pages = [], total = Math.min(doc.numPages, PDF_MAX_PAGES);
+    for (let p = 1; p <= total; p++) {
+      const page = await doc.getPage(p), tc = await page.getTextContent();
+      pages.push(tc.items.map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: it.height })));
+    }
+    return { pages, numPages: doc.numPages };
+  }
+
+  // ── 검수 상태 / 화면 ──
+  let pdfJobs = [];
+  const pdfSt = t => { const e = $('cr-pdf-st'); if (e) e.textContent = t || ''; };
+  const jobSum = j => { const m = j.lines.filter(l => l.labels.length && l.man > 0), ids = {}; m.forEach(l => l.labels.forEach(i => { ids[i] = 1; })); return `매핑 ${m.length}개 · 미매핑 ${j.lines.length - m.length}개 · 보장 ${Object.keys(ids).length}개 항목에 반영`; };
+
+  async function pdfHandle(files) {
+    if (!files.length) return;
+    let ok = 0; const errs = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      pdfSt(`⏳ PDF 읽는 중... (${i + 1}/${files.length}) ${f.name}`);
+      try {
+        const ex = await pdfExtract(f), res = pdfParsePages(ex.pages, []);
+        const warn = [];
+        if (res.chars < 50) warn.push('글자를 거의 읽지 못했어요. 스캔본(이미지) PDF는 지원하지 않아요 — 텍스트가 선택되는 PDF를 올려 주세요.');
+        else if (!res.lines.length) warn.push('가입금액이 있는 담보 줄을 찾지 못했어요. 서식이 달라 읽지 못했을 수 있어요.');
+        if (ex.numPages > PDF_MAX_PAGES) warn.push('앞의 ' + PDF_MAX_PAGES + '쪽까지만 읽었어요.');
+        if (res.noAmount.length) warn.push('담보명은 찾았지만 금액을 못 찾은 항목: ' + res.noAmount.join(', '));
+        pdfJobs.push({ file: f.name, pages: ex.numPages, include: true, insurer: res.meta.insurer, product: res.meta.product || f.name.replace(/\.pdf$/i, ''),
+          years: res.meta.years || '', start: res.meta.start || '', premium: res.meta.premium ? String(res.meta.premium) : '', lines: res.lines, warn });
+        ok++;
+      } catch (e) { console.error(e); errs.push(f.name + ': ' + ((e && e.message) || e)); }
+    }
+    pdfSt(ok ? `✅ ${ok}개 PDF를 읽었어요. 아래에서 내용을 확인하고 [계약으로 반영]을 눌러 주세요.` : '');
+    if (errs.length) alert('PDF를 읽지 못했어요.\n' + errs.join('\n'));
+    pdfRender();
+  }
+
+  function pdfRender() {
+    const box = $('cr-pdf-review'); if (!box) return;
+    if (!pdfJobs.length) { box.innerHTML = ''; return; }
+    const opts = '<option value="">— 제외 —</option>' + GROUPS.map(([g, fs], gi) => `<optgroup label="${esc(g)}">${fs.map((f, fi) => `<option value="${gi}-${fi}">${esc(f)}</option>`).join('')}</optgroup>`).join('');
+    const mi = (ji, f, w, ph, v) => `<input data-xj="${ji}" data-xf="${f}" style="width:${w}px" placeholder="${ph}" value="${esc(v)}">`;
+    box.innerHTML = pdfJobs.map((j, ji) => {
+      const rows = j.lines.map((l, li) => {
+        const cur = l.labels[0], sel = cur ? opts.replace(`value="${cur}"`, `value="${cur}" selected`) : opts;
+        const multi = l.labels.length > 1 ? `<span class="cr-chip">외 ${l.labels.length - 1}개 항목에도 반영</span>` : '';
+        const tag = l.src === 'learned' ? '<span class="cr-chip">기억된 매핑</span>' : l.src === 'manual' ? '<span class="cr-chip">수동</span>' : '';
+        return `<tr id="cr-xr-${ji}-${li}" class="${l.labels.length ? '' : 'un'}"><td style="text-align:left">${esc(l.raw)}<small>${l.page}쪽</small></td><td><input type="number" step="any" data-xj="${ji}" data-xl="${li}" data-xf="man" style="width:90px" value="${l.man}"></td><td style="text-align:left"><select data-xj="${ji}" data-xl="${li}" data-xf="id">${sel}</select>${multi}${tag}</td></tr>`;
+      }).join('');
+      return `<div class="cr-xjob"><div class="cr-xhd"><label class="cr-chk" style="padding:0"><input type="checkbox" data-xj="${ji}" data-xf="include" ${j.include ? 'checked' : ''}> 반영</label><span class="cr-xfile">📄 ${esc(j.file)} · ${j.pages}쪽</span><button type="button" class="cr-btn danger" data-xa="rm" data-xj="${ji}" style="padding:4px 10px;font-size:12px">✕ 빼기</button></div>
+<div class="cr-xmeta"><label>보험사${mi(ji, 'insurer', 110, '보험사', j.insurer)}</label><label>보험명${mi(ji, 'product', 200, '보험명', j.product)}</label><label>납입기간(년)${mi(ji, 'years', 60, '20', j.years)}</label><label title="20261207 · 2026.12.07 · 2026/12/07 · 2026년 12월 7일 모두 입력할 수 있어요">보장시작 (YYYY-MM-DD)${mi(ji, 'start', 120, '2026-12-07', j.start)}</label><label>월 보험료(원)${mi(ji, 'premium', 100, '0', j.premium)}</label></div>
+<div class="cr-xsum" id="cr-xs-${ji}">${jobSum(j)}</div>${j.warn.map(w => `<div class="cr-xwarn">⚠ ${esc(w)}</div>`).join('')}
+${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>PDF 담보명</th><th>가입금액(만원)</th><th>보장 항목</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}</div>`;
+    }).join('') + `<div class="cr-row" style="margin-top:10px"><button type="button" class="cr-btn p" data-xa="apply"><i class="bi bi-check2-circle"></i> 계약으로 반영</button><button type="button" class="cr-btn" data-xa="cancel">취소</button><button type="button" class="cr-btn" data-xa="forget" style="margin-left:auto">기억한 매핑 지우기</button></div>
+<small class="cr-hint" style="margin-top:6px;display:block">‘${S.tab === 'a' ? '리모델링 후' : '현재 보험'}’ 탭에 새 계약으로 추가돼요. 이미 입력한 계약의 PDF라면 반영 체크를 해제하세요(중복 합산 방지). PDF에서 읽은 값은 서식에 따라 틀릴 수 있으니 반영 후 한 번 확인해 주세요.</small>`;
+  }
+
+  function pdfInput(t, isChange) {
+    const j = pdfJobs[+t.dataset.xj]; if (!j) return;
+    const f = t.dataset.xf, l = t.dataset.xl !== undefined ? j.lines[+t.dataset.xl] : null;
+    if (f === 'include') { j.include = t.checked; return; }
+    if (l) {
+      if (f === 'man') l.man = Number(t.value) || 0;
+      else if (f === 'id' && isChange) {
+        l.labels = t.value ? [t.value] : []; l.tier = 0; l.src = t.value ? 'manual' : 'none';
+        if (t.value) pLearn(l.raw, t.value);
+        const tr = $('cr-xr-' + t.dataset.xj + '-' + t.dataset.xl); if (tr) tr.className = t.value ? '' : 'un';
+      } else if (f === 'id') return;
+    } else if (f === 'start') { fixDate(t, !!isChange); j.start = t.value; }
+    else j[f] = t.value;
+    const e = $('cr-xs-' + t.dataset.xj); if (e) e.textContent = jobSum(j);
+  }
+
+  function pdfApply() {
+    const jobs = pdfJobs.filter(j => j.include);
+    if (!jobs.length) { alert('반영할 PDF가 없어요. (반영 체크 확인)'); return; }
+    let touched = 0, noDate = 0;
+    jobs.forEach(j => {
+      const agg = {};   // 같은 계약 안에서 겹치는 담보는 1개만 인정: 종수술비는 '가장 높은 종', 나머지는 가장 큰 금액
+      j.lines.forEach(l => { if (!(l.man > 0)) return; l.labels.forEach(id => { const c = agg[id], tr = l.tier || 0; if (!c || tr > c.tier || (tr === c.tier && l.man > c.man)) agg[id] = { man: l.man, tier: tr }; }); });
+      let p = S.policies.length === 1 && !filled(S.policies) ? S.policies[0] : null;
+      if (!p) { p = newPolicy(); S.policies.push(p); }
+      p.insurer = j.insurer || p.insurer; p.product = j.product || p.product;
+      p.years = String(j.years || '').replace(/\D/g, '') || p.years;
+      p.start = normDate(j.start) || p.start;
+      p.premium = String(j.premium || '').replace(/[^\d]/g, '') || p.premium;
+      if (!p.start) noDate++;
+      Object.keys(agg).forEach(id => { p.a[id] = String(agg[id].man); delete S.hidden[id]; touched++; });
+    });
+    pdfJobs = []; pdfRender();
+    S.sets[S.tab] = S.policies;
+    dirty(); renderSel(); renderEdit(); renderView();
+    pdfSt(`✅ PDF ${jobs.length}개를 ${S.tab === 'a' ? '리모델링 후' : '현재 보험'} 탭에 반영했어요 · ${touched}개 항목` + (noDate ? ` (보장시작일이 없는 계약 ${noDate}건 — 납입 현황 계산을 위해 직접 입력해 주세요)` : ''));
+    const ed = $('cr-edit'); if (ed && ed.scrollIntoView) ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function pdfClick(a, ji) {
+    if (a === 'apply') pdfApply();
+    else if (a === 'cancel') { pdfJobs = []; pdfSt(''); pdfRender(); }
+    else if (a === 'rm') { pdfJobs.splice(+ji, 1); pdfRender(); }
+    else if (a === 'forget') { try { localStorage.removeItem(PDF_LEARN); } catch (e) { /* ignore */ } alert('기억해 둔 PDF 매핑을 모두 지웠어요.'); }
+  }
+  // 파일을 화면 어디에 놓아도 받기 (놓으면 브라우저가 PDF를 열어버리는 것 방지)
+  function pdfBindDrop(root) {
+    const hasFiles = e => { const t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0; };
+    ['dragenter', 'dragover'].forEach(ev => root.addEventListener(ev, e => { if (!hasFiles(e)) return; e.preventDefault(); const z = $('cr-pdf-drop'); if (z) z.classList.add('over'); }));
+    root.addEventListener('dragleave', e => { if (e.relatedTarget && root.contains(e.relatedTarget)) return; const z = $('cr-pdf-drop'); if (z) z.classList.remove('over'); });
+    root.addEventListener('drop', e => {
+      if (!hasFiles(e)) return; e.preventDefault();
+      const z = $('cr-pdf-drop'); if (z) z.classList.remove('over');
+      const pdfs = Array.from(e.dataTransfer.files || []).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+      if (!pdfs.length) { alert('PDF 파일만 올릴 수 있어요.'); return; }
+      pdfHandle(pdfs);
+    });
+  }
+  // 콘솔 점검용: CoverageReport._pdf.map('담보명')
+  const pdfDebug = { map: raw => { const m = mapName(raw); return m && { items: m.ids.map(i => GROUPS[i.split('-')[0]][0] + ' · ' + GROUPS[i.split('-')[0]][1][i.split('-')[1]]), tier: m.tier }; }, date: normDate, parse: pdfParsePages };
+
+
   /* ───────────── 화면 뼈대 + 이벤트 ───────────── */
   const SHELL = `
 <div class="toss-hero">
@@ -723,6 +1171,13 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
         <button class="cr-btn" id="cr-add" type="button">계약 추가</button>
       </span>
     </div>
+    <div class="cr-pdf">
+      <label class="cr-pdf-drop" id="cr-pdf-drop"><input type="file" id="cr-pdf-file" accept="application/pdf,.pdf" multiple hidden>
+        <span style="font-size:22px">📄</span><br>PDF 가입설계서·증권을 끌어다 놓거나 클릭해서 선택
+        <small>담보명·가입금액을 읽어 아래 보장 항목에 자동 매핑해요 (검수 후 반영) · 텍스트가 선택되는 PDF만 가능</small></label>
+      <div class="cr-hint" id="cr-pdf-st" style="margin:8px 0 0"></div>
+      <div id="cr-pdf-review"></div>
+    </div>
     <div class="cr-edit"><table id="cr-edit"></table></div>
   </section>
 
@@ -777,7 +1232,9 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
 
     root.addEventListener('input', e => {
       const t = e.target;
+      if (t.dataset.xj !== undefined) { pdfInput(t, false); return; }
       if (t.id === 'cr-color') { S.color = t.value; applyColor(); dirty(); renderOpt(); return; }
+      if (t.dataset.s === 'date' || t.dataset.k === 'start') fixDate(t, false);
       if (t.dataset.s) { S[t.dataset.s] = t.value; dirty(); }
       else if (t.dataset.p) {
         dirty();
@@ -789,6 +1246,13 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
 
     root.addEventListener('change', e => {
       const t = e.target;
+      if (t.id === 'cr-pdf-file') { const fs = Array.from(t.files || []); t.value = ''; pdfHandle(fs); return; }
+      if (t.dataset.xj !== undefined) { pdfInput(t, true); return; }
+      if (t.dataset.s === 'date' || t.dataset.k === 'start') {   // 입력칸을 벗어날 때 한 번 더 확정 (2026.12.7 같은 한 자리 일 포함)
+        fixDate(t, true);
+        if (t.dataset.s) S[t.dataset.s] = t.value; else { const p = S.policies.find(x => x.id == t.dataset.p); if (p) p.start = t.value; }
+        dirty(); renderView(); return;
+      }
       if (t.dataset.pk !== undefined) { printPgs[+t.dataset.pk].on = t.checked; updPrintCnt(); return; }
       if (t.id === 'cr-sm') { S.saveM = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-stt') { S.saveT = t.checked; dirty(); renderView(); return; }
@@ -800,8 +1264,9 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     });
 
     root.addEventListener('click', e => {
-      const c = e.target.closest('[data-tab],[data-rm],[data-sw],[data-vm],[data-selall],[data-pa],[data-pf],[data-pd]');
+      const c = e.target.closest('[data-tab],[data-rm],[data-sw],[data-vm],[data-selall],[data-pa],[data-pf],[data-pd],[data-xa]');
       if (!c) return;
+      if (c.dataset.xa) { pdfClick(c.dataset.xa, c.dataset.xj); return; }
       if (c.dataset.pa !== undefined) planAction('a', +c.dataset.pa);
       else if (c.dataset.pf !== undefined) planAction('f', +c.dataset.pf);
       else if (c.dataset.pd !== undefined) planAction('d', +c.dataset.pd);
@@ -860,6 +1325,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
       if (S.vm === 'pager' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); goPg(curPg() + (e.key === 'ArrowRight' ? 1 : -1)); }
     });
 
+    pdfBindDrop(root);
     onWin('resize', later);
     onWin('gaon-profile-updated', e => {
       if (!prof) return;
@@ -886,7 +1352,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
 
   function destroy() { offs.forEach(f => f()); offs = []; timers.forEach(clearTimeout); timers = []; }
 
-  window.CoverageReport = { mount, destroy, setStore: st => { customStore = st; refreshList(); } };
+  window.CoverageReport = { mount, destroy, setStore: st => { customStore = st; refreshList(); }, version: 'cr-2026-12-07-pdf', _pdf: pdfDebug };
   mount();
 })();
 </script>
