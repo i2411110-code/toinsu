@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가온이 후원 승인</title>
+<style>
+  body{margin:0;background:#f2f4f6;color:#191f28;font:500 14px/1.5 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:20px;margin:8px 0 4px}p.sub{margin:0 0 16px;color:#6b7684}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;display:grid;gap:4px}
+  .row{display:flex;gap:8px;margin-top:8px}
+  button{flex:1;border:0;border-radius:10px;padding:11px;font:700 14px inherit;cursor:pointer}
+  .ok{background:#3182f6;color:#fff}.no{background:#e5e8eb;color:#4e5968}button:disabled{opacity:.4}
+  .meta{color:#6b7684;font-size:12px}.msg{padding:14px;background:#fff;border-radius:14px;color:#6b7684}
+</style></head><body><main>
+<h1>가온이 후원 승인</h1>
+<p class="sub">송금 앱(토스/카카오페이)에서 <b>입금자 이름·금액</b>이 맞는지 확인한 뒤 승인하세요.</p>
+<div id="list"><div class="msg">불러오는 중…</div></div>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+import { getFirestore, collection, query, where, onSnapshot, doc, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+// ① 사이트에서 쓰는 firebaseConfig 를 그대로 붙여 넣으세요 (같은 도메인에서 열면 사이트 로그인 상태가 그대로 이어져요)
+const firebaseConfig = {
+  apiKey: "AIzaSyA1GU9E5WuFUPIyT4Ma4_crArdANpCMQfs",
+  authDomain: "gaon-f3399.firebaseapp.com",
+  projectId: "gaon-f3399",
+  storageBucket: "gaon-f3399.firebasestorage.app",
+  messagingSenderId: "870111782359",
+  appId: "1:870111782359:web:d6d3eeb441d1ac06169792"
+};
+// ② 서버 규칙·클라이언트와 같은 값이어야 해요
+const PACKS = { coffee: { name: '커피 한 잔', coins: 10 }, snack: { name: '간식 한 접시', coins: 18 }, lunch: { name: '점심 한 끼', coins: 40 } };
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $list = document.getElementById('list');
+const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let unsub = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (unsub) { unsub(); unsub = null; }
+  if (!user) { $list.innerHTML = '<div class="msg">관리자 계정으로 먼저 사이트에 로그인한 뒤 이 페이지를 새로고침하세요.</div>'; return; }
+  const q = query(collection(db, 'gaonPetClaims'), where('status', '==', 'pending'));
+  unsub = onSnapshot(q, (snap) => {
+    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+    if (!rows.length) { $list.innerHTML = '<div class="msg">대기 중인 후원 확인 요청이 없어요.</div>'; return; }
+    $list.innerHTML = rows.map((r) => {
+      const p = PACKS[r.packId];
+      const when = r.createdAt ? new Date(r.createdAt.seconds * 1000).toLocaleString('ko-KR') : '';
+      return `<div class="card" data-id="${esc(r.id)}"><b>${esc(r.name)} · ${esc(p ? p.name : r.packId)} · ${Number(r.amount).toLocaleString()}원</b>
+        <span class="meta">${esc(when)} · 코인 ${p ? p.coins : '?'} · uid ${esc(String(r.uid).slice(0, 8))}…</span>
+        <div class="row"><button class="ok" data-act="ok"${p ? '' : ' disabled'}>승인 (입금 확인됨)</button><button class="no" data-act="no">거절</button></div></div>`;
+    }).join('');
+  }, (e) => { $list.innerHTML = `<div class="msg">불러오지 못했어요: ${esc(e.code || e.message)}<br>gaonPetAdmins/{내 uid} 문서가 있는지, 규칙이 배포됐는지 확인하세요.</div>`; });
+});
+
+$list.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const id = btn.closest('.card').dataset.id; btn.disabled = true;
+  const claimRef = doc(db, 'gaonPetClaims', id);
+  try {
+    await runTransaction(db, async (tx) => {
+      const cs = await tx.get(claimRef);
+      if (!cs.exists() || cs.data().status !== 'pending') throw new Error('이미 처리된 요청이에요');   // 이중 승인 방지
+      const c = cs.data();
+      if (btn.dataset.act === 'ok') {
+        const p = PACKS[c.packId]; if (!p) throw new Error('알 수 없는 상품이에요');
+        const wRef = doc(db, 'gaonPetWallets', c.uid), ws = await tx.get(wRef);
+        tx.set(wRef, { coins: (ws.exists() ? (ws.data().coins || 0) : 0) + p.coins });
+        tx.update(claimRef, { status: 'approved', coins: p.coins, decidedAt: serverTimestamp(), decidedBy: auth.currentUser.uid });
+      } else {
+        tx.update(claimRef, { status: 'rejected', decidedAt: serverTimestamp(), decidedBy: auth.currentUser.uid });
+      }
+    });
+  } catch (err) { alert(err.message || '처리하지 못했어요'); btn.disabled = false; }
+});
+</script></body></html>
