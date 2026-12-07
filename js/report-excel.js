@@ -1,5 +1,6 @@
 // ================================================
 // 토스 CRM 화면 붙여넣기 → 니즈환기 리포트 생성기
+// v6.9: PDF 가입설계서·증권 업로드 → 보장표 자동 매핑 (PDF.js · 검수 화면 · 수동 매핑 기억)
 // v6.8: ① 발송 2단계 이미지를 '상태 기반 맞춤형'으로 개편
 //          — 암: 상단 요약(일반암·유사암·고액암 금액+상태) → 부족한 항목(유사암=갑상선암 스토리) 중심 / 적정·충분 항목은 '잘 준비되어 있어요'
 //          — 뇌·심장: 생활비 비교 대신 통계 + 보장 범위(뇌출혈⊂뇌졸중⊂뇌혈관질환 등) + 진단비를 준비해야 하는 이유
@@ -1566,6 +1567,15 @@ window.initRptExcelModule = function () {
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExHandleCrmPaste()"><i class="bi bi-clipboard-data"></i> 붙여넣기 분석</button>'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExReset()"><i class="bi bi-arrow-counterclockwise"></i> 초기화 (다른 고객 입력)</button>'
       + '</div>'
+      /* ── PDF 가입설계서·증권 업로드 (자동 매핑) ── */
+      + '<div class="rptex-pdf-box">'
+      + '<div class="rptex-pdf-head">📄 PDF 가입설계서·증권 올리기 <span class="rptex-flow-sub">— 텍스트형 PDF · 여러 개 가능 · 읽은 내용은 검수 후 반영돼요</span></div>'
+      + '<label class="rptex-pdf-drop" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');window.rptExPdfDropped(event)">'
+      + '<input type="file" id="rptex-pdf-file" accept="application/pdf,.pdf" multiple style="display:none;" onchange="window.rptExPdfChosen(this)">'
+      + 'PDF를 끌어다 놓거나 클릭해서 선택</label>'
+      + '<div id="rptex-pdf-status" class="rptex-flow-note" style="display:block;margin-top:8px;"></div>'
+      + '<div id="rptex-pdf-review"></div>'
+      + '</div>'
       + '</div>'
       /* 상태/경고 메시지: 카드가 접혀도 항상 보이도록 카드 밖에 둠 */
       + '<div id="rptex-crm-msgs" style="margin-bottom:12px;">'
@@ -1579,7 +1589,7 @@ window.initRptExcelModule = function () {
       /* ── 상단 요약 바 ── */
       + '<div class="rptex-sumbar" id="rptex-sumbar">'
       + '<div class="rptex-sumbar-main"><span class="rptex-sumbar-name" id="rptex-sum-name"></span><span class="rptex-sumbar-chips" id="rptex-sum-chips"></span></div>'
-      + '<button type="button" class="rptex-sumbar-btn" onclick="window.rptExShowPaste()">＋ 화면 추가·다시 붙여넣기</button>'
+      + '<button type="button" class="rptex-sumbar-btn" onclick="window.rptExShowPaste()">＋ 화면·PDF 추가</button>'
       + '<button type="button" class="rptex-sumbar-btn" onclick="window.rptExReset()">↺ 초기화</button>'
       + '</div>'
 
@@ -1875,6 +1885,25 @@ window.initRptExcelModule = function () {
       '.rptex-ageguide-hl{background:#EFF6FF;}',
       '.rptex-ageguide-tag{display:inline-block;font-size:9.5px;font-weight:700;color:#3182F6;background:#DCEBFF;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:middle;}',
       '.rptex-card-wrap{margin-top:14px;padding-top:14px;border-top:1px dashed #E2E8F0;}',
+      /* ── PDF 자동 매핑 ── */
+      '.rptex-pdf-box{margin-top:16px;padding-top:14px;border-top:1px dashed #E2E8F0;}',
+      '.rptex-pdf-head{font-size:13.5px;font-weight:800;color:#191F28;margin-bottom:10px;}',
+      '.rptex-pdf-drop{display:block;text-align:center;border:2px dashed #BAD7FB;background:#F8FBFF;color:#3182F6;font-size:13px;font-weight:700;border-radius:12px;padding:18px 10px;cursor:pointer;}',
+      '.rptex-pdf-drop:hover,.rptex-pdf-drop.over{background:#EFF6FF;border-color:#3182F6;}',
+      '.rptex-pdf-note{font-size:12px;color:#475569;background:#F8FAFC;border-radius:10px;padding:10px 12px;margin:12px 0 4px;line-height:1.6;}',
+      '.rptex-pdf-job{border:1.5px solid #E2E8F0;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff;}',
+      '.rptex-pdf-jobhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#191F28;}',
+      '.rptex-pdf-file{flex:1;min-width:0;color:#64748B;font-weight:600;font-size:12px;word-break:break-all;}',
+      '.rptex-pdf-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;}',
+      '.rptex-pdf-sum{font-size:12px;font-weight:700;color:#3182F6;margin-top:10px;}',
+      '.rptex-pdf-warn{font-size:12px;color:#B45309;background:#FFFBEB;border-radius:8px;padding:7px 10px;margin-top:8px;line-height:1.55;}',
+      '.rptex-pdf-tblwrap{max-height:360px;overflow:auto;margin-top:10px;border:1px solid #E2E8F0;border-radius:10px;}',
+      '.rptex-pdf-tbl{border-collapse:collapse;width:100%;font-size:12.5px;}',
+      '.rptex-pdf-tbl th{position:sticky;top:0;background:#F1F5F9;color:#334155;padding:8px 10px;border-bottom:1px solid #E2E8F0;font-weight:700;text-align:left;}',
+      '.rptex-pdf-tbl td{padding:7px 10px;border-bottom:1px solid #EDF0F3;vertical-align:middle;}',
+      '.rptex-pdf-un{background:#FFFBEB;}',
+      '.rptex-pdf-sub{font-size:10.5px;color:#94A3B8;}',
+      '.rptex-pdf-chip{display:inline-block;font-size:10.5px;font-weight:700;color:#3182F6;background:#EFF6FF;border-radius:8px;padding:1px 7px;margin-left:6px;}',
     ].join('');
     document.head.appendChild(s);
   }
@@ -2463,6 +2492,583 @@ window.initRptExcelModule = function () {
       crmShowWarn(['붙여넣기 분석 오류: ' + e.message], true); crmStatus('');
     }
   };
+  // ================================================================
+  // ✅ PDF 가입설계서·증권 → 보장표 자동 매핑 (v6.9)
+  //    1) PDF.js 로 글자 + 좌표를 읽어 '표의 한 줄'로 복원
+  //    2) 줄마다 [담보명 · 가입금액(만원)]을 찾아 RECOMMEND 항목명으로 매핑
+  //    3) 검수 화면에서 고친 뒤 [보장표에 반영] → 새 계약 1건(열)으로 추가
+  //    ※ 보험사마다 서식이 달라 100% 자동은 어려워요. 매핑 안 된 담보는 검수 화면에서 직접 고르면
+  //      이 브라우저에 기억해서 다음부터 자동 적용돼요.
+  // ================================================================
+
+  // PDF.js 위치 (워커 버전과 라이브러리 버전이 반드시 같아야 해요)
+  //  · 자체 호스팅하려면 페이지에서 window.RPTEX_PDFJS_LIB / window.RPTEX_PDFJS_WORKER 를 지정하세요.
+  var PDFJS_VERSION = '3.11.174';
+  var PDF_MAX_PAGES = 60;
+  var PDF_LEARN_KEY = 'rptex-pdf-alias';
+
+  // [항목명, 대분류, 신규 PDF 단독 분석 시 기본 행으로 포함?]
+  var PDF_LABEL_DEFS = [
+    ['일반암진단', '3대진단'], ['소액암(유사암)진단', '3대진단'], ['고액암진단', '3대진단'],
+    ['뇌혈관질환진단', '3대진단'], ['뇌졸중질환진단', '3대진단'], ['뇌출혈질환진단', '3대진단'],
+    ['허혈성심장질환진단', '3대진단'], ['급성심근경색진단', '3대진단'],
+    ['질병수술', '수술비'], ['상해수술', '수술비'], ['암수술', '수술비'],
+    ['뇌혈관질환수술', '수술비'], ['허혈성심장질환수술', '수술비'],
+    ['질병입원', '입원일당'], ['상해입원', '입원일당'],
+    ['질병입원의료비', '실비'], ['질병외래의료비', '실비'], ['질병처방조제료', '실비'],
+    ['상해입원의료비', '실비'], ['상해외래의료비', '실비'], ['상해처방조제료', '실비'],
+    ['질병사망', '사망'], ['상해사망', '사망'],
+    ['질병80%이상후유장해', '후유장해'], ['질병80%미만후유장해', '후유장해'],
+    ['상해80%이상후유장해', '후유장해'], ['상해80%미만후유장해', '후유장해'],
+    ['골절진단', '기타'], ['화상진단', '기타'],
+    ['일상생활배상책임담보', '배상책임'], ['가족생활배상책임담보', '배상책임', false], ['(가족)일상생활배상책임', '배상책임', false],
+    ['화재벌금', '배상책임'],
+    ['교통사고처리지원금', '운전자'], ['벌금(대물)', '운전자'], ['벌금(대인)', '운전자'],
+    ['변호사선임비용', '운전자'], ['자동차부상치료비', '운전자'],
+    ['보존치료', '치아'], ['보철치료', '치아'],
+    ['표적항암약물허가치료비', '항암 치료비'], ['중입자치료비', '항암 치료비'], ['세기조절방사선치료비', '항암 치료비'],
+    ['양성자치료비', '항암 치료비'], ['CAR-T항암치료비', '항암 치료비'], ['로봇암 수술비', '항암 치료비'],
+    ['항암방사선·약물치료비', '항암 치료비'], ['n대·종 수술비', 'n대·종 수술비'],
+  ];
+  var PDF_LABEL_CAT = {};
+  PDF_LABEL_DEFS.forEach(function (d) { PDF_LABEL_CAT[d[0]] = d[1]; });
+  function pdfCatOf(label) {
+    if (PDF_LABEL_CAT[label]) return PDF_LABEL_CAT[label];
+    return crmNSurgeryKey({ title: label }) ? 'n대·종 수술비' : '기타';
+  }
+
+  // ── 학습된 수동 매핑 (이 브라우저에만 저장) ──
+  function pdfLearned() { try { return JSON.parse(localStorage.getItem(PDF_LEARN_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function pdfLearn(raw, label) {
+    var n = pdfNorm(raw); if (!n || !label) return;
+    try { var m = pdfLearned(); m[n] = label; localStorage.setItem(PDF_LEARN_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  window.rptExPdfForget = function () {
+    try { localStorage.removeItem(PDF_LEARN_KEY); } catch (e) {}
+    showToast('기억해 둔 PDF 매핑을 모두 지웠어요.');
+  };
+
+  // ── 담보명 정규화 ──
+  function pdfNorm(s) {
+    return String(s || '')
+      .replace(/^\s*(\d{1,2}[.)]|[①-⑩•·※▶▷■□○●])\s*/, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\((무|유)\)|무배당|유배당/g, '')
+      .replace(/갱신형|비갱신형|기본계약|특별약관|특약/g, '')
+      .replace(/\(\s*\)/g, '')
+      .replace(/[\s·ㆍ‧]/g, '');
+  }
+
+  // ── 금액 파서: '1억5천만원' · '5,000만원' · '20만원' → 만원 단위 숫자 (못 찾으면 null) ──
+  var PDF_AMT_RE = /\d[\d,]*(?:\.\d+)?\s*억(?:\s*\d[\d,]*\s*(?:천만|백만|만))?(?:\s*원)?|\d[\d,]*(?:\.\d+)?\s*(?:천만|백만|만)(?:\s*원)?/g;
+  function pdfParseAmount(s) {
+    var t = String(s || '').replace(/[,\s]/g, ''), total = 0, ok = false, m;
+    if ((m = t.match(/([\d.]+)억/)))   { total += parseFloat(m[1]) * 10000; ok = true; t = t.replace(m[0], ''); }
+    if ((m = t.match(/([\d.]+)천만/))) { total += parseFloat(m[1]) * 1000;  ok = true; t = t.replace(m[0], ''); }
+    if ((m = t.match(/([\d.]+)백만/))) { total += parseFloat(m[1]) * 100;   ok = true; t = t.replace(m[0], ''); }
+    if ((m = t.match(/([\d.]+)만/)))   { total += parseFloat(m[1]);         ok = true; }
+    return ok ? Math.round(total * 100) / 100 : null;
+  }
+
+  // ── 담보명 → 보장표 항목 매핑 규칙 (위에서부터 먼저 맞는 규칙이 적용) ──
+  //    반환: 항목명 배열 (후유장해 '3~100%'처럼 여러 항목에 걸치면 2개 이상) / 해당 없으면 null
+  function pdfPick(cands, existing) {
+    for (var i = 0; i < cands.length; i++) if (existing.indexOf(cands[i]) >= 0) return cands[i];
+    return cands[0];
+  }
+  var PDF_RULES = [
+    // 1) n대·종 수술비 (예: 질병1~5종수술비)
+    function (n) { var k = crmNSurgeryKey({ title: n }); return k ? [k] : null; },
+    // 2) 항암 치료비 · 암수술 · 로봇암수술 — CRM 파서의 규칙을 그대로 재사용
+    function (n, ex) {
+      for (var i = 0; i < CRM_CANCER_ORDER.length; i++) {
+        var nm = CRM_CANCER_ORDER[i];
+        if (CRM_CANCER_RULES[nm](n)) return [nm === '암 수술비' ? pdfPick(['암수술', '암수술비', '암 수술비'], ex) : nm];
+      }
+      return null;
+    },
+    // 3) 암 진단 (고액암 → 유사암 → 일반암 순서가 중요)
+    function (n) {
+      if (!/진단/.test(n) || !/암/.test(n)) return null;
+      var n2 = n.replace(/\([^)]*제외[^)]*\)/g, '').replace(/(유사암|소액암|특정암)제외/g, '');
+      if (/고액암/.test(n2)) return ['고액암진단'];
+      if (/(유사암|소액암|갑상선|기타피부|제자리|경계성)/.test(n2)) return ['소액암(유사암)진단'];
+      if (/(특정|\d+대|다발|양성|재진단|재발|전이|통합|항암|입원|수술|치료)/.test(n2)) return null;
+      return /암진단/.test(n2) ? ['일반암진단'] : null;
+    },
+    // 4) 뇌·심장
+    function (n) {
+      if (/뇌혈관질환(수술|치료)/.test(n)) return ['뇌혈관질환수술'];
+      if (/(허혈성심장질환|심장질환)(수술|치료)/.test(n)) return ['허혈성심장질환수술'];
+      if (/뇌혈관질환진단/.test(n)) return ['뇌혈관질환진단'];
+      if (/뇌졸중(질환)?진단/.test(n)) return ['뇌졸중질환진단'];
+      if (/뇌출혈(질환)?진단/.test(n)) return ['뇌출혈질환진단'];
+      if (/허혈성심장질환진단/.test(n)) return ['허혈성심장질환진단'];
+      if (/급성심근경색(증)?진단/.test(n)) return ['급성심근경색진단'];
+      return null;
+    },
+    // 5) 입원일당 (실손 의료비보다 먼저)
+    function (n) {
+      if (!/입원/.test(n) || /(중환자|간병|종합병원|요양|암입원|응급|수술|의료비)/.test(n)) return null;
+      if (!/(일당|입원비|입원급여금)/.test(n)) return null;
+      if (/(상해|재해)/.test(n)) return ['상해입원'];
+      if (/질병/.test(n)) return ['질병입원'];
+      return null;
+    },
+    // 6) 실손의료비
+    function (n) {
+      if (!/(의료비|실손|조제|처방)/.test(n)) return null;
+      var side = /(상해|재해)/.test(n) ? '상해' : /질병/.test(n) ? '질병' : null;
+      if (!side) return null;
+      if (/(처방|조제)/.test(n)) return [side + '처방조제료'];
+      if (/(통원|외래)/.test(n)) return [side + '외래의료비'];
+      if (/입원/.test(n)) return [side + '입원의료비'];
+      return null;
+    },
+    // 7) 사망 · 후유장해 ('상해사망후유장해' 한 담보로 묶인 경우 3개 항목에 모두 반영)
+    function (n) {
+      if (/(교통|대중|특정|치매|암|뇌|심장|납입면제)/.test(n)) return null;
+      var side = /질병/.test(n) ? '질병' : /(상해|재해)/.test(n) ? '상해' : null;
+      if (!side) return null;
+      var out = [];
+      if (/사망/.test(n)) out.push(side + '사망');
+      if (/후유(장해|장애)/.test(n)) {
+        if (/80%?이상/.test(n)) out.push(side + '80%이상후유장해');
+        else if (/80%?미만/.test(n)) out.push(side + '80%미만후유장해');
+        else out.push(side + '80%미만후유장해', side + '80%이상후유장해');
+      }
+      return out.length ? out : null;
+    },
+    // 8) 일반 수술비
+    function (n) {
+      if (!/수술/.test(n)) return null;
+      if (/질병수술/.test(n)) return ['질병수술'];
+      if (/(상해|재해)수술/.test(n)) return ['상해수술'];
+      return null;
+    },
+    // 9) 골절 · 화상
+    function (n) {
+      if (/골절진단/.test(n) && !/(수술|치료|깁스)/.test(n)) return ['골절진단'];
+      if (/화상진단/.test(n) && !/(수술|치료)/.test(n)) return ['화상진단'];
+      return null;
+    },
+    // 10) 화재 · 배상책임
+    function (n) {
+      if (/(화재|실화).*벌금|벌금.*(화재|실화)/.test(n)) return ['화재벌금'];
+      return null;
+    },
+    function (n, ex) {
+      if (!/(일상생활|가족생활)(배상)?책임/.test(n)) return null;
+      return [/가족/.test(n)
+        ? pdfPick(['(가족)일상생활배상책임', '가족생활배상책임담보', '일상생활배상책임담보'], ex)
+        : pdfPick(['일상생활배상책임담보', '(가족)일상생활배상책임', '가족생활배상책임담보'], ex)];
+    },
+    // 11) 운전자
+    function (n) {
+      if (/교통사고처리지원금|형사합의/.test(n)) return ['교통사고처리지원금'];
+      if (/(벌금.*대인|대인.*벌금|스쿨존.*벌금|어린이보호구역.*벌금)/.test(n)) return ['벌금(대인)'];
+      if (/(벌금.*대물|대물.*벌금)/.test(n)) return ['벌금(대물)'];
+      if (/변호사.*선임|선임.*비용/.test(n)) return ['변호사선임비용'];
+      if (/자동차.*부상치료|부상치료비/.test(n)) return ['자동차부상치료비'];
+      return null;
+    },
+    // 12) 치아
+    function (n) {
+      if (/(치아|치과).*보존|보존치료/.test(n)) return ['보존치료'];
+      if (/보철/.test(n)) return ['보철치료'];
+      return null;
+    },
+  ];
+
+  // 담보명 한 개를 매핑 (학습된 수동 매핑이 우선)
+  function pdfMapName(raw, existing) {
+    var n = pdfNorm(raw);
+    if (n.replace(/[^가-힣A-Za-z]/g, '').length < 2 || n.length > 32) return null;
+    if (/^[※*▶▷■□○●]|니다\.?$|[가-힣]\.$|(지급|안내|참고|경우|해당)(됩|합|하|함|시)/.test(n)) return null;   // 설명 문장은 담보가 아님
+    var learned = pdfLearned()[n];
+    if (learned) return { labels: [learned], src: 'learned' };
+    for (var i = 0; i < PDF_RULES.length; i++) {
+      var r = PDF_RULES[i](n, existing || []);
+      if (r && r.length) return { labels: r, src: 'auto' };
+    }
+    return null;
+  }
+
+  // ── PDF 글자 조각 → '표의 한 줄' 복원 ──
+  //    items: [{ s, x, y, w, h }]  (PDF 좌표: y가 클수록 위)
+  function pdfBuildRows(items) {
+    var sorted = items.filter(function (it) { return it.s && String(it.s).trim(); })
+      .sort(function (a, b) { return (b.y - a.y) || (a.x - b.x); });
+    var rows = [];
+    sorted.forEach(function (it) {
+      var last = rows[rows.length - 1];
+      var tol = Math.max(2.5, (it.h || 8) * 0.45);
+      if (last && Math.abs(last.y - it.y) <= tol) last.items.push(it);
+      else rows.push({ y: it.y, items: [it] });
+    });
+    rows.forEach(function (r) {
+      r.items.sort(function (a, b) { return a.x - b.x; });
+      var cells = [];
+      r.items.forEach(function (it) {
+        var c = cells[cells.length - 1], gap = c ? it.x - c.x1 : 1e9;
+        if (c && gap < 8) { c.s += (gap > 1.2 ? ' ' : '') + it.s; c.x1 = it.x + (it.w || 0); }
+        else cells.push({ s: it.s, x0: it.x, x1: it.x + (it.w || 0) });
+      });
+      cells.forEach(function (c) { c.s = c.s.replace(/\s+/g, ' ').trim(); });
+      r.cells = cells.filter(function (c) { return c.s; });
+      r.text = r.cells.map(function (c) { return c.s; }).join(' ');
+    });
+    return rows;
+  }
+
+  function pdfHangulLen(s) { return (String(s).match(/[가-힣]/g) || []).length; }
+
+  // 한 줄에서 가입금액 찾기: ① '만원/억' 단위가 붙은 값 ② 헤더(가입금액) 아래 칸의 숫자
+  function pdfFindAmount(row, hdr) {
+    for (var i = 0; i < row.cells.length; i++) {
+      var hit = row.cells[i].s.match(PDF_AMT_RE);
+      if (hit) { var v = pdfParseAmount(hit[0]); if (v != null) return { man: v, ci: i }; }
+    }
+    if (hdr && hdr.unit) {
+      for (var j = 0; j < row.cells.length; j++) {
+        var c = row.cells[j], cx = (c.x0 + c.x1) / 2;
+        if (Math.abs(cx - hdr.x) < 45 && /^\d[\d,]*(\.\d+)?$/.test(c.s)) {
+          var num = parseFloat(c.s.replace(/,/g, ''));
+          if (num > 0) return { man: hdr.unit === 'won' ? num / 10000 : num, ci: j };
+        }
+      }
+    }
+    return null;
+  }
+
+  // 한 줄에서 담보명 후보 → 매핑되는 첫 후보 (없으면 가장 긴 한글 칸)
+  function pdfNameFromRow(row, upto, amtTokenCell, existing) {
+    var cands = [];
+    for (var i = 0; i < row.cells.length; i++) {
+      if (upto != null && i > upto) break;
+      var t = row.cells[i].s;
+      if (i === upto) t = t.replace(PDF_AMT_RE, '').trim();
+      if (pdfHangulLen(t) >= 2 && t.length <= 60 && !/^[※*▶▷■□○●]/.test(t)) cands.push(t);
+    }
+    for (var k = 0; k < cands.length; k++) {
+      var m = pdfMapName(cands[k], existing);
+      if (m) return { raw: cands[k], map: m };
+    }
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return pdfHangulLen(b) - pdfHangulLen(a); });
+    return { raw: cands[0], map: null };
+  }
+
+  var PDF_INSURER_RE = /(삼성화재|삼성생명|한화생명|한화손해보험|교보생명|현대해상|DB손해보험|DB생명|KB손해보험|KB라이프|메리츠화재|흥국화재|흥국생명|롯데손해보험|NH농협생명|NH농협손해보험|하나손해보험|하나생명|신한라이프|동양생명|ABL생명|처브라이프|라이나생명|MG손해보험|카카오페이손해보험|캐롯손해보험|AIA생명|푸본현대생명|KDB생명|미래에셋생명|iM라이프|AXA손해보험|IBK연금보험)/;
+
+  // pages: [[{s,x,y,w,h}, ...], ...] → { lines, meta, noAmount, chars }
+  function pdfParsePages(pages, existing) {
+    existing = existing || [];
+    var lines = [], seen = {}, noAmount = {}, fullText = [], chars = 0, hdr = null, nUn = 0;
+    pages.forEach(function (items, pi) {
+      var rows = pdfBuildRows(items), pending = null;
+      rows.forEach(function (r) {
+        fullText.push(r.text); chars += r.text.length;
+        // 표 머리글(가입금액)이 있으면 열 위치와 단위를 기억
+        for (var h = 0; h < r.cells.length; h++) {
+          if (/가입\s*금액|보험가입금액|보장금액|보험금액/.test(r.cells[h].s)) {
+            hdr = { x: (r.cells[h].x0 + r.cells[h].x1) / 2,
+                    unit: /\(\s*만\s*원\s*\)/.test(r.text) ? 'man' : /\(\s*원\s*\)/.test(r.text) ? 'won' : null };
+            pending = null; return;
+          }
+        }
+        var amt = pdfFindAmount(r, hdr);
+        if (!amt) {
+          // 이름만 있는 줄 → 다음 줄의 금액과 이어 붙이기(줄바꿈된 표 대비)
+          var nm0 = pdfNameFromRow(r, null, null, existing);
+          pending = (nm0 && nm0.map) ? nm0 : null;
+          if (pending) noAmount[nm0.raw] = true;
+          return;
+        }
+        var nm = pdfNameFromRow(r, amt.ci, amt, existing);
+        if (!nm || !nm.map) {
+          if (pending && pdfHangulLen(r.cells.map(function (c) { return c.s.replace(PDF_AMT_RE, ''); }).join('')) < 4) nm = pending;
+        }
+        if (!nm) { pending = null; return; }
+        if (nm.map) delete noAmount[nm.raw];
+        pending = null;
+        var key = nm.raw + '|' + amt.man;
+        if (seen[key]) return;
+        seen[key] = 1;
+        if (!nm.map) { if (++nUn > 80) return; }
+        lines.push({ raw: nm.raw, man: amt.man, labels: nm.map ? nm.map.labels.slice() : [], src: nm.map ? nm.map.src : 'none', page: pi + 1 });
+      });
+    });
+
+    var full = fullText.join(' ');
+    var pm = full.match(/(?:합\s*계\s*보험료|월\s*(?:납\s*)?보험료|보험료\s*합계)\s*[:：]?\s*([\d,]{4,})\s*원/);
+    var im = full.match(PDF_INSURER_RE);
+    var prod = '';
+    for (var i = 0; i < fullText.length && i < 60; i++) {
+      var pmatch = fullText[i].match(/(?:무배당\s*)?[가-힣A-Za-z0-9()·\s]{3,40}(?:보험|플랜|건강|종합)(?:\([^)]{0,12}\))?/);
+      if (pmatch && /무배당|\d+\.\d+|[Ⅱ2Ⅲ3]?보험$/.test(pmatch[0])) { prod = pmatch[0].trim(); break; }
+    }
+    return {
+      lines: lines, chars: chars,
+      noAmount: Object.keys(noAmount).slice(0, 12),
+      meta: { insurer: im ? im[1] : '', product: prod, premium: pm ? Number(pm[1].replace(/,/g, '')) : 0 },
+    };
+  }
+
+  // ── PDF 읽기 (pdf.js) ──
+  async function pdfLoadLib() {
+    var lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+    if (!lib) {
+      await loadScript(window.RPTEX_PDFJS_LIB || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VERSION + '/pdf.min.js'));
+      lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+    }
+    if (!lib) throw new Error('PDF.js를 불러오지 못했어요. (네트워크 또는 주소 확인)');
+    lib.GlobalWorkerOptions.workerSrc = window.RPTEX_PDFJS_WORKER
+      || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VERSION + '/pdf.worker.min.js');
+    return lib;
+  }
+
+  async function pdfExtract(file) {
+    var lib = await pdfLoadLib();
+    var buf = await file.arrayBuffer();
+    var task = lib.getDocument({ data: new Uint8Array(buf) });
+    task.onPassword = function (update, reason) {
+      var pw = prompt(reason === 2 ? '비밀번호가 맞지 않아요. 다시 입력해 주세요.'
+        : '이 PDF는 비밀번호가 걸려 있어요. 비밀번호를 입력해 주세요. (보통 생년월일 6자리)');
+      if (pw) update(pw); else task.destroy();
+    };
+    var doc = await task.promise;
+    var pages = [], total = Math.min(doc.numPages, PDF_MAX_PAGES);
+    for (var p = 1; p <= total; p++) {
+      var page = await doc.getPage(p);
+      var tc = await page.getTextContent();
+      pages.push(tc.items.map(function (it) {
+        return { s: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: it.height };
+      }));
+    }
+    return { pages: pages, numPages: doc.numPages };
+  }
+
+  // ── 검수 상태 ──
+  var pdfJobs = [];
+  var pdfCustName = '';
+
+  function pdfStatus(msg) { var el = document.getElementById('rptex-pdf-status'); if (el) el.textContent = msg || ''; }
+  function pdfExistingLabels() { return (exState.rows || []).map(function (r) { return r.label; }); }
+
+  async function pdfHandleFiles(files) {
+    if (!files.length) return;
+    var ok = 0, errs = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      pdfStatus('⏳ PDF 읽는 중... (' + (i + 1) + '/' + files.length + ') ' + f.name);
+      try {
+        var ex = await pdfExtract(f);
+        var res = pdfParsePages(ex.pages, pdfExistingLabels());
+        var nm = ((res.meta.insurer ? res.meta.insurer + ' ' : '') + (res.meta.product || f.name.replace(/\.pdf$/i, ''))).trim();
+        var warn = [];
+        if (res.chars < 50) warn.push('글자를 거의 읽지 못했어요. 스캔본(이미지) PDF는 지원하지 않아요 — 텍스트가 선택되는 PDF를 올려 주세요.');
+        else if (!res.lines.length) warn.push('가입금액이 있는 담보 줄을 찾지 못했어요. 서식이 달라 읽지 못했을 수 있어요.');
+        if (ex.numPages > PDF_MAX_PAGES) warn.push('앞의 ' + PDF_MAX_PAGES + '쪽까지만 읽었어요.');
+        if (res.noAmount.length) warn.push('담보명은 찾았지만 금액을 못 찾은 항목: ' + res.noAmount.join(', '));
+        pdfJobs.push({ file: f.name, pages: ex.numPages, chars: res.chars, include: true, name: nm,
+          premium: res.meta.premium || 0, lines: res.lines, warn: warn });
+        ok++;
+      } catch (e) {
+        console.error(e);
+        errs.push(f.name + ': ' + (e && e.message ? e.message : e));
+      }
+    }
+    pdfStatus(ok ? '✅ ' + ok + '개 PDF를 읽었어요. 아래에서 내용을 확인하고 [보장표에 반영]을 눌러 주세요.' : '');
+    if (errs.length) crmShowWarn(errs, true);
+    pdfRenderReview();
+  }
+
+  window.rptExPdfChosen = function (input) {
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    pdfHandleFiles(files);
+  };
+  window.rptExPdfDropped = function (ev) {
+    var fs = Array.prototype.slice.call((ev.dataTransfer && ev.dataTransfer.files) || [])
+      .filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
+    pdfHandleFiles(fs);
+  };
+
+  function pdfAllLabels(extra) {
+    var seen = {}, out = [];
+    function add(l) { if (l && !seen[l]) { seen[l] = 1; out.push(l); } }
+    PDF_LABEL_DEFS.forEach(function (d) { add(d[0]); });
+    (exState.rows || []).forEach(function (r) { add(r.label); });
+    (extra || []).forEach(add);
+    return out;
+  }
+
+  function pdfJobSummary(j) {
+    var mapped = j.lines.filter(function (l) { return l.labels.length && l.man > 0; });
+    var labels = {};
+    mapped.forEach(function (l) { l.labels.forEach(function (lb) { labels[lb] = 1; }); });
+    return { mapped: mapped.length, un: j.lines.length - mapped.length, items: Object.keys(labels).length };
+  }
+
+  function pdfRenderReview() {
+    var box = document.getElementById('rptex-pdf-review');
+    if (!box) return;
+    if (!pdfJobs.length) { box.innerHTML = ''; return; }
+    var hasBase = (exState.rows || []).length > 0;
+    var html = '';
+    if (!hasBase) {
+      html += '<div class="rptex-pdf-note">CRM 화면 없이 PDF만으로 분석해요. (CRM을 함께 쓰려면 CRM을 먼저 붙여넣고 PDF를 추가하세요.)'
+        + '<div style="margin-top:8px;"><label class="rptex-meta-label">고객명 </label>'
+        + '<input type="text" class="rptex-meta-input" style="width:140px;" value="' + esc(pdfCustName) + '" placeholder="예) 홍길동" oninput="window.rptExPdfCust(this.value)"></div></div>';
+    } else {
+      html += '<div class="rptex-pdf-note">이미 CRM에 들어 있는 계약의 PDF라면 <b>반영 체크를 해제</b>하세요. 그대로 반영하면 같은 보장이 두 번 합산돼요.</div>';
+    }
+    pdfJobs.forEach(function (j, ji) {
+      var s = pdfJobSummary(j);
+      var opts = pdfAllLabels(j.lines.reduce(function (a, l) { return a.concat(l.labels); }, []));
+      var rows = j.lines.map(function (l, li) {
+        var sel = '<option value="">— 제외 —</option>' + opts.map(function (o) {
+          return '<option value="' + esc(o) + '"' + (l.labels[0] === o ? ' selected' : '') + '>' + esc(o) + '</option>';
+        }).join('');
+        var multi = l.labels.length > 1 ? '<span class="rptex-pdf-chip">외 ' + (l.labels.length - 1) + '개 항목에도 반영</span>' : '';
+        var srcTag = l.src === 'learned' ? '<span class="rptex-pdf-chip">기억된 매핑</span>' : l.src === 'manual' ? '<span class="rptex-pdf-chip">수동</span>' : '';
+        return '<tr id="rptex-pdfrow-' + ji + '-' + li + '" class="' + (l.labels.length ? '' : 'rptex-pdf-un') + '">'
+          + '<td style="text-align:left;">' + esc(l.raw) + '<div class="rptex-pdf-sub">' + l.page + '쪽</div></td>'
+          + '<td><input type="number" step="any" class="rptex-meta-input" style="width:92px;" value="' + l.man + '" oninput="window.rptExPdfSet(' + ji + ',' + li + ',\'man\',this.value)"></td>'
+          + '<td style="text-align:left;"><select class="rptex-meta-input" style="max-width:210px;" onchange="window.rptExPdfSet(' + ji + ',' + li + ',\'label\',this.value)">' + sel + '</select>' + multi + srcTag + '</td>'
+          + '</tr>';
+      }).join('');
+      html += '<div class="rptex-pdf-job">'
+        + '<div class="rptex-pdf-jobhead"><label style="display:flex;align-items:center;gap:8px;font-weight:800;">'
+        + '<input type="checkbox" ' + (j.include ? 'checked' : '') + ' onchange="window.rptExPdfJob(' + ji + ',\'include\',this.checked)"> 반영</label>'
+        + '<span class="rptex-pdf-file">📄 ' + esc(j.file) + ' · ' + j.pages + '쪽</span>'
+        + '<button type="button" class="rptex-del-btn" title="이 PDF 빼기" onclick="window.rptExPdfJob(' + ji + ',\'remove\')">✕</button></div>'
+        + '<div class="rptex-pdf-meta"><label class="rptex-meta-label">계약 이름</label>'
+        + '<input type="text" class="rptex-meta-input" style="width:260px;" value="' + esc(j.name) + '" oninput="window.rptExPdfJob(' + ji + ',\'name\',this.value)">'
+        + '<label class="rptex-meta-label">월 보험료(원)</label>'
+        + '<input type="number" class="rptex-meta-input" style="width:110px;" value="' + (j.premium || 0) + '" oninput="window.rptExPdfJob(' + ji + ',\'premium\',this.value)"></div>'
+        + '<div class="rptex-pdf-sum" id="rptex-pdfsum-' + ji + '">매핑 ' + s.mapped + '개 · 미매핑 ' + s.un + '개 · 보장표 ' + s.items + '개 항목에 반영</div>'
+        + j.warn.map(function (w) { return '<div class="rptex-pdf-warn">⚠ ' + esc(w) + '</div>'; }).join('')
+        + (j.lines.length
+          ? '<div class="rptex-pdf-tblwrap"><table class="rptex-pdf-tbl"><thead><tr><th>PDF 담보명</th><th>가입금액(만원)</th><th>보장표 항목</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+          : '')
+        + '</div>';
+    });
+    html += '<div class="rptex-flow-actions">'
+      + '<button class="btn-action" style="width:auto;padding:9px 20px;background:#3182F6;" onclick="window.rptExPdfApply()"><i class="bi bi-check2-circle"></i> 보장표에 반영</button>'
+      + '<button class="btn-action" style="width:auto;padding:9px 18px;background:#64748B;" onclick="window.rptExPdfCancel()">취소</button>'
+      + '<a href="javascript:void(0)" class="rptex-flow-note" onclick="window.rptExPdfForget()">기억한 매핑 지우기</a>'
+      + '</div>';
+    box.innerHTML = html;
+  }
+
+  window.rptExPdfCust = function (v) { pdfCustName = v; };
+  window.rptExPdfJob = function (ji, field, val) {
+    var j = pdfJobs[ji]; if (!j) return;
+    if (field === 'remove') { pdfJobs.splice(ji, 1); pdfRenderReview(); return; }
+    if (field === 'premium') j.premium = Number(val) || 0;
+    else if (field === 'include') j.include = !!val;
+    else j[field] = val;
+  };
+  window.rptExPdfSet = function (ji, li, field, val) {
+    var j = pdfJobs[ji], l = j && j.lines[li]; if (!l) return;
+    if (field === 'man') l.man = Number(val) || 0;
+    else if (field === 'label') {
+      l.labels = val ? [val] : [];
+      l.src = val ? 'manual' : 'none';
+      if (val) pdfLearn(l.raw, val);
+      var tr = document.getElementById('rptex-pdfrow-' + ji + '-' + li);
+      if (tr) tr.className = val ? '' : 'rptex-pdf-un';
+    }
+    var s = pdfJobSummary(j), el = document.getElementById('rptex-pdfsum-' + ji);
+    if (el) el.textContent = '매핑 ' + s.mapped + '개 · 미매핑 ' + s.un + '개 · 보장표 ' + s.items + '개 항목에 반영';
+  };
+  window.rptExPdfCancel = function () { pdfJobs = []; pdfStatus(''); pdfRenderReview(); };
+
+  // ── 반영: 계산은 DOM 과 분리해 두었어요 (state 를 직접 고침) ──
+  function pdfRecalcStatus(r) {
+    if (r.recommend !== undefined) return computeRowStatus(r.customerSum || 0, r.recommend);
+    if (r.manual) return (r.customerSum || 0) > 0 ? 'ok' : 'unregistered';
+    return 'none';
+  }
+  function pdfNewRow(label, n) {
+    var cat = pdfCatOf(label), zeros = [];
+    for (var i = 0; i < n; i++) zeros.push(0);
+    if (cat === '항암 치료비' || cat === 'n대·종 수술비') return crmManualRow(cat, label, zeros);
+    var rec = RECOMMEND[label];
+    return { cat: cat, label: label, customerSum: 0, recommend: rec, status: computeRowStatus(0, rec), perProduct: zeros };
+  }
+  function pdfBaselineState(name) {
+    var st = { customerName: name || '', companies: [], rows: [], premiumAmounts: [], gender: '', driverStarts: [], sangryeongDate: '', renewalStats: null };
+    PDF_LABEL_DEFS.forEach(function (d) { if (d[2] !== false) st.rows.push(pdfNewRow(d[0], 0)); });
+    st.rows.push(pdfNewRow('n대·종 수술비', 0));
+    return st;
+  }
+  function pdfInsertRow(state, row) {
+    var at = -1;
+    state.rows.forEach(function (r, i) { if (r.cat === row.cat) at = i; });
+    if (at < 0) state.rows.push(row); else state.rows.splice(at + 1, 0, row);
+  }
+  // 반환: { added: 새 행 수, touched: 반영된 항목 수 }
+  function pdfApplyJobToState(state, job) {
+    var n0 = state.companies.length, name = String(job.name || job.file || 'PDF 계약').trim(), k = 1, base = name;
+    while (state.companies.indexOf(name) >= 0) name = base + ' (' + (++k) + ')';
+    state.companies.push(name);
+    state.premiumAmounts = crmFit(state.premiumAmounts, n0);
+    state.premiumAmounts.push(Number(job.premium) || 0);
+    state.rows.forEach(function (r) { r.perProduct = crmFit(r.perProduct, n0); r.perProduct.push(0); });
+
+    var agg = {};   // 같은 계약 안에서 겹치는 담보는 가장 큰 금액 1개만 인정 (CRM 방식과 동일)
+    job.lines.forEach(function (l) {
+      if (!(l.man > 0)) return;
+      l.labels.forEach(function (lb) { if (lb) agg[lb] = Math.max(agg[lb] || 0, l.man); });
+    });
+    var added = 0, touched = 0;
+    Object.keys(agg).forEach(function (lb) {
+      var r = null;
+      state.rows.forEach(function (x) { if (x.label === lb) r = x; });
+      if (!r) { r = pdfNewRow(lb, n0 + 1); pdfInsertRow(state, r); added++; }
+      r.perProduct[n0] = agg[lb];
+      r.customerSum = (r.customerSum || 0) + agg[lb];
+      r.status = pdfRecalcStatus(r);
+      touched++;
+    });
+    return { added: added, touched: touched };
+  }
+
+  window.rptExPdfApply = function () {
+    var jobs = pdfJobs.filter(function (j) { return j.include; });
+    if (!jobs.length) return showToast('반영할 PDF가 없어요. (반영 체크 확인)');
+    var fresh = !(exState.rows || []).length;
+    if (fresh) exState = pdfBaselineState(pdfCustName.trim());
+    else if (gState && gState.gender) exState.gender = gState.gender === 'F' ? '여성' : '남성';   // 사용자가 고른 성별 유지
+    var touched = 0, added = 0;
+    jobs.forEach(function (j) { var r = pdfApplyJobToState(exState, j); touched += r.touched; added += r.added; });
+    pdfJobs = [];
+    pdfRenderReview();
+    render();
+    setCrmCollapsed(true);
+    crmStatus('✅ PDF ' + jobs.length + '개를 보장표에 반영했어요 · ' + touched + '개 항목'
+      + (added ? ' (새 항목 ' + added + '개 추가)' : '') + (fresh ? ' · PDF만으로 분석' : ''));
+    pdfStatus('');
+    crmShowWarn(['PDF에서 읽은 값은 서식에 따라 틀릴 수 있어요. 보장 분석표에서 금액을 한 번 확인한 뒤 고객에게 보내세요.'
+      + (fresh ? ' (갱신형/비갱신형 비교 이미지는 CRM 화면이 있어야 정확해요.)' : '')], false);
+  };
+
+  // 콘솔 점검·테스트용 (새 담보명 규칙을 추가할 때 rptExPdf.map('담보명') 으로 확인해 보세요)
+  window.rptExPdf = {
+    norm: pdfNorm,
+    amount: pdfParseAmount,
+    map: function (raw, existing) { return pdfMapName(raw, existing || []); },
+    parsePages: pdfParsePages,
+    baseline: pdfBaselineState,
+    applyJob: pdfApplyJobToState,
+  };
+  // ================================================================
+  // ✅ PDF 자동 매핑 끝
+  // ================================================================
+
   // ================================================================
   // ✅ 토스 CRM 화면 붙여넣기 끝
   // ================================================================
@@ -4618,6 +5224,7 @@ if (nextBud !== curBud) {
     if (ageGuideBody) ageGuideBody.style.display = 'none';
     if (ageGuideBtn) ageGuideBtn.classList.remove('open');
 
+    pdfJobs = []; pdfCustName = ''; pdfRenderReview(); pdfStatus('');
     crmPasteReset();
     window.rptExSwitchTab(1, true);
     setCrmCollapsed(false);
