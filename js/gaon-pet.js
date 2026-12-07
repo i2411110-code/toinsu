@@ -517,12 +517,13 @@
     worm: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 16.2C5.4 9 8.6 8.8 10.2 12.9s4.5 4.6 6.4-.9c.9-2.6 2.2-3.9 4.1-3.6" fill="none" stroke="#ee9aa8" stroke-width="3.8" stroke-linecap="round"/><path d="M3.6 16.2C5.4 9 8.6 8.8 10.2 12.9s4.5 4.6 6.4-.9c.9-2.6 2.2-3.9 4.1-3.6" fill="none" stroke="#d96f82" stroke-width="3.8" stroke-dasharray=".7 3.1" stroke-dashoffset="1"/><circle cx="20.2" cy="8.6" r="1" fill="#4a2230"/></svg>',
     coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="#f8ca4a" stroke="#d99a12" stroke-width="1.6"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#e6a81f" stroke-width="1.4"/><path d="M8.6 8.4a5 5 0 0 1 3-1.2" fill="none" stroke="#fff6cf" stroke-width="1.5" stroke-linecap="round"/></svg>'
   };
+  function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ico(n) { return '<span class="ga-ico">' + ICO[n] + '</span>'; }
   function bi(b) { return b.id === 'worm' ? ico('worm') : b.e; }
   // 후원 설정: window.GaonPetConfig.sponsor = { url: '후원 링크', test: false, portone: { storeId, channelKey }, packs: [...] }
   // packs 의 id·amount 는 서버(functions/index.js)의 PACKS 와 반드시 같아야 해요 (코인 수와 금액은 서버 기준으로만 지급)
   var SP = Object.assign({
-    url: '', test: false, portone: null, claims: false,
+    url: '', account: null, test: false, portone: null, claims: false,   // account: { bank:'카카오뱅크', number:'계좌번호', holder:'예금주(선택)' } — 계좌 직접 입금 방식
     packs: [
       { id: 'coffee', e: '☕', n: '커피 한 잔',   price: '3,000원',  amount: 3000,  coins: 10 },
       { id: 'snack',  e: '🍰', n: '간식 한 접시', price: '5,000원',  amount: 5000,  coins: 18 },
@@ -756,13 +757,17 @@
       h += '<p class="ga-sub">가온이를 만든 개발자를 후원하면 ' + ico('coin') + ' 코인을 받아 상점에서 미끼를 살 수 있어요.</p>';
       if (SP.test) h += '<p class="ga-empty">🧪 테스트 모드 — 실제 결제 없이 코인이 지급돼요.</p>';
       if (pendingPack !== null) {
+        if (SP.account) {
+          var pk = SP.packs[pendingPack];
+          h += '<div class="ga-msg">아래 계좌로 <b>' + pk.price + '</b>을 보내 주세요<br><b>' + esc2(SP.account.bank || '') + ' ' + esc2(SP.account.number) + '</b>' + (SP.account.holder ? ' (예금주 ' + esc2(SP.account.holder) + ')' : '') + '<div class="ga-row" style="margin-top:8px"><button data-act="copy" class="chip">계좌번호 복사</button></div></div>';
+        }
         if (SP.claims) h += '<p class="ga-msg">송금을 마치셨나요? 보내신 분 이름을 적어 주세요. 입금이 확인되면 ' + ico('coin') + ' ' + SP.packs[pendingPack].coins + ' 코인이 지급돼요.</p><input class="ga-name" maxlength="20" placeholder="송금자 이름" autocomplete="off"><div class="ga-row"><button data-act="confirm" class="chip on">후원했어요 · 확인 요청</button><button data-act="cancel" class="chip">취소</button></div>';
         else h += '<p class="ga-msg">후원을 마치셨나요?</p><div class="ga-row"><button data-act="confirm" class="chip on">후원했어요 · ' + ico('coin') + ' ' + SP.packs[pendingPack].coins + ' 받기</button><button data-act="cancel" class="chip">취소</button></div>';
       } else {
         h += SP.packs.map(function (p, k) {
           return '<div class="ga-item"><span class="e">' + p.e + '</span><div><b>' + p.n + '</b><small>' + p.price + ' → ' + ico('coin') + ' ' + p.coins + '</small></div><button data-act="pack:' + k + '">후원</button></div>';
         }).join('');
-        if (!SP.test && !SP.url && !SP.portone) h += '<p class="ga-empty">후원 링크가 아직 설정되지 않았어요.</p>';
+        if (!SP.test && !SP.url && !SP.account && !SP.portone) h += '<p class="ga-empty">후원 링크가 아직 설정되지 않았어요.</p>';
         else if (SP.server && !(WAL && WAL.uid && WAL.uid())) h += '<p class="ga-empty">로그인하면 후원할 수 있어요.</p>';
       }
     }
@@ -795,8 +800,13 @@
       if (SP.test) { addCoins(p.coins); panelMsg = '🧪 ' + ico('coin') + ' ' + p.coins + ' 지급! (실제 결제 없음)'; }
       else if (SP.portone) { return sponsorPay(+v); }
       else if (SP.claims && !(WAL && WAL.uid && WAL.uid())) panelMsg = '후원하려면 먼저 로그인해 주세요';
+      else if (SP.account) { pendingPack = +v; }
       else if (SP.url) { window.open(SP.url, '_blank', 'noopener'); pendingPack = +v; }
       else panelMsg = '후원 링크가 아직 설정되지 않았어요.';
+    } else if (k === 'copy' && SP.account) {
+      var num = String(SP.account.number);
+      try { navigator.clipboard.writeText(num).then(function () { panelMsg = '계좌번호를 복사했어요 📋'; if (panel && panel.style.display === 'block') renderPanel(); }, function () { panelMsg = '복사하지 못했어요. 직접 입력해 주세요'; renderPanel(); }); return; }
+      catch (err) { panelMsg = '복사하지 못했어요. 직접 입력해 주세요'; }
     } else if (k === 'confirm' && SP.claims) { return submitClaim(); }
     else if (k === 'confirm' && !SP.portone) { var q = SP.packs[pendingPack]; addCoins(q.coins); panelMsg = '후원해주셔서 고마워요! ' + ico('coin') + ' ' + q.coins + ' 지급 💝'; pendingPack = null; }
     else if (k === 'cancel') pendingPack = null;
