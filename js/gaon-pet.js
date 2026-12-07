@@ -3,7 +3,7 @@
  *  자는 곰을 클릭하거나 마우스를 올리면 깜짝 놀라(놀람 12프레임) 깨어나 다시 걷기
  *  평소에 클릭하면 인사, 연달아 누르면 부끄러워해요. 이미지는 이 파일에 내장되어 있습니다.
  *  설정(선택, 이 스크립트보다 먼저): window.GaonPetConfig = { bottom: 76, size: 110, frameMs: 90 }
- *  낚시: 화면 우측 하단 '🎣 가온이 낚시하기' 버튼 또는 GaonPet.playFishing()
+ *  메뉴: 캐릭터에 마우스를 올리면(모바일은 탭) 🎒 소지품 · 🛒 상점 · 💝 후원 · 🎣 낚시하기 메뉴가 떠요 (또는 GaonPet.playFishing())
  *  미니 아케이드: 찌가 움직일 때 '눌러!'를 눌러야 잡힘 · 잡은 물고기는 🎒 소지품에서 확인 · 🛒 상점(미끼) · 💝 후원으로 코인 획득
  *    후원 설정: window.GaonPetConfig = { sponsor: { url: '후원 링크', test: false } }  (test:true면 결제 없이 코인 지급)
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
@@ -294,12 +294,16 @@
     return true;
   }
 
-  function render() { root.classList.toggle('gp-left', s.dir < 0); root.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,0,0)'; }
+  function render() { root.classList.toggle('gp-left', s.dir < 0); root.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,0,0)'; if (menuOn) placeMenu(); }
 
   function loop(t) {
     rafId = requestAnimationFrame(loop);
     var dt = Math.min(64, t - last); last = t;
     if (document.hidden) return;
+    if (menuOn && (s.mode === 'walk' || s.mode === 'stop')) {   // 메뉴를 쓰는 동안은 걸어가지 않고 멈춰 서 있음
+      if (s.mode === 'walk') enter('stop');
+      s.until = Math.max(s.until, t + 500);
+    }
     if (s.mode === 'special') {
       s.st += dt;
       if (s.st >= fishStepMs(s.specialIndex)) {
@@ -420,15 +424,6 @@
     specialEl = root.querySelector('.gp-special');
     document.body.appendChild(root);
 
-    // 캐릭터와 별개로 눌러 실행하는 낚시 버튼
-    fishingBtn = document.createElement('button');
-    fishingBtn.type = 'button';
-    fishingBtn.id = 'gaon-pet-fishing-button';
-    fishingBtn.textContent = '🎣 가온이 낚시하기';
-    fishingBtn.setAttribute('aria-label', '가온이 낚시 특별 모션 실행');
-    fishingBtn.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:' + (cfg.zIndex + 1) + ';border:0;border-radius:999px;padding:10px 15px;background:#245b91;color:#fff;font:700 13px/1.2 Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 3px 12px rgba(20,50,80,.24);cursor:pointer;-webkit-tap-highlight-color:transparent;';
-    fishingBtn.addEventListener('click', playFishing);
-    document.body.appendChild(fishingBtn);
     arcadeMount();
 
     s.x = rnd(10, Math.max(20, maxX() / 2));
@@ -541,6 +536,7 @@
     if (!root || s.mode === 'special') return false;
     var b = pickBait();
     if (!b) { say('미끼가 없어요! 🛒 상점에서 준비해요'); openPanel('shop'); return false; }
+    menuHide(); closePanel();
     G.bait[b]--; saveG(); hudUpdate();
     cast = { bait: b, wait: 1800 + Math.random() * 2700 };
     var skip = holeMade; holeMade = true;        // 얼음 구멍은 첫 낚시에서만 뚫음 (이후엔 8단계 '낚싯대 잡고 앉기'부터)
@@ -563,7 +559,7 @@
     if (tab === 'inv' && t !== 'inv') G.fresh = {};
     tab = t || tab; panelMsg = ''; pendingPack = null;
     if (tab === 'inv') { G.unseen = 0; saveG(); hudUpdate(); }
-    panel.style.display = 'block'; renderPanel();
+    panel.style.display = 'block'; placePanel(); renderPanel();
   }
   function closePanel() { if (panel) { panel.style.display = 'none'; G.fresh = {}; saveG(); } }
   function renderPanel() {
@@ -619,14 +615,46 @@
     else if (k === 'cancel') pendingPack = null;
     renderPanel();
   }
+  /* 캐릭터에 마우스를 올리면(모바일은 탭) 뜨는 메뉴 */
+  var menuOn = false, menuTimer = 0;
+  function placeMenu() {
+    if (!hud || !menuOn) return;
+    var w = hud.offsetWidth || 200;
+    hud.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 8), window.innerWidth - w - 8) + 'px';
+    hud.style.bottom = 'calc(' + (cfg.bottom + cfg.size - 6) + 'px + env(safe-area-inset-bottom,0px))';
+  }
+  function menuShow(e) {
+    if (!hud || !root || s.mode === 'special') return;
+    clearTimeout(menuTimer);
+    menuOn = true; hud.classList.add('on'); placeMenu();
+    if (e && e.pointerType === 'touch') menuTimer = setTimeout(menuHide, 4000);
+  }
+  function menuLeave(e) {
+    clearTimeout(menuTimer);
+    menuTimer = setTimeout(menuHide, e && e.pointerType === 'touch' ? 4000 : 700);
+  }
+  function menuHide() { menuOn = false; clearTimeout(menuTimer); if (hud) hud.classList.remove('on'); }
+  function menuOutside(e) {
+    if (!menuOn || !hud) return;
+    var t = e.target; if (hud.contains(t) || (spr && spr.contains(t))) return;
+    menuHide();
+  }
+  function placePanel() {
+    var w = Math.min(340, window.innerWidth - 32), bottom = cfg.bottom + cfg.size + 112;
+    panel.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 16), window.innerWidth - w - 16) + 'px';
+    panel.style.bottom = 'calc(' + bottom + 'px + env(safe-area-inset-bottom,0px))';
+    panel.style.maxHeight = Math.max(160, Math.min(440, window.innerHeight - bottom - 12)) + 'px';
+  }
   function arcadeMount() {
     var z = cfg.zIndex, css = document.createElement('style'); css.id = 'gaon-pet-arcade-style';
     css.textContent =
-      '#ga-hud{position:fixed;right:16px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:' + (z + 1) + ';display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:calc(100vw - 32px);font:700 12px/1 Pretendard,-apple-system,sans-serif}' +
-      '#ga-hud button{position:relative;border:0;border-radius:999px;padding:8px 11px;background:#fff;color:#245b91;font:inherit;box-shadow:0 3px 10px rgba(20,45,75,.2);cursor:pointer}' +
-      '#ga-hud .st{padding:8px 10px;border-radius:999px;background:rgba(36,91,145,.9);color:#fff;white-space:pre}' +
-      '#ga-hud .bd{display:none;position:absolute;top:-6px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#f04452;color:#fff;font:800 10px/16px sans-serif;text-align:center}' +
-      '#ga-panel{display:none;position:fixed;right:16px;bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:' + (z + 4) + ';width:min(340px,calc(100vw - 32px));max-height:min(62vh,440px);overflow:auto;border-radius:16px;background:#fff;color:#191f28;box-shadow:0 12px 36px rgba(20,45,75,.3);font:500 13px/1.45 Pretendard,-apple-system,sans-serif}' +
+      '#ga-hud{position:fixed;left:0;bottom:0;z-index:' + (z + 2) + ';display:none;grid-template-columns:1fr 1fr;gap:6px;width:200px;padding:8px;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 8px 26px rgba(20,45,75,.28);font:700 12px/1 Pretendard,-apple-system,sans-serif}' +
+      '#ga-hud.on{display:grid;animation:gaMenu .16s ease-out}@keyframes gaMenu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+      '#ga-hud button{position:relative;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
+      '#ga-hud button:hover{background:rgba(49,130,246,.2)}#ga-hud .go{background:#245b91;color:#fff}#ga-hud .go:hover{background:#1d4c7a}' +
+      '#ga-hud .st{grid-column:1/-1;text-align:center;padding-top:2px;opacity:.75;white-space:pre}' +
+      '#ga-hud .bd{display:none;position:absolute;top:-5px;right:-3px;min-width:16px;height:16px;border-radius:8px;background:#f04452;color:#fff;font:800 10px/16px sans-serif;text-align:center}' +
+      '#ga-panel{display:none;position:fixed;left:0;bottom:0;z-index:' + (z + 4) + ';width:min(340px,calc(100vw - 32px));max-height:min(62vh,440px);overflow:auto;border-radius:16px;background:#fff;color:#191f28;box-shadow:0 12px 36px rgba(20,45,75,.3);font:500 13px/1.45 Pretendard,-apple-system,sans-serif}' +
       '#ga-panel .ga-tabs{display:flex;position:sticky;top:0;background:inherit;border-bottom:1px solid rgba(128,128,128,.2)}' +
       '#ga-panel .ga-tabs button{flex:1;border:0;background:none;color:inherit;padding:12px 4px;font:700 13px/1 inherit;cursor:pointer;opacity:.55}' +
       '#ga-panel .ga-tabs button.on{opacity:1;box-shadow:inset 0 -2px #3182f6}' +
@@ -646,18 +674,25 @@
       '#ga-panel .ga-item button:disabled{opacity:.35;cursor:default}' +
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
-      '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud button{background:#202027;color:#8ebdff}}' +
+      '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
       '#gaon-pet .ga-pull{position:absolute;left:-8px;right:-8px;top:-34px;bottom:0;display:none;border:0;padding:0;background:transparent;cursor:pointer;pointer-events:auto;z-index:6;-webkit-tap-highlight-color:transparent}' +
       '#gaon-pet .ga-pull span{display:none;position:absolute;top:0;right:-6px;height:36px;padding:0 13px;border-radius:999px;background:#f04452;color:#fff;font:800 15px/36px Pretendard,sans-serif;box-shadow:0 4px 14px rgba(240,68,82,.5);animation:gaPull .28s ease-in-out infinite alternate}' +
       '#gaon-pet .ga-pull.bite span{display:block}@keyframes gaPull{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(css);
     hud = document.createElement('div'); hud.id = 'ga-hud';
-    hud.innerHTML = '<button data-p="inv">🎒 소지품<b class="bd"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><span class="st"></span>';
+    hud.innerHTML = '<button data-p="inv">🎒 소지품<b class="bd"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="fish" class="go">🎣 낚시하기</button><span class="st"></span>';
     hud.addEventListener('click', function (e) {
       var b = e.target.closest('[data-p]'); if (!b) return;
+      if (b.dataset.p === 'fish') return playFishing();
       if (panel.style.display === 'block' && tab === b.dataset.p) closePanel(); else openPanel(b.dataset.p);
     });
+    hud.addEventListener('pointerenter', menuShow);
+    hud.addEventListener('pointerleave', menuLeave);
     document.body.appendChild(hud);
+    spr.addEventListener('pointerenter', menuShow);
+    spr.addEventListener('pointerleave', menuLeave);
+    spr.addEventListener('click', menuShow);
+    document.addEventListener('pointerdown', menuOutside, true);
     panel = document.createElement('div'); panel.id = 'ga-panel';
     panel.addEventListener('click', onPanelClick);
     document.body.appendChild(panel);
@@ -669,6 +704,8 @@
   }
   function arcadeUnmount() {
     ['ga-hud', 'ga-panel', 'gaon-pet-arcade-style'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+    document.removeEventListener('pointerdown', menuOutside, true);
+    clearTimeout(menuTimer); menuOn = false;
     hud = panel = pullBtn = null; cast = null;
   }
 
