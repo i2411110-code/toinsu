@@ -1551,6 +1551,7 @@ window.initRptExcelModule = function () {
     panel.innerHTML = getHTML();
     injectStyles();
      renderBizCard();   
+    pdfBindDrop(panel);
   };
 
     function getHTML() {
@@ -1567,15 +1568,6 @@ window.initRptExcelModule = function () {
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExHandleCrmPaste()"><i class="bi bi-clipboard-data"></i> 붙여넣기 분석</button>'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExReset()"><i class="bi bi-arrow-counterclockwise"></i> 초기화 (다른 고객 입력)</button>'
       + '</div>'
-      /* ── PDF 가입설계서·증권 업로드 (자동 매핑) ── */
-      + '<div class="rptex-pdf-box">'
-      + '<div class="rptex-pdf-head">📄 PDF 가입설계서·증권 올리기 <span class="rptex-flow-sub">— 텍스트형 PDF · 여러 개 가능 · 읽은 내용은 검수 후 반영돼요</span></div>'
-      + '<label class="rptex-pdf-drop" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');window.rptExPdfDropped(event)">'
-      + '<input type="file" id="rptex-pdf-file" accept="application/pdf,.pdf" multiple style="display:none;" onchange="window.rptExPdfChosen(this)">'
-      + 'PDF를 끌어다 놓거나 클릭해서 선택</label>'
-      + '<div id="rptex-pdf-status" class="rptex-flow-note" style="display:block;margin-top:8px;"></div>'
-      + '<div id="rptex-pdf-review"></div>'
-      + '</div>'
       + '</div>'
       /* 상태/경고 메시지: 카드가 접혀도 항상 보이도록 카드 밖에 둠 */
       + '<div id="rptex-crm-msgs" style="margin-bottom:12px;">'
@@ -1583,6 +1575,19 @@ window.initRptExcelModule = function () {
       + '<div id="rptex-crm-warn" style="display:none;"></div>'
       + '</div>'
 
+      /* ── PDF 가입설계서·증권 업로드 (자동 매핑) — 분석 후에도 접히지 않음 ── */
+      + '<div class="rpt-card" id="rptex-pdf-card">'
+      + '<div class="rpt-step-label">STEP 1 · 추가</div>'
+      + '<h3 class="rpt-step-title">PDF 가입설계서·증권 올리기</h3>'
+      + '<p class="rpt-step-desc">텍스트가 선택되는 PDF를 여러 개 올릴 수 있어요. 읽은 내용은 <b>검수 후</b> 보장표에 반영돼요. <span style="color:#64748B;font-size:12px;">(CRM 화면을 먼저 붙여넣고 PDF를 추가하는 걸 권장해요)</span></p>'
+      + '<label class="rptex-pdf-drop" id="rptex-pdf-drop">'
+      + '<input type="file" id="rptex-pdf-file" accept="application/pdf,.pdf" multiple style="display:none;" onchange="window.rptExPdfChosen(this)">'
+      + '<div style="font-size:26px;line-height:1.2;">📄</div>'
+      + '<div style="margin-top:4px;">PDF를 여기로 끌어다 놓거나 클릭해서 선택</div>'
+      + '<div style="font-size:11.5px;font-weight:500;color:#64748B;margin-top:3px;">이 화면 어디에 놓아도 돼요</div></label>'
+      + '<div id="rptex-pdf-status" class="rptex-flow-note" style="display:block;margin-top:8px;"></div>'
+      + '<div id="rptex-pdf-review"></div>'
+      + '</div>'
       + '<div id="rptex-result" style="display:none;">'
       + '<div class="rpt-card">'
 
@@ -2559,6 +2564,19 @@ window.initRptExcelModule = function () {
       .replace(/[\s·ㆍ‧]/g, '');
   }
 
+  // ── 날짜 정규화: 20261207 · 2026.12.07 · 2026/12/7 · 2026년 12월 7일 → 2026-12-07 (못 읽으면 '') ──
+  function pdfNormDate(s) {
+    var t = String(s == null ? '' : s).trim();
+    if (!t) return '';
+    var m = t.match(/^(\d{4})[\s.\-\/년]+(\d{1,2})[\s.\-\/월]+(\d{1,2})[\s일.]*$/);
+    if (!m) { var d = t.replace(/\D/g, ''); if (/^\d{8}$/.test(t.replace(/[\s.\-\/]/g, '')) && d.length === 8) m = [0, d.slice(0, 4), d.slice(4, 6), d.slice(6, 8)]; }
+    if (!m) return '';
+    var y = +m[1], mo = +m[2], da = +m[3];
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1) return '';
+    if (da > new Date(y, mo, 0).getDate()) return '';
+    return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (da < 10 ? '0' : '') + da;
+  }
+
   // ── 금액 파서: '1억5천만원' · '5,000만원' · '20만원' → 만원 단위 숫자 (못 찾으면 null) ──
   var PDF_AMT_RE = /\d[\d,]*(?:\.\d+)?\s*억(?:\s*\d[\d,]*\s*(?:천만|백만|만))?(?:\s*원)?|\d[\d,]*(?:\.\d+)?\s*(?:천만|백만|만)(?:\s*원)?/g;
   function pdfParseAmount(s) {
@@ -2803,6 +2821,7 @@ window.initRptExcelModule = function () {
     var full = fullText.join(' ');
     var pm = full.match(/(?:합\s*계\s*보험료|월\s*(?:납\s*)?보험료|보험료\s*합계)\s*[:：]?\s*([\d,]{4,})\s*원/);
     var im = full.match(PDF_INSURER_RE);
+    var dm = full.match(/(?:보장\s*개시\s*일|보험\s*시\s*기|계약\s*일|보험\s*기간|보장\s*시작\s*일?)\s*[:：]?\s*(\d{4}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2})/);
     var prod = '';
     for (var i = 0; i < fullText.length && i < 60; i++) {
       var pmatch = fullText[i].match(/(?:무배당\s*)?[가-힣A-Za-z0-9()·\s]{3,40}(?:보험|플랜|건강|종합)(?:\([^)]{0,12}\))?/);
@@ -2811,7 +2830,7 @@ window.initRptExcelModule = function () {
     return {
       lines: lines, chars: chars,
       noAmount: Object.keys(noAmount).slice(0, 12),
-      meta: { insurer: im ? im[1] : '', product: prod, premium: pm ? Number(pm[1].replace(/,/g, '')) : 0 },
+      meta: { insurer: im ? im[1] : '', start: dm ? pdfNormDate(dm[1]) : '', product: prod, premium: pm ? Number(pm[1].replace(/,/g, '')) : 0 },
     };
   }
 
@@ -2872,7 +2891,7 @@ window.initRptExcelModule = function () {
         if (ex.numPages > PDF_MAX_PAGES) warn.push('앞의 ' + PDF_MAX_PAGES + '쪽까지만 읽었어요.');
         if (res.noAmount.length) warn.push('담보명은 찾았지만 금액을 못 찾은 항목: ' + res.noAmount.join(', '));
         pdfJobs.push({ file: f.name, pages: ex.numPages, chars: res.chars, include: true, name: nm,
-          premium: res.meta.premium || 0, lines: res.lines, warn: warn });
+          premium: res.meta.premium || 0, start: res.meta.start || '', lines: res.lines, warn: warn });
         ok++;
       } catch (e) {
         console.error(e);
@@ -2884,17 +2903,37 @@ window.initRptExcelModule = function () {
     pdfRenderReview();
   }
 
+  function pdfBindDrop(panel) {
+    if (!panel || panel.dataset.pdfdrop) return;
+    panel.dataset.pdfdrop = '1';
+    function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0; }
+    function zone() { return document.getElementById('rptex-pdf-drop'); }
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      panel.addEventListener(ev, function (e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();                                   // 이걸 막지 않으면 브라우저가 PDF를 그냥 열어버려요
+        var z = zone(); if (z) z.classList.add('over');
+      });
+    });
+    panel.addEventListener('dragleave', function (e) {
+      if (e.relatedTarget && panel.contains(e.relatedTarget)) return;
+      var z = zone(); if (z) z.classList.remove('over');
+    });
+    panel.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      var z = zone(); if (z) z.classList.remove('over');
+      var all = Array.prototype.slice.call(e.dataTransfer.files || []);
+      var pdfs = all.filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
+      if (!pdfs.length) return showToast('PDF 파일만 올릴 수 있어요.');
+      pdfHandleFiles(pdfs);
+    });
+  }
   window.rptExPdfChosen = function (input) {
     var files = Array.prototype.slice.call(input.files || []);
     input.value = '';
     pdfHandleFiles(files);
   };
-  window.rptExPdfDropped = function (ev) {
-    var fs = Array.prototype.slice.call((ev.dataTransfer && ev.dataTransfer.files) || [])
-      .filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
-    pdfHandleFiles(fs);
-  };
-
   function pdfAllLabels(extra) {
     var seen = {}, out = [];
     function add(l) { if (l && !seen[l]) { seen[l] = 1; out.push(l); } }
@@ -2947,7 +2986,10 @@ window.initRptExcelModule = function () {
         + '<div class="rptex-pdf-meta"><label class="rptex-meta-label">계약 이름</label>'
         + '<input type="text" class="rptex-meta-input" style="width:260px;" value="' + esc(j.name) + '" oninput="window.rptExPdfJob(' + ji + ',\'name\',this.value)">'
         + '<label class="rptex-meta-label">월 보험료(원)</label>'
-        + '<input type="number" class="rptex-meta-input" style="width:110px;" value="' + (j.premium || 0) + '" oninput="window.rptExPdfJob(' + ji + ',\'premium\',this.value)"></div>'
+        + '<input type="number" class="rptex-meta-input" style="width:110px;" value="' + (j.premium || 0) + '" oninput="window.rptExPdfJob(' + ji + ',\'premium\',this.value)">'
+        + '<label class="rptex-meta-label" title="20261207 · 2026.12.07 · 2026/12/07 · 2026년 12월 7일 모두 입력할 수 있어요">보장시작 (YYYY-MM-DD)</label>'
+        + '<input type="text" class="rptex-meta-input' + (j.start ? '' : '') + '" id="rptex-pdfdate-' + ji + '" style="width:130px;" maxlength="14" placeholder="2026-12-07" value="' + esc(j.start || '') + '" oninput="window.rptExPdfDate(' + ji + ',this,false)" onchange="window.rptExPdfDate(' + ji + ',this,true)" onkeydown="if(event.key===\'Enter\')this.blur()"></div>'
+        + '<div class="rptex-pdf-sub" style="margin-top:4px;">보장시작일은 운전자 담보가 있을 때 ‘운전자보험’ 이미지의 내 가입 시점 비교에 쓰여요.</div>'
         + '<div class="rptex-pdf-sum" id="rptex-pdfsum-' + ji + '">매핑 ' + s.mapped + '개 · 미매핑 ' + s.un + '개 · 보장표 ' + s.items + '개 항목에 반영</div>'
         + j.warn.map(function (w) { return '<div class="rptex-pdf-warn">⚠ ' + esc(w) + '</div>'; }).join('')
         + (j.lines.length
@@ -2963,6 +3005,14 @@ window.initRptExcelModule = function () {
     box.innerHTML = html;
   }
 
+  window.rptExPdfDate = function (ji, el, commit) {
+    var j = pdfJobs[ji]; if (!j) return;
+    var raw = el.value, n = pdfNormDate(raw);
+    if (n && (commit || /^\d{8}$/.test(raw.trim()))) { el.value = n; raw = n; }   // 숫자 8자리는 입력 즉시 변환
+    j.start = n;
+    el.style.borderColor = (raw.trim() && !n) ? '#F04452' : '';
+    if (commit && raw.trim() && !n) showToast('날짜 형식을 확인해 주세요. 예) 2026-12-07 또는 20261207');
+  };
   window.rptExPdfCust = function (v) { pdfCustName = v; };
   window.rptExPdfJob = function (ji, field, val) {
     var j = pdfJobs[ji]; if (!j) return;
@@ -3034,7 +3084,15 @@ window.initRptExcelModule = function () {
       r.status = pdfRecalcStatus(r);
       touched++;
     });
-    return { added: added, touched: touched };
+    var drv = ['교통사고처리지원금', '벌금(대인)', '벌금(대물)', '변호사선임비용'];
+    var hasDrv = Object.keys(agg).some(function (lb) { return drv.indexOf(lb) >= 0; });
+    var start = pdfNormDate(job.start), driver = false;
+    if (hasDrv && start) {
+      state.driverStarts = (state.driverStarts || []).concat([{ name: name, start: start }])
+        .sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+      driver = true;
+    }
+    return { added: added, touched: touched, driver: driver, driverNoDate: hasDrv && !start };
   }
 
   window.rptExPdfApply = function () {
@@ -3043,8 +3101,8 @@ window.initRptExcelModule = function () {
     var fresh = !(exState.rows || []).length;
     if (fresh) exState = pdfBaselineState(pdfCustName.trim());
     else if (gState && gState.gender) exState.gender = gState.gender === 'F' ? '여성' : '남성';   // 사용자가 고른 성별 유지
-    var touched = 0, added = 0;
-    jobs.forEach(function (j) { var r = pdfApplyJobToState(exState, j); touched += r.touched; added += r.added; });
+    var touched = 0, added = 0, noDate = 0;
+    jobs.forEach(function (j) { var r = pdfApplyJobToState(exState, j); touched += r.touched; added += r.added; if (r.driverNoDate) noDate++; });
     pdfJobs = [];
     pdfRenderReview();
     render();
@@ -3053,12 +3111,15 @@ window.initRptExcelModule = function () {
       + (added ? ' (새 항목 ' + added + '개 추가)' : '') + (fresh ? ' · PDF만으로 분석' : ''));
     pdfStatus('');
     crmShowWarn(['PDF에서 읽은 값은 서식에 따라 틀릴 수 있어요. 보장 분석표에서 금액을 한 번 확인한 뒤 고객에게 보내세요.'
+      + (noDate ? ' (운전자 담보가 있는 PDF ' + noDate + '개는 보장시작일이 없어 운전자보험 이미지의 가입 시점 비교에서 빠져요.)' : '')
       + (fresh ? ' (갱신형/비갱신형 비교 이미지는 CRM 화면이 있어야 정확해요.)' : '')], false);
   };
 
   // 콘솔 점검·테스트용 (새 담보명 규칙을 추가할 때 rptExPdf.map('담보명') 으로 확인해 보세요)
   window.rptExPdf = {
     norm: pdfNorm,
+    date: pdfNormDate,
+    bindDrop: pdfBindDrop,
     amount: pdfParseAmount,
     map: function (raw, existing) { return pdfMapName(raw, existing || []); },
     parsePages: pdfParsePages,
