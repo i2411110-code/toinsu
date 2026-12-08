@@ -124,6 +124,12 @@
 .cr-edit td{min-width:140px}
 .cr-edit .g th{background:#EFF6FF;color:#2563EB}
 .cr-edit .rm{border:0;background:none;color:#F04452;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.cr-edit tr>th{z-index:1}
+.cr-edit tr.fz1>*{position:sticky;top:0;z-index:2;height:32px;background:#F8FAFC}
+.cr-edit tr.fz2>*{position:sticky;top:31px;z-index:2;background:#fff}
+.cr-edit tr.fz3>*{position:sticky;top:75px;z-index:2;background:#fff;box-shadow:0 2px 0 #3182F6}
+.cr-edit tr[class^=fz]>th{z-index:3;background:#F8FAFC}
+.cr-edit tr.fz2 input,.cr-edit tr.fz3 input{height:36px}
 .cr-prevbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .cr-pgnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;font-size:13px;font-weight:700;color:#4E5968}
 .cr-hint{font-size:11.5px;color:#8B95A1;margin:0 0 12px}
@@ -175,7 +181,9 @@
 .cr-xtbl th,.cr-xtbl td{border-bottom:1px solid #F2F4F6;padding:5px 8px;font-size:12.5px;text-align:center}
 .cr-xtbl th{background:#F8FAFC;position:sticky;top:0}
 .cr-xtbl td small{display:block;color:#8B95A1;font-size:10.5px}
-.cr-xtbl tr.un td{background:#FFF7F7}
+.cr-xtbl tr.un td{background:#FEE2E2;color:#DC2626;font-weight:700}
+.cr-xtbl tr.un input,.cr-xtbl tr.un select{color:#DC2626!important;border-color:#F04452!important}
+.cr-xsum .red{color:#DC2626}
 .cr-chip{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:#3182F6;background:#EFF6FF;border-radius:6px;padding:2px 6px}
 @media(max-width:900px){.cr-wrap{flex-direction:column}.cr-side{width:100%;position:static;max-height:50vh}.cr-card{padding:16px 14px;border-radius:16px}}`;
 
@@ -477,8 +485,8 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   }
   function renderEdit() {
     const ps = S.policies;
-    let h = `<tr><th>항목</th>${ps.map((p, i) => `<td>계약 ${i + 1} <button class="rm" type="button" data-rm="${p.id}">삭제</button></td>`).join('')}</tr>`;
-    META.forEach(([k, l]) => { h += `<tr><th>${l}</th>${ps.map(p => `<td><input data-p="${p.id}" data-k="${k}" value="${esc(p[k])}"></td>`).join('')}</tr>`; });
+        let h = `<tr class="fz1"><th>항목</th>${ps.map((p, i) => `<td>계약 ${i + 1} <button class="rm" type="button" data-rm="${p.id}">삭제</button></td>`).join('')}</tr>`;
+    META.forEach(([k, l]) => { h += `<tr class="${k === 'insurer' ? 'fz2' : k === 'product' ? 'fz3' : ''}"><th>${l}</th>${ps.map(p => `<td><input data-p="${p.id}" data-k="${k}" value="${esc(p[k])}"></td>`).join('')}</tr>`; });
     vg().forEach(({ gi, fis }) => {
       h += `<tr class="g"><th colspan="${ps.length + 1}">${GROUPS[gi][0]}</th></tr>`;
       fis.forEach(fi => { h += `<tr><th>${GROUPS[gi][1][fi]}</th>${ps.map(p => `<td><input data-p="${p.id}" data-a="${gi}-${fi}" placeholder="만원 / 1억 / 3천만원" value="${esc(p.a[gi + '-' + fi])}"></td>`).join('')}</tr>`; });
@@ -1376,7 +1384,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   // kind: 'plan' = 가입설계서·증권 → [리모델링 후] 탭  /  'analysis' = KB·메리츠 보장분석지 → [현재 보험] 탭
   let pdfJobs = [];
   const pdfSt = t => { const e = $('cr-pdf-st'); if (e) e.textContent = t || ''; };
-  const jobSum = j => { const m = j.lines.filter(l => l.labels.length && l.man > 0), ids = {}; m.forEach(l => l.labels.forEach(i => { ids[i] = 1; })); return `매핑 ${m.length}개 · 미매핑 ${j.lines.length - m.length}개 · 보장 ${Object.keys(ids).length}개 항목에 반영`; };
+    const jobSum = j => { const m = j.lines.filter(l => l.labels.length && l.man > 0), ids = {}; m.forEach(l => l.labels.forEach(i => { ids[i] = 1; })); const un = j.lines.length - m.length; return `매핑 ${m.length}개 · <span class="${un ? 'red' : ''}">미매핑 ${un}개</span> · 보장 ${Object.keys(ids).length}개 항목에 반영`; };
   const tabName = t => t === 'a' ? '리모델링 후' : '현재 보험';
   const curKind = () => S.tab === 'b' ? 'analysis' : 'plan';
   const curZone = () => $(S.tab === 'b' ? 'cr-an-drop' : 'cr-pdf-drop');
@@ -1479,7 +1487,7 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
       } else if (f === 'id') return;
     } else if (f === 'start') { fixDate(t, !!isChange); j.start = t.value; }
     else j[f] = t.value;
-    const e = $('cr-xs-' + t.dataset.xj); if (e) e.textContent = jobSum(j);
+    const e = $('cr-xs-' + t.dataset.xj); if (e) e.innerHTML = jobSum(j);
   }
 
   function pdfApply() {
