@@ -343,26 +343,49 @@ ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 
     }).join('')).join('');
   }
 
+    // 비교제안서 담보: S.cmp 가 null 이면 자동, 배열이면 직접 고른 항목
+  function cmpAutoIds() {
+    const all = vg().flatMap(({ gi, fis }) => fis.map(fi => gi + '-' + fi));
+    const ids = all.filter(id => fieldSum(id, S.sets.b) || fieldSum(id, S.sets.a));
+    return ids.length ? ids : all.filter(id => [3, 4, 5, 6, 7, 9].includes(+id.split('-')[0]));
+  }
+  const cmpIds = () => S.cmp || cmpAutoIds();
+
+  function renderCmp() {
+    const el = $('cr-cmpbody'); if (!el) return;
+    const set = new Set(cmpIds());
+    el.innerHTML = GROUPS.map(([g, fs], gi) => {
+      const all = fs.every((_, fi) => set.has(gi + '-' + fi));
+      return `<div class="cr-sg"><label class="cr-gh"><input type="checkbox" data-cg="${gi}" ${all ? 'checked' : ''}><b>${g}</b></label><div class="cr-si">${fs.map((f, fi) => `<label><input type="checkbox" data-ci="${gi}-${fi}" ${set.has(gi + '-' + fi) ? 'checked' : ''}>${f}</label>`).join('')}</div></div>`;
+    }).join('');
+    $('cr-cmpcnt').textContent = (S.cmp ? '직접 선택 ' : '자동 ') + set.size + '개';
+  }
+
   function compare() {
-    const PB = S.sets.b, PA = S.sets.a, tb = inSet('b', totals), ta = inSet('a', totals), dm = tb.monthly - ta.monthly, dr = tb.rem - ta.rem;
+    const PB = S.sets.b, PA = S.sets.a, tb = inSet('b', totals), ta = inSet('a', totals), dm = tb.monthly - ta.monthly;
     const sg = n => n ? (n > 0 ? '+' : '−') + fmt(Math.abs(n)) : '';
     const hero = [['현재 월 보험료', won(tb.monthly)], ['리모델링 후', won(ta.monthly)]];
     if (S.saveM) hero.push(['월 보험료 ' + (dm >= 0 ? '절감' : '증가'), won(Math.abs(dm))]);
-    // 값이 있는 담보만 비교, 아무것도 없으면 주요 그룹을 기본 표시 (직접 숨긴 항목은 제외)
-    const all = vg();
-    let items = all.map(({ gi, fis }) => ({ gi, fis: fis.filter(fi => fieldSum(gi + '-' + fi, PB) || fieldSum(gi + '-' + fi, PA)) })).filter(x => x.fis.length);
-    if (!items.length) items = all.filter(x => [3, 4, 5, 6, 7, 9].includes(x.gi));
-    const pages = pack(items, x => x.fis.length, i => i ? 38 : 34);
+    const set = new Set(cmpIds());
+    const items = GROUPS.map((g, gi) => ({ gi, fis: g[1].map((_, fi) => fi).filter(fi => set.has(gi + '-' + fi)) })).filter(x => x.fis.length);
+    // 필요한 장수 안에 들어가는 가장 큰 행 높이를 모든 장에 동일하게 적용
+    const avail = i => i ? 920 : 844;
+    const N = items.reduce((s, x) => s + x.fis.length, 0);
+    const k = N <= 34 ? 1 : 1 + Math.ceil((N - 34) / 38);
+    let rh = 56, pages;
+    for (;; rh--) {
+      pages = pack(items, x => x.fis.length, i => Math.floor(avail(i) / rh) - 1);
+      if (pages.length <= k || rh <= 22) break;
+    }
+    const fs = Math.max(12, Math.min(17, Math.round(rh * 0.45)));
     return pages.map((its, pi) => {
-      // A4 본문 높이에서 머리글·요약·합계 영역을 뺀 만큼 행 높이/글자 크기를 키워 꽉 채움
-      const nRows = its.reduce((s, x) => s + x.fis.length, 0) + 1;
-      const avail = pi ? 924 : 848;
-      const rh = Math.max(22, Math.min(56, Math.floor(avail / nRows)));
-      const fs = Math.max(12, Math.min(18, Math.round(rh * 0.5)));
-      const rows = its.map(({ gi, fis }) => fis.map((fi, k) => { const id = gi + '-' + fi, b = fieldSum(id, PB), a = fieldSum(id, PA); return `<tr>${k ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td>${fmt(b)}</td><td class="sum">${fmt(a)}</td><td>${sg(a - b)}</td></tr>`; }).join('')).join('');
+      const rows = its.map(({ gi, fis }) => fis.map((fi, j) => {
+        const id = gi + '-' + fi, b = fieldSum(id, PB), a = fieldSum(id, PA);
+        return `<tr>${j ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td>${fmt(b)}</td><td class="sum">${fmt(a)}</td><td>${sg(a - b)}</td></tr>`;
+      }).join('')).join('');
       return `${A()}${head('전후 비교제안서', '리모델링 전후 보장 내용' + (S.saveM || S.saveT ? '과 보험료 ' : ' ') + '비교' + sfx(pi, pages.length))}
-${pi ? '' : `<div class="sum3" style="grid-template-columns:repeat(${hero.length},1fr)">${hero.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
-<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col style="width:72px"><col style="width:${fs >= 15 ? 210 : 200}px"><col><col><col></colgroup><tr><th colspan="2">보장 항목</th><th>현재</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>
+${pi ? '' : `<div class="sum3" style="grid-template-columns:repeat(${hero.length},1fr)">${hero.map(([n, v]) => `<div><small>${n}</small><b>${v}</b></div>`).join('')}</div>`}
+<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col style="width:82px"><col style="width:200px"><col><col><col></colgroup><tr><th colspan="2">보장 항목</th><th>현재</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>${its.length ? '' : '<p class="emp">선택한 담보가 없습니다</p>'}
 ${foot()}</article>`;
     }).join('');
   }
@@ -413,6 +436,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     const h = $('cr-vmhint'); if (h) h.textContent = S.vm === 'pager' ? '세로 모드 · 한 장씩 옆으로 넘기며 볼 수 있어요 (좌우 스와이프 / 방향키)' : '가로 모드 · 전체 페이지를 아래로 이어서 봅니다';
   }
   function renderView() {
+    renderCmp();
     const v = $('cr-view'); if (!v) return;
     const sl = v.scrollLeft;
     v.innerHTML = pagesHTML();
@@ -668,9 +692,10 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   function dirty() { dirtyFlag = true; setSt('● 저장 안 됨'); }
   const fmtDT = ms => { const d = new Date(ms), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const okLeave = () => !dirtyFlag || confirm('저장하지 않은 변경 내용이 있습니다. 계속할까요?');
-  const snap = () => JSON.parse(JSON.stringify({ name: S.name, date: S.date, advisor: S.advisor, org: S.org, phone: S.phone, fax: S.fax, email: S.email, memo: S.memo, color: S.color, logo: S.logo, hidden: S.hidden, saveM: S.saveM, saveT: S.saveT, sets: S.sets }));
+  const snap = () => JSON.parse(JSON.stringify({ name: S.name, date: S.date, advisor: S.advisor, org: S.org, phone: S.phone, fax: S.fax, email: S.email, memo: S.memo, color: S.color, logo: S.logo, hidden: S.hidden, saveM: S.saveM, saveT: S.saveT, sets: S.sets, cmp: S.cmp }));
 
   function apply(d, fresh) {
+    S.cmp = Array.isArray(d.cmp) ? d.cmp.slice() : null;
     ['name', 'date', 'advisor', 'org', 'phone', 'fax', 'email', 'memo'].forEach(k => { S[k] = d[k] || (k === 'date' ? today() : ''); });
     S.color = /^#[0-9a-fA-F]{6}$/.test(d.color || '') ? d.color : DEF_COLOR;
     S.hidden = d.hidden ? { ...d.hidden } : (fresh ? defHidden() : {});
@@ -1557,7 +1582,16 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
         <div id="cr-pl"></div>
         <small style="display:block;color:#8B95A1;font-size:11.5px;margin-top:8px;line-height:1.5">저장한 플랜은 새 고객 리포트에서도 불러올 수 있어요. '기본으로'를 누르면 새 리포트를 열 때 자동 적용됩니다.</small>
       </div>
-      <div class="cr-selbody" id="cr-selbody"></div>
+            <div class="cr-selbody" id="cr-selbody"></div>
+    </details>
+    <details class="cr-sel">
+      <summary>전후 비교제안서 담보 선택 <span id="cr-cmpcnt"></span></summary>
+      <div class="cr-selbar">
+        <button class="cr-btn" type="button" data-cmp="auto">자동 (입력된 항목)</button>
+        <button class="cr-btn" type="button" data-cmp="all">전체 선택</button>
+        <button class="cr-btn" type="button" data-cmp="none">전체 해제</button>
+      </div>
+      <div class="cr-selbody" id="cr-cmpbody"></div>
     </details>
   </section>
 
@@ -1660,6 +1694,12 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
       if (t.id === 'cr-sm') { S.saveM = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-stt') { S.saveT = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-logo') { loadLogo(t.files && t.files[0]); t.value = ''; return; }
+            if (t.dataset.ci !== undefined || t.dataset.cg !== undefined) {
+        const set = new Set(cmpIds());
+        const ids = t.dataset.ci !== undefined ? [t.dataset.ci] : GROUPS[+t.dataset.cg][1].map((_, fi) => t.dataset.cg + '-' + fi);
+        ids.forEach(id => { if (t.checked) set.add(id); else set.delete(id); });
+        S.cmp = [...set]; dirty(); renderView(); return;
+      }
       if (t.dataset.hi) { if (t.checked) delete S.hidden[t.dataset.hi]; else S.hidden[t.dataset.hi] = true; }
       else if (t.dataset.hg) { const gi = +t.dataset.hg; GROUPS[gi][1].forEach((_, fi) => { const id = gi + '-' + fi; if (t.checked) delete S.hidden[id]; else S.hidden[id] = true; }); }
       else return;
@@ -1667,8 +1707,13 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
     });
 
     root.addEventListener('click', e => {
-      const c = e.target.closest('[data-tab],[data-rm],[data-sw],[data-vm],[data-selall],[data-pa],[data-pf],[data-pd],[data-xa]');
+            const c = e.target.closest('[data-tab],[data-rm],[data-sw],[data-vm],[data-selall],[data-pa],[data-pf],[data-pd],[data-xa],[data-cmp]');
       if (!c) return;
+      if (c.dataset.cmp) {
+        const m = c.dataset.cmp;
+        S.cmp = m === 'auto' ? null : m === 'none' ? [] : GROUPS.flatMap(([, fs], gi) => fs.map((_, fi) => gi + '-' + fi));
+        dirty(); renderView(); return;
+      }
       if (c.dataset.xa) { pdfClick(c.dataset.xa, c.dataset.xj); return; }
       if (c.dataset.pa !== undefined) planAction('a', +c.dataset.pa);
       else if (c.dataset.pf !== undefined) planAction('f', +c.dataset.pf);
