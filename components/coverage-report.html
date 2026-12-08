@@ -5,18 +5,21 @@
 
   const FS_URL = 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
   const AUTH_URL = 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-  const GROUPS = [['사망', ['질병사망', '상해사망']], ['후유장해', ['질병후유장해(3%)', '상해후유장해(3%)']], ['치매/간병', ['경증 치매 진단', '시설급여', '재가급여', '질병 간병인 일당', '상해 간병인 일당']], ['암', ['일반암 진단', '유사암 진단', '고액암 진단', '암 주요 치료비', '중입자 치료비', '항암 방사선 치료비', '고액 항암치료비']], ['뇌', ['뇌혈관질환 진단', '뇌졸중 진단', '뇌출혈 진단', '혈전용해치료비', '뇌혈관 수술비', '2대 주요 치료비']], ['심장', ['심혈관질환 진단', '허혈성심장 진단', '급성심근경색 진단', '혈전용해치료비', '허혈성심장 수술비', '2대 주요 치료비']], ['수술', ['질병 수술비', '질병 종 수술비', 'N대 수술비', '상해 수술비', '상해 종 수술비']], ['입원', ['질병 입원', '상해 입원', '질병 간호간병통합', '상해 간호간병통합']], ['1인실', ['상급종합병원 1인실', '종합병원 1인실']], ['골절/화상', ['깁스', '골절진단', '5대골절진단', '화상진단']], ['운전자', ['벌금(대인)', '벌금(대물)', '교통사고처리지원금', '변호사선임비용', '자동차사고부상치료비']], ['치아', ['보존치료비', '보철치료비']], ['실손의료비', ['질병입원 의료비', '질병통원 의료비', '상해입원 의료비', '상해통원 의료비']], ['배상', ['일상생활배상책임']], ['화재보험', ['화재손해(건물)', '화재손해(가재도구)', '실화(화재)배상책임', '화재벌금']]];
+  const GROUPS = [['사망', ['질병사망', '상해사망']], ['후유장해', ['질병후유장해(3%)', '상해후유장해(3%)']], ['치매/간병', ['경증 치매 진단', '시설급여', '재가급여', '질병 간병인 일당', '상해 간병인 일당']], ['암', ['일반암 진단', '유사암 진단', '고액암 진단', '암 주요 치료비', '중입자 치료비', '항암 방사선 치료비', '고액 항암치료비', '통합암 진단', '항암 약물 치료비']], ['뇌', ['뇌혈관질환 진단', '뇌졸중 진단', '뇌출혈 진단', '혈전용해치료비', '뇌혈관 수술비', '2대 주요 치료비']], ['심장', ['심혈관질환 진단', '허혈성심장 진단', '급성심근경색 진단', '혈전용해치료비', '허혈성심장 수술비', '2대 주요 치료비']], ['수술', ['질병 수술비', '질병 종 수술비', 'N대 수술비', '상해 수술비', '상해 종 수술비']], ['입원', ['질병 입원', '상해 입원', '질병 간호간병통합', '상해 간호간병통합']], ['1인실', ['상급종합병원 1인실', '종합병원 1인실']], ['골절/화상', ['깁스', '골절진단', '5대골절진단', '화상진단']], ['운전자', ['벌금(대인)', '벌금(대물)', '교통사고처리지원금', '변호사선임비용', '자동차사고부상치료비']], ['치아', ['보존치료비', '보철치료비']], ['실손의료비', ['질병입원 의료비', '질병통원 의료비', '상해입원 의료비', '상해통원 의료비']], ['배상', ['일상생활배상책임']], ['화재보험', ['화재손해(건물)', '화재손해(가재도구)', '실화(화재)배상책임', '화재벌금']]];
   // 레이더 축: [표시명, 담보 id, 기준값(만원)]
   const RADAR = [['후유장해', '1-0', 20000], ['암', '3-0', 10000], ['심장', '5-0', 5000], ['뇌', '4-0', 5000], ['수술', '6-0', 200], ['입원', '7-0', 30]];
   const META = [['insurer', '보험사'], ['product', '보험명'], ['years', '납입기간(년)'], ['start', '보장시작 (YYYY-MM-DD)'], ['premium', '월 보험료(원)']];
   // 토스 컬러 팔레트
   const SWATCH = [['토스 블루', '#3182F6'], ['진한 블루', '#1B64DA'], ['그린', '#03B26C'], ['틸', '#18A5A5'], ['퍼플', '#A234C7'], ['오렌지', '#FE9800'], ['레드', '#F04452'], ['그레이', '#4E5968']];
   const DEF_COLOR = '#3182F6';
+  const TIER_IDS = ['6-1', '6-4']; // 질병·상해 종 수술비
+  // 화면 표시 순서 (저장 데이터가 밀리지 않도록 새 항목은 배열 끝에 두고 순서만 바꿈)
+  const ordOf = gi => GROUPS[gi][0] === '암' ? [0, 1, 2, 7, 3, 4, 8, 5, 6] : GROUPS[gi][1].map((_, i) => i);
   const FONT_URL = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap';
 
   const $ = id => document.getElementById(id);
   const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
-  const S = { id: null, name: '', date: today(), advisor: '', org: '', phone: '', fax: '', email: '', memo: '', color: DEF_COLOR, logo: '', hidden: {}, saveM: true, saveT: true, vm: 'list', tab: 'b', sets: { b: [], a: [] }, policies: null };
+  const S = { id: null, name: '', date: today(), advisor: '', org: '', phone: '', fax: '', email: '', memo: '', color: DEF_COLOR, logo: '', hidden: {}, saveM: true, saveT: true, showRem: true, showTot: true, vm: 'list', tab: 'b', sets: { b: [], a: [] }, policies: null };
   S.policies = S.sets.b;
   try { const v = localStorage.getItem('gaon.crVm'); if (v === 'pager' || v === 'list') S.vm = v; } catch (e) { /* ignore */ }
   let PFX = '';
@@ -39,6 +42,9 @@
 .crp .sum3 div{background:var(--so);border-radius:12px;padding:10px 12px}
 .crp .sum3 small{display:block;font-size:11px;color:#6B7684}
 .crp .sum3 b{font-size:18px}
+.crp .dt td.ml{line-height:1.2}
+.crp .card div.tl{align-items:center}
+.crp .card div.tl span:last-child{text-align:right}
 .crp .emp{color:#8B95A1;font-size:13px;text-align:center;padding:60px 0}
 .crp .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
 .crp .card{border:1px solid var(--ln);border-radius:12px;padding:8px 12px}
@@ -122,6 +128,8 @@
 .cr-edit th,.cr-edit td{border-bottom:1px solid #F2F4F6;padding:4px 5px;font-size:12px;white-space:nowrap}
 .cr-edit th{background:#F8FAFC;text-align:left;position:sticky;left:0;padding:6px 10px;font-weight:700;color:#4E5968}
 .cr-edit td{min-width:140px}
+.cr-tier{display:grid;grid-template-columns:64px minmax(90px,1fr);gap:4px;align-items:center}
+.cr-tier select{font:inherit;font-size:12px;padding:7px 2px;border:1px solid #E5E8EB;border-radius:8px;background:#fff}
 .cr-edit .g th{background:#EFF6FF;color:#2563EB}
 .cr-edit .rm{border:0;background:none;color:#F04452;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
 .cr-edit tr>th{z-index:1}
@@ -256,7 +264,48 @@
 
   // 표시할 보장 항목 (직접 선택)
   const isOn = id => !S.hidden[id];
-  const vg = () => GROUPS.map((g, gi) => ({ gi, fis: g[1].map((_, fi) => fi).filter(fi => isOn(gi + '-' + fi)) })).filter(x => x.fis.length);
+  const vg = () => GROUPS.map((g, gi) => ({ gi, fis: ordOf(gi).filter(fi => isOn(gi + '-' + fi)) })).filter(x => x.fis.length);
+
+  /* ── 종수술비: '1종 10 5종 100' 형식 ── */
+  function tierParts(s) {
+    const o = {}, re = /(\d{1,2})\s*종\s*[:=]?\s*([^종]*?)(?=\s*\d{1,2}\s*종|$)/g, t = String(s || '');
+    let m;
+    while ((m = re.exec(t))) o[+m[1]] = m[2].replace(/[\s,\/·]+$/, '');
+    return o;
+  }
+  // 계약별로 1종과 가장 높은 종만 골라 합산
+  function tierSum(id, ps) {
+    const t = {}; let etc = 0;
+    ps.forEach(p => {
+      const o = tierParts(p.a[id]), ks = Object.keys(o).map(Number).filter(k => pv(o[k])).sort((a, b) => a - b);
+      if (!ks.length) { etc += pv(p.a[id]); return; }
+      ks.filter((k, i) => k === 1 || i === ks.length - 1).forEach(k => { t[k] = (t[k] || 0) + pv(o[k]); });
+    });
+    return { t, etc };
+  }
+  function cellLines(id, ps) {
+    if (!TIER_IDS.includes(id)) { const s = fmt(fieldSum(id, ps)); return s ? [s] : []; }
+    const { t, etc } = tierSum(id, ps);
+    const out = Object.keys(t).sort((a, b) => a - b).map(k => k + '종 ' + fmt(t[k]));
+    if (etc) out.push(fmt(etc));
+    return out;
+  }
+  function tierCell(p, id) {
+    const raw = p.a[id] || '', o = tierParts(raw), ks = Object.keys(o).map(Number);
+    const top = Math.max(0, ...ks.filter(k => k > 1)) || 5;
+    const opts = [...new Set([5, 8, 9, top])].sort((a, b) => a - b).map(n => `<option value="${n}"${n === top ? ' selected' : ''}>${n}종</option>`).join('');
+    const at = `data-tp="${p.id}" data-ti="${id}"`;
+    return `<td><div class="cr-tier"><span>1종</span><input ${at} data-tf="lo" placeholder="만원" value="${esc(o[1])}"><select ${at} data-tf="n" aria-label="최고 종">${opts}</select><input ${at} data-tf="v" placeholder="만원" value="${esc(ks.length ? o[top] : raw)}"></div></td>`;
+  }
+  function tierInput(t) {
+    const p = S.policies.find(x => x.id == t.dataset.tp); if (!p) return;
+    const box = t.closest('.cr-tier'), g = f => box.querySelector('[data-tf="' + f + '"]').value.trim();
+    const lo = g('lo'), n = g('n'), hi = g('v');
+    let s = [lo ? '1종 ' + lo : '', hi ? n + '종 ' + hi : ''].filter(Boolean).join(' ');
+    if (!hi && lo && n !== '5') s += ' ' + n + '종';
+    p.a[t.dataset.ti] = s;
+    dirty();
+  }
 
   /* ───────────── 리포트 렌더 ───────────── */
   function radarSVG() {
@@ -284,8 +333,9 @@ ${pts.map((p, i) => { const [x, y] = xy(i, 1.28); return `<text x="${x}" y="${y}
 <p class="cv-d">가입하신 보험을 담보별로 정리해<br>부족하거나 겹치는 보장을 한눈에 확인할 수 있게 구성했습니다.</p>
 <div class="cv-row"><div class="cv-box"><dl>
 <div><dt>정상계약</dt><dd>${t.cnt}건</dd></div><div><dt>월 보험료</dt><dd>${won(t.monthly)}</dd></div>
-<div><dt>납입완료</dt><dd>${won(t.paid)} (${pct}%)</dd></div><div><dt>납입예정</dt><dd>${won(t.rem)}</dd></div>
-<div><dt>총 보험료</dt><dd>${won(all)}</dd></div></dl></div>
+<div><dt>납입완료</dt><dd>${won(t.paid)}${S.showRem && S.showTot ? ` (${pct}%)` : ''}</dd></div>${S.showRem ? `<div><dt>납입예정</dt><dd>${won(t.rem)}</dd></div>` : ''}
+${S.showTot ? `<div><dt>총 보험료</dt><dd>${won(all)}</dd></div>` : ''}
+    </dl></div>
 ${rd ? `<div class="cv-box">${rd}</div>` : ''}</div>
 <table class="cv-adv">${[['담당자', S.advisor], ['소속', S.org], ['연락처', S.phone], ['FAX', S.fax], ['E-MAIL', S.email]].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>${foot()}</article>`;
   }
@@ -304,53 +354,60 @@ ${rd ? `<div class="cv-box">${rd}</div>` : ''}</div>
   // 보장현황표: 카드 행 높이를 계산해 넘치면 다음 A4 장으로
   function status() {
     const t = totals(), GAP = 12, vgs = vg(), rows = [];
+    const lines = id => cellLines(id, S.policies);
+    const hOf = id => 21 + 15 * Math.max(0, lines(id).length - 1);
     for (let i = 0; i < vgs.length; i += 3) {
       const gs = vgs.slice(i, i + 3);
-      rows.push({ gs, h: 42 + 21 * Math.max(...gs.map(x => x.fis.length)) });
+      rows.push({ gs, h: 42 + Math.max(...gs.map(x => x.fis.reduce((s, fi) => s + hOf(x.gi + '-' + fi), 0))) });
     }
     const pages = []; let cur = [], used = 0, cap = 840;
     rows.forEach(r => { if (cur.length && used + r.h + GAP > cap) { pages.push(cur); cur = []; used = 0; cap = 910; } cur.push(r); used += r.h + GAP; });
     pages.push(cur);
+    const boxes = [['월 납입 보험료', won(t.monthly)], ...(S.showRem ? [['총 납입예정 보험료', won(t.rem)]] : []), ['보험 계약', t.cnt + '건']];
+    const item = (gi, fi) => { const id = gi + '-' + fi; return `<div class="tl" style="height:${hOf(id)}px"><span>${GROUPS[gi][1][fi]}</span><span>${lines(id).join('<br>') || '-'}</span></div>`; };
     return pages.map((rs, pi) => `${A()}${head('보장현황표', '담보별 가입금액 합계' + sfx(pi, pages.length))}
-${pi ? '' : `<div class="sum3"><div><small>월 납입 보험료</small><b>${won(t.monthly)}</b></div><div><small>총 납입예정 보험료</small><b>${won(t.rem)}</b></div><div><small>보험 계약</small><b>${t.cnt}건</b></div></div>`}
-<div class="cards">${rs.length ? rs.map(r => r.gs.map(({ gi, fis }) => `<section class="card" style="height:${r.h}px"><h3>${GROUPS[gi][0]}</h3>${fis.map(fi => `<div><span>${GROUPS[gi][1][fi]}</span><span>${fmt(fieldSum(gi + '-' + fi)) || '-'}</span></div>`).join('')}</section>`).join('')).join('') : '<p class="emp" style="grid-column:1/4">표시할 보장 항목이 없습니다</p>'}</div>${foot()}</article>`).join('');
+${pi ? '' : `<div class="sum3" style="grid-template-columns:repeat(${boxes.length},1fr)">${boxes.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`}
+<div class="cards">${rs.length ? rs.map(r => r.gs.map(({ gi, fis }) => `<section class="card" style="height:${r.h}px"><h3>${GROUPS[gi][0]}</h3>${fis.map(fi => item(gi, fi)).join('')}</section>`).join('')).join('') : '<p class="emp" style="grid-column:1/4">표시할 보장 항목이 없습니다</p>'}</div>${foot()}</article>`).join('');
   }
 
-  // 보장분석표: 계약 3건씩 가로로, 담보가 넘치면 세로로 여러 장 (계약 정보 행은 매 장 반복)
+  
+    // 보장분석표: 계약 3건씩 가로로, 담보가 넘치면 세로로 여러 장 (계약 정보 행은 매 장 반복)
   function detail() {
     const chunks = [];
     for (let i = 0; i < S.policies.length; i += 3) chunks.push(S.policies.slice(i, i + 3));
     if (!chunks.length) chunks.push([]);
-    // 담보를 가능한 한 균등하게 나눠 페이지마다 A4를 꽉 채움 (한 장 최대 35행)
-    const N = vg().reduce((s, x) => s + x.fis.length, 0), k = Math.max(1, Math.ceil(N / 35));
-    let pages = pack(vg(), x => x.fis.length, 35);
-    for (let c = Math.ceil(N / k); c <= 35; c++) { const t = pack(vg(), x => x.fis.length, c); if (t.length <= k) { pages = t; break; } }
+    const lineN = id => Math.max(1, cellLines(id, S.policies).length);
+    const wt = x => x.fis.reduce((s, fi) => s + lineN(x.gi + '-' + fi), 0);
+    const N = vg().reduce((s, x) => s + wt(x), 0), k = Math.max(1, Math.ceil(N / 35));
+    let pages = pack(vg(), wt, 35);
+    for (let c = Math.ceil(N / k); c <= 35; c++) { const t = pack(vg(), wt, c); if (t.length <= k) { pages = t; break; } }
     const total = chunks.length * pages.length;
+    const metaN = S.showRem ? 6 : 5;
     let n = 0;
     return chunks.map(ps => pages.map(items => {
       const cols = ps.length || 1;
-      const nR = items.reduce((s, x) => s + x.fis.length, 0) + 6; // 담보 행 + 계약 정보 6행
+      const nR = items.reduce((s, x) => s + wt(x), 0) + metaN;
       const rh = Math.max(22, Math.min(40, Math.floor((919 - 4) / nR)));
       const fs = Math.max(11, Math.min(15, Math.round(rh * 0.45)));
-      // 금액이 잘리지 않도록: 가장 긴 금액에 맞춰 합계 칸 폭을 늘리고, 그래도 모자라면 글자를 조금 줄임
       const tw = (str, f) => [...String(str)].reduce((w, ch) => w + f * (/[가-힣]/.test(ch) ? 1 : ch === ' ' ? .35 : /[,.]/.test(ch) ? .3 : .6), 0) * 1.1;
       const ids = items.flatMap(({ gi, fis }) => fis.map(fi => gi + '-' + fi));
-      const sumTxt = ids.map(id => fmt(fieldSum(id))), cellTxt = ids.flatMap(id => ps.map(p => fmt(pv(p.a[id]))));
+      const sumTxt = ids.flatMap(id => cellLines(id, S.policies)), cellTxt = ids.flatMap(id => ps.flatMap(p => cellLines(id, [p])));
       const wid = f => ({ s: Math.max(86, Math.ceil(Math.max(0, ...sumTxt.map(t => tw(t, f))) + 12)), c: Math.ceil(Math.max(0, ...cellTxt.map(t => tw(t, f))) + 12) });
       let fs2 = fs; while (fs2 > 9 && wid(fs2).s + cols * wid(fs2).c > 718 - 190) fs2--;
       const sumW = wid(fs2).s;
       const meta = (label, fn) => `<tr><th colspan="2">${label}</th><td class="sum"></td>${ps.map(p => `<td>${esc(fn(p))}</td>`).join('') || '<td></td>'}</tr>`;
-      const rows = items.map(({ gi, fis }) => fis.map((fi, k) => {
+      const rows = items.map(({ gi, fis }) => fis.map((fi, j) => {
         const id = gi + '-' + fi;
-        return `<tr>${k ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="sum">${fmt(fieldSum(id))}</td>${ps.map(p => `<td>${fmt(pv(p.a[id]))}</td>`).join('') || '<td></td>'}</tr>`;
+        return `<tr>${j ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="sum ml">${cellLines(id, S.policies).join('<br>')}</td>${ps.map(p => `<td class="ml">${cellLines(id, [p]).join('<br>')}</td>`).join('') || '<td></td>'}</tr>`;
       }).join('')).join('');
       return `${A()}${head('보장분석표', '보험별 가입금액과 보장 내역' + sfx(n++, total))}
 <table class="dt" style="--rh:${rh}px;font-size:${fs2}px"><colgroup><col style="width:62px"><col style="width:128px"><col style="width:${sumW}px">${'<col>'.repeat(cols)}</colgroup>
-${meta('보험사', p => p.insurer)}${meta('보험명', p => p.product)}${meta('납입기간', p => p.years ? p.years + '년납' : '')}${meta('보장시작', p => p.start)}${meta('납입예정', p => pay(p, S.date).rem ? won(pay(p, S.date).rem) : '')}${meta('월 보험료', p => p.premium ? won(prem(p)) : '')}
+${meta('보험사', p => p.insurer)}${meta('보험명', p => p.product)}${meta('납입기간', p => p.years ? p.years + '년납' : '')}${meta('보장시작', p => p.start)}${S.showRem ? meta('납입예정', p => pay(p, S.date).rem ? won(pay(p, S.date).rem) : '') : ''}${meta('월 보험료', p => p.premium ? won(prem(p)) : '')}
 ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 없습니다</p>'}${foot()}</article>`;
     }).join('')).join('');
   }
 
+    
     // 비교제안서 담보: S.cmp 가 null 이면 자동, 배열이면 직접 고른 항목
   function cmpAutoIds() {
     const all = vg().flatMap(({ gi, fis }) => fis.map(fi => gi + '-' + fi));
@@ -364,7 +421,7 @@ ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 
     const set = new Set(cmpIds());
     el.innerHTML = GROUPS.map(([g, fs], gi) => {
       const all = fs.every((_, fi) => set.has(gi + '-' + fi));
-      return `<div class="cr-sg"><label class="cr-gh"><input type="checkbox" data-cg="${gi}" ${all ? 'checked' : ''}><b>${g}</b></label><div class="cr-si">${fs.map((f, fi) => `<label><input type="checkbox" data-ci="${gi}-${fi}" ${set.has(gi + '-' + fi) ? 'checked' : ''}>${f}</label>`).join('')}</div></div>`;
+      return `<div class="cr-sg"><label class="cr-gh"><input type="checkbox" data-cg="${gi}" ${all ? 'checked' : ''}><b>${g}</b></label><div class="cr-si">${ordOf(gi).map(fi => [fs[fi], fi]).map(([f, fi]) => `<label><input type="checkbox" data-ci="${gi}-${fi}" ${set.has(gi + '-' + fi) ? 'checked' : ''}>${f}</label>`).join('')}</div></div>`;
     }).join('');
     $('cr-cmpcnt').textContent = (S.cmp ? '직접 선택 ' : '자동 ') + set.size + '개';
   }
@@ -375,21 +432,30 @@ ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 
     const hero = [['현재 월 보험료', won(tb.monthly)], ['리모델링 후', won(ta.monthly)]];
     if (S.saveM) hero.push(['월 보험료 ' + (dm >= 0 ? '절감' : '증가'), won(Math.abs(dm))]);
     const set = new Set(cmpIds());
-    const items = GROUPS.map((g, gi) => ({ gi, fis: g[1].map((_, fi) => fi).filter(fi => set.has(gi + '-' + fi)) })).filter(x => x.fis.length);
-    // 필요한 장수 안에 들어가는 가장 큰 행 높이를 모든 장에 동일하게 적용
+    const items = GROUPS.map((g, gi) => ({ gi, fis: ordOf(gi).filter(fi => set.has(gi + '-' + fi)) })).filter(x => x.fis.length);
+    const diff = id => {
+      if (!TIER_IDS.includes(id)) return [sg(fieldSum(id, PA) - fieldSum(id, PB))].filter(Boolean);
+      const b = tierSum(id, PB), a = tierSum(id, PA);
+      const out = [...new Set([...Object.keys(b.t), ...Object.keys(a.t)])].sort((x, y) => x - y)
+        .map(k => { const d = (a.t[k] || 0) - (b.t[k] || 0); return d ? k + '종 ' + sg(d) : ''; });
+      out.push(sg(a.etc - b.etc));
+      return out.filter(Boolean);
+    };
+    const lineN = id => Math.max(1, cellLines(id, PB).length, cellLines(id, PA).length, diff(id).length);
+    const wt = x => x.fis.reduce((s, fi) => s + lineN(x.gi + '-' + fi), 0);
     const avail = i => i ? 920 : 844;
-    const N = items.reduce((s, x) => s + x.fis.length, 0);
+    const N = items.reduce((s, x) => s + wt(x), 0);
     const k = N <= 34 ? 1 : 1 + Math.ceil((N - 34) / 38);
     let rh = 56, pages;
     for (;; rh--) {
-      pages = pack(items, x => x.fis.length, i => Math.floor(avail(i) / rh) - 1);
+      pages = pack(items, wt, i => Math.floor(avail(i) / rh) - 1);
       if (pages.length <= k || rh <= 22) break;
     }
     const fs = Math.max(12, Math.min(17, Math.round(rh * 0.45)));
     return pages.map((its, pi) => {
       const rows = its.map(({ gi, fis }) => fis.map((fi, j) => {
-        const id = gi + '-' + fi, b = fieldSum(id, PB), a = fieldSum(id, PA);
-        return `<tr>${j ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td>${fmt(b)}</td><td class="sum">${fmt(a)}</td><td>${sg(a - b)}</td></tr>`;
+        const id = gi + '-' + fi;
+        return `<tr>${j ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="ml">${cellLines(id, PB).join('<br>')}</td><td class="sum ml">${cellLines(id, PA).join('<br>')}</td><td class="ml">${diff(id).join('<br>')}</td></tr>`;
       }).join('')).join('');
       return `${A()}${head('전후 비교제안서', '리모델링 전후 보장 내용' + (S.saveM || S.saveT ? '과 보험료 ' : ' ') + '비교' + sfx(pi, pages.length))}
 ${pi ? '' : `<div class="sum3" style="grid-template-columns:repeat(${hero.length},1fr)">${hero.map(([n, v]) => `<div><small>${n}</small><b>${v}</b></div>`).join('')}</div>`}
@@ -398,12 +464,17 @@ ${foot()}</article>`;
     }).join('');
   }
 
-  function summary() {
+  
+    function summary() {
     const PB = S.sets.b, PA = S.sets.a, tb = inSet('b', totals), ta = inSet('a', totals), dm = tb.monthly - ta.monthly, dr = tb.rem - ta.rem;
     const n = Math.max(1, Math.ceil(Math.max(PB.length, PA.length) / 10));
     const sv = [];
     if (S.saveM) sv.push(['월 보험료 ' + (dm >= 0 ? '절감' : '증가'), won(Math.abs(dm))]);
-    if (S.saveT) sv.push(['앞으로 납부할 총 보험료 ' + (dr >= 0 ? '절감' : '증가'), won(Math.abs(dr))]);
+    if (S.saveT && dr > 0) sv.push(['앞으로 납부할 총 보험료 절감', won(dr)]);
+    else if (S.saveT && dr < 0) {
+      const up = vg().reduce((c, x) => c + x.fis.filter(fi => fieldSum(x.gi + '-' + fi, PA) > fieldSum(x.gi + '-' + fi, PB)).length, 0);
+      if (up) sv.push(['보장금액이 늘어난 항목', up + '개']);
+    }
     return Array.from({ length: n }, (_, pg) => `${A()}${head('요약 보고서', '리모델링 전후 보험 계약 요약')}
 <div style="display:flex;gap:14px">${[[PB, '현재 총 보험료', tb], [PA, '리모델링 후 총 보험료', ta]].map(([ps, t, tt]) => `<section style="flex:1"><div class="sum3" style="grid-template-columns:1fr"><div><small>${t}</small><b>${won(tt.monthly)}</b></div></div><table class="dt" style="--rh:34px"><colgroup><col style="width:27%"><col><col style="width:25%"></colgroup><tr><th>보험사</th><th>보험명</th><th>보험료</th></tr>${Array.from({ length: 10 }, (_, i) => { const p = ps[pg * 10 + i]; return `<tr><td>${esc(p && p.insurer)}</td><td>${esc(p && p.product)}</td><td>${p && p.premium ? won(prem(p)) : ''}</td></tr>`; }).join('')}</table></section>`).join('')}</div>
 ${sv.length ? `<div class="sum3" style="grid-template-columns:repeat(${sv.length},1fr);margin-top:16px">${sv.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>` : ''}
@@ -468,6 +539,8 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     $('cr-color').value = S.color;
     $('cr-sm').checked = S.saveM;
     $('cr-stt').checked = S.saveT;
+    $('cr-srem').checked = S.showRem;
+    $('cr-stot').checked = S.showTot;
     const pvw = $('cr-logo-pv');
     pvw.hidden = !S.logo; if (S.logo) pvw.src = S.logo;
     $('cr-logo-rm').hidden = !S.logo;
@@ -478,7 +551,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     el.innerHTML = GROUPS.map(([g, fs], gi) => {
       const ids = fs.map((_, fi) => gi + '-' + fi), cnt = ids.filter(isOn).length;
       all += ids.length; on += cnt;
-      return `<div class="cr-sg"><label class="cr-gh"><input type="checkbox" data-hg="${gi}" ${cnt === ids.length ? 'checked' : ''}><b>${g}</b></label><div class="cr-si">${fs.map((f, fi) => `<label><input type="checkbox" data-hi="${gi}-${fi}" ${isOn(gi + '-' + fi) ? 'checked' : ''}>${f}</label>`).join('')}</div></div>`;
+      return `<div class="cr-sg"><label class="cr-gh"><input type="checkbox" data-hg="${gi}" ${cnt === ids.length ? 'checked' : ''}><b>${g}</b></label><div class="cr-si">${ordOf(gi).map(fi => [fs[fi], fi]).map(([f, fi]) => `<label><input type="checkbox" data-hi="${gi}-${fi}" ${isOn(gi + '-' + fi) ? 'checked' : ''}>${f}</label>`).join('')}</div></div>`;
     }).join('');
     el.querySelectorAll('[data-hg]').forEach(c => { const gi = +c.dataset.hg, n = GROUPS[gi][1].filter((_, fi) => isOn(gi + '-' + fi)).length; c.indeterminate = n > 0 && n < GROUPS[gi][1].length; });
     $('cr-selcnt').textContent = on + ' / ' + all + '개 표시';
@@ -489,8 +562,9 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     META.forEach(([k, l]) => { h += `<tr class="${k === 'insurer' ? 'fz2' : k === 'product' ? 'fz3' : ''}"><th>${l}</th>${ps.map(p => `<td><input data-p="${p.id}" data-k="${k}" value="${esc(p[k])}"></td>`).join('')}</tr>`; });
     vg().forEach(({ gi, fis }) => {
       h += `<tr class="g"><th colspan="${ps.length + 1}">${GROUPS[gi][0]}</th></tr>`;
-      fis.forEach(fi => { h += `<tr><th>${GROUPS[gi][1][fi]}</th>${ps.map(p => `<td><input data-p="${p.id}" data-a="${gi}-${fi}" placeholder="만원 / 1억 / 3천만원" value="${esc(p.a[gi + '-' + fi])}"></td>`).join('')}</tr>`; });
+      fis.forEach(fi => { const id = gi + '-' + fi; h += `<tr><th>${GROUPS[gi][1][fi]}</th>${ps.map(p => TIER_IDS.includes(id) ? tierCell(p, id) : `<td><input data-p="${p.id}" data-a="${id}" placeholder="만원 / 1억 / 3천만원" value="${esc(p.a[id])}"></td>`).join('')}</tr>`; });
     });
+    
     $('cr-edit').innerHTML = h;
   }
   function renderAll() { applyColor(); syncTabs(); renderInfo(); renderOpt(); renderSel(); renderPlans(); renderEdit(); renderView(); }
@@ -700,7 +774,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   function dirty() { dirtyFlag = true; setSt('● 저장 안 됨'); }
   const fmtDT = ms => { const d = new Date(ms), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const okLeave = () => !dirtyFlag || confirm('저장하지 않은 변경 내용이 있습니다. 계속할까요?');
-  const snap = () => JSON.parse(JSON.stringify({ name: S.name, date: S.date, advisor: S.advisor, org: S.org, phone: S.phone, fax: S.fax, email: S.email, memo: S.memo, color: S.color, logo: S.logo, hidden: S.hidden, saveM: S.saveM, saveT: S.saveT, sets: S.sets, cmp: S.cmp }));
+  const snap = () => JSON.parse(JSON.stringify({ name: S.name, date: S.date, advisor: S.advisor, org: S.org, phone: S.phone, fax: S.fax, email: S.email, memo: S.memo, color: S.color, logo: S.logo, hidden: S.hidden, saveM: S.saveM, saveT: S.saveT, showRem: S.showRem, showTot: S.showTot, sets: S.sets, cmp: S.cmp }));
 
   function apply(d, fresh) {
     S.cmp = Array.isArray(d.cmp) ? d.cmp.slice() : null;
@@ -709,6 +783,8 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     S.hidden = d.hidden ? { ...d.hidden } : (fresh ? defHidden() : {});
     S.saveM = d.saveM !== false;
     S.saveT = d.saveT !== false;
+    S.showRem = d.showRem !== false;
+    S.showTot = d.showTot !== false;
     S.logo = d.logo != null ? d.logo : defLogo();
     const cp = ps => (ps || []).map(p => ({ ...p, id: ++uid, a: { ...p.a } }));
     S.sets = { b: cp(d.sets && d.sets.b), a: cp(d.sets && d.sets.a) };
@@ -792,11 +868,14 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     }
     // 2) 암
     if (/중입자/.test(n)) return hit([gid('암', '중입자 치료비')]);
+    if (/항암/.test(n) && /방사선/.test(n) && /약물/.test(n) && !/(표적|면역|허가)/.test(n)) return hit([gid('암', '항암 방사선 치료비'), gid('암', '항암 약물 치료비')]);
     if (/(항암.*방사선|방사선.*치료|세기조절|양성자)/.test(n)) return hit([gid('암', '항암 방사선 치료비')]);
     if (/(표적항암|카티|CAR-?T|면역항암|고액항암|항암.*(허가|표적))/i.test(n)) return hit([gid('암', '고액 항암치료비')]);
+    if (/항암.*약물/.test(n)) return hit([gid('암', '항암 약물 치료비')]);
     if (/암/.test(n) && !/진단/.test(n) && /(수술|직접치료|주요치료|항암|치료비)/.test(n) && !/(유사암|소액암|갑상선|기타피부|제자리|경계성)/.test(n.replace(/(유사암|소액암|특정암)제외/g, ''))) return hit([gid('암', '암 주요 치료비')]);
     if (/진단/.test(n) && /암/.test(n) && !/(뇌|심장|심근|허혈)/.test(n)) {
       const n2 = n.replace(/\([^)]*제외[^)]*\)/g, '').replace(/(유사암|소액암|특정암)제외/g, '');
+      if (/통합암/.test(n2) && !/(치료|수술|입원)/.test(n2)) return hit([gid('암', '통합암 진단')]);
       if (/고액암/.test(n2)) return hit([gid('암', '고액암 진단')]);
       if (/(유사암|소액암|갑상선|기타피부|제자리|경계성)/.test(n2)) return hit([gid('암', '유사암 진단')]);
       if (/(특정|\d+대|다발|양성|재진단|재발|전이|통합|항암|입원|수술|치료)/.test(n2)) return null;
@@ -1044,6 +1123,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
       'cancer-2': ['암주요치료비'],
       'cancer-3': ['중입자치료비', '중입자방사선치료비', '항암중입자방사선치료비'],
       'cancer-4': ['항암방사선치료비', '항암방사선치료'],
+      'cancer-drug': ['항암약물치료비', '항암약물치료'],
       'cancer-5': ['고액항암치료비', '고액(표적)항암치료비'],
       'brain-0': ['뇌혈관질환', '뇌혈관질환진단', '뇌혈관질환진단비'],
       'brain-1': ['뇌졸중', '뇌졸중진단', '뇌졸중진단비'],
@@ -1104,6 +1184,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
       'heart-0': [G('심장', '심혈관질환 진단')], 'heart-1': [G('심장', '허혈성심장 진단')], 'heart-2': [G('심장', '급성심근경색 진단')],
       'heart-3': [G('심장', '혈전용해치료비')], 'heart-4': [G('심장', '허혈성심장 수술비')], 'heart-5': [G('심장', '2대 주요 치료비')],
       [COMBINED]: [G('뇌', '2대 주요 치료비'), G('심장', '2대 주요 치료비')],
+      [INTEG]: [G('암', '통합암 진단')], 'cancer-drug': [G('암', '항암 약물 치료비')],
       'surgery-0': [G('수술', '질병 수술비')], 'surgery-1': [G('수술', '질병 종 수술비')], 'surgery-2': [G('수술', 'N대 수술비')],
       'surgery-3': [G('수술', '상해 수술비')], 'surgery-4': [G('수술', '상해 종 수술비')],
       'hospital-0': [G('입원', '질병 입원')], 'hospital-1': [G('입원', '상해 입원')],
@@ -1117,7 +1198,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
       'medical-2': [G('실손의료비', '상해입원 의료비')], 'medical-3': [G('실손의료비', '상해통원 의료비')],
       liability: [G('배상', '일상생활배상책임')],
     };
-    const CUSTOM_LABEL = { [SPEC]: '특정암 진단비', [INTEG]: '통합암 진단비' };
+    const CUSTOM_LABEL = { [SPEC]: '특정암 진단비' };
 
     const isPet = s => /펫퍼민트|반려동물보험/.test(nk(s));
     // YYYY-MM-DD 로 읽히는 날짜(실제 달력에 있는 날짜만)
@@ -1345,6 +1426,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
           const man = Math.round(won1 / 100) / 100;                                         // 원 → 만원
           if (CUSTOM_LABEL[id]) { pol.custom.push({ raw: CUSTOM_LABEL[id], man }); return; }
           (R2H[id] || []).forEach(hid => { if (hid) pol.amounts[hid] = man; });
+          if (TIERED.has(id) && id !== 'surgery-2' && first.length > 1) (R2H[id] || []).forEach(hid => { (pol.tierInfo || (pol.tierInfo = {}))[hid] = [[1, Math.round(first[0] / 100) / 100], [first.length, man]]; });
         });
         return pol;
       });
@@ -1420,7 +1502,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     if (res.omitted) fileWarn.push(`같은 담보의 금액이 서로 다르거나 여러 개라 자동 반영하지 못한 항목이 ${res.omitted}개 있어요. 반영 후 직접 확인해 주세요.`);
     res.policies.forEach((pol, pi) => {
       const lines = [];
-      GROUPS.forEach(([g, fs], gi) => fs.forEach((fn, fi) => { const id = gi + '-' + fi; if (pol.amounts[id] > 0) lines.push({ raw: g + ' · ' + fn, man: pol.amounts[id], labels: [id], tier: 0, src: 'auto', page: 0 }); }));
+      GROUPS.forEach(([g, fs], gi) => fs.forEach((fn, fi) => { const id = gi + '-' + fi; if (pol.tierInfo && pol.tierInfo[id]) pol.tierInfo[id].forEach(([k, v]) => lines.push({ raw: g + ' · ' + fn + ' (' + k + '종)', man: v, labels: [id], tier: k, src: 'auto', page: 0 })); else if (pol.amounts[id] > 0) lines.push({ raw: g + ' · ' + fn, man: pol.amounts[id], labels: [id], tier: 0, src: 'auto', page: 0 }); }));
       pol.custom.forEach(c => lines.push({ raw: c.raw, man: c.man, labels: [], tier: 0, src: 'none', page: 0 }));   // 이 화면에 없는 담보 → 직접 고르기
       const warn = pi === 0 ? fileWarn.slice() : [];
       if (pol.proposed) warn.push('가계약(제안) 계약이라 ‘반영’ 체크를 해제해 두었어요. 현재 가입 중인 계약이 아니라면 그대로 두세요.');
@@ -1450,7 +1532,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     const box = $('cr-pdf-review'); if (!box) return;
     const vis = pdfJobs.map((j, ji) => ({ j, ji })).filter(x => x.j.tab === S.tab);   // 지금 탭에 반영할 것만 보여줌
     if (!vis.length) { box.innerHTML = ''; return; }
-    const opts = '<option value="">— 제외 —</option>' + GROUPS.map(([g, fs], gi) => `<optgroup label="${esc(g)}">${fs.map((f, fi) => `<option value="${gi}-${fi}">${esc(f)}</option>`).join('')}</optgroup>`).join('');
+    const opts = '<option value="">— 제외 —</option>' + GROUPS.map(([g, fs], gi) => `<optgroup label="${esc(g)}">${ordOf(gi).map(fi => [fs[fi], fi]).map(([f, fi]) => `<option value="${gi}-${fi}">${esc(f)}</option>`).join('')}</optgroup>`).join('');
     const mi = (ji, f, w, ph, v) => `<input data-xj="${ji}" data-xf="${f}" style="width:${w}px" placeholder="${ph}" value="${esc(v)}">`;
     const cards = vis.map(({ j, ji }) => {
       const rows = j.lines.map((l, li) => {
@@ -1505,6 +1587,12 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
       p.premium = String(j.premium || '').replace(/[^\d]/g, '') || p.premium;
       if (!p.start) noDate++;
       Object.keys(agg).forEach(id => { p.a[id] = String(agg[id].man); delete S.hidden[id]; touched++; });
+      TIER_IDS.forEach(id => {
+        const m = {};
+        j.lines.forEach(l => { if (l.man > 0 && l.tier && l.labels.includes(id) && !(m[l.tier] >= l.man)) m[l.tier] = l.man; });
+        const ks = Object.keys(m).map(Number).sort((a, b) => a - b);
+        if (ks.length) p.a[id] = ks.filter((k, i) => k === 1 || i === ks.length - 1).map(k => k + '종 ' + m[k]).join(' ');
+      });
     });
     pdfJobs = pdfJobs.filter(j => j.tab !== S.tab);   // 이 탭 몫만 정리 (다른 탭에서 읽어 둔 것은 유지)
     S.sets[S.tab] = S.policies;
@@ -1572,6 +1660,10 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
           <button class="cr-btn danger" id="cr-logo-rm" type="button">삭제</button>
           <img id="cr-logo-pv" class="cr-logo-pv" alt="로고 미리보기" hidden></div>
         <small>모든 페이지 오른쪽 상단에 인쇄됩니다. 다음 새 리포트에도 자동 적용돼요.</small></div>
+      <div class="cr-opt"><b>납입 정보 표시</b>
+        <label class="cr-chk"><input type="checkbox" id="cr-srem"> 납입예정 보험료 표시</label>
+        <label class="cr-chk"><input type="checkbox" id="cr-stot"> 총 보험료 표시</label>
+        <small>납입예정은 표지·보장분석표·보장현황표, 총 보험료는 표지에 적용됩니다.</small></div>
       <div class="cr-opt"><b>보험료 절감 표시</b>
         <label class="cr-chk"><input type="checkbox" id="cr-sm"> 월 보험료 절감 표시</label>
         <label class="cr-chk"><input type="checkbox" id="cr-stt"> 총 납입예정 보험료 절감 표시</label>
@@ -1677,6 +1769,7 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
     root.addEventListener('input', e => {
       const t = e.target;
       if (t.dataset.xj !== undefined) { pdfInput(t, false); return; }
+      if (t.dataset.tp !== undefined) { tierInput(t); later(); return; }
       if (t.id === 'cr-color') { S.color = t.value; applyColor(); dirty(); renderOpt(); return; }
       if (t.dataset.s === 'date' || t.dataset.k === 'start') fixDate(t, false);
       if (t.dataset.s) { S[t.dataset.s] = t.value; dirty(); }
@@ -1701,6 +1794,8 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
       if (t.dataset.pk !== undefined) { printPgs[+t.dataset.pk].on = t.checked; updPrintCnt(); return; }
       if (t.id === 'cr-sm') { S.saveM = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-stt') { S.saveT = t.checked; dirty(); renderView(); return; }
+      if (t.id === 'cr-srem') { S.showRem = t.checked; dirty(); renderView(); return; }
+      if (t.id === 'cr-stot') { S.showTot = t.checked; dirty(); renderView(); return; }
       if (t.id === 'cr-logo') { loadLogo(t.files && t.files[0]); t.value = ''; return; }
             if (t.dataset.ci !== undefined || t.dataset.cg !== undefined) {
         const set = new Set(cmpIds());
@@ -1808,7 +1903,7 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
 
   function destroy() { offs.forEach(f => f()); offs = []; timers.forEach(clearTimeout); timers = []; }
 
-  window.CoverageReport = { mount, destroy, setStore: st => { customStore = st; refreshList(); }, version: 'cr-2026-12-08-pdf-analysis', _pdf: pdfDebug };
+  window.CoverageReport = { mount, destroy, setStore: st => { customStore = st; refreshList(); }, version: 'cr-2026-12-08-v2', _pdf: pdfDebug };
   mount();
 })();
 </script>
