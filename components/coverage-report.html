@@ -324,13 +324,20 @@ ${pi ? '' : `<div class="sum3"><div><small>월 납입 보험료</small><b>${won(
       const nR = items.reduce((s, x) => s + x.fis.length, 0) + 6; // 담보 행 + 계약 정보 6행
       const rh = Math.max(22, Math.min(40, Math.floor((919 - 4) / nR)));
       const fs = Math.max(11, Math.min(15, Math.round(rh * 0.45)));
+      // 금액이 잘리지 않도록: 가장 긴 금액에 맞춰 합계 칸 폭을 늘리고, 그래도 모자라면 글자를 조금 줄임
+      const tw = (str, f) => [...String(str)].reduce((w, ch) => w + f * (/[가-힣]/.test(ch) ? 1 : ch === ' ' ? .35 : /[,.]/.test(ch) ? .3 : .6), 0) * 1.1;
+      const ids = items.flatMap(({ gi, fis }) => fis.map(fi => gi + '-' + fi));
+      const sumTxt = ids.map(id => fmt(fieldSum(id))), cellTxt = ids.flatMap(id => ps.map(p => fmt(pv(p.a[id]))));
+      const wid = f => ({ s: Math.max(86, Math.ceil(Math.max(0, ...sumTxt.map(t => tw(t, f))) + 12)), c: Math.ceil(Math.max(0, ...cellTxt.map(t => tw(t, f))) + 12) });
+      let fs2 = fs; while (fs2 > 9 && wid(fs2).s + cols * wid(fs2).c > 718 - 190) fs2--;
+      const sumW = wid(fs2).s;
       const meta = (label, fn) => `<tr><th colspan="2">${label}</th><td class="sum"></td>${ps.map(p => `<td>${esc(fn(p))}</td>`).join('') || '<td></td>'}</tr>`;
       const rows = items.map(({ gi, fis }) => fis.map((fi, k) => {
         const id = gi + '-' + fi;
         return `<tr>${k ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="sum">${fmt(fieldSum(id))}</td>${ps.map(p => `<td>${fmt(pv(p.a[id]))}</td>`).join('') || '<td></td>'}</tr>`;
       }).join('')).join('');
       return `${A()}${head('보장분석표', '보험별 가입금액과 보장 내역' + sfx(n++, total))}
-<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col style="width:62px"><col style="width:128px"><col style="width:86px">${'<col>'.repeat(cols)}</colgroup>
+<table class="dt" style="--rh:${rh}px;font-size:${fs2}px"><colgroup><col style="width:62px"><col style="width:128px"><col style="width:${sumW}px">${'<col>'.repeat(cols)}</colgroup>
 ${meta('보험사', p => p.insurer)}${meta('보험명', p => p.product)}${meta('납입기간', p => p.years ? p.years + '년납' : '')}${meta('보장시작', p => p.start)}${meta('납입예정', p => pay(p, S.date).rem ? won(pay(p, S.date).rem) : '')}${meta('월 보험료', p => p.premium ? won(prem(p)) : '')}
 ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 없습니다</p>'}${foot()}</article>`;
     }).join('')).join('');
