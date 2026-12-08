@@ -581,6 +581,12 @@
 
     root.addEventListener("click", (e) => {
       if (!R) return;
+      const pmBtn = e.target.closest("[data-pm]");
+      if (pmBtn) {
+        const q = new URLSearchParams({ type: pmBtn.dataset.pm, name: ($("hma-customer") && $("hma-customer").value.trim()) || "", ref: fmtD(getRef()), un: pmBtn.dataset.un === "1" ? "1" : "" });
+        window.open("premium-compare.html?" + q.toString(), "_blank");
+        return;
+      }
       let t;
       if ((t = e.target.closest("[data-md]"))) { st.mode = t.dataset.md; $("hma-duty").innerHTML = dutyHtml(); return; }
       if ((t = e.target.closest("[data-n]"))) { st.n = +t.dataset.n; $("hma-duty").innerHTML = dutyHtml(); return; }
