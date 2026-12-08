@@ -455,11 +455,11 @@ ${rows}</table>${items.length ? '' : '<p class="emp">표시할 보장 항목이 
     return pages.map((its, pi) => {
       const rows = its.map(({ gi, fis }) => fis.map((fi, j) => {
         const id = gi + '-' + fi;
-        return `<tr>${j ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="ml">${cellLines(id, PB).join('<br>')}</td><td class="sum ml">${cellLines(id, PA).join('<br>')}</td><td class="ml">${diff(id).join('<br>')}</td></tr>`;
+        return `<tr><td class="ml">${cellLines(id, PB).join('<br>')}</td>${j ? '' : `<th rowspan="${fis.length}">${gl(GROUPS[gi][0])}</th>`}<th>${GROUPS[gi][1][fi]}</th><td class="sum ml">${cellLines(id, PA).join('<br>')}</td><td class="ml">${diff(id).join('<br>')}</td></tr>`;
       }).join('')).join('');
       return `${A()}${head('전후 비교제안서', '리모델링 전후 보장 내용' + (S.saveM || S.saveT ? '과 보험료 ' : ' ') + '비교' + sfx(pi, pages.length))}
 ${pi ? '' : `<div class="sum3" style="grid-template-columns:repeat(${hero.length},1fr)">${hero.map(([n, v]) => `<div><small>${n}</small><b>${v}</b></div>`).join('')}</div>`}
-<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col style="width:82px"><col style="width:200px"><col><col><col></colgroup><tr><th colspan="2">보장 항목</th><th>현재</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>${its.length ? '' : '<p class="emp">선택한 담보가 없습니다</p>'}
+<table class="dt" style="--rh:${rh}px;font-size:${fs}px"><colgroup><col><col style="width:82px"><col style="width:200px"><col><col></colgroup><tr><th>현재</th><th colspan="2">보장 항목</th><th>리모델링 후</th><th>증감</th></tr>${rows}</table>${its.length ? '' : '<p class="emp">선택한 담보가 없습니다</p>'}
 ${foot()}</article>`;
     }).join('');
   }
