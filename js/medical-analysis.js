@@ -428,7 +428,13 @@
     $("hma-duty").innerHTML = dutyHtml();
     $("hma-grp").innerHTML = groupsHtml();
     $("hma-vis").innerHTML = visitsHtml();
+    /* 보험료 비교 (추가) */
+    let pm = $("hma-premium");
+    if (!pm) { pm = document.createElement("div"); pm.id = "hma-premium"; $("hma-duty").after(pm); }
+    if (window.HMAPremium) window.HMAPremium.mount(pm, { fit: fitList, ref: getRef });
   }
+
+  
 
   function run() {
     $("hma-file-list").innerHTML = filesHtml();
