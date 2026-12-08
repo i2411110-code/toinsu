@@ -964,6 +964,12 @@
     var card = fightEl.querySelector('.gf-card'), ref = (specialEl && specialEl.offsetWidth) ? specialEl : spr;
     var r = ref.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
     card.classList.remove('compact');
+    if (fight && fight.phase === 'fight') {       // 파이팅 게임 본체는 화면 중앙, 챔질 버튼 단계만 곰돌이 위
+      card.classList.add('center'); card.style.left = card.style.bottom = '';
+      if (card.offsetHeight > vh - 16) card.classList.add('compact');
+      return;
+    }
+    card.classList.remove('center');
     var w = card.offsetWidth, cx = r.left + r.width / 2, left = Math.min(Math.max(cx - w / 2, 8), vw - w - 8);
     var anchor = r.top + r.height * 0.14 - 14;
     card.style.left = Math.round(left) + 'px'; card.style.bottom = Math.round(vh - anchor) + 'px';
@@ -1580,6 +1586,7 @@
       '#ga-fight .gf-card{box-sizing:border-box;position:absolute;pointer-events:auto;width:min(300px,calc(100vw - 16px));display:grid;gap:6px;padding:12px;border-radius:18px;background:#fff;color:#191f28;box-shadow:0 10px 32px rgba(0,0,0,.32)}' +
       '#ga-fight .gf-card::after{content:"";position:absolute;bottom:-7px;left:var(--tail,50%);width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:0 0 4px 0}' +
       '#ga-fight .gf-card.compact .gf-water{display:none}' +
+      '#ga-fight .gf-card.center{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}#ga-fight .gf-card.center::after{display:none}' +
       '#ga-fight .gf-title{font-size:17px;font-weight:800;text-align:center}' +
       '#ga-fight .gf-water{position:relative;height:64px;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe3ff,#5aa9f0 70%,#2f7fd0)}' +
       '#ga-fight .gf-fish{position:absolute;left:50%;top:50%;font-size:34px;transform:translate(-50%,-50%);filter:brightness(0) opacity(.55);animation:gfSwim 2.4s ease-in-out infinite alternate}@keyframes gfSwim{from{left:34%}to{left:66%}}' +
