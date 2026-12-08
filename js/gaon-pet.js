@@ -19,7 +19,7 @@
  *  챔질 팝업: 화면 가운데 모달이 아니라 곰돌이 머리 위에 말풍선처럼 떠요
  *  숨기기: 메뉴 ⚙ 모드 설정 → 🙈 숨기기 → 화면 아래에 귀만 빼꼼 · 귀를 누르면 다시 등장 (GaonPet.peek() / GaonPet.unpeek())
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
- *  v8 모드: 우클릭 메뉴의 ⚙ 모드 설정을 누르면 옆으로 💼 업무 · 😴 휴식 · 🏖 휴가 · 🙈 숨기기가 펼쳐져요 (선택은 저장됨)
+ *  v8 모드: 우클릭 메뉴는 기본이 ⚙ 모드 설정(🎒 소지품·🛒 상점·🎣 낚시 등은 휴가 모드에서만 함께 표시) — 누르면 옆으로 💼 업무 · 😴 휴식 · 🏖 휴가 · 🙈 숨기기가 펼쳐져요 (선택은 저장됨)
  *    💼 업무: 책상에서 안경 쓰고 노트북 · 클릭하면 멘트 + '금소법 완료하셨나요? 마감까지 N시간 N분' (마감: 매주 금요일 18시)
  *    😴 휴식: 지금은 잠자는 모습(임시) — 침낭/헤드폰 연출은 추후 교체  ·  🏖 휴가: 돌아다니기 + 🎣 낚시 · 🎱 당구 · 🎳 볼링
  *    설정: GaonPetConfig = { defaultMode:'work'|'rest'|'vacation', deadline:{day:5,hour:18,minute:0}, workMsgEveryMs:45000 }
@@ -1742,6 +1742,7 @@
     if (!hud) return;
     var cur = LM === 'vacation' ? 'vac' : LM;
     Array.prototype.forEach.call(hud.querySelectorAll('.md'), function (b) { b.classList.toggle('cur', b.getAttribute('data-m') === cur); });
+    hud.classList.toggle('vk', LM === 'vacation');   // 소지품·상점·낚시 등은 휴가 모드에서만
     modeFly(false);
     if (menuOn) placeMenu();
   }
@@ -1785,6 +1786,7 @@
       '#ga-hud button{position:relative;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
       '#ga-hud button:hover{background:rgba(49,130,246,.2)}#ga-hud .go{background:#245b91;color:#fff}#ga-hud .go:hover{background:#1d4c7a}' +
       '#ga-hud .pk{grid-column:1/-1}' +
+      '#ga-hud:not(.vk) > :not(.gms):not(.gfly){display:none!important}' +
       '#ga-hud .gms{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:11px 12px;text-align:left}#ga-hud .gms i{font-style:normal;transition:transform .2s}#ga-hud .gms.on{background:#245b91;color:#fff}#ga-hud .gms.on i{transform:translateX(3px)}' +
       '#ga-hud .gfly{position:absolute;top:0;left:calc(100% + 8px);display:none;flex-direction:column;gap:6px;width:148px;padding:8px;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 8px 26px rgba(20,45,75,.28);transform-origin:left top}' +
       '#ga-hud .gfly.lt{left:auto;right:calc(100% + 8px);transform-origin:right top}#ga-hud .gfly.open{display:flex}' +
