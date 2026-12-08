@@ -155,12 +155,13 @@
     var fit = ctx.fit(), state = {};
     fit.forEach(function (f) { state[f[0]] = f[1] ? "no" : f[2] ? "un" : "ok"; });
     var age = parseInt(S.age, 10) || 0;
-    var h = '<div class="hmp"><h3>보험료 비교 <small>고지 결과에서 가입 검토가 가능한 유형만</small></h3>';
-    h += '<div class="tg">' + TYPES.map(function (t) { var s = state[t] || "un"; return '<span class="' + s + '">' + (s === "ok" ? "✓ " : s === "no" ? "✕ " : "? ") + esc(t) + "</span>"; }).join("") + "</div>";
+    var only = ctx.only || "", types = only ? [only] : TYPES;
+    var h = '<div class="hmp"><h3>' + (only ? esc(only) + " 보험료 비교" : "보험료 비교") + ' <small>' + (only ? (ctx.name ? esc(ctx.name) + " 고객 · " : "") + (state[only] === "un" ? "자료 부족 — 고지 직접 확인 필요" : "고지 질문에 해당 진료 없음") : "고지 결과에서 가입 검토가 가능한 유형만") + "</small></h3>";
+    h += '<div class="tg">' + types.map(function (t) { var s = state[t] || "un"; return '<span class="' + s + '">' + (s === "ok" ? "✓ " : s === "no" ? "✕ " : "? ") + esc(t) + "</span>"; }).join("") + "</div>";
     h += '<div class="row"><label>생년월일<input type="date" data-hmp="birth" value="' + esc(S.birth) + '"></label>' +
       '<label>보험나이<input type="number" data-hmp="age" min="0" max="120" style="width:80px" value="' + esc(S.age) + '"></label>' +
       '<label>성별<select data-hmp="gender"><option value="">선택</option><option value="M"' + (S.gender === "M" ? " selected" : "") + '>남</option><option value="F"' + (S.gender === "F" ? " selected" : "") + ">여</option></select></label>" +
-      '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-hmp="all"' + (S.showAll ? " checked" : "") + '> 해당 안 되는 유형도 보기</label></div>';
+      (only ? "" : '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-hmp="all"' + (S.showAll ? " checked" : "") + '> 해당 안 되는 유형도 보기</label>') + "</div>";
     if (S.msg) h += '<div class="msg">' + esc(S.msg) + "</div>";
     if (S.raw) h += mapHtml();
 
@@ -173,7 +174,7 @@
         return (r.age == null || r.age === age) && (!r.g || r.g === S.gender) && (S.showAll || state[r.type] !== "no");
       });
       if (!m.length) h += "<p>이 조건(보험나이 " + age + "세 · " + (S.gender === "M" ? "남" : "여") + ")에 맞는 보험료 행이 없습니다.</p>";
-      TYPES.forEach(function (t) {
+      types.forEach(function (t) {
         var g = m.filter(function (r) { return r.type === t; }).sort(function (a, b) { return a.p - b.p; });
         if (!g.length) return;
         var s = state[t] || "un", min = g[0].p;
@@ -197,7 +198,7 @@
     var fit = S.ctx.fit(), state = {}, age = parseInt(S.age, 10) || 0;
     fit.forEach(function (f) { state[f[0]] = f[1] ? "no" : f[2] ? "un" : "ok"; });
     var L = ["[보험료 비교] 보험나이 " + age + "세 · " + (S.gender === "M" ? "남" : "여")];
-    TYPES.forEach(function (t) {
+    (S.ctx.only ? [S.ctx.only] : TYPES).forEach(function (t) {
       if (state[t] === "no") return;
       var g = S.rows.filter(function (r) { return r.type === t && (r.age == null || r.age === age) && (!r.g || r.g === S.gender); }).sort(function (a, b) { return a.p - b.p; });
       if (!g.length) return;
@@ -258,6 +259,10 @@
     mount: function (el, ctx) {
       if (!S.rows.length) load();
       S.el = el; S.ctx = ctx;
+      if (ctx.init && !S.age) {
+        if (ctx.init.birth) { S.birth = ctx.init.birth; var a0 = insAge(S.birth, ctx.ref()); if (a0 !== "") S.age = String(a0); }
+        if (ctx.init.gender) S.gender = ctx.init.gender;
+      }
       bind(el);
       render();
     }

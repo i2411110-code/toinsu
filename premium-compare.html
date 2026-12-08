@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>보험료 비교 - 가온 원</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#F2F4F6;font-family:'Noto Sans KR',Arial,sans-serif;color:#191F28}
+  .top{background:#fff;border-bottom:1px solid #E2E8F0;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .top b{font-size:16px}.top b span{color:#3182F6}
+  .top button{border:0;background:#F2F4F6;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  #root{max-width:980px;margin:0 auto;padding:0 16px 40px}
+  .err{max-width:600px;margin:60px auto;text-align:center;color:#6B7684}
+</style>
+</head>
+<body>
+<div class="top"><b><span>가온</span> 원 · 보험료 비교</b><button type="button" onclick="window.close()">창 닫기</button></div>
+<div id="root"></div>
+<script src="./js/hira-premium.js?v=20261208-2"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), type = q.get("type") || "";
+  var root = document.getElementById("root");
+  if (!type) { root.innerHTML = '<div class="err">비교할 유형이 지정되지 않았습니다.<br>심평원 분석 결과에서 유형 버튼을 눌러 열어 주세요.</div>'; return; }
+  var ref = (q.get("ref") || "").split("-");
+  var refDate = ref.length === 3 ? new Date(+ref[0], +ref[1] - 1, +ref[2]) : new Date();
+  window.HMAPremium.mount(root, {
+    only: type,
+    name: q.get("name") || "",
+    ref: function () { return refDate; },
+    fit: function () { return [[type, 0, q.get("un") === "1"]]; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -344,12 +344,14 @@
     return [["일반 심사", std, false], ["3·2·5", hit(2), false], ["3·3·5", hit(3), false], ["3·5·5", hit(5), false], ["3·10·10(5)", hit(10), cover < 9.9]];
   }
 
-  function fitHtml() {
+    function fitHtml() {
     const L = fitList(); let first = null;
     const chips = L.map((x) => {
       const un = x[2] && !x[1], ok = !x[1] && !un;
       if (ok && !first) first = x;
-      return '<div class="hma-fitc' + (ok ? " ok" : un ? " un" : "") + '"><b>' + (ok ? "✓ " : un ? "? " : "✕ ") + x[0] + "</b><i>" + (ok ? "해당 진료 없음" : un ? "10년 치 자료 필요" : "해당 " + x[1] + "건") + "</i></div>";
+      const lab = '<b>' + (ok ? "✓ " : un ? "? " : "✕ ") + x[0] + "</b><i>" + (ok ? "해당 진료 없음" : un ? "10년 치 자료 필요" : "해당 " + x[1] + "건") + "</i>";
+      if (x[1]) return '<div class="hma-fitc">' + lab + "</div>";
+      return '<button type="button" class="hma-fitc' + (ok ? " ok" : " un") + '" data-pm="' + esc(x[0]) + '" data-un="' + (un ? 1 : 0) + '" style="font:inherit;text-align:inherit;cursor:pointer">' + lab + "<small style='display:block;margin-top:4px;color:#3182F6;font-weight:700'>보험료 비교 ↗</small></button>";
     }).join("");
     return '<div class="hma-result-card"><h3>가입 검토가 가능해 보이는 유형</h3><div class="hma-fitr">' + chips + "</div><p>" +
       (first ? "고지 질문에 걸리는 진료가 없는 유형 중 가장 넓은 것은 「" + esc(first[0]) + "」입니다." : "올린 내역 기준으로는 다섯 유형 모두 해당 진료가 있습니다. 아래 근거를 확인해 주세요.") +
@@ -428,10 +430,6 @@
     $("hma-duty").innerHTML = dutyHtml();
     $("hma-grp").innerHTML = groupsHtml();
     $("hma-vis").innerHTML = visitsHtml();
-    /* 보험료 비교 (추가) */
-    let pm = $("hma-premium");
-    if (!pm) { pm = document.createElement("div"); pm.id = "hma-premium"; $("hma-duty").after(pm); }
-    if (window.HMAPremium) window.HMAPremium.mount(pm, { fit: fitList, ref: getRef });
   }
 
   
