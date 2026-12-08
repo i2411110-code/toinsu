@@ -62,8 +62,9 @@
 .crp .cv-n{font-size:18px;margin-bottom:6px}
 .crp .cv-t{font-size:46px;font-weight:900;line-height:1.2;color:var(--ac);margin:0 0 14px;letter-spacing:-1.5px}
 .crp .cv-d{font-size:14px;color:#6B7684;line-height:1.6;margin:0 0 36px}
-.crp .cv-row{display:flex;gap:20px;align-items:center}
-.crp .cv-box{flex:1;border:1px solid var(--ln);border-radius:16px;padding:16px 18px;height:270px}
+.crp .cv-row{display:flex;flex-direction:column;gap:16px}
+.crp .cv-box{border:1px solid var(--ln);border-radius:16px;padding:8px 18px}
+.crp .cv-box.cv-g{height:390px;padding:12px}
 .crp .cv-box dl{margin:0}
 .crp .cv-box dl div{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--ln)}
 .crp .cv-box dt{color:#6B7684}.crp .cv-box dd{margin:0;font-weight:700}
@@ -100,6 +101,8 @@
 .cr-info label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#6B7684}
 .cr-opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .cr-opt>b{display:block;font-size:13px;margin-bottom:8px}
+#cr-cover select{display:block;width:100%;min-width:0;font:inherit;font-size:13px;color:inherit;padding:9px 11px;border:1px solid #E5E8EB;border-radius:10px;background:#fff;outline:none;cursor:pointer;margin-bottom:6px}
+#cr-cover select:focus{border-color:#3182F6;box-shadow:0 0 0 3px rgba(49,130,246,.12)}
 .cr-opt small{display:block;color:#8B95A1;font-size:11.5px;margin-top:6px;line-height:1.5}
 .cr-sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .cr-swb{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #E5E8EB;cursor:pointer;padding:0}
@@ -142,6 +145,9 @@
 .cr-pgnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;font-size:13px;font-weight:700;color:#4E5968}
 .cr-hint{font-size:11.5px;color:#8B95A1;margin:0 0 12px}
 .cr-view{display:flex;flex-direction:column;gap:16px;align-items:flex-start;overflow-x:auto;max-width:100%;padding-bottom:4px}
+.cr-hlbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px;font-size:13px}
+.cr-hlbar small{color:#8B95A1;flex-basis:100%}
+.cr-view.hlmode [data-hid]{cursor:pointer}
 .cr-view.pager{flex-direction:row;gap:12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .cr-view.pager .crp{scroll-snap-align:center}
 .cr-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:6000;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -312,13 +318,20 @@
     const ax = RADAR.filter(r => isOn(r[1]));
     const n = ax.length;
     if (n < 3) return '';
-    const pts = ax.map(([l, id, tg]) => ({ l, pct: Math.round(fieldSum(id) / tg * 100) }));
-    const xy = (i, r) => { const a = (-90 + 360 / n * i) * Math.PI / 180; return [140 + 78 * r * Math.cos(a), 118 + 78 * r * Math.sin(a)]; };
+    const after = filled(S.sets.a);
+    const pts = ax.map(([l, id, tg]) => ({ l, now: Math.round(fieldSum(id, S.sets.b) / tg * 100), nx: Math.round(fieldSum(id, S.sets.a) / tg * 100) }));
+    // 낮은 달성률도 잘 보이도록 반지름은 제곱근 눈금 사용 (표시 % 는 실제 값)
+    const rad = pct => Math.sqrt(Math.min(100, pct) / 100);
+    const xy = (i, r) => { const a = (-90 + 360 / n * i) * Math.PI / 180; return [200 + 125 * r * Math.cos(a), 170 + 125 * r * Math.sin(a)]; };
     const poly = rs => rs.map((r, i) => xy(i, r).join(',')).join(' ');
-    return `<svg viewBox="0 0 280 236" width="100%" height="100%" role="img" aria-label="기준 대비 보장 달성률">
-${[.25, .5, .75, 1].map(k => `<polygon points="${poly(pts.map(() => k))}" fill="none" stroke="#DDE3EA" stroke-width=".8"/>`).join('')}
-<polygon points="${poly(pts.map(p => Math.min(1, p.pct / 100)))}" style="fill:var(--ac);fill-opacity:.15;stroke:var(--ac);stroke-width:1.5"/>
-${pts.map((p, i) => { const [x, y] = xy(i, 1.28); return `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" fill="#191F28">${p.l}</text><text x="${x}" y="${y + 13}" text-anchor="middle" font-size="11" style="fill:var(--ac)" font-weight="700">${p.pct}%</text>`; }).join('')}</svg>`;
+    const shape = (key, style, dot) => `<polygon points="${poly(pts.map(p => rad(p[key])))}" style="${style}"/>` + pts.map((p, i) => { const [x, y] = xy(i, rad(p[key])); return `<circle cx="${x}" cy="${y}" r="4" style="fill:${dot}"/>`; }).join('');
+    const main = 'fill:var(--ac);fill-opacity:.35;stroke:var(--ac);stroke-width:3;stroke-linejoin:round';
+    return `<svg viewBox="0 0 400 ${after ? 372 : 340}" width="100%" height="100%" role="img" aria-label="기준 대비 보장 달성률">
+${[25, 50, 75, 100].map(k => `<polygon points="${poly(pts.map(() => rad(k)))}" fill="none" stroke="#DDE3EA" stroke-width="1"/>`).join('')}
+${pts.map((p, i) => { const [x, y] = xy(i, 1); return `<line x1="200" y1="170" x2="${x}" y2="${y}" stroke="#DDE3EA" stroke-width="1"/>`; }).join('')}
+${after ? shape('now', 'fill:#8B95A1;fill-opacity:.2;stroke:#8B95A1;stroke-width:2;stroke-dasharray:5 4', '#8B95A1') + shape('nx', main, 'var(--ac)') : shape('now', main, 'var(--ac)')}
+${pts.map((p, i) => { const [x, y] = xy(i, 1.24); return `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="700" fill="#191F28">${p.l}</text><text x="${x}" y="${y + 16}" text-anchor="middle" font-size="13" style="fill:var(--ac)" font-weight="700">${after ? `<tspan fill="#8B95A1" style="fill:#8B95A1">${p.now}% → </tspan>${p.nx}%` : p.now + '%'}</text>`; }).join('')}
+${after ? '<circle cx="140" cy="362" r="5" fill="#8B95A1"/><text x="150" y="366" font-size="12" fill="#4E5968">현재</text><circle cx="205" cy="362" r="5" style="fill:var(--ac)"/><text x="215" y="366" font-size="12" fill="#4E5968">리모델링 후</text>' : ''}</svg>`;
   }
 
   // 한 장(A4) 시작 태그 — 로고가 있으면 오른쪽 상단에 삽입
@@ -331,7 +344,7 @@ ${pts.map((p, i) => { const [x, y] = xy(i, 1.28); return `<text x="${x}" y="${y}
   function hs(id, extra = '') {
     const h = S.hl[id];
     const css = extra + (h ? (hexOk(h.bg) ? `background:${h.bg};` : '') + (hexOk(h.fg) ? `color:${h.fg};` : '') + '-webkit-print-color-adjust:exact;print-color-adjust:exact;' : '');
-    return css ? ` style="${css}"` : '';
+    return ` data-hid="${id}"` + (css ? ` style="${css}"` : '');
   }
 
   /* ── 첫 페이지 요약 3줄 ── */
@@ -376,7 +389,7 @@ ${pts.map((p, i) => { const [x, y] = xy(i, 1.28); return `<text x="${x}" y="${y}
 <div><dt>정상계약</dt><dd>${t.cnt}건</dd></div><div><dt>월 보험료</dt><dd>${won(t.monthly)}</dd></div>
 ${coverRows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
     </dl></div>
-${rd ? `<div class="cv-box">${rd}</div>` : ''}</div>
+${rd ? `<div class="cv-box cv-g">${rd}</div>` : ''}</div>
 <table class="cv-adv">${[['담당자', S.advisor], ['소속', S.org], ['연락처', S.phone], ['FAX', S.fax], ['E-MAIL', S.email]].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>${foot()}</article>`;
   }
 
@@ -574,16 +587,11 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     const f = [['name', '고객명'], ['date', '분석 기준일 (YYYY-MM-DD)'], ['advisor', '담당자'], ['org', '소속'], ['phone', '연락처'], ['fax', 'FAX'], ['email', 'E-MAIL'], ['memo', '분석 메모']];
     $('cr-info').innerHTML = f.map(([k, l]) => `<label>${l}<input data-s="${k}" value="${esc(S[k])}"></label>`).join('');
   }
-  const idName = id => { const [g, f] = id.split('-'); return GROUPS[g] && GROUPS[g][1][f] ? GROUPS[g][0] + ' · ' + GROUPS[g][1][f] : ''; };
   function renderMarks() {
     $('cr-cover').innerHTML = [0, 1, 2].map(i => {
       const p = S.cover[i] || { k: 'auto' };
-      return `<select data-cvk="${i}" aria-label="${i + 1}번째 줄" style="width:100%;margin-bottom:4px">${COVER_OPTS.map(([k, n]) => `<option value="${k}"${k === p.k ? ' selected' : ''}>${n}</option>`).join('')}</select>${p.k === 'custom' ? `<div style="display:flex;gap:4px;margin-bottom:6px"><input data-cvl="${i}" placeholder="제목" value="${esc(p.l)}" style="width:50%"><input data-cvv="${i}" placeholder="내용" value="${esc(p.v)}" style="width:50%"></div>` : ''}`;
+      return `<select data-cvk="${i}" aria-label="${i + 1}번째 줄">${COVER_OPTS.map(([k, n]) => `<option value="${k}"${k === p.k ? ' selected' : ''}>${n}</option>`).join('')}</select>${p.k === 'custom' ? `<div style="display:flex;gap:4px;margin-bottom:6px"><input data-cvl="${i}" placeholder="제목" value="${esc(p.l)}" style="width:50%"><input data-cvv="${i}" placeholder="내용" value="${esc(p.v)}" style="width:50%"></div>` : ''}`;
     }).join('');
-    const sel = $('cr-hlid'), keep = sel.value;
-    sel.innerHTML = GROUPS.map((g, gi) => `<optgroup label="${g[0]}">${ordOf(gi).map(fi => `<option value="${gi}-${fi}">${g[1][fi]}</option>`).join('')}</optgroup>`).join('');
-    if (keep) sel.value = keep;
-    $('cr-hllist').innerHTML = Object.keys(S.hl).filter(idName).map(id => `<div style="display:flex;justify-content:space-between;gap:6px;margin-top:4px"><span${hs(id, 'padding:2px 6px;border-radius:6px;')}>${idName(id)}</span><button type="button" data-hlx="${id}">해제</button></div>`).join('');
   }
   function coverInput(t) {
     const d = t.dataset, i = +(d.cvk ?? d.cvl ?? d.cvv);
@@ -1726,12 +1734,6 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
         <small>보장분석표·보장현황표에 적용됩니다.</small></div>
       <div class="cr-opt"><b>첫 페이지 요약 3줄</b><div id="cr-cover"></div>
         <small>월 보험료 아래에 표시됩니다. 자동은 입력값에서 유리한 항목을 골라 채웁니다.</small></div>
-      <div class="cr-opt"><b>항목 강조</b>
-        <select id="cr-hlid" aria-label="강조할 항목" style="width:100%;margin-bottom:6px"></select>
-        <label class="cr-chk">배경색 <input type="color" id="cr-hlbg" value="#fff3bf"></label>
-        <label class="cr-chk">글씨색 <input type="color" id="cr-hlfg" value="#d6336c"></label>
-        <button type="button" id="cr-hladd">강조 적용</button>
-        <div id="cr-hllist" style="margin-top:6px;font-size:12px"></div></div>
       <div class="cr-opt"><b>보험료 절감 표시</b>
         <label class="cr-chk"><input type="checkbox" id="cr-sm"> 월 보험료 절감 표시</label>
         <label class="cr-chk"><input type="checkbox" id="cr-stt"> 총 납입예정 보험료 절감 표시</label>
@@ -1796,6 +1798,13 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
   <div class="cr-pgnav" id="cr-pgnav" hidden>
     <button class="cr-btn" id="cr-prev" type="button">‹ 이전</button><span id="cr-pgi"></span><button class="cr-btn" id="cr-next" type="button">다음 ›</button>
   </div>
+  <div class="cr-hlbar">
+    <label><input type="checkbox" id="cr-hlon"> <b>항목 강조 모드</b></label>
+    <label><input type="checkbox" id="cr-hlbgon" checked> 배경색</label><input type="color" id="cr-hlbg" value="#fff3bf" aria-label="배경색">
+    <label><input type="checkbox" id="cr-hlfgon" checked> 글씨색</label><input type="color" id="cr-hlfg" value="#d6336c" aria-label="글씨색">
+    <button class="cr-btn" id="cr-hlclear" type="button">전체 해제</button>
+    <small>모드를 켜고 아래 미리보기에서 항목을 클릭하세요. 같은 색으로 다시 클릭하면 해제됩니다.</small>
+  </div>
   <div class="cr-vw">
     <div class="cr-arw l" id="cr-arl" hidden><button id="cr-al" type="button" aria-label="이전 페이지">‹</button></div>
     <div class="cr-view" id="cr-view"></div>
@@ -1832,11 +1841,18 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
     root.innerHTML = SHELL;
 
     root.addEventListener('click', e => {
-      const x = e.target.closest('[data-hlx]');
-      if (e.target.closest('#cr-hladd')) S.hl[$('cr-hlid').value] = { bg: $('cr-hlbg').value, fg: $('cr-hlfg').value };
-      else if (x) delete S.hl[x.dataset.hlx];
-      else return;
-      dirty(); renderMarks(); renderView();
+      if (e.target.id === 'cr-hlon') { $('cr-view').classList.toggle('hlmode', e.target.checked); return; }
+      if (e.target.closest('#cr-hlclear')) S.hl = {};
+      else {
+        const c = e.target.closest('#cr-view [data-hid]');
+        if (!c || !$('cr-hlon').checked) return;
+        const id = c.dataset.hid, old = S.hl[id];
+        const h = { bg: $('cr-hlbgon').checked ? $('cr-hlbg').value : '', fg: $('cr-hlfgon').checked ? $('cr-hlfg').value : '' };
+        if ((!h.bg && !h.fg) || (old && old.bg === h.bg && old.fg === h.fg)) delete S.hl[id]; else S.hl[id] = h;
+      }
+      const v = $('cr-view'), x = v.scrollLeft, y = window.scrollY;
+      dirty(); renderView();
+      v.scrollLeft = x; window.scrollTo(window.scrollX, y);
     });
 
     let tm;
@@ -1980,7 +1996,7 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
 
   function destroy() { offs.forEach(f => f()); offs = []; timers.forEach(clearTimeout); timers = []; }
 
-  window.CoverageReport = { mount, destroy, setStore: st => { customStore = st; refreshList(); }, version: 'cr-2026-12-08-v5', _pdf: pdfDebug };
+  window.CoverageReport = { mount, destroy, setStore: st => { customStore = st; refreshList(); }, version: 'cr-2026-12-08-v7', _pdf: pdfDebug };
   mount();
 })();
 </script>
