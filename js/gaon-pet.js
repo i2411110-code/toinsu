@@ -891,7 +891,8 @@
       var f = cast.fish || rollFish(cast.bait), first = !G.seen[f.id];
       var len = rollLen(f), prev = (G.rec && G.rec[f.id]) || 0, isRec = false, big = !f.junk && len >= f.l[0] + (f.l[1] - f.l[0]) * 0.85;
       if (!G.rec) G.rec = {};
-      if (len > prev) { G.rec[f.id] = len; isRec = prev > 0 && !f.junk; if (!f.junk) setTimeout(function () { rankQueue(); }, 0); }
+      if (len > prev) { G.rec[f.id] = len; isRec = prev > 0 && !f.junk; }
+      if (!f.junk) { var mr = rankRec(); if (len > (mr[f.id] || 0)) { mr[f.id] = len; setTimeout(function () { rankQueue(); }, 0); } }
       G.fish[f.id] = (G.fish[f.id] || 0) + 1; G.seen[f.id] = 1; G.cnt[f.id] = (G.cnt[f.id] || 0) + 1; G.unseen++; G.fresh[f.id] = 1;
       var xp = XP_CATCH[f.r] || 1;
       if (first) xp += 5;
@@ -1288,7 +1289,10 @@
   var RK = { sel: 'score', cache: {}, timer: 0, syncing: false, dirty: false };
   var MEDAL = ['🥇', '🥈', '🥉'];
   function rankFish() { return FISH.filter(function (f) { return !f.junk; }); }
-  function rankBest() { var b = {}; rankFish().forEach(function (f) { if (G.rec && G.rec[f.id] > 0) b[f.id] = G.rec[f.id]; }); return b; }
+  function rankMonth() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7); }   // 한국시간 기준 YYYY-MM
+  function rankRec() { var m = rankMonth(); if (!G.mrec || G.mrec.m !== m) G.mrec = { m: m, rec: {} }; return G.mrec.rec; }   // 이번 달 종별 최고 (달이 바뀌면 비워짐)
+  function rankLeft() { var n = new Date(Date.now() + 9 * 3600000), last = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 0)).getUTCDate(); return last - n.getUTCDate() + 1; }
+  function rankBest() { var b = {}, r = rankRec(); rankFish().forEach(function (f) { if (r[f.id] > 0) b[f.id] = r[f.id]; }); return b; }
   function rankLmax() { var m = {}; rankFish().forEach(function (f) { m[f.id] = f.l[1]; }); return m; }
   function rankScore(best) { var s = 0, m = rankLmax(); Object.keys(best).forEach(function (k) { if (m[k]) s += best[k] / m[k] * 100; }); return Math.round(s * 10) / 10; }
   function defNick() { var n = WAL && typeof WAL.name === 'function' && WAL.name(); n = n ? String(n).replace(/[\u0000-\u001f<>&"']/g, '').trim().slice(0, 10) : ''; if (n) return n; var u = WAL && WAL.uid && WAL.uid(); return '곰' + (u ? String(u).slice(-4).toUpperCase() : '????'); }
@@ -1303,7 +1307,7 @@
     if (!rankReady() || RK.syncing) return;
     var best = rankBest(); if (!Object.keys(best).length) return;
     RK.syncing = true; RK.dirty = false;
-    Promise.resolve(WAL.rankSync({ name: rankName(), best: best, lmax: rankLmax() })).then(function (changed) {
+    Promise.resolve(WAL.rankSync({ name: rankName(), best: best, lmax: rankLmax(), month: rankMonth() })).then(function (changed) {
       if (changed) { RK.cache = {}; if (panel && panel.style.display === 'block' && tab === 'rank') renderPanel(); }
     }).catch(function () {}).then(function () { RK.syncing = false; if (RK.dirty) rankQueue(); });
   }
@@ -1311,11 +1315,13 @@
   function rankMine(key) { var b = rankBest(); return key === 'score' ? (Object.keys(b).length ? rankScore(b) : 0) : (b[key] || 0); }
   function rankVal(key, v) { v = +v || 0; return key === 'score' ? v.toFixed(1) + '점' : cmText(v); }
   function rankLoad(key, force) {
+    if (RK.month !== rankMonth()) { RK.month = rankMonth(); RK.cache = {}; }   // 달이 바뀌면 캐시 폐기
     var c = RK.cache[key];
     if (!force && c && (c.loading || Date.now() - c.at < 60000)) return;
     RK.cache[key] = { at: c ? c.at : 0, loading: true, rows: c ? c.rows : null, me: c ? c.me : null };
     var mine = rankMine(key);
-    Promise.all([WAL.rankTop(key, 10), (mine > 0 && typeof WAL.rankMe === 'function') ? WAL.rankMe(key, mine) : null]).then(function (r) {
+    var mo = rankMonth();
+    Promise.all([WAL.rankTop(key, 10, mo), (mine > 0 && typeof WAL.rankMe === 'function') ? WAL.rankMe(key, mine, mo) : null]).then(function (r) {
       RK.cache[key] = { at: Date.now(), rows: r[0] || [], me: r[1] };
     }).catch(function () { RK.cache[key] = { at: Date.now(), err: 1 }; }).then(function () {
       if (panel && panel.style.display === 'block' && tab === 'rank' && RK.sel === key) renderPanel();
@@ -1335,6 +1341,7 @@
     if (!has) return h + '<p class="ga-empty">랭킹 서버가 아직 연결되지 않았어요.</p>';
     if (!uid) return h + '<p class="ga-empty">로그인하면 내 기록이 랭킹에 올라가요.</p>';
     var boards = rankBoards();
+    h += '<p class="ga-sub"><b>' + rankMonth().replace('-', '년 ') + '월 랭킹</b> · 매월 1일 0시(한국시간)에 초기화돼요 · 초기화까지 ' + rankLeft() + '일</p>';
     if (!boards.some(function (b) { return b[0] === RK.sel; })) RK.sel = 'score';
     h += '<select class="ga-rksel" data-sel="rk" aria-label="랭킹 종류">' + boards.map(function (b) { return '<option value="' + b[0] + '"' + (b[0] === RK.sel ? ' selected' : '') + '>' + esc2(b[1]) + '</option>'; }).join('') + '</select>';
     if (RK.sel === 'score') h += '<p class="ga-sub">종별 내 최고 길이 ÷ 최대 길이 × 100 의 합이에요. 큰 물고기를 많은 종류에서 낚을수록 올라가요.</p>';
