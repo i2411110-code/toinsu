@@ -287,7 +287,7 @@
   }
   function deadlineMsg() {
     var ms = deadlineLeft(), urgent = ms < 3 * 3600000;
-    return (urgent ? '⏰ ' : '') + '금소법 완료하셨나요?/n마감까지 ' + leftText(ms) + ' 남았습니다' + (urgent ? '!' : '.');
+    return (urgent ? '⏰ ' : '') + '금소법 완료하셨나요?\n마감까지 ' + leftText(ms) + ' 남았습니다' + (urgent ? '!' : '.');
   }
   function workPick() { return Math.random() < 0.55 ? deadlineMsg() : cfg.messages[Math.floor(Math.random() * cfg.messages.length)]; }
   function workSchedule(first) {
@@ -607,6 +607,7 @@
   function say(text, ms) {
     if (!root) return;
     bubble.textContent = text;
+    bubble.style.whiteSpace = 'pre-line';
     bubble.classList.toggle('gp-long', text.length > 22);
     var w = bubble.offsetWidth, vw = window.innerWidth;
     bubble.style.left = (Math.min(Math.max(s.x + W / 2 - w / 2, 8), vw - w - 8) - s.x) + 'px';
