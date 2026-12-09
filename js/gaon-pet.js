@@ -29,6 +29,7 @@
  *  v10 업무·휴식 스프라이트: 💼 업무 = 책상에서 타자 · 커피 · 안경 · 메모 순환
  *    😴 휴식 = 돌아다니다가 중간중간 줄넘기 · 음악 감상 · 컵라면 · 게임 · 차 마시기 중 랜덤 동작 → 밤(22~07시)이거나 10분 넘게 방치되면 자는 모습 · 클릭/마우스 올리면 깨어남
  *    설정: GaonPetConfig = { restSleepHour:22, restIdleSleepMs:600000 }
+ *  v11 — 낚시 파이팅 창 축소 + 게이지(차오르는 막대·장력 막대) 선명하게 · 물고기 60종(레벨 해금) · 🛒 상점 낚싯대 강화(10등급 → 은 → 금 → 플래티넘 → 다이아, 실패 시 유지/하락/파손) · 💝 후원 등급 30단계
  */
 (function () {
   'use strict';
@@ -780,6 +781,39 @@
     { id: 'xmas',     n: '크리스마스 물고기', e: '🎄', r: '한정', w: [0, 0, 0],    p: 20, l: [20, 60],
       lim: { t: '🎄 12월 24~25일에만', ok: function () { var d = new Date(); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); } } }
   ];
+  // v11: 물고기 30종 추가 — [id, 이름, 이모지, 등급, 가중치[지렁이,새우,황금], 판매가, 길이범위(cm), 등장 레벨] · 레벨이 낮으면 아직 안 나와요
+  [
+    ['sardine', '정어리', '🐟', '일반', [18, 12, 4], 1, [10, 25], 1],
+    ['mackerel', '고등어', '🐟', '일반', [16, 12, 4], 1, [20, 50], 2],
+    ['herring', '청어', '🐟', '일반', [14, 10, 3], 1, [15, 40], 2],
+    ['frog', '개구리', '🐸', '일반', [10, 6, 2], 1, [6, 18], 2],
+    ['cod', '대구', '🐟', '일반', [12, 10, 4], 2, [40, 110], 3],
+    ['flounder', '광어', '🐠', '일반', [12, 10, 4], 2, [25, 70], 3],
+    ['oyster', '굴', '🐚', '일반', [10, 8, 3], 2, [5, 18], 3],
+    ['seabream', '도미', '🐠', '일반', [10, 10, 5], 2, [20, 70], 4],
+    ['bass', '농어', '🐟', '일반', [10, 9, 4], 2, [30, 100], 4],
+    ['conch', '소라', '🐌', '일반', [8, 7, 3], 2, [6, 20], 4],
+    ['salmon', '연어', '🐟', '희귀', [3, 10, 12], 3, [50, 110], 5],
+    ['catfish', '메기', '🐟', '희귀', [3, 9, 10], 3, [40, 150], 6],
+    ['eel', '장어', '🐍', '희귀', [2, 8, 11], 4, [40, 130], 7],
+    ['tuna', '참치', '🐟', '희귀', [1, 6, 12], 5, [80, 260], 8],
+    ['ray', '가오리', '🐠', '희귀', [2, 7, 10], 4, [60, 200], 9],
+    ['sturgeon', '철갑상어', '🐟', '희귀', [1, 5, 11], 6, [100, 320], 10],
+    ['jelly', '해파리', '🎐', '희귀', [3, 8, 9], 3, [10, 100], 11],
+    ['swordfish', '황새치', '🗡️', '희귀', [1, 4, 11], 6, [120, 400], 12],
+    ['croc', '악어', '🐊', '희귀', [1, 3, 9], 7, [150, 450], 13],
+    ['lantern', '초롱아귀', '🏮', '희귀', [1, 4, 10], 6, [20, 100], 14],
+    ['giantsquid', '대왕오징어', '🦑', '전설', [0, 2, 10], 10, [300, 1000], 16],
+    ['hammer', '망치상어', '🔨', '전설', [0, 2, 9], 10, [200, 600], 18],
+    ['narwhal', '일각고래', '🦄', '전설', [0, 2, 8], 12, [300, 550], 19],
+    ['greatwhite', '백상아리', '🦈', '전설', [0, 2, 9], 11, [300, 700], 20],
+    ['plesio', '수장룡', '🦕', '전설', [0, 1, 7], 13, [300, 1000], 22],
+    ['kraken', '크라켄', '🐙', '전설', [0, 1, 7], 14, [500, 1500], 24],
+    ['seadragon', '해룡', '🐉', '전설', [0, 1, 8], 12, [150, 500], 25],
+    ['trident', '포세이돈의 삼지창', '🔱', '전설', [0, 1, 6], 12, [40, 120], 27],
+    ['leviathan', '리바이어던', '🌊', '전설', [0, 0, 6], 16, [800, 2000], 28],
+    ['diamondfish', '다이아 물고기', '💎', '전설', [0, 0, 5], 16, [20, 60], 30]
+  ].forEach(function (a) { FISH.push({ id: a[0], n: a[1], e: a[2], r: a[3], w: a[4], p: a[5], l: a[6], lv: a[7] }); });
   var LIM_P = [0.04, 0.07, 0.12];   // 한정 물고기 조건이 맞을 때, 미끼별(지렁이·새우·황금) 낚을 때마다 먼저 굴리는 확률
 
   /* 아이콘: 🪱(지렁이)·🪙(동전) 이모지는 구형 기기에서 □로 깨져 보여서 SVG로 직접 그림 */
@@ -804,7 +838,7 @@
   // 낚시 단계: 11=기다림(랜덤) · 12~13=입질(이때 눌러야 함) · 14=당겨 올림 · 15=월척(획득) · 16~17=마무리
   var holeMade = false, cast = null, hud = null, panel = null, pullBtn = null, tab = 'inv', panelMsg = '', pendingPack = null;
 
-  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '' }; }
+  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '', rod: 0, prot: 0, protOn: false }; }
   function loadG() { try { var d = JSON.parse(localStorage.getItem(GKEY)); if (d && d.bait) return Object.assign(freshG(), d); } catch (e) {} return freshG(); }
   var G = loadG();
   SP.server = !!(SP.portone || SP.claims);   // 서버 지갑 모드(코인은 Firestore 값만 신뢰)
@@ -881,7 +915,8 @@
   function rollFish(baitId) {
     var bi = Math.max(0, BAITS.indexOf(byId(BAITS, baitId))), tot = 0, i, k = stats().luck + ((cast && [0, 0.1, 0.25][cast.q]) || 0), ws = [];
     for (i = 0; i < FISH.length; i++) if (FISH[i].lim && FISH[i].lim.ok() && Math.random() < LIM_P[bi] * (1 + k * 0.5)) return FISH[i];   // 한정 물고기
-    for (i = 0; i < FISH.length; i++) { ws[i] = FISH[i].w[bi] * luckMul(FISH[i], k); tot += ws[i]; }
+    var myLv = lvInfo().lv;
+    for (i = 0; i < FISH.length; i++) { ws[i] = (FISH[i].lv && FISH[i].lv > myLv) ? 0 : FISH[i].w[bi] * luckMul(FISH[i], k); tot += ws[i]; }   // 등장 레벨 미달이면 제외
     var r = Math.random() * tot;
     for (i = 0; i < FISH.length; i++) { r -= ws[i]; if (r < 0) return FISH[i]; }
     return byId(FISH, 'anchovy');
@@ -1125,7 +1160,7 @@
     return '<div class="gf-water"><div class="gf-rays"></div>' + b +
       '<svg class="gf-bed" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62Q60 42 130 60T270 56T400 50V90H0Z" fill="#04182f"/><path d="M34 66q-14-24 2-48q-4 26 10 46zM60 68q12-18 2-36q18 18 8 36zM342 60q-14-26 4-52q-6 30 10 50zM366 62q14-18 4-34q18 16 8 34z" fill="#072a45"/></svg>' +
       (d ? '<svg class="gf-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="ln" x1="50" y1="0" x2="50" y2="55"/></svg>' +
-        '<span class="gf-fish" style="width:' + (84 + d * 28) + 'px"><b><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 31C16 12 40 6 62 10l12-8 4 12c8 3 14 7 18 11l20-17-6 22 6 22-20-17C84 47 70 52 56 51l-8 8-4-10C26 47 12 40 4 31Z"/><circle cx="22" cy="26" r="3.2"/></svg></b></span>' : '') +
+        '<span class="gf-fish" style="width:' + (62 + d * 22) + 'px"><b><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 31C16 12 40 6 62 10l12-8 4 12c8 3 14 7 18 11l20-17-6 22 6 22-20-17C84 47 70 52 56 51l-8 8-4-10C26 47 12 40 4 31Z"/><circle cx="22" cy="26" r="3.2"/></svg></b></span>' : '') +
       '</div>';
   }
   function gfReel(label) {
@@ -1175,7 +1210,7 @@
       dir: 0, dirT: 900, rod: 0, sp: 0, boost: 0, judge: '' };
     mountFight('hooking', '낚시 파이팅', gfTop('입질!', '<div class="gf-gauges"><div class="gf-lab"><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span><span class="gf-dist"></span></div><div class="gf-bar gf-hpbar"><i class="hp"></i></div></div>') +
       gfScene(d) +
-      '<div class="gf-dock"><div class="gf-msg">지금 눌러서 바늘을 걸어요!</div><div class="gf-hook"><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
+      '<div class="gf-dock"><div class="gf-msg">지금 눌러서 바늘을 걸어요!</div><div class="gf-ten"><div class="gf-lab"><span>장력 · 100%면 줄이 끊어져요</span><span class="gf-tv">0%</span></div><div class="gf-bar gf-tenbar"><i class="tn"></i></div></div><div class="gf-hook"><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
       '<div class="gf-pad"><button type="button" class="gf-l" aria-label="낚싯대 왼쪽">‹</button>' + gfReel('챔질!') + '<button type="button" class="gf-r" aria-label="낚싯대 오른쪽">›</button></div>' +
       '<button type="button" class="gf-skill" disabled><span>⚡ 필살 릴링</span></button></div>');
     fightUI();
@@ -1263,18 +1298,20 @@
     bob.tug = F.st === 'thrash' ? 1 : F.hold ? 0.4 : 0.12;
     fightUI();
   }
+  function gfFill(el, pct) { if (el) el.style.clipPath = 'inset(0 ' + (100 - Math.max(0, Math.min(100, pct))).toFixed(1) + '% 0 0)'; }
   function fightUI() {
     var F = fight, el = fightEl; if (!F || !el) return;
-    if (F.phase === 'cast') { el.querySelector('.pw').style.width = F.pow.toFixed(1) + '%'; return; }
-    if (F.phase === 'hook') { el.querySelector('.hk').style.width = Math.max(0, 100 - F.t / F.hookMs * 100).toFixed(1) + '%'; return; }
-    el.querySelector('.hp').style.width = Math.max(0, F.hp).toFixed(1) + '%';
+    if (F.phase === 'cast') { gfFill(el.querySelector('.pw'), F.pow); return; }
+    if (F.phase === 'hook') { gfFill(el.querySelector('.hk'), 100 - F.t / F.hookMs * 100); return; }
+    gfFill(el.querySelector('.hp'), F.hp); gfFill(el.querySelector('.tn'), F.ten);
+    var tv = el.querySelector('.gf-tv'); if (tv) tv.textContent = Math.round(Math.min(100, F.ten)) + '%';
     el.querySelector('.gf-reel').style.setProperty('--ten', Math.min(100, F.ten).toFixed(1));
     el.classList.toggle('danger', F.ten > 70);
     el.classList.toggle('thrash', F.st === 'thrash');
     var x = 50 + F.dir * 30, fe = el.querySelector('.gf-fish');
     fe.style.left = x + '%'; fe.classList.toggle('right', F.dir > 0);
     var ln = el.querySelector('.ln'); ln.setAttribute('x1', 50 + F.rod * 38); ln.setAttribute('x2', x);
-    el.querySelector('.gf-dist').textContent = '거리 ' + (Math.max(0, F.hp) / 100 * (8 + F.d * 6)).toFixed(1) + 'm';
+    el.querySelector('.gf-dist').textContent = '체력 ' + Math.round(Math.max(0, F.hp)) + '% · 거리 ' + (Math.max(0, F.hp) / 100 * (8 + F.d * 6)).toFixed(1) + 'm';
     el.querySelector('.gf-skill').style.setProperty('--sp', F.sp.toFixed(1) + '%');
     el.querySelector('.gf-skill').disabled = F.sp < 100 || F.boost > 0;
     el.querySelector('.gf-l').classList.toggle('on', F.rod < 0);
@@ -1366,14 +1403,22 @@
     { n: 16, s: 80, b: { gold: 3 },   t: '북극 낚시왕' },
     { n: 20, s: 60, b: { gold: 2 },   t: '바다의 지배자' },
     { n: 25, s: 100, b: { gold: 3 },  t: '심해 탐험가' },
-    { n: 30, s: 160, b: { gold: 4 },  t: '북극 낚시 전설' }
+    { n: 30, s: 160, b: { gold: 4 },  t: '북극 낚시 전설' },
+    { n: 35, s: 200, b: { gold: 4 },  t: '심해의 사냥꾼' },
+    { n: 40, s: 260, b: { gold: 5 },  t: '대양의 낚시꾼' },
+    { n: 45, s: 320, b: { gold: 5 },  t: '전설의 어부' },
+    { n: 50, s: 400, b: { gold: 6 },  t: '바다의 왕' },
+    { n: 55, s: 500, b: { gold: 8 },  t: '북극 해왕' },
+    { n: 60, s: 700, b: { gold: 10 }, t: '도감 마스터' }
   ];
-  var TIERS = [   // 누적 후원액(원)별 후원자 뱃지
-    { k: 3000,   n: '눈송이 후원자', e: '❄️' },
-    { k: 10000,  n: '든든한 후원자', e: '⭐' },
-    { k: 30000,  n: '가온이 단짝',   e: '🏆' },
-    { k: 100000, n: '북극 수호자',   e: '💎' }
-  ];
+  var TIERS = [   // 누적 후원액(원)별 후원자 등급 30단계: 새싹 → 나무 → 숲 → 북극 → 하늘 → 전설  [금액, 이름, 이모지]
+    [1000, '새싹', '🌱'], [2000, '풀잎', '🍃'], [3000, '클로버', '🍀'], [5000, '꽃봉오리', '🌷'], [7000, '들꽃', '🌼'],
+    [10000, '장미', '🌹'], [15000, '해바라기', '🌻'], [20000, '야자수', '🌴'], [25000, '대나무', '🎋'], [30000, '소나무', '🌲'],
+    [40000, '나무', '🌳'], [50000, '열매나무', '🍎'], [60000, '단풍나무', '🍁'], [80000, '벚나무', '🌸'], [100000, '울창한 숲', '🏞️'],
+    [120000, '눈송이', '❄️'], [150000, '눈사람', '⛄'], [200000, '얼음', '🧊'], [250000, '펭귄', '🐧'], [300000, '북극곰', '🐻'],
+    [400000, '달', '🌙'], [500000, '해', '☀️'], [600000, '별', '⭐'], [700000, '무지개', '🌈'], [800000, '오로라', '🌌'],
+    [1000000, '왕관', '👑'], [1500000, '보석', '💎'], [2000000, '트로피', '🏆'], [3000000, '용', '🐉'], [5000000, '영원한 단짝', '💝']
+  ].map(function (a, i) { return { k: a[0], n: a[1] + ' 후원자', e: a[2], i: i + 1 }; });
 
   /* ───────── 가온이 레벨 · 능력치 ─────────
      경험치: 물고기 낚기(등급별) · 길이 신기록 · 대물 · 처음 보는 물고기 · 굽기/먹기
@@ -1390,9 +1435,9 @@
     var need = L >= LV_MAX ? 0 : xpNeed(L);
     return { lv: L, cur: xp, need: need, pct: need ? Math.min(100, xp / need * 100) : 100, title: lvTitle(L) };
   }
-  function stats(L) {
-    var k = (L || lvInfo().lv) - 1;
-    return { hook: k * 25, drain: 1 + 0.015 * k, rise: 1 - 0.010 * k, luck: k / (LV_MAX - 1), size: 1 + 0.004 * k, save: Math.min(0.3, 0.01 * k) };
+  function stats(L, noRod) {   // 레벨 능력치 + 낚싯대 강화 보너스(noRod 면 레벨만)
+    var k = (L || lvInfo().lv) - 1, r = noRod ? 0 : rodN();
+    return { hook: k * 25 + r * 10, drain: 1 + 0.015 * k + 0.008 * r, rise: 1 - 0.010 * k - 0.004 * r, luck: k / (LV_MAX - 1) + 0.006 * r, size: 1 + 0.004 * k + 0.002 * r, save: Math.min(0.4, 0.01 * k + 0.002 * r) };
   }
   function gainXp(n) {
     n = Math.max(0, Math.round(n)); if (!n) return 0;
@@ -1415,6 +1460,10 @@
   function eatXp(f) { return 1 + Math.min(3, Math.floor((f.p || 0) / 4)); }
   function meHtml() {
     var I = lvInfo(), st = stats(I.lv);
+    var lvTable = '<details class="ga-odds"><summary>📊 레벨별 능력치 표 (낚싯대 제외)</summary><table><tr><th></th><th>🎣</th><th>💪</th><th>🧵</th><th>🍀</th><th>📏</th><th>🪱</th></tr>' + [1, 5, 10, 15, 20, 25, 30].map(function (L) {
+      var x = stats(L, true);
+      return '<tr><td>Lv.' + L + '</td><td>+' + (x.hook / 1000).toFixed(2) + '초</td><td>+' + Math.round((x.drain - 1) * 100) + '%</td><td>-' + Math.round((1 - x.rise) * 100) + '%</td><td>' + Math.round(x.luck * 100) + '%</td><td>+' + ((x.size - 1) * 100).toFixed(1) + '%</td><td>' + Math.round(x.save * 100) + '%</td></tr>';
+    }).join('') + '</table></details>';
     var rows = [
       ['🎣', '챔질 여유', '+' + (st.hook / 1000).toFixed(2) + '초'],
       ['💪', '감는 힘', '+' + Math.round((st.drain - 1) * 100) + '%'],
@@ -1428,7 +1477,7 @@
       .map(function (f) { return '<div class="ga-st"><span class="e">' + f.e + '</span><b>' + f.n + '</b><span>' + cmText(G.rec[f.id]) + '</span></div>'; }).join('');
     return '<div class="ga-me"><div class="ga-mt"><b>Lv.' + I.lv + '</b><span>' + esc2(I.title) + '</span></div><div class="ga-bar xp"><i style="width:' + I.pct.toFixed(1) + '%"></i></div>' +
       '<small>' + (I.need ? '다음 레벨까지 ' + (I.need - I.cur) + ' XP (' + I.cur + ' / ' + I.need + ')' : '최고 레벨이에요! 🎉') + '</small></div>' +
-      '<h4>능력치 · 레벨이 오를수록 강해져요</h4><div class="ga-stats">' + rows + '</div>' +
+      '<h4>능력치 · 레벨 + 낚싯대(' + esc2(rodName(rodN())) + ')</h4><div class="ga-stats">' + rows + '</div>' + lvTable +
       '<h4>경험치 얻는 법</h4><ul class="ga-how"><li>🎣 물고기 낚기 — 잡동사니 1 · 일반 3 · 희귀 8 · 전설 20 · 한정 30</li><li>🏅 길이 신기록 +4 · 📏 대물 +3 · 📖 처음 보는 물고기 +5</li><li>🔥 굽기 +1 · 😋 먹기 +1~4</li><li>레벨업마다 ' + ico('snow') + ' +2 · 5레벨마다 🦐 새우 미끼 +2</li></ul>' +
       (recs ? '<h4>📏 내 최고 기록</h4><div class="ga-stats">' + recs + '</div>' : '');
   }
@@ -1507,13 +1556,13 @@
     say('도감 보상 받았어요!');
   }
   function oddsHtml() {
-    var tots = [0, 0, 0];
-    FISH.forEach(function (f) { f.w.forEach(function (x, i) { tots[i] += x; }); });
+    var tots = [0, 0, 0], L0 = lvInfo().lv;
+    FISH.forEach(function (f) { if (f.lv > L0) return; f.w.forEach(function (x, i) { tots[i] += x; }); });
     var rows = FISH.filter(function (f) { return !f.lim; }).map(function (f) {
-      return '<tr><td>' + f.e + ' ' + f.n + '</td>' + f.w.map(function (x, i) { return '<td>' + (x ? (x / tots[i] * 100).toFixed(1) + '%' : '-') + '</td>'; }).join('') + '</tr>';
+      return '<tr><td>' + f.e + ' ' + f.n + (f.lv > 1 ? ' <small>Lv.' + f.lv + '</small>' : '') + '</td>' + f.w.map(function (x, i) { return '<td>' + (x && !(f.lv > L0) ? (x / tots[i] * 100).toFixed(1) + '%' : '-') + '</td>'; }).join('') + '</tr>';
     }).join('');
     var lim = FISH.filter(function (f) { return f.lim; }).map(function (f) { return f.e + ' ' + f.n + ' — ' + f.lim.t; }).join('<br>');
-    return '<details class="ga-odds"><summary>🎲 낚시 확률 보기</summary><table><tr><th></th><th>' + ico('worm') + '</th><th>🦐</th><th>✨</th></tr>' + rows + '</table>' +
+    return '<details class="ga-odds"><summary>🎲 낚시 확률 보기 (내 레벨에서 나오는 물고기 기준)</summary><table><tr><th></th><th>' + ico('worm') + '</th><th>🦐</th><th>✨</th></tr>' + rows + '</table>' +
       '<p>한정 물고기는 조건이 맞으면 낚을 때마다 먼저 이 확률로 나와요 — 지렁이 ' + Math.round(LIM_P[0] * 100) + '% · 새우 ' + Math.round(LIM_P[1] * 100) + '% · 황금 ' + Math.round(LIM_P[2] * 100) + '%<br>' + lim + '</p></details>';
   }
   function dexHtml() {
@@ -1521,7 +1570,7 @@
     h += FISH.map(function (f) {
       var got = G.seen[f.id] || G.fish[f.id] || G.cooked[f.id];
       if (got) return '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + '</em></div>';
-      return '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : '') + '</em></div>';
+      return '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : (f.lv > 1 ? 'Lv.' + f.lv + '부터' : '')) + '</em></div>';
     }).join('') + '</div><h4>도감 보상</h4>';
     h += MILES.map(function (m) {
       var ok = n >= m.n, done = G.mile[m.n];
@@ -1534,10 +1583,16 @@
     var k = donated(), t = tierOf(k), nx = null;
     for (var i = 0; i < TIERS.length; i++) if (k < TIERS[i].k) { nx = TIERS[i]; break; }
     var prev = t ? t.k : 0, pct = nx ? Math.min(100, Math.round((k - prev) / (nx.k - prev) * 100)) : 100;
-    return '<div class="ga-tier"><div><b>' + (t ? t.e + ' ' + t.n : '아직 후원 등급이 없어요') + '</b><small>누적 ' + money(k) + '</small></div>' +
+    return '<div class="ga-tier"><div><b>' + (t ? t.e + ' ' + t.n + ' <small>(' + t.i + '/' + TIERS.length + '등급)</small>' : '아직 후원 등급이 없어요') + '</b><small>누적 ' + money(k) + '</small></div>' +
       '<div class="ga-bar"><i style="width:' + pct + '%"></i></div>' +
       '<small>' + (nx ? '다음 등급 ' + nx.e + ' ' + nx.n + '까지 ' + money(nx.k - k) : '최고 등급이에요! 고마워요 💝') + '</small>' +
-      (t ? '' : '<small>후원하면 가온이 머리 위에 뱃지가 생겨요</small>') + '</div>';
+      (t ? '' : '<small>후원하면 가온이 머리 위에 뱃지가 생겨요</small>') + '</div>' + tierListHtml();
+  }
+  function tierListHtml() {   // 30등급 전체 표
+    var k = donated();
+    return '<details class="ga-odds"><summary>🏅 후원 등급표 (' + TIERS.length + '단계)</summary><table><tr><th>등급</th><th>이름</th><th>누적 후원액</th></tr>' + TIERS.map(function (x) {
+      return '<tr style="' + (k >= x.k ? 'font-weight:800' : 'opacity:.6') + '"><td>' + x.i + '</td><td>' + x.e + ' ' + esc2(x.n) + '</td><td>' + money(x.k) + '</td></tr>';
+    }).join('') + '</table></details>';
   }
 
   /* ───────── 🏆 랭킹: 종별 최대 길이(cm) · 종합 대물 점수 ─────────
@@ -1622,6 +1677,90 @@
   }
 
   /* UI: 하단 버튼줄(HUD) + 패널(소지품/도감/상점/후원) */
+  /* ───────── v11: 🎣 낚싯대 강화 ─────────
+     대나무 → 은 → 금 → 플래티넘 → 다이아, 재질마다 1~10등급(총 50단계). 10등급에서 성공하면 다음 재질 1등급으로 승급.
+     실패하면 ① 유지 ② 하락(−1등급, 재질 1등급 아래로는 안 내려감) ③ 파손(같은 재질 1등급으로 초기화) 중 하나. 🛡 보호권이 ②③을 막아줘요(막으면 사라짐).
+     비용은 눈꽃(무료 재화), 보호권은 후원 코인. 강화 보너스는 레벨 능력치(stats)에 더해져요. */
+  var ROD_TIERS = [{ n: '대나무', e: '🎋', c: '#6b8e4e' }, { n: '은', e: '🥈', c: '#8d97a5' }, { n: '금', e: '🥇', c: '#d99a00' }, { n: '플래티넘', e: '🔷', c: '#1fa8c4' }, { n: '다이아', e: '💎', c: '#5b7cff' }];
+  var ROD_MAX = ROD_TIERS.length * 10 - 1;                 // 마지막 단계(다이아 10등급) = 49
+  var ROD_S = [95, 90, 82, 72, 62, 52, 44, 36, 30, 25];    // 등급별 성공률(%) — 재질이 오를수록 4%p씩 낮아짐(최저 8%)
+  var ROD_D = [0, 0, 0, 8, 10, 13, 16, 20, 24, 28];       // 하락 확률(%) — 재질당 +1%p
+  var ROD_B = [0, 0, 0, 0, 2, 4, 6, 9, 12, 15];           // 파손 확률(%) — 재질당 +1%p
+  var PROT_COST = 3;                                       // 🛡 강화 보호권 1장 = 코인 3
+  function rodN() { return Math.max(0, Math.min(ROD_MAX, Math.floor(G.rod || 0))); }
+  function rodName(n) { var t = ROD_TIERS[Math.floor(n / 10)]; return t.e + ' ' + t.n + ' 낚싯대 ' + (n % 10 + 1) + '등급'; }
+  function rodCost(n) { return 10 + n * 5 + Math.floor(n / 10) * 20; }   // 눈꽃
+  function rodOdds(n) {
+    var g = n % 10, tr = Math.floor(n / 10), s = Math.max(8, ROD_S[g] - tr * 4), rest = 100 - s;
+    var b = Math.min(rest, ROD_B[g] ? ROD_B[g] + tr : 0), d = Math.min(rest - b, ROD_D[g] ? ROD_D[g] + tr : 0);
+    return { s: s, b: b, d: d, k: rest - b - d };
+  }
+  function rodUpgrade() {
+    var n = rodN(); if (n >= ROD_MAX) return;
+    var cost = rodCost(n);
+    if (G.snow < cost) { panelMsg = '눈꽃이 부족해요'; return; }
+    G.snow -= cost;
+    var o = rodOdds(n), r = Math.random() * 100, res = r < o.s ? 's' : r < o.s + o.b ? 'b' : r < o.s + o.b + o.d ? 'd' : 'k', guarded = false, base = Math.floor(n / 10) * 10;
+    if ((res === 'b' || res === 'd') && G.protOn && (G.prot || 0) > 0) { G.prot--; if (!G.prot) G.protOn = false; res = 'k'; guarded = true; }
+    var before = n;
+    if (res === 's') n++; else if (res === 'b') n = base; else if (res === 'd') n = Math.max(base, n - 1);
+    G.rod = n; saveG(); hudUpdate();
+    if (res === 's') {
+      panelMsg = '🎉 강화 성공! ' + esc2(rodName(n)) + (Math.floor(n / 10) > Math.floor(before / 10) ? ' — 재질이 올랐어요!' : '');
+      say('낚싯대 강화 성공!');
+      if (root) { fxText('강화 성공!', 128, 60, '#16a34a'); fxSpark(128, 90, '#f59e0b', 12, 60); }
+    } else if (res === 'k') {
+      panelMsg = guarded ? '🛡 보호권이 하락·파손을 막아줬어요! 등급은 그대로예요' : '😢 강화 실패… 등급은 그대로예요';
+      say(guarded ? '보호권 덕분에 살았어요!' : '아쉽게 실패했어요…');
+    } else if (res === 'd') {
+      panelMsg = '⬇ 강화 실패! 등급이 하락했어요 → ' + esc2(rodName(n));
+      say('앗, 등급이 내려갔어요…');
+    } else {
+      panelMsg = '💥 낚싯대가 파손됐어요! ' + esc2(rodName(n)) + '(으)로 돌아갔어요';
+      say('낚싯대가 부러졌어요!!');
+      if (root) fxText('파손!', 128, 60, '#e11d48');
+    }
+  }
+  function protBuy() {   // 반환 true = 비동기 처리 중(패널은 나중에 다시 그림)
+    if (WAL && typeof WAL.spend === 'function') {
+      if (walBusy) return true;
+      if (G.coins < PROT_COST) { panelMsg = '코인이 부족해요'; return false; }
+      walBusy = true;
+      WAL.spend(PROT_COST).then(function (ok) {
+        if (ok) { G.prot = (G.prot || 0) + 1; saveG(); hudUpdate(); panelMsg = '🛡 강화 보호권 ×1 구매 완료!'; }
+        else panelMsg = '코인이 부족해요';
+      }).catch(function () { panelMsg = '구매하지 못했어요. 잠시 후 다시 시도해 주세요'; })
+        .then(function () { walBusy = false; if (panel && panel.style.display === 'block') renderPanel(); });
+      return true;
+    }
+    if (G.coins < PROT_COST) { panelMsg = '코인이 부족해요'; return false; }
+    G.coins -= PROT_COST; G.prot = (G.prot || 0) + 1; saveG(); hudUpdate(); panelMsg = '🛡 강화 보호권 ×1 구매 완료!';
+    return false;
+  }
+  function rodShopHtml() {
+    var n = rodN(), tr = ROD_TIERS[Math.floor(n / 10)], max = n >= ROD_MAX, i;
+    var h = '<h4>🎣 낚싯대 강화</h4><div class="ga-rod"><div class="rt"><span class="e">' + tr.e + '</span><div><b style="color:' + tr.c + '">' + esc2(tr.n) + ' 낚싯대 ' + (n % 10 + 1) + '등급</b>' +
+      '<small>🎣 챔질 +' + (n * 0.01).toFixed(2) + '초 · 💪 +' + (n * 0.8).toFixed(1) + '% · 🧵 -' + (n * 0.4).toFixed(1) + '% · 🍀 +' + (n * 0.6).toFixed(1) + '% · 📏 +' + (n * 0.2).toFixed(1) + '% · 🪱 +' + (n * 0.2).toFixed(1) + '%</small></div></div>' +
+      '<div class="ga-bar"><i style="width:' + (n / ROD_MAX * 100).toFixed(1) + '%"></i></div>';
+    if (max) h += '<small>최고 등급 다이아 낚싯대 10등급이에요! 🎉</small></div>';
+    else {
+      var o = rodOdds(n), cost = rodCost(n), g = n % 10;
+      h += '<small>다음: <b>' + esc2(rodName(n + 1)) + '</b>' + (g === 9 ? ' (재질 승급!)' : '') + '</small>' +
+        '<div class="ga-rodp"><span class="s">성공 ' + o.s + '%</span><span class="k">유지 ' + o.k + '%</span><span class="d">하락 ' + o.d + '%</span><span class="b">파손 ' + o.b + '%</span></div>' +
+        '<div class="ga-row"><button data-act="rodup" class="chip on"' + (G.snow < cost ? ' disabled' : '') + '>🔨 강화하기 ' + ico('snow') + ' ' + cost + '</button>' +
+        '<button data-act="rodprot" class="chip' + (G.protOn ? ' on' : '') + '">🛡 보호권 ' + (G.protOn ? 'ON' : 'OFF') + ' ×' + (G.prot || 0) + '</button>' +
+        '<button data-act="protbuy" class="chip"' + (G.coins < PROT_COST ? ' disabled' : '') + '>🛡 +1 ' + ico('coin') + ' ' + PROT_COST + '</button></div>' +
+        '<small>실패하면 유지 · 하락(−1등급) · 파손(' + esc2(tr.n) + ' 낚싯대 1등급으로) 중 하나가 나와요. 🛡 보호권은 하락·파손을 막아 주고 사라져요.</small></div>';
+    }
+    var rows = '';
+    for (i = 0; i < 10; i++) {
+      var m = Math.floor(n / 10) * 10 + i; if (m >= ROD_MAX) break;
+      var q = rodOdds(m);
+      rows += '<tr' + (m === n ? ' style="font-weight:800"' : '') + '><td>' + (i + 1) + (i === 9 ? '→승급' : '→' + (i + 2)) + '</td><td>' + q.s + '%</td><td>' + q.k + '%</td><td>' + q.d + '%</td><td>' + q.b + '%</td><td>' + rodCost(m) + '</td></tr>';
+    }
+    return h + '<details class="ga-odds"><summary>🎲 강화 확률 보기 (' + esc2(tr.n) + ' 낚싯대)</summary><table><tr><th>등급</th><th>성공</th><th>유지</th><th>하락</th><th>파손</th><th>눈꽃</th></tr>' + rows + '</table></details>';
+  }
+
   function addCoins(n) { G.coins += n; saveG(); hudUpdate(); }
   function hudUpdate() {
     if (!hud) return;
@@ -1671,7 +1810,7 @@
     } else if (tab === 'dex') {
       h += dexHtml();
     } else if (tab === 'shop') {
-      h += '<p class="ga-sub">보유 ' + ico('coin') + ' ' + G.coins + ' · ' + ico('snow') + ' ' + G.snow + '</p>' + BAITS.map(function (b) {
+      h += '<p class="ga-sub">보유 ' + ico('coin') + ' ' + G.coins + ' · ' + ico('snow') + ' ' + G.snow + '</p>' + rodShopHtml() + '<h4>🪱 미끼</h4>' + BAITS.map(function (b) {
         return '<div class="ga-item"><span class="e">' + bi(b) + '</span><div><b>' + b.n + ' ×' + b.qty + '</b><small>' + b.d + ' · 보유 ' + G.bait[b.id] + '</small></div><button data-act="buy:' + b.id + '"' + (G.coins < b.cost ? ' disabled' : '') + '>' + ico('coin') + ' ' + b.cost + '</button></div>';
       }).join('');
       if (G.coins < BAITS[0].cost) h += '<p class="ga-empty">코인이 부족해요. 💝 후원 탭에서 ' + ico('coin') + ' 코인을 받을 수 있어요.</p>';
@@ -1717,6 +1856,9 @@
     else if (k === 'sel') selFish = (selFish === v ? '' : v);
     else if (k === 'grill' || k === 'eat') { if (playCook(v, k)) return; }
     else if (k === 'use') { G.use = v; saveG(); hudUpdate(); }
+    else if (k === 'rodup') rodUpgrade();
+    else if (k === 'rodprot') { if (!G.protOn && !(G.prot > 0)) panelMsg = '보호권이 없어요. 🛡 +1 로 코인으로 살 수 있어요'; else G.protOn = !G.protOn; saveG(); }
+    else if (k === 'protbuy') { if (protBuy()) return; }
     else if (k === 'buy') {
       var b = byId(BAITS, v);
       if (WAL && typeof WAL.spend === 'function') {          // 서버 코인: 차감이 성공해야 미끼 지급
@@ -1881,18 +2023,19 @@
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
-      '#ga-fight{position:fixed;inset:0;z-index:' + (z + 6) + ';display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.72);backdrop-filter:blur(6px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
+      '#ga-fight{position:fixed;inset:0;z-index:' + (z + 6) + ';display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.5);backdrop-filter:blur(3px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
       '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
       '#ga-fight *{box-sizing:border-box}#ga-fight button{font-family:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}' +
-      '#ga-fight .gf-card{position:relative;display:flex;flex-direction:column;width:min(420px,100vw);height:min(760px,100vh);height:min(760px,100dvh);overflow:hidden;border-radius:28px;background:linear-gradient(#35c3e8,#1272b8 38%,#083a72 72%,#041b38);box-shadow:0 30px 80px rgba(0,0,0,.55)}' +
-      '@media(max-width:480px){#ga-fight .gf-card{border-radius:0;height:100vh;height:100dvh}}' +
+      '#ga-fight .gf-card{position:relative;display:flex;flex-direction:column;width:min(360px,94vw);height:min(640px,90vh);height:min(640px,90dvh);overflow:hidden;border-radius:28px;background:linear-gradient(#35c3e8,#1272b8 38%,#083a72 72%,#041b38);box-shadow:0 30px 80px rgba(0,0,0,.55)}' +
+      '@media(max-width:480px){#ga-fight .gf-card{border-radius:22px;width:92vw}}' +
       '#ga-fight .gf-top{position:relative;z-index:2;display:grid;gap:8px;padding:14px 16px 0}#ga-fight .gf-head{display:flex;justify-content:space-between;align-items:center}' +
       '#ga-fight .gf-title{font-size:22px;font-weight:900;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.35)}' +
       '#ga-fight .gf-quit{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.25);font-size:15px}' +
       '#ga-fight .gf-gauges{display:grid;gap:4px;padding:8px 12px 10px;border-radius:16px;background:rgba(3,20,45,.38);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16)}' +
       '#ga-fight .gf-lab{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe08a}#ga-fight .gf-dist{color:#fff;font-variant-numeric:tabular-nums}' +
-      '#ga-fight .gf-bar{position:relative;height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}#ga-fight .gf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}' +
-      '#ga-fight .gf-hpbar i{background:linear-gradient(90deg,#ff5f6d,#ffc371)}#ga-fight .gf-hookbar i{background:linear-gradient(90deg,#ff3d6e,#ff8a5c)}' +
+      '#ga-fight .gf-bar{position:relative;height:16px;border-radius:99px;background:rgba(2,12,28,.88);border:2px solid rgba(255,255,255,.7);box-shadow:inset 0 2px 5px rgba(0,0,0,.6);overflow:hidden}#ga-fight .gf-bar i{position:absolute;inset:0;border-radius:99px;clip-path:inset(0 100% 0 0);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2)}' +
+      '#ga-fight .gf-hpbar i{background:linear-gradient(90deg,#ff2d55,#ff9f1c 60%,#ffe14d)}#ga-fight .gf-hookbar i{background:linear-gradient(90deg,#ff3d6e,#ff8a5c)}' +
+      '#ga-fight .gf-ten{display:none}#ga-fight.fighting .gf-ten{display:grid;gap:3px}#ga-fight .gf-ten .gf-lab{color:#bfe3ff}#ga-fight .gf-ten .gf-tv{color:#fff;font-variant-numeric:tabular-nums}#ga-fight .gf-tenbar i{background:linear-gradient(90deg,#3ee08f 0 45%,#ffd23f 65%,#ff3d5e 85%)}' +
       '#ga-fight .gf-water{position:relative;flex:1;min-height:0;overflow:hidden}' +
       '#ga-fight .gf-rays{position:absolute;inset:0 -30% 20%;background:repeating-linear-gradient(104deg,transparent 0 34px,rgba(255,255,255,.1) 46px 62px,transparent 78px 110px);-webkit-mask-image:linear-gradient(transparent,#000 22%,transparent);mask-image:linear-gradient(transparent,#000 22%,transparent);animation:gfRay 7s ease-in-out infinite alternate}@keyframes gfRay{from{transform:translateX(-24px)}to{transform:translateX(24px)}}' +
       '#ga-fight .gf-water u{position:absolute;bottom:-20px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);animation:gfBub linear infinite}@keyframes gfBub{to{transform:translate(14px,-620px);opacity:0}}' +
@@ -1903,19 +2046,19 @@
       '#ga-fight.thrash .gf-fish svg{animation:gfThrash .12s linear infinite alternate;filter:drop-shadow(0 0 18px #ff5f6d)}@keyframes gfThrash{from{transform:rotate(-16deg) translateX(-9px)}to{transform:rotate(16deg) translateX(9px)}}' +
       '#ga-fight.thrash .gf-water{animation:gfShake .16s linear infinite}@keyframes gfShake{25%{transform:translate(3px,-2px)}75%{transform:translate(-3px,2px)}}' +
       '#ga-fight .gf-card::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 12px rgba(255,40,70,.8);opacity:0;transition:opacity .2s}#ga-fight.danger .gf-card::after{opacity:1}' +
-      '#ga-fight .gf-dock{position:relative;z-index:2;display:grid;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#04182f}' +
+      '#ga-fight .gf-dock{position:relative;z-index:2;display:grid;gap:8px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#04182f}' +
       '#ga-fight .gf-msg{min-height:22px;text-align:center;font-size:15px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.6)}#ga-fight .gf-msg.warn{color:#ff8a9a}' +
       '#ga-fight .gf-pad{display:flex;align-items:center;justify-content:center;gap:18px}' +
-      '#ga-fight .gf-reel{--ten:0;position:relative;width:132px;height:132px;flex:none;border-radius:50%;padding:10px}' +
-      '#ga-fight.fighting .gf-reel::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0 calc(var(--ten)*2.7deg),rgba(255,255,255,.16) 0 270deg,transparent 0),conic-gradient(from 225deg,#4fd8ff,#3ee08f 25%,#3ee08f 48%,#ffd23f 56%,#ff3d5e 72%,transparent 75%);-webkit-mask:radial-gradient(closest-side,transparent 85%,#000 86%);mask:radial-gradient(closest-side,transparent 85%,#000 86%)}' +
+      '#ga-fight .gf-reel{--ten:0;position:relative;width:112px;height:112px;flex:none;border-radius:50%;padding:9px}' +
+      '#ga-fight.fighting .gf-reel::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0 calc(var(--ten)*2.7deg),rgba(255,255,255,.32) 0 270deg,transparent 0),conic-gradient(from 225deg,#4fd8ff,#3ee08f 25%,#3ee08f 48%,#ffd23f 56%,#ff3d5e 72%,transparent 75%);-webkit-mask:radial-gradient(closest-side,transparent 79%,#000 80%);mask:radial-gradient(closest-side,transparent 79%,#000 80%)}' +
       '#ga-fight .gf-btn{display:grid;place-content:center;justify-items:center;gap:2px;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#6fd0ff,#2477f2 55%,#1747b8);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4);font-size:17px;font-weight:900;transition:transform .1s}' +
       '#ga-fight .gf-btn svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}#ga-fight .gf-btn .k{fill:#ffd23f;stroke:none}' +
       '#ga-fight .gf-btn.down{transform:scale(.94)}#ga-fight .gf-btn.down svg{animation:gfSpin .5s linear infinite}@keyframes gfSpin{to{transform:rotate(360deg)}}' +
       '#ga-fight.hooking .gf-btn{background:radial-gradient(circle at 35% 28%,#ff9db0,#ff3d6e 55%,#c3124a);animation:gfPulse .3s ease-in-out infinite alternate}@keyframes gfPulse{to{transform:scale(1.07)}}' +
-      '#ga-fight .gf-l,#ga-fight .gf-r{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);font-size:40px;line-height:1;padding:0 0 6px}' +
+      '#ga-fight .gf-l,#ga-fight .gf-r{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);font-size:34px;line-height:1;padding:0 0 6px}' +
       '#ga-fight .gf-l.on,#ga-fight .gf-r.on{background:linear-gradient(#ffd23f,#ff9f1c);border-color:#fff3c4;box-shadow:0 0 20px rgba(255,196,48,.75)}' +
       '#ga-fight .gf-skill{--sp:0%;height:44px;border-radius:99px;font-size:15px;font-weight:900;background:linear-gradient(90deg,#8b5cf6,#ec4899) 0 0/var(--sp) 100% no-repeat,rgba(255,255,255,.1)}#ga-fight .gf-skill:disabled{cursor:default;color:rgba(255,255,255,.6)}#ga-fight .gf-skill:not(:disabled){box-shadow:0 0 22px rgba(236,72,153,.85);animation:gfPulse .4s ease-in-out infinite alternate}' +
-      '#ga-fight .gf-pow{height:24px}#ga-fight .gf-pow::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 60%,rgba(62,224,143,.55) 60% 86%,#ffd23f 86%)}#ga-fight .gf-pow i{background:rgba(255,255,255,.7);border-radius:99px 0 0 99px;box-shadow:inset -4px 0 0 #fff}' +
+      '#ga-fight .gf-pow{height:26px}#ga-fight .gf-pow i{background:linear-gradient(90deg,#2aa8ff 0 60%,#3ee08f 60% 86%,#ffd23f 86%)}#ga-fight .gf-pow::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent calc(60% - 1px),rgba(255,255,255,.95) 60% calc(60% + 1px),transparent calc(60% + 2px) calc(86% - 1px),rgba(255,255,255,.95) 86% calc(86% + 1px),transparent calc(86% + 2px))}' +
       '#ga-fight.hooking .gf-gauges,#ga-fight.hooking .gf-l,#ga-fight.hooking .gf-r,#ga-fight.hooking .gf-skill{visibility:hidden}#ga-fight.fighting .gf-hook{display:none}' +
       '@media(max-height:560px){#ga-fight .gf-reel{width:104px;height:104px}#ga-fight .gf-dock{gap:5px}#ga-fight .gf-skill{height:34px}}' +
       '@media(prefers-reduced-motion:reduce){#ga-fight *{animation:none!important}}' +
@@ -1927,6 +2070,8 @@
       '#ga-panel .ga-me{display:grid;gap:6px;margin:0 0 10px;padding:12px;border-radius:12px;background:rgba(49,130,246,.1)}' +
       '#ga-panel .ga-mt{display:flex;align-items:baseline;gap:8px}#ga-panel .ga-mt b{font-size:20px}#ga-panel .ga-mt span{font-weight:700;opacity:.75}#ga-panel .ga-me small{opacity:.7}' +
       '#ga-panel .ga-bar.xp i{background:linear-gradient(90deg,#3182f6,#6ab0ff)}' +
+      '#ga-panel .ga-rod{display:grid;gap:6px;margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(49,130,246,.1)}#ga-panel .ga-rod .rt{display:flex;align-items:center;gap:10px}#ga-panel .ga-rod .rt .e{font-size:28px;line-height:1}#ga-panel .ga-rod small{display:block;opacity:.75}' +
+      '#ga-panel .ga-rodp{display:flex;flex-wrap:wrap;gap:4px}#ga-panel .ga-rodp span{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(128,128,128,.18)}#ga-panel .ga-rodp .s{color:#16a34a}#ga-panel .ga-rodp .d{color:#d97706}#ga-panel .ga-rodp .b{color:#e11d48}#ga-panel .ga-rod button:disabled{opacity:.45;cursor:default}' +
       '#ga-panel .ga-stats{display:grid;gap:6px}#ga-panel .ga-st{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.12)}' +
       '#ga-panel .ga-st .e{font-size:18px;line-height:1}#ga-panel .ga-st b{flex:1}#ga-panel .ga-st span:last-child{font-weight:800;color:#3182f6;text-align:right}' +
       '#ga-panel .ga-how{margin:0;padding-left:18px;line-height:1.7;opacity:.85}' +
@@ -2387,6 +2532,7 @@
       give: function (n) { addCoins(+n || 0); },
       xp: function (n) { var r = gainXp(+n || 0); if (panel && panel.style.display === 'block') renderPanel(); return r; },
       level: function () { return lvInfo(); },
+      rod: function (n) { if (n != null) { G.rod = Math.max(0, Math.min(ROD_MAX, Math.floor(+n || 0))); saveG(); if (panel && panel.style.display === 'block') renderPanel(); } return rodName(rodN()); },
       snow: function (n) { G.snow = Math.max(0, G.snow + (+n || 0)); saveG(); hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); },
       setDonated: function (krw) { G.donated = Math.max(0, Math.floor(+krw || 0)); saveG(); hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); },
       reset: function () { G = freshG(); saveG(); holeMade = false; hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); }
