@@ -20,8 +20,7 @@
  *  숨기기: 메뉴 ⚙ 모드 설정 → 🙈 숨기기 → 화면 아래에 귀만 빼꼼 · 귀를 누르면 다시 등장 (GaonPet.peek() / GaonPet.unpeek())
  *  제어: GaonPet.show() / hide() / toggle() / say('문구') / state('sleep')
  *  v8 모드: 우클릭 메뉴는 기본이 ⚙ 모드 설정(🎒 소지품·🛒 상점·🎣 낚시 등은 휴가 모드에서만 함께 표시) — 누르면 옆으로 💼 업무 · 😴 휴식 · 🏖 휴가 · 🙈 숨기기가 펼쳐져요 (선택은 저장됨)
- *    💼 업무: 책상에서 안경 쓰고 노트북 · 클릭하면 멘트 + '금소법 완료하셨나요? 
- * 마감까지 N시간 N분' (마감: 매주 금요일 18시)
+ *    💼 업무: 책상에서 안경 쓰고 노트북 · 클릭하면 멘트 + '금소법 완료하셨나요?           마감까지 N시간 N분' (마감: 매주 금요일 18시)
  *    😴 휴식: 지금은 잠자는 모습(임시) — 침낭/헤드폰 연출은 추후 교체  ·  🏖 휴가: 돌아다니기 + 🎣 낚시 · 🎱 당구 · 🎳 볼링
  *    설정: GaonPetConfig = { defaultMode:'work'|'rest'|'vacation', deadline:{day:5,hour:18,minute:0}, workMsgEveryMs:45000 }
  *    제어: GaonPet.mode('work') / GaonPet.mode() / GaonPet.play('pool'|'bowl')
