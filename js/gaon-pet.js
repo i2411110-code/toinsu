@@ -45,8 +45,8 @@
     bottom: 76,        // 화면 아래에서 띄울 높이(px) — 하단 탭바에 가리지 않게 조절
     speed: 0,          // 걷는 속도(px/초). 0이면 크기·걸음 속도·stride에 맞춰 자동
     stride: 0.78,      // 걷기 한 사이클(두 걸음)의 이동 거리 = 캐릭터 키 × stride
-    walkFrameMs: 130,   // 걷기 컷 간격(ms) — 36컷 시트 전용. (예전 frameMs/speed/stride는 걷기에 더 이상 쓰이지 않아요)
-    walkStep: 0.30,     // 한 걸음(4컷) 이동 거리 = 캐릭터 키 × walkStep (속도 ≈ 키×walkStep ÷ (4×walkFrameMs) — 크기 80이면 약 46px/초). 발이 미끄러지면 줄이고, 질질 끌리면 늘리세요
+    walkFrameMs: 190,   // 걷기 컷 간격(ms) — 36컷 시트 전용. (예전 frameMs/speed/stride는 걷기에 더 이상 쓰이지 않아요)
+    walkStep: 0.45,     // 한 걸음(4컷) 이동 거리 = 캐릭터 키 × walkStep (속도 ≈ 키×walkStep ÷ (4×walkFrameMs) — 크기 80이면 약 46px/초). 발이 미끄러지면 줄이고, 질질 끌리면 늘리세요
     walkSpeed: 0,       // px/초로 직접 지정하고 싶을 때만 (0이면 walkStep 사용)
     ramenEvery: 5,      // 휴식 모드에서 라면 먹기는 최소 이 횟수의 다른 동작을 한 뒤에만, 그중에서도 일부 확률로 등장
     frameMs: 105,       // (구) 걷기 프레임 간격 — 현재 걷기에는 사용 안 함 — 한 컷 ≈ frameMs×1.1, 36컷 한 바퀴 ≈ 4.2초
