@@ -30,6 +30,7 @@
  *    😴 휴식 = 돌아다니다가 중간중간 줄넘기 · 음악 감상 · 컵라면 · 게임 · 차 마시기 중 랜덤 동작 → 밤(22~07시)이거나 10분 넘게 방치되면 자는 모습 · 클릭/마우스 올리면 깨어남
  *    설정: GaonPetConfig = { restSleepHour:22, restIdleSleepMs:600000 }
  *  v11 — 낚시 파이팅 창 축소 + 게이지(차오르는 막대·장력 막대) 선명하게 · 물고기 60종(레벨 해금) · 🛒 상점 낚싯대 강화(10등급 → 은 → 금 → 플래티넘 → 다이아, 실패 시 유지/하락/파손) · 💝 후원 등급 30단계
+ *  v12 — 우클릭 메뉴에서 소지품·도감 등을 누르면 메뉴 자리에 패널이 뜨고(닫으면 메뉴 복귀) · 도감은 등급순 정렬 · 잡동사니 5개 → 지렁이 3개 교환 · 파이팅 화면 게이지 확대 + 물고기·줄 부드럽게
  */
 (function () {
   'use strict';
@@ -1159,7 +1160,7 @@
     for (i = 0; i < 12; i++) b += '<u style="left:' + (6 + (i * 37) % 90) + '%;width:' + (4 + i % 4 * 3) + 'px;height:' + (4 + i % 4 * 3) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's;animation-duration:' + (5 + i % 5) + 's"></u>';
     return '<div class="gf-water"><div class="gf-rays"></div>' + b +
       '<svg class="gf-bed" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62Q60 42 130 60T270 56T400 50V90H0Z" fill="#04182f"/><path d="M34 66q-14-24 2-48q-4 26 10 46zM60 68q12-18 2-36q18 18 8 36zM342 60q-14-26 4-52q-6 30 10 50zM366 62q14-18 4-34q18 16 8 34z" fill="#072a45"/></svg>' +
-      (d ? '<svg class="gf-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="ln" x1="50" y1="0" x2="50" y2="55"/></svg>' +
+      (d ? '<svg class="gf-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M50 0L50 55"/></svg>' +
         '<span class="gf-fish" style="width:' + (62 + d * 22) + 'px"><b><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 31C16 12 40 6 62 10l12-8 4 12c8 3 14 7 18 11l20-17-6 22 6 22-20-17C84 47 70 52 56 51l-8 8-4-10C26 47 12 40 4 31Z"/><circle cx="22" cy="26" r="3.2"/></svg></b></span>' : '') +
       '</div>';
   }
@@ -1207,7 +1208,7 @@
     cast.fish = f;
     var sx = stats();
     fight = { f: f, d: d, sx: sx, phase: 'hook', t: 0, hookMs: 1700 - (d - 1) * 200 + sx.hook, hp: 100, ten: 0, hold: false, slack: 0, el: 0, st: 'calm', timer: 2200,
-      dir: 0, dirT: 900, rod: 0, sp: 0, boost: 0, judge: '' };
+      dir: 0, dirT: 900, rod: 0, sp: 0, boost: 0, judge: '', fx: 50, fy: 62, rx: 50, fa: 0, face: 0, ww: 0 };
     mountFight('hooking', '낚시 파이팅', gfTop('입질!', '<div class="gf-gauges"><div class="gf-lab"><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span><span class="gf-dist"></span></div><div class="gf-bar gf-hpbar"><i class="hp"></i></div></div>') +
       gfScene(d) +
       '<div class="gf-dock"><div class="gf-msg">지금 눌러서 바늘을 걸어요!</div><div class="gf-ten"><div class="gf-lab"><span>장력 · 100%면 줄이 끊어져요</span><span class="gf-tv">0%</span></div><div class="gf-bar gf-tenbar"><i class="tn"></i></div></div><div class="gf-hook"><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
@@ -1293,10 +1294,20 @@
     if (F.ten < 10 && !F.hold) F.slack += dt; else F.slack = Math.max(0, F.slack - dt * 2);
     if (F.slack > 3200) return endFight(false, '바늘이 빠졌어요… 💦');
     if (F.el > 45000) return endFight(false, '물고기가 도망갔어요 🌊');
-    var ang = -(F.ten / 100) * 2 + (F.st === 'thrash' ? (Math.random() - 0.5) * 2.4 : 0);   // 장력에 따라 곰이 끌려감
+    var ang = -(F.ten / 100) * 2 + (F.st === 'thrash' ? Math.sin(F.el / 90) * 1.2 : 0);   // 장력에 따라 곰이 끌려감
     if (spA) spA.style.transform = spB.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)';
     bob.tug = F.st === 'thrash' ? 1 : F.hold ? 0.4 : 0.12;
+    fightMove(dt);
     fightUI();
+  }
+  function fightMove(dt) {   // 물고기·줄 위치를 프레임마다 부드럽게 따라가게 (줄 끝 = 물고기 입)
+    var F = fight, k = 1 - Math.exp(-dt / 220), th = F.st === 'thrash';
+    var tx = 50 + F.dir * 28 + Math.sin(F.el / 900) * 3 + (th ? Math.sin(F.el / 80) * 1.5 : 0);
+    var ty = 38 + Math.max(0, F.hp) * 0.25 + Math.sin(F.el / 1300) * 3;   // 체력이 줄수록 수면 쪽으로 끌려와요
+    var ta = F.dir * 4 + (th ? Math.sin(F.el / 110) * 6 : Math.sin(F.el / 700) * 2);
+    F.fx += (tx - F.fx) * k; F.fy += (ty - F.fy) * k; F.fa += (ta - F.fa) * k;
+    F.rx += (50 + F.rod * 38 - F.rx) * k;
+    if (F.dir) F.face = F.dir;
   }
   function gfFill(el, pct) { if (el) el.style.clipPath = 'inset(0 ' + (100 - Math.max(0, Math.min(100, pct))).toFixed(1) + '% 0 0)'; }
   function fightUI() {
@@ -1308,9 +1319,14 @@
     el.querySelector('.gf-reel').style.setProperty('--ten', Math.min(100, F.ten).toFixed(1));
     el.classList.toggle('danger', F.ten > 70);
     el.classList.toggle('thrash', F.st === 'thrash');
-    var x = 50 + F.dir * 30, fe = el.querySelector('.gf-fish');
-    fe.style.left = x + '%'; fe.classList.toggle('right', F.dir > 0);
-    var ln = el.querySelector('.ln'); ln.setAttribute('x1', 50 + F.rod * 38); ln.setAttribute('x2', x);
+    var fe = el.querySelector('.gf-fish'), ln = el.querySelector('.ln'), right = F.face > 0;
+    if (!F.ww) F.ww = el.querySelector('.gf-water').clientWidth || 340;
+    fe.style.left = F.fx.toFixed(2) + '%'; fe.style.top = F.fy.toFixed(2) + '%';
+    fe.style.transform = 'translate(-50%,-50%) rotate(' + F.fa.toFixed(2) + 'deg)'; fe.classList.toggle('right', right);
+    var half = (62 + F.d * 22) / F.ww * 50, mx = F.fx + (right ? half : -half) * 0.9, my = F.fy;   // 줄은 물고기 입에 연결
+    var bend = Math.max(0, 1 - F.ten / 50) * 9 * Math.sin(F.el / 500);   // 느슨하면 줄이 살랑, 팽팽하면 일직선
+    ln.setAttribute('d', 'M' + F.rx.toFixed(2) + ' 0Q' + ((F.rx + mx) / 2 + bend).toFixed(2) + ' ' + (my / 2).toFixed(2) + ' ' + mx.toFixed(2) + ' ' + my.toFixed(2));
+    ln.style.stroke = F.ten > 70 ? '#ff8a9a' : F.ten > 45 ? '#ffe08a' : '';
     el.querySelector('.gf-dist').textContent = '체력 ' + Math.round(Math.max(0, F.hp)) + '% · 거리 ' + (Math.max(0, F.hp) / 100 * (8 + F.d * 6)).toFixed(1) + 'm';
     el.querySelector('.gf-skill').style.setProperty('--sp', F.sp.toFixed(1) + '%');
     el.querySelector('.gf-skill').disabled = F.sp < 100 || F.boost > 0;
@@ -1565,12 +1581,29 @@
     return '<details class="ga-odds"><summary>🎲 낚시 확률 보기 (내 레벨에서 나오는 물고기 기준)</summary><table><tr><th></th><th>' + ico('worm') + '</th><th>🦐</th><th>✨</th></tr>' + rows + '</table>' +
       '<p>한정 물고기는 조건이 맞으면 낚을 때마다 먼저 이 확률로 나와요 — 지렁이 ' + Math.round(LIM_P[0] * 100) + '% · 새우 ' + Math.round(LIM_P[1] * 100) + '% · 황금 ' + Math.round(LIM_P[2] * 100) + '%<br>' + lim + '</p></details>';
   }
+  var RAR_ORD = ['잡동사니', '일반', '희귀', '전설', '한정'];
+  function sortedFish() {   // 등급 → 등장 레벨 → 추가된 순서 (새로 추가된 물고기도 등급 자리에 섞여요)
+    return FISH.map(function (f, i) { return [f, i]; }).sort(function (a, b) {
+      return (RAR_ORD.indexOf(a[0].r) - RAR_ORD.indexOf(b[0].r)) || ((a[0].lv || 1) - (b[0].lv || 1)) || (a[1] - b[1]);
+    }).map(function (x) { return x[0]; });
+  }
+  var JUNK_N = 5, JUNK_WORM = 3;   // 잡동사니 5개 → 지렁이 3개
+  function junkTotal() { var n = 0; FISH.forEach(function (f) { if (f.junk) n += G.fish[f.id] || 0; }); return n; }
+  function junkTrade() {
+    var k = Math.floor(junkTotal() / JUNK_N), need = k * JUNK_N;
+    if (!k) { panelMsg = '잡동사니가 ' + JUNK_N + '개 이상 필요해요'; return; }
+    FISH.forEach(function (f) { if (f.junk && need > 0) { var t = Math.min(G.fish[f.id] || 0, need); G.fish[f.id] -= t; need -= t; } });
+    G.bait.worm += k * JUNK_WORM; saveG(); hudUpdate();
+    panelMsg = '♻ 잡동사니 ' + k * JUNK_N + '개 → ' + ico('worm') + ' 지렁이 ×' + k * JUNK_WORM + ' 교환!';
+    say('잡동사니로 미끼를 만들었어요!');
+  }
   function dexHtml() {
-    var n = seenCount(), h = '<p class="ga-sub">📖 도감 <b>' + n + ' / ' + FISH.length + '</b>' + (G.title ? ' · 칭호 <b>' + esc(G.title) + '</b>' : '') + '</p><div class="ga-dex">';
-    h += FISH.map(function (f) {
-      var got = G.seen[f.id] || G.fish[f.id] || G.cooked[f.id];
-      if (got) return '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + '</em></div>';
-      return '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : (f.lv > 1 ? 'Lv.' + f.lv + '부터' : '')) + '</em></div>';
+    var lastR = '', n = seenCount(), h = '<p class="ga-sub">📖 도감 <b>' + n + ' / ' + FISH.length + '</b>' + (G.title ? ' · 칭호 <b>' + esc(G.title) + '</b>' : '') + '</p><div class="ga-dex">';
+    h += sortedFish().map(function (f) {
+      var got = G.seen[f.id] || G.fish[f.id] || G.cooked[f.id], hd = '';
+      if (f.r !== lastR) { lastR = f.r; hd = '<h5 class="ga-dh">' + f.r + '</h5>'; }
+      if (got) return hd + '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + '</em></div>';
+      return hd + '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : (f.lv > 1 ? 'Lv.' + f.lv + '부터' : '')) + '</em></div>';
     }).join('') + '</div><h4>도감 보상</h4>';
     h += MILES.map(function (m) {
       var ok = n >= m.n, done = G.mile[m.n];
@@ -1777,9 +1810,10 @@
     if (tab === 'inv' && t !== 'inv') G.fresh = {};
     tab = t || tab; panelMsg = ''; pendingPack = null;
     if (tab === 'inv') { G.unseen = 0; saveG(); hudUpdate(); }
+    if (hud && menuOn) hud.classList.add('hold');   // 메뉴는 잠시 숨기고 그 자리에 패널
     panel.style.display = 'block'; placePanel(); renderPanel();
   }
-  function closePanel() { if (panel) { panel.style.display = 'none'; G.fresh = {}; saveG(); } }
+  function closePanel() { if (panel) { panel.style.display = 'none'; G.fresh = {}; saveG(); } if (hud) hud.classList.remove('hold'); }   // 닫으면 메뉴가 다시 보여요
   function renderPanel() {
     var h = '<div class="ga-tabs">' + [['inv', '🎒 소지품'], ['me', '🐻 가온이'], ['dex', '📖 도감'], ['shop', '🛒 상점'], ['sp', '💝 후원'], ['rank', '🏆 랭킹']].map(function (t) {
       return '<button data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
@@ -1790,7 +1824,7 @@
       h += attHtml() + '<h4>미끼 · 눌러서 장착</h4><div class="ga-row">' + BAITS.map(function (b) {
         return '<button data-act="use:' + b.id + '" class="chip' + (G.use === b.id ? ' on' : '') + '">' + bi(b) + ' ' + b.n + ' ×' + G.bait[b.id] + '</button>';
       }).join('') + '</div><h4>잡은 물고기 · 눌러서 굽기 / 먹기</h4>';
-      var got = FISH.filter(function (f) { return (G.fish[f.id] || 0) + (G.cooked[f.id] || 0) > 0; });
+      var got = sortedFish().filter(function (f) { return (G.fish[f.id] || 0) + (G.cooked[f.id] || 0) > 0; });
       var seen = FISH.filter(function (f) { return G.seen[f.id] || G.fish[f.id] || G.cooked[f.id]; });
       if (selFish && !got.some(function (f) { return f.id === selFish; })) selFish = '';
       if (!got.length) h += '<p class="ga-empty">' + (seen.length ? '가진 물고기가 없어요.<br>🎣 다시 낚시하러 가요!' : '아직 잡은 물고기가 없어요.<br>🎣 낚시하고 찌가 움직이면 바로 눌러요!') + '</p>';
@@ -1800,8 +1834,10 @@
           '<em>' + (raw ? '생선 ×' + raw : '') + (raw && ck ? ' · ' : '') + (ck ? '🔥구이 ×' + ck : '') + '</em>' + (G.fresh[f.id] ? '<u>NEW</u>' : '') +
           (on ? (eatable
             ? '<div class="ga-acts"><button data-act="grill:' + f.id + '"' + (raw ? '' : ' disabled') + '>🔥 굽기</button><button data-act="eat:' + f.id + '">😋 먹기</button></div><div class="ga-acts"><button data-act="sell:' + f.id + '"' + (raw ? '' : ' disabled') + '>' + ico('snow') + ' 팔기 +' + f.p + '</button></div>'
-            : '<div class="ga-acts"><small>먹을 수 없어요</small></div>') : '') + '</div>';
+            : '<div class="ga-acts"><small>먹을 수 없어요 · ♻ 모아서 미끼로</small></div>') : '') + '</div>';
       }).join('') + '</div>';
+      var jt = junkTotal();
+      if (jt) h += '<div class="ga-item"><span class="e">♻</span><div><b>잡동사니 ' + jt + '개</b><small>' + JUNK_N + '개마다 ' + ico('worm') + ' 지렁이 ×' + JUNK_WORM + '로 교환' + (jt >= JUNK_N ? ' · 지금 ×' + Math.floor(jt / JUNK_N) * JUNK_WORM : '') + '</small></div><button data-act="junk"' + (jt < JUNK_N ? ' disabled' : '') + '>' + (jt >= JUNK_N ? '교환' : jt + '/' + JUNK_N) + '</button></div>';
       h += '<p class="ga-sub">도감 ' + seen.length + ' / ' + FISH.length + '</p>';
     } else if (tab === 'me') {
       h += meHtml();
@@ -1853,6 +1889,7 @@
     else if (k === 'sell') sellFish(v);
     else if (k === 'sbuy') snowBuy(v);
     else if (k === 'mile') claimMile(+v);
+    else if (k === 'junk') junkTrade();
     else if (k === 'sel') selFish = (selFish === v ? '' : v);
     else if (k === 'grill' || k === 'eat') { if (playCook(v, k)) return; }
     else if (k === 'use') { G.use = v; saveG(); hudUpdate(); }
@@ -1921,6 +1958,7 @@
   function menuShow(e) {
     if (!hud || !root || s.mode === 'special' || s.mode === 'peek' || performance.now() - peekAt < 500) return;
     clearTimeout(menuTimer);
+    if (panel && panel.style.display === 'block') closePanel();   // 우클릭하면 패널 대신 메뉴
     if (!menuOn) hudView();                 // 새로 열릴 때마다 모드 설정 서브메뉴는 접힌 상태로
     menuOn = true; hud.classList.add('on'); placeMenu();
   }
@@ -1946,30 +1984,28 @@
   }
   function gameOn() { return !!GM; }
   function menuHide() { menuOn = false; clearTimeout(menuTimer); if (hud) hud.classList.remove('on'); }
-  function menuKey(e) { if (e.key === 'Escape' && menuOn) menuHide(); }
+  function menuKey(e) { if (e.key !== 'Escape') return; if (panel && panel.style.display === 'block') closePanel(); else if (menuOn) menuHide(); }
   function menuOutside(e) {
     if (!menuOn || !hud) return;
-    var t = e.target; if (hud.contains(t) || (e.button === 2 && spr && spr.contains(t))) return;
+    var t = e.target; if (hud.contains(t) || (panel && panel.contains(t)) || (e.button === 2 && spr && spr.contains(t))) return;
     menuHide();
   }
   function placePanel() {
     if (!panel) return;
-    var w = Math.min(340, window.innerWidth - 32), sl = sideLeft(w, 16), bottom;
-    if (sl !== null) {   // 캐릭터 옆, 메뉴(hud) 바로 위에 쌓아서 서로 겹치지 않게
-      bottom = cfg.bottom + (hud && hud.offsetHeight ? hud.offsetHeight : HUD_H) + 8;
-      panel.style.left = sl + 'px';
-    } else {
-      bottom = cfg.bottom + cfg.size + 112;
-      panel.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 16), window.innerWidth - w - 16) + 'px';
-    }
+    var w = Math.min(340, window.innerWidth - 32), sl = sideLeft(w, 16), bottom, left;
+    if (sl !== null) { left = sl; bottom = cfg.bottom; }   // 메뉴(hud)가 있던 바로 그 자리에 떠요
+    else { left = Math.min(Math.max(s.x + W / 2 - w / 2, 16), window.innerWidth - w - 16); bottom = cfg.bottom + cfg.size - 6; }
+    var mh = Math.max(160, Math.min(440, window.innerHeight - bottom - 12));
+    if (bottom + mh > window.innerHeight - 12) bottom = Math.max(8, window.innerHeight - 12 - mh);   // 위로 열려 잘리지 않게 화면 안으로
+    panel.style.left = left + 'px';
     panel.style.bottom = 'calc(' + bottom + 'px + env(safe-area-inset-bottom,0px))';
-    panel.style.maxHeight = Math.max(160, Math.min(440, window.innerHeight - bottom - 12)) + 'px';
+    panel.style.maxHeight = mh + 'px';
   }
   function arcadeMount() {
     var z = cfg.zIndex, css = document.createElement('style'); css.id = 'gaon-pet-arcade-style';
     css.textContent =
       '#ga-hud{position:fixed;left:0;bottom:0;z-index:' + (z + 2) + ';display:none;grid-template-columns:1fr 1fr;gap:6px;width:200px;padding:8px;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 8px 26px rgba(20,45,75,.28);font:700 12px/1 Pretendard,-apple-system,sans-serif}' +
-      '#ga-hud.on{display:grid;animation:gaMenu .16s ease-out}@keyframes gaMenu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+      '#ga-hud.on{display:grid;animation:gaMenu .16s ease-out}#ga-hud.hold{display:none!important}@keyframes gaMenu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
       '#ga-hud button{position:relative;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
       '#ga-hud button:hover{background:rgba(49,130,246,.2)}#ga-hud .go{background:#245b91;color:#fff}#ga-hud .go:hover{background:#1d4c7a}' +
       '#ga-hud .pk{grid-column:1/-1}' +
@@ -2015,7 +2051,7 @@
       '#ga-panel .ga-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}' +
       '#ga-panel .ga-dd{display:grid;justify-items:center;gap:1px;padding:5px 0;border-radius:8px;background:rgba(128,128,128,.12);font-size:11px;line-height:1.2}#ga-panel .ga-dd small{font-size:9px;opacity:.7;white-space:nowrap}' +
       '#ga-panel .ga-dd.done{opacity:.45}#ga-panel .ga-dd.cur{background:#3182f6;color:#fff;box-shadow:0 0 0 2px rgba(49,130,246,.35)}#ga-panel .ga-dd.cur small{opacity:.9}' +
-      '#ga-panel .ga-dex{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+      '#ga-panel .ga-dex{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#ga-panel .ga-dh{grid-column:1/-1;margin:6px 0 0;font-size:11px;opacity:.6}' +
       '#ga-panel .ga-dx{display:grid;gap:1px;justify-items:center;padding:8px 2px;border-radius:10px;background:rgba(128,128,128,.12);text-align:center;font-size:11px}#ga-panel .ga-dx .e{font-size:24px;line-height:1.1}#ga-panel .ga-dx i{font-style:normal;font-size:10px}#ga-panel .ga-dx em{font-style:normal;opacity:.6;font-size:10px;min-height:12px}#ga-panel .ga-dx.off{opacity:.55}#ga-panel .ga-dx.off .e{filter:grayscale(1)}' +
       '#ga-panel .ga-tier{display:grid;gap:5px;margin:0 0 10px;padding:10px;border-radius:12px;background:rgba(245,158,11,.12)}#ga-panel .ga-tier small{opacity:.7}#ga-panel .ga-tier>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}' +
       '#ga-panel .ga-bar{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden}#ga-panel .ga-bar i{display:block;height:100%;border-radius:3px;background:#f59e0b}' +
@@ -2031,20 +2067,20 @@
       '#ga-fight .gf-top{position:relative;z-index:2;display:grid;gap:8px;padding:14px 16px 0}#ga-fight .gf-head{display:flex;justify-content:space-between;align-items:center}' +
       '#ga-fight .gf-title{font-size:22px;font-weight:900;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.35)}' +
       '#ga-fight .gf-quit{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.25);font-size:15px}' +
-      '#ga-fight .gf-gauges{display:grid;gap:4px;padding:8px 12px 10px;border-radius:16px;background:rgba(3,20,45,.38);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16)}' +
-      '#ga-fight .gf-lab{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe08a}#ga-fight .gf-dist{color:#fff;font-variant-numeric:tabular-nums}' +
-      '#ga-fight .gf-bar{position:relative;height:16px;border-radius:99px;background:rgba(2,12,28,.88);border:2px solid rgba(255,255,255,.7);box-shadow:inset 0 2px 5px rgba(0,0,0,.6);overflow:hidden}#ga-fight .gf-bar i{position:absolute;inset:0;border-radius:99px;clip-path:inset(0 100% 0 0);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2)}' +
+      '#ga-fight .gf-gauges{display:grid;gap:4px;padding:8px 12px 10px;border-radius:16px;background:rgba(3,20,45,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3)}' +
+      '#ga-fight .gf-lab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#ffe08a}#ga-fight .gf-dist{color:#fff;font-variant-numeric:tabular-nums}' +
+      '#ga-fight .gf-bar{position:relative;height:22px;border-radius:99px;background:rgba(2,12,28,.95);border:2px solid #fff;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);overflow:hidden}#ga-fight .gf-bar i{position:absolute;inset:0;border-radius:99px;clip-path:inset(0 100% 0 0);transition:clip-path .16s linear;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.2)}' +
       '#ga-fight .gf-hpbar i{background:linear-gradient(90deg,#ff2d55,#ff9f1c 60%,#ffe14d)}#ga-fight .gf-hookbar i{background:linear-gradient(90deg,#ff3d6e,#ff8a5c)}' +
-      '#ga-fight .gf-ten{display:none}#ga-fight.fighting .gf-ten{display:grid;gap:3px}#ga-fight .gf-ten .gf-lab{color:#bfe3ff}#ga-fight .gf-ten .gf-tv{color:#fff;font-variant-numeric:tabular-nums}#ga-fight .gf-tenbar i{background:linear-gradient(90deg,#3ee08f 0 45%,#ffd23f 65%,#ff3d5e 85%)}' +
+      '#ga-fight .gf-ten{display:none}#ga-fight.fighting .gf-ten{display:grid;gap:3px}#ga-fight .gf-ten .gf-lab{color:#bfe3ff}#ga-fight .gf-ten .gf-tv{color:#fff;font-variant-numeric:tabular-nums}#ga-fight .gf-tenbar::after{content:"";position:absolute;top:0;bottom:0;left:70%;width:2px;background:rgba(255,255,255,.95);z-index:1}#ga-fight .gf-tenbar i{background:linear-gradient(90deg,#3ee08f 0 45%,#ffd23f 65%,#ff3d5e 85%)}' +
       '#ga-fight .gf-water{position:relative;flex:1;min-height:0;overflow:hidden}' +
       '#ga-fight .gf-rays{position:absolute;inset:0 -30% 20%;background:repeating-linear-gradient(104deg,transparent 0 34px,rgba(255,255,255,.1) 46px 62px,transparent 78px 110px);-webkit-mask-image:linear-gradient(transparent,#000 22%,transparent);mask-image:linear-gradient(transparent,#000 22%,transparent);animation:gfRay 7s ease-in-out infinite alternate}@keyframes gfRay{from{transform:translateX(-24px)}to{transform:translateX(24px)}}' +
       '#ga-fight .gf-water u{position:absolute;bottom:-20px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);animation:gfBub linear infinite}@keyframes gfBub{to{transform:translate(14px,-620px);opacity:0}}' +
       '#ga-fight .gf-bed{position:absolute;left:0;bottom:0;width:100%;height:90px}' +
-      '#ga-fight .gf-line{position:absolute;inset:0;width:100%;height:100%}#ga-fight .ln{stroke:rgba(255,255,255,.85);stroke-width:1.4;vector-effect:non-scaling-stroke}' +
-      '#ga-fight .gf-fish{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.45,0,.2,1)}#ga-fight .gf-fish b{display:block}#ga-fight .gf-fish.right b{transform:scaleX(-1)}' +
-      '#ga-fight .gf-fish svg{display:block;width:100%;fill:#03162e;filter:drop-shadow(0 0 14px rgba(120,220,255,.7));animation:gfIdle 1.1s ease-in-out infinite alternate}#ga-fight .gf-fish circle{fill:#bff3ff}@keyframes gfIdle{from{transform:translateY(-6px) rotate(-3deg)}to{transform:translateY(6px) rotate(3deg)}}' +
-      '#ga-fight.thrash .gf-fish svg{animation:gfThrash .12s linear infinite alternate;filter:drop-shadow(0 0 18px #ff5f6d)}@keyframes gfThrash{from{transform:rotate(-16deg) translateX(-9px)}to{transform:rotate(16deg) translateX(9px)}}' +
-      '#ga-fight.thrash .gf-water{animation:gfShake .16s linear infinite}@keyframes gfShake{25%{transform:translate(3px,-2px)}75%{transform:translate(-3px,2px)}}' +
+      '#ga-fight .gf-line{position:absolute;inset:0;width:100%;height:100%}#ga-fight .ln{fill:none;stroke:rgba(255,255,255,.92);stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke;transition:stroke .25s}' +
+      '#ga-fight .gf-fish{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);will-change:left,top,transform}#ga-fight .gf-fish b{display:block;transition:transform .4s ease}#ga-fight .gf-fish.right b{transform:scaleX(-1)}' +
+      '#ga-fight .gf-fish svg{display:block;width:100%;fill:#03162e;filter:drop-shadow(0 0 14px rgba(120,220,255,.7));animation:gfIdle 2.4s ease-in-out infinite alternate}#ga-fight .gf-fish circle{fill:#bff3ff}@keyframes gfIdle{from{transform:translateY(-4px) rotate(-2deg)}to{transform:translateY(4px) rotate(2deg)}}' +
+      '#ga-fight.thrash .gf-fish svg{animation:gfThrash .24s ease-in-out infinite alternate;filter:drop-shadow(0 0 18px #ff5f6d)}@keyframes gfThrash{from{transform:rotate(-7deg) translateX(-5px)}to{transform:rotate(7deg) translateX(5px)}}' +
+      '#ga-fight.thrash .gf-water{animation:gfShake .32s ease-in-out infinite}@keyframes gfShake{25%{transform:translate(1.5px,-1px)}75%{transform:translate(-1.5px,1px)}}' +
       '#ga-fight .gf-card::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 12px rgba(255,40,70,.8);opacity:0;transition:opacity .2s}#ga-fight.danger .gf-card::after{opacity:1}' +
       '#ga-fight .gf-dock{position:relative;z-index:2;display:grid;gap:8px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#04182f}' +
       '#ga-fight .gf-msg{min-height:22px;text-align:center;font-size:15px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.6)}#ga-fight .gf-msg.warn{color:#ff8a9a}' +
@@ -2058,7 +2094,7 @@
       '#ga-fight .gf-l,#ga-fight .gf-r{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);font-size:34px;line-height:1;padding:0 0 6px}' +
       '#ga-fight .gf-l.on,#ga-fight .gf-r.on{background:linear-gradient(#ffd23f,#ff9f1c);border-color:#fff3c4;box-shadow:0 0 20px rgba(255,196,48,.75)}' +
       '#ga-fight .gf-skill{--sp:0%;height:44px;border-radius:99px;font-size:15px;font-weight:900;background:linear-gradient(90deg,#8b5cf6,#ec4899) 0 0/var(--sp) 100% no-repeat,rgba(255,255,255,.1)}#ga-fight .gf-skill:disabled{cursor:default;color:rgba(255,255,255,.6)}#ga-fight .gf-skill:not(:disabled){box-shadow:0 0 22px rgba(236,72,153,.85);animation:gfPulse .4s ease-in-out infinite alternate}' +
-      '#ga-fight .gf-pow{height:26px}#ga-fight .gf-pow i{background:linear-gradient(90deg,#2aa8ff 0 60%,#3ee08f 60% 86%,#ffd23f 86%)}#ga-fight .gf-pow::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent calc(60% - 1px),rgba(255,255,255,.95) 60% calc(60% + 1px),transparent calc(60% + 2px) calc(86% - 1px),rgba(255,255,255,.95) 86% calc(86% + 1px),transparent calc(86% + 2px))}' +
+      '#ga-fight .gf-pow{height:26px}#ga-fight .gf-pow i,#ga-fight .gf-hookbar i{transition:none}#ga-fight .gf-pow i{background:linear-gradient(90deg,#2aa8ff 0 60%,#3ee08f 60% 86%,#ffd23f 86%)}#ga-fight .gf-pow::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent calc(60% - 1px),rgba(255,255,255,.95) 60% calc(60% + 1px),transparent calc(60% + 2px) calc(86% - 1px),rgba(255,255,255,.95) 86% calc(86% + 1px),transparent calc(86% + 2px))}' +
       '#ga-fight.hooking .gf-gauges,#ga-fight.hooking .gf-l,#ga-fight.hooking .gf-r,#ga-fight.hooking .gf-skill{visibility:hidden}#ga-fight.fighting .gf-hook{display:none}' +
       '@media(max-height:560px){#ga-fight .gf-reel{width:104px;height:104px}#ga-fight .gf-dock{gap:5px}#ga-fight .gf-skill{height:34px}}' +
       '@media(prefers-reduced-motion:reduce){#ga-fight *{animation:none!important}}' +
