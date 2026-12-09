@@ -607,7 +607,6 @@
   function say(text, ms) {
     if (!root) return;
     bubble.textContent = text;
-    bubble.style.whiteSpace = 'pre-line';
     bubble.classList.toggle('gp-long', text.length > 22);
     var w = bubble.offsetWidth, vw = window.innerWidth;
     bubble.style.left = (Math.min(Math.max(s.x + W / 2 - w / 2, 8), vw - w - 8) - s.x) + 'px';
