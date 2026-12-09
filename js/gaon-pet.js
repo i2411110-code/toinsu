@@ -44,15 +44,7 @@
     sleepAfterActs: 2, // 건드리지 않은 채 동작을 이만큼 하면 졸기 시작
     zIndex: 900,
     clickable: true,   // false면 터치가 캐릭터를 그대로 통과(반응 없음)
-    messages: ['안녕하세요!', 
-      '청구 서류, 빠진 거 없죠?', 
-      '물 한 잔 마시고 가요', 
-      '한 건만 더, 화이팅!',
-      '서명 누락된 곳은 없나요?',
-  '잠깐 스트레칭 한 번 어때요?',
-  '금요일 6시 마감, 미리 챙겨요!',
-  '당신의 진심이 꼭 전해질 거예요',
-  '어깨 쭉 펴고 심호흡 후~'],
+    messages: ['안녕하세요!', '오늘도 든든하게 지켜드릴게요!', '청구 서류, 빠진 거 없죠?', '물 한 잔 마시고 가요', '한 건만 더, 화이팅!'],
     defaultMode: 'work',   // 처음 방문 때 모드: 'work'(업무) | 'rest'(휴식) | 'vacation'(휴가)
     deadline: { day: 5, hour: 18, minute: 0 },   // 금소법 마감: 매주 금요일(5) 18:00
     workMsgEveryMs: 45000,  // 업무 모드에서 멘트가 저절로 뜨는 간격(ms). 0이면 모드 선택 직후 한 번만
@@ -328,8 +320,8 @@
     var i = 0;
     (function step() {
       if (!root || s.mode !== mode) return;
-      if (i >= n) return done();
-      setSpr(row, i++); xT = setTimeout(step, ms * cfg.motionScale);
+      if (i >= (n.length || n)) return done();
+      setSpr(row, n.length ? n[i] : i); i++; xT = setTimeout(step, ms * cfg.motionScale);
     })();
   }
   function workAnim() { setSpr('type', 0); if (!reduce) xT = setTimeout(wkRun, 1500); }
@@ -341,7 +333,7 @@
   }
   function leaveWork() {              // 마무리 → 일어남 → 이동 → 탑승(1~13컷) → 운전
     xStop(); workStop(); s.mode = 'leave'; s.seq = null; s.until = Infinity; s.dir = 1; setPose('leave');
-    xPlay('board', 13, 380, 'leave', drive);
+    xPlay('board', [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12], 380, 'leave', drive);   // 손 흔드는 컷(10·12번)은 빼요
   }
   function drive() {
     var start = s.x, k = A.R.board[2] * u, offset = 62 * k, from = null, prev = null, i = -1;
@@ -355,7 +347,8 @@
       var dt = Math.min(64, t - prev), el = t - from; prev = t;
       s.x += s.dir * 0.11 * dt * Math.min(1, el / 700);
       if (s.x >= maxX()) { s.x = maxX(); s.dir = -1; } else if (s.x <= 4) { s.x = 4; s.dir = 1; }
-      var n = Math.floor(el / 130) % 16; if (n !== i) { i = n; setSpr(s.dir > 0 ? 'carR' : 'carL', n); }
+      // 평소엔 차분한 운전 컷만, 중간에 딱 한 번 손 인사
+      var n = el > 1800 && el < 2460 ? [4, 8, 4][Math.floor((el - 1800) / 220)] : [0, 1, 9, 11][Math.floor(el / 180) % 4]; if (n !== i) { i = n; setSpr(s.dir > 0 ? 'carR' : 'carL', n); }
       deskEl.style.left = (left - (s.x - x0)) + 'px'; if (el > 500) deskEl.style.opacity = '0';
       render();
       if (el < 4200) requestAnimationFrame(tick);
