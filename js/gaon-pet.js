@@ -314,7 +314,7 @@
   /* ───────── 업무 동작 / 퇴근 연출 ───────── */
   var xT = 0, wkI = 0, restAsleep = false, restTouchAt = 0, deskEl = null;
   var WK_SEQ = [['type',260], ['memo',300], ['type',260], ['glasses',300], ['phone',320], ['type',260], ['memo',300], ['wdoze',450]];
-  var WK_SAY = { memo: '📝 메모메모', glasses: '👓 안경 고쳐 쓰기', phone: '📞 네, 가온입니다!' };
+  var WK_SAY = { memo: '📝 메모메모', glasses: '집중 모드', phone: '📞 네, 가온입니다!' };
   function xStop() { clearTimeout(xT); xT = 0; if (deskEl) deskEl.style.display = 'none'; }
   function xPlay(row, n, ms, mode, done) {
     var i = 0;
