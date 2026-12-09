@@ -234,7 +234,7 @@
     '@keyframes gwBobG{0%,100%{transform:translateY(0)}45%{transform:translateY(' + (1.3 / u).toFixed(2) + 'px)}}' +
     '@keyframes gwGlow{0%,100%{opacity:.8}50%{opacity:1}}' +
     '@keyframes gwSteam{0%{opacity:0;transform:translateY(4px)}30%{opacity:.85}100%{opacity:0;transform:translateY(-9px)}}' +
-    R + ' .gp-bubble.gp-long{white-space:normal;width:max-content;max-width:min(240px,calc(100vw - 24px));text-align:center}' +
+    R + ' .gp-bubble.gp-long{white-space:pre-line;word-break:keep-all;width:max-content;max-width:min(240px,calc(100vw - 24px));text-align:center}' +
     R + '.gp-x .gp-spr,' + R + '.gp-x .gp-work-fx{display:none!important}' +
     R + '.gp-x:not(.gp-peek) .gp-flip{transform:none!important}' +
     R + '.gp-x-r .gp-bubble{margin-bottom:12px}' +
