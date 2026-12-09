@@ -31,6 +31,8 @@
  *    설정: GaonPetConfig = { restSleepHour:22, restIdleSleepMs:600000 }
  *  v11 — 낚시 파이팅 창 축소 + 게이지(차오르는 막대·장력 막대) 선명하게 · 물고기 60종(레벨 해금) · 🛒 상점 낚싯대 강화(10등급 → 은 → 금 → 플래티넘 → 다이아, 실패 시 유지/하락/파손) · 💝 후원 등급 30단계
  *  v13 — 걷기 36컷 새 시트(보폭 동기화) · 😴 휴식 모드 = 돌아다니다가 📺 TV 보기 · 🍜 라면 먹기 · ☕ 커피 마시기(새 시트) 중 하나씩 등장 · 기쁨(joy) 자동 동작 제거
+ *  v14 — 걷기 수정: 36컷 중 '정지→재출발' 구간(20~29컷)이 루프에 섞여 걷다가 멈칫하던 문제 해결 → 걷는 구간(1~16컷)만 반복, 출발 때만 28~36컷 사용 · 컷 간격 walkFrameMs(기본 100ms) 분리 · 한 걸음 거리 walkStep(기본 키×0.36)
+ *    🍜 라면 먹기는 휴식 모드에서 '가끔'만(ramenEvery번 동작마다 최대 1번 후보) · 랭킹 조회 실패 시 오류 코드 표시
  *  v12 — 우클릭 메뉴에서 소지품·도감 등을 누르면 메뉴 자리에 패널이 뜨고(닫으면 메뉴 복귀) · 도감은 등급순 정렬 · 잡동사니 5개 → 지렁이 3개 교환 · 파이팅 화면 게이지 확대 + 물고기·줄 부드럽게
  */
 (function () {
@@ -42,7 +44,11 @@
     bottom: 76,        // 화면 아래에서 띄울 높이(px) — 하단 탭바에 가리지 않게 조절
     speed: 0,          // 걷는 속도(px/초). 0이면 크기·걸음 속도·stride에 맞춰 자동
     stride: 0.78,      // 걷기 한 사이클(두 걸음)의 이동 거리 = 캐릭터 키 × stride
-    frameMs: 105,       // 걷기 프레임 간격(ms) — 한 컷 ≈ frameMs×1.1, 36컷 한 바퀴 ≈ 4.2초
+    walkFrameMs: 100,   // 걷기 컷 간격(ms) — 36컷 시트 전용. (예전 frameMs/speed/stride는 걷기에 더 이상 쓰이지 않아요)
+    walkStep: 0.36,     // 한 걸음(4컷) 이동 거리 = 캐릭터 키 × walkStep (발 간격에 맞춤). 발이 미끄러지면 줄이고, 질질 끌리면 늘리세요
+    walkSpeed: 0,       // px/초로 직접 지정하고 싶을 때만 (0이면 walkStep 사용)
+    ramenEvery: 5,      // 휴식 모드에서 라면 먹기는 최소 이 횟수의 다른 동작을 한 뒤에만, 그중에서도 일부 확률로 등장
+    frameMs: 105,       // (구) 걷기 프레임 간격 — 현재 걷기에는 사용 안 함 — 한 컷 ≈ frameMs×1.1, 36컷 한 바퀴 ≈ 4.2초
     motionScale: 0.9,    // 동작 모션 속도 배율 (1=기본, 1.5=더 느긋하게, 0.7=더 빠르게)
     sleepAfterActs: 2, // 건드리지 않은 채 동작을 이만큼 하면 졸기 시작
     zIndex: 900,
@@ -131,29 +137,27 @@
   /* 걷기: 새 시트 6×6 = 36컷을 순서대로 한 바퀴(오른쪽을 보고 걷는 원본 — 왼쪽으로 갈 때만 좌우 반전)
      컷 1~19 = 4컷마다 한 걸음의 일정한 걸음 · 20~23 = 걸음이 느려짐 · 24~29 = 거의 선 자세 · 30~36 = 다시 빨라짐
      → 컷마다 '이동 속도 배율'(WALK_W)을 걸음 빠르기에 맞춰서 발이 미끄러지지 않게 해요. */
-  var WALK_LOOP = 36;
-  var WALK_START = 24;                      // 멈춘 자세에 가까운 컷(25번)에서 출발 → 서서히 속도를 내요
-  var MIDSTANCE = [2, 6, 10, 14, 23, 24, 25, 26, 27, 28];   // 두 발이 모인 컷(3·7·11·15·24~29번): 여기서 멈춤 자세로 이어져요
-  var WALK_W = (function () {
-    var w = [], i, j;
-    for (i = 0; i < 36; i++) w.push(i <= 18 ? 1 : i <= 22 ? 0.6 : i <= 28 ? 0.15 : 0);
-    w[29] = 0.4; w[30] = 0.8; w[31] = 1.3; w[32] = 1.6; w[33] = 1.6; w[34] = 1.4; w[35] = 1.2;
-    for (j = 0; j < 2; j++) {               // 급가속·급감속을 부드럽게(원형 3점 평균)
-      var o = w.slice();
-      for (i = 0; i < 36; i++) w[i] = (o[(i + 35) % 36] + 2 * o[i] + o[(i + 1) % 36]) / 4;
-    }
-    for (i = 0; i < 36; i++) w[i] *= 1.15;  // 정상 걸음 구간의 한 걸음 거리 ≈ 발 간격
+  /* v14: 36컷 시트는 [1~16 = 일정한 걸음 4걸음] [17~19 = 걸음 느려짐] [20~29 = 거의 선 자세] [30~36 = 다시 빨라짐] 구조예요.
+     예전엔 36컷을 통째로 돌려서 걷는 도중에 20~29컷에서 제자리 발놀림(이동 ≈ 0)이 끼어들었어요 → 어색함의 주원인.
+     이제: 출발 = 28→36컷(서서히 가속) → 걷기 반복 = 1~16컷만 → 멈출 땐 두 발이 모인 컷(3·7·11·15)에서 서 있는 자세로 */
+  var WALK_START = 28;                      // 출발: 29컷(거의 선 자세)에서 시작해 36컷까지 가속한 뒤 1컷으로 이어짐
+  var WALK_LOOP_END = 15;                   // 반복 구간 = 0..15(1~16컷)
+  var MIDSTANCE = [2, 6, 10, 14];           // 두 발이 모인 컷(3·7·11·15번): 여기서 멈춤 자세로 이어져요
+  var WALK_W = (function () {               // 컷마다 이동 속도 배율(정상 걸음 = 1)
+    var w = [], i;
+    for (i = 0; i < 36; i++) w.push(i <= WALK_LOOP_END ? 1 : 0);
+    w[28] = 0.2; w[29] = 0.4; w[30] = 0.7; w[31] = 1.0; w[32] = 1.15; w[33] = 1.2; w[34] = 1.15; w[35] = 1.05;
     return w;
   })();
+  function nextWalkFrame(f) { return (f === WALK_LOOP_END || f === 35) ? 0 : f + 1; }
 
   var maxW = 0;
   maxW = 256;
   var u = cfg.size / A.ST;
   var W = Math.round(maxW * u);
-  var WALK_CYCLE_MS = 8 * cfg.frameMs;
-  // speed가 지정되더라도 프레임 진행량에 맞춰 이동 거리를 계산해 발 미끄러짐을 방지
-  var WALK_DISTANCE = cfg.speed > 0 ? cfg.speed * WALK_CYCLE_MS / 1000 : cfg.size * cfg.stride;
-  var WALK_STEP_DISTANCE = WALK_DISTANCE / 8;
+  var WALK_FM = Math.max(60, +cfg.walkFrameMs || 100);                       // 컷 간격(ms)
+  var WALK_STEP_PX = cfg.walkSpeed > 0 ? cfg.walkSpeed * 4 * WALK_FM / 1000 : cfg.size * cfg.walkStep;   // 한 걸음(4컷)의 이동 거리
+  var WALK_PX_PER_MS = WALK_STEP_PX / (4 * WALK_FM);                                                     // 컷 간격과 이동을 한 식에서 파생 → 발 미끄러짐 방지
 
   var KEY = 'gaonPet:off';
   function isOff() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
@@ -515,9 +519,14 @@
     root.classList.toggle('gp-left', s.dir < 0);
   }
 
+  var ramenGap = 2;                                             // 마지막 라면 이후 지난 동작 수
   function pickAct() {
-    var list = LM === 'rest' ? REST_ACTS : ACT_NAMES, n, g = 0;
-    do { n = list[Math.floor(Math.random() * list.length)]; } while (n === s.lastAct && list.length > 1 && ++g < 30);
+    var list = LM === 'rest' ? REST_ACTS : ACT_NAMES, pool = list.filter(function (n) { return n !== s.lastAct || list.length === 1; }), n;
+    if (pool.indexOf('ramen') > -1 && !(ramenGap >= (cfg.ramenEvery || 5) && Math.random() < 0.6)) {   // 라면은 가끔만
+      pool = pool.filter(function (x) { return x !== 'ramen'; });
+    }
+    n = pool[Math.floor(Math.random() * pool.length)] || list[0];
+    if (n === 'ramen') ramenGap = 0; else ramenGap++;
     return n;
   }
 
@@ -602,21 +611,19 @@
       var targetRate = s.settle ? 0.52 : 1;
       var rateBlend = Math.min(1, dt / (s.settle ? 260 : 360));
       s.walkRate += (targetRate - s.walkRate) * rateBlend;
-      var phaseAdvance = (dt * s.walkRate) / cfg.frameMs;
-      var FM = cfg.frameMs * 1.1;
+      var FM = WALK_FM;
       frameT += dt * s.walkRate;
       while (frameT >= FM) {
         frameT -= FM;
-        s.frame = (s.frame + 1) % WALK_LOOP;
-        s.walkPhase = (s.walkPhase + 1) % 8;
+        s.frame = nextWalkFrame(s.frame);
         setSpr('walk', s.frame);
-        // 중간 지지 자세에 도달하면 안정적으로 정지 자세로 전환
+        // 두 발이 모인 컷에 도달하면 서 있는 자세로 전환
         if (s.settle && (MIDSTANCE.indexOf(s.frame) > -1 || settleT > 2200)) {
           s.settle = false; if (poseEl) poseEl.style.transform = ''; next(); return;
         }
       }
-      // 화면 이동은 애니메이션 위상에서 파생: 프레임이 느려지면 이동도 함께 느려짐
-      s.x += s.dir * WALK_STEP_DISTANCE * phaseAdvance * WALK_W[s.frame];   // 컷마다 걸음 빠르기에 맞춘 이동량
+      // 이동량 = 컷 진행량(시간×속도배율)에 비례 — 컷마다 걸음 빠르기 배율(WALK_W) 적용
+      s.x += s.dir * WALK_PX_PER_MS * dt * s.walkRate * WALK_W[s.frame];
       var m = maxX();
       if (s.x <= 4) { s.x = 4; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
       else if (s.x >= m) { s.x = m; if (!s.settle) { s.settle = true; s.turnPending = true; settleT = 0; } }
@@ -1710,7 +1717,7 @@
     var mo = rankMonth();
     Promise.all([WAL.rankTop(key, 10, mo), (mine > 0 && typeof WAL.rankMe === 'function') ? WAL.rankMe(key, mine, mo) : null]).then(function (r) {
       RK.cache[key] = { at: Date.now(), rows: r[0] || [], me: r[1] };
-    }).catch(function () { RK.cache[key] = { at: Date.now(), err: 1 }; }).then(function () {
+    }).catch(function (e) { RK.cache[key] = { at: Date.now(), err: String((e && (e.code || e.message)) || e) }; if (window.console) console.warn('[GaonPet] 랭킹 조회 실패', e); }).then(function () {
       if (panel && panel.style.display === 'block' && tab === 'rank' && RK.sel === key) renderPanel();
     });
   }
@@ -1738,7 +1745,7 @@
     var C = RK.cache[RK.sel], mine = rankMine(RK.sel);
     h += '<div class="ga-rkme"><span>내 기록 <b>' + (mine ? rankVal(RK.sel, mine) : '아직 없어요') + '</b>' + (C && C.me ? ' · <b>' + C.me + '위</b>' : '') + '</span><button data-act="rkre" class="chip">새로고침</button></div>';
     if (!C || (C.loading && !C.rows)) h += '<p class="ga-empty">불러오는 중…</p>';
-    else if (C.err) h += '<p class="ga-empty">랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>';
+    else if (C.err) h += '<p class="ga-empty">랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' + (typeof C.err === 'string' ? '<br><small>(' + esc2(C.err) + ')</small>' : '') + '</p>';
     else if (!C.rows.length) h += '<p class="ga-empty">아직 등록된 기록이 없어요.<br>첫 기록을 남겨 보세요! 🎣</p>';
     else h += C.rows.map(function (r, i) {
       return '<div class="ga-rk' + (r.uid === uid ? ' me' : '') + '"><span class="n">' + (MEDAL[i] || (i + 1)) + '</span><b>' + esc2(r.name) + '</b>' + (RK.sel === 'score' && r.n ? '<small>' + r.n + '종</small>' : '<small></small>') + '<span class="v">' + rankVal(RK.sel, r.value) + '</span></div>';
