@@ -1116,6 +1116,21 @@
      물고기 체력을 0으로 만들면 성공! 등급(일반/희귀/전설)이 높을수록 힘이 세요. */
   var fight = null, fightEl = null;
   var DIFF = { '잡동사니': 1, '일반': 1, '희귀': 2, '전설': 3, '한정': 3 };
+  function gfTop(title, extra) {
+    return '<div class="gf-top"><div class="gf-head"><div class="gf-title">' + title + '</div><button type="button" class="gf-quit" aria-label="그만두기">✕</button></div>' + extra + '</div>';
+  }
+  function gfScene(d) {                            // 수중 장면: 빛줄기 · 공기방울 · 해초 · 물고기 그림자(직접 그린 SVG)
+    var i, b = '';
+    for (i = 0; i < 12; i++) b += '<u style="left:' + (6 + (i * 37) % 90) + '%;width:' + (4 + i % 4 * 3) + 'px;height:' + (4 + i % 4 * 3) + 'px;animation-delay:-' + (i * 0.7).toFixed(1) + 's;animation-duration:' + (5 + i % 5) + 's"></u>';
+    return '<div class="gf-water"><div class="gf-rays"></div>' + b +
+      '<svg class="gf-bed" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62Q60 42 130 60T270 56T400 50V90H0Z" fill="#04182f"/><path d="M34 66q-14-24 2-48q-4 26 10 46zM60 68q12-18 2-36q18 18 8 36zM342 60q-14-26 4-52q-6 30 10 50zM366 62q14-18 4-34q18 16 8 34z" fill="#072a45"/></svg>' +
+      (d ? '<svg class="gf-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="ln" x1="50" y1="0" x2="50" y2="55"/></svg>' +
+        '<span class="gf-fish" style="width:' + (84 + d * 28) + 'px"><b><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 31C16 12 40 6 62 10l12-8 4 12c8 3 14 7 18 11l20-17-6 22 6 22-20-17C84 47 70 52 56 51l-8 8-4-10C26 47 12 40 4 31Z"/><circle cx="22" cy="26" r="3.2"/></svg></b></span>' : '') +
+      '</div>';
+  }
+  function gfReel(label) {
+    return '<div class="gf-reel"><button type="button" class="gf-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15"/><path d="M24 9v30M9 24h30M13.4 13.4l21.2 21.2M34.6 13.4 13.4 34.6"/><circle class="k" cx="39" cy="24" r="5"/></svg><span class="gf-blabel">' + label + '</span></button></div>';
+  }
   function mountFight(cls, label, html) {
     fightEl = document.createElement('div');
     fightEl.id = 'ga-fight'; fightEl.className = cls;
@@ -1138,9 +1153,9 @@
   function openCast() {
     if (fight || !cast) return;
     fight = { phase: 'cast', t: 0, pow: 0 };
-    mountFight('casting', '캐스팅', '<div class="gf-title">🎣 캐스팅</div>' +
-      '<div class="gf-bar gf-pow"><i class="pw"></i></div><div class="gf-msg">끝의 금색 구간에서 눌러요!</div>' +
-      '<button type="button" class="gf-btn">던지기!</button><button type="button" class="gf-quit">그만두기</button>');
+    mountFight('casting', '캐스팅', gfTop('캐스팅', '') + gfScene(0) +
+      '<div class="gf-dock"><div class="gf-msg">금색 구간에서 던지면 PERFECT!</div><div class="gf-bar gf-pow"><i class="pw"></i></div>' +
+      '<div class="gf-pad">' + gfReel('던지기') + '</div></div>');
     fightUI();
   }
   function throwLine() {
@@ -1158,16 +1173,11 @@
     var sx = stats();
     fight = { f: f, d: d, sx: sx, phase: 'hook', t: 0, hookMs: 1700 - (d - 1) * 200 + sx.hook, hp: 100, ten: 0, hold: false, slack: 0, el: 0, st: 'calm', timer: 2200,
       dir: 0, dirT: 900, rod: 0, sp: 0, boost: 0, judge: '' };
-    mountFight('hooking', '낚시 파이팅', '<div class="gf-title">🎣 입질이다!</div>' +
-      '<div class="gf-water"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="ln" x1="50" y1="0" x2="50" y2="60"/></svg>' +
-      '<span class="gf-fish" style="font-size:' + (30 + d * 10) + 'px"><b>🐟</b></span><span class="gf-dist"></span></div>' +
-      '<div class="gf-hook"><div class="gf-lab"><span>지금 챔질!</span></div><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
-      '<div class="gf-gauges"><div class="gf-lab"><span>물고기 체력</span><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span></div><div class="gf-bar"><i class="hp"></i></div>' +
-      '<div class="gf-lab"><span>줄 장력</span><span>끊어짐 ▶</span></div><div class="gf-bar gf-ten"><i class="tn"></i></div>' +
-      '<div class="gf-lab"><span>필살 게이지</span></div><div class="gf-bar gf-spbar"><i class="sp"></i></div></div>' +
-      '<div class="gf-msg">눌러서 바늘을 걸어요!</div>' +
-      '<div class="gf-ctl"><button type="button" class="gf-l" aria-label="낚싯대 왼쪽">◀</button><button type="button" class="gf-btn">챔질!</button><button type="button" class="gf-r" aria-label="낚싯대 오른쪽">▶</button></div>' +
-      '<button type="button" class="gf-skill" disabled>⚡ 필살 릴링</button><button type="button" class="gf-quit">포기</button>');
+    mountFight('hooking', '낚시 파이팅', gfTop('입질!', '<div class="gf-gauges"><div class="gf-lab"><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span><span class="gf-dist"></span></div><div class="gf-bar gf-hpbar"><i class="hp"></i></div></div>') +
+      gfScene(d) +
+      '<div class="gf-dock"><div class="gf-msg">지금 눌러서 바늘을 걸어요!</div><div class="gf-hook"><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
+      '<div class="gf-pad"><button type="button" class="gf-l" aria-label="낚싯대 왼쪽">‹</button>' + gfReel('챔질!') + '<button type="button" class="gf-r" aria-label="낚싯대 오른쪽">›</button></div>' +
+      '<button type="button" class="gf-skill" disabled><span>⚡ 필살 릴링</span></button></div>');
     fightUI();
   }
   function fightSteer(dir) { var F = fight; if (!F || F.phase !== 'fight') return; F.rod = F.rod === dir ? 0 : dir; fightUI(); }
@@ -1190,23 +1200,7 @@
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 3500);
   }
-  function placeFight() {                         // 팝업을 곰돌이 머리 위에 붙임 (꼬리가 곰을 가리킴)
-    if (!fightEl) return;
-    var card = fightEl.querySelector('.gf-card'), ref = (specialEl && specialEl.offsetWidth) ? specialEl : spr;
-    var r = ref.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-    card.classList.remove('compact');
-    if (fight && fight.phase !== 'hook') {       // 파이팅 게임 본체는 화면 중앙, 챔질 버튼 단계만 곰돌이 위
-      card.classList.add('center'); card.style.left = card.style.bottom = '';
-      if (card.offsetHeight > vh - 16) card.classList.add('compact');
-      return;
-    }
-    card.classList.remove('center');
-    var w = card.offsetWidth, cx = r.left + r.width / 2, left = Math.min(Math.max(cx - w / 2, 8), vw - w - 8);
-    var anchor = r.top + r.height * 0.14 - 14;
-    card.style.left = Math.round(left) + 'px'; card.style.bottom = Math.round(vh - anchor) + 'px';
-    card.style.setProperty('--tail', Math.round(Math.min(Math.max(cx - left, 18), w - 18)) + 'px');
-    if (card.offsetHeight > anchor - 8) card.classList.add('compact');   // 화면이 낮으면 물 그림을 접어 공간 확보
-  }
+  function placeFight() {}                     // 전체 화면이라 위치 계산이 필요 없음
   function fightRelease() { fightPress(false); }
   function fightKey(e) {
     if (!fight) return;
@@ -1226,9 +1220,8 @@
       var q = F.t / F.hookMs;                      // 빨리 챌수록 물고기 체력을 깎고 시작
       if (q < 0.35) { F.hp = 80; F.judge = 'PERFECT 챔질!'; } else if (q < 0.7) { F.hp = 90; F.judge = 'GREAT 챔질!'; }
       F.phase = 'fight'; F.hold = true;
-      fightEl.className = 'fighting'; fightEl.querySelector('.gf-title').textContent = '🎣 파이팅!';
-      fightEl.querySelector('.gf-btn').textContent = '꾹 눌러서 감기';
-      placeFight();
+      fightEl.className = 'fighting'; fightEl.querySelector('.gf-title').textContent = '파이팅!';
+      fightEl.querySelector('.gf-blabel').textContent = '감기';
     } else F.hold = !!down;
     fightEl.querySelector('.gf-btn').classList.toggle('down', F.hold);
     fightUI();
@@ -1275,13 +1268,14 @@
     if (F.phase === 'cast') { el.querySelector('.pw').style.width = F.pow.toFixed(1) + '%'; return; }
     if (F.phase === 'hook') { el.querySelector('.hk').style.width = Math.max(0, 100 - F.t / F.hookMs * 100).toFixed(1) + '%'; return; }
     el.querySelector('.hp').style.width = Math.max(0, F.hp).toFixed(1) + '%';
-    el.querySelector('.tn').style.left = Math.min(100, F.ten).toFixed(1) + '%';
+    el.querySelector('.gf-reel').style.setProperty('--ten', Math.min(100, F.ten).toFixed(1));
+    el.classList.toggle('danger', F.ten > 70);
     el.classList.toggle('thrash', F.st === 'thrash');
     var x = 50 + F.dir * 30, fe = el.querySelector('.gf-fish');
     fe.style.left = x + '%'; fe.classList.toggle('right', F.dir > 0);
     var ln = el.querySelector('.ln'); ln.setAttribute('x1', 50 + F.rod * 38); ln.setAttribute('x2', x);
     el.querySelector('.gf-dist').textContent = '거리 ' + (Math.max(0, F.hp) / 100 * (8 + F.d * 6)).toFixed(1) + 'm';
-    el.querySelector('.sp').style.width = F.sp.toFixed(1) + '%';
+    el.querySelector('.gf-skill').style.setProperty('--sp', F.sp.toFixed(1) + '%');
     el.querySelector('.gf-skill').disabled = F.sp < 100 || F.boost > 0;
     el.querySelector('.gf-l').classList.toggle('on', F.rod < 0);
     el.querySelector('.gf-r').classList.toggle('on', F.rod > 0);
@@ -1887,39 +1881,46 @@
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
-      '#ga-fight{position:fixed;inset:0;z-index:' + (z + 6) + ';pointer-events:none;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;-webkit-tap-highlight-color:transparent;animation:gfIn .18s ease-out}@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
-      '#ga-fight .gf-card{box-sizing:border-box;position:absolute;pointer-events:auto;width:min(300px,calc(100vw - 16px));display:grid;gap:6px;padding:12px;border-radius:18px;background:#fff;color:#191f28;box-shadow:0 10px 32px rgba(0,0,0,.32)}' +
-      '#ga-fight .gf-card::after{content:"";position:absolute;bottom:-7px;left:var(--tail,50%);width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);border-radius:0 0 4px 0}' +
-      '#ga-fight .gf-card.compact .gf-water{display:none}' +
-      '#ga-fight .gf-card.center{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}#ga-fight .gf-card.center::after{display:none}' +
-      '#ga-fight .gf-title{font-size:17px;font-weight:800;text-align:center}' +
-      '#ga-fight .gf-water{position:relative;height:130px;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe3ff,#5aa9f0 70%,#2f7fd0)}' +
-      '#ga-fight .gf-fish{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);filter:brightness(0) opacity(.55);transition:left .7s ease-in-out}#ga-fight .gf-fish b{display:block;font-weight:400}#ga-fight .gf-fish.right b{transform:scaleX(-1)}' +
-      '#ga-fight .gf-water svg{position:absolute;inset:0;width:100%;height:100%}#ga-fight .gf-water .ln{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}' +
-      '#ga-fight .gf-dist{position:absolute;right:8px;top:6px;font-size:12px;font-weight:800;color:#123a63}' +
-      '#ga-fight.thrash .gf-fish b{animation:gfThrash .12s linear infinite alternate}@keyframes gfThrash{from{transform:rotate(-18deg) translateX(-8px)}to{transform:rotate(18deg) translateX(8px)}}' +
-      '#ga-fight .gf-lab{display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:.7;margin:2px 0 3px}' +
-      '#ga-fight .gf-bar{position:relative;height:12px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden}' +
-      '#ga-fight .gf-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:6px;background:#f59e0b}' +
-      '#ga-fight .gf-hookbar i{background:#f04452}' +
-      '#ga-fight .gf-ten{overflow:visible;background:linear-gradient(90deg,#8ec5ff 0 20%,#4cd08a 20% 70%,#f04452 70% 100%)}' +
-      '#ga-fight .gf-ten .tn{left:0;width:4px;margin-left:-2px;top:-2px;bottom:-2px;border-radius:2px;background:#191f28;box-shadow:0 0 0 2px #fff}' +
-      '#ga-fight.hooking .gf-gauges,#ga-fight.fighting .gf-hook{display:none}' +
-      '#ga-fight .gf-msg{min-height:20px;text-align:center;font-weight:800}#ga-fight .gf-msg.warn{color:#f04452}' +
-      '#ga-fight .gf-btn{border:0;border-radius:14px;padding:15px 0;background:#3182f6;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}' +
-      '#ga-fight.hooking .gf-btn{background:#f04452;animation:gfBtn .28s ease-in-out infinite alternate}@keyframes gfBtn{from{transform:scale(1)}to{transform:scale(1.035)}}#ga-fight .gf-btn.down{background:#1d4c7a;transform:scale(.98)}' +
-      '#ga-fight .gf-quit{border:0;background:none;color:inherit;opacity:.5;font:inherit;font-size:12px;cursor:pointer;padding:4px}' +
-      '#ga-fight .gf-pow{height:22px;border-radius:11px;background:linear-gradient(90deg,#dbe4ee 0 60%,#9be0b8 60% 86%,#ffd45c 86%)}#ga-fight .gf-pow i{background:rgba(25,31,40,.55);border-radius:11px 0 0 11px}' +
-      '#ga-fight .gf-spbar i{background:#a855f7}' +
-      '#ga-fight .gf-ctl{display:flex;gap:6px}#ga-fight .gf-ctl .gf-btn{flex:1}' +
-      '#ga-fight .gf-l,#ga-fight .gf-r,#ga-fight .gf-skill{border:0;border-radius:14px;background:rgba(128,128,128,.18);color:inherit;font:inherit;font-size:18px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}' +
-      '#ga-fight .gf-l,#ga-fight .gf-r{width:56px}#ga-fight .gf-l.on,#ga-fight .gf-r.on{background:#f59e0b;color:#fff}' +
-      '#ga-fight .gf-skill{font-size:14px;padding:9px 0;background:#a855f7;color:#fff}#ga-fight .gf-skill:disabled{opacity:.35;cursor:default}' +
-      '#ga-fight.hooking .gf-l,#ga-fight.hooking .gf-r,#ga-fight.hooking .gf-skill{display:none}' +
-      '#ga-result{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:' + (z + 7) + ';display:grid;justify-items:center;gap:3px;min-width:190px;padding:16px 22px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 12px 36px rgba(0,0,0,.3);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;cursor:pointer}' +
-      '#ga-result .e{font-size:56px;line-height:1.15}#ga-result b{font-size:17px}#ga-result strong{font-size:24px;color:#3182f6}#ga-result small{font-weight:700;opacity:.65}#ga-result em{font-style:normal;font-weight:800;padding:2px 12px;border-radius:99px;background:#e5e8eb;color:#191f28}#ga-result em[data-g="S"]{background:#ffd45c}#ga-result em[data-g="A"]{background:#9be0b8}' +
-      '@media(prefers-color-scheme:dark){#ga-result{background:#202027;color:#f2f4f6}}' +
-      '@media(prefers-color-scheme:dark){#ga-fight .gf-card{background:#202027;color:#f2f4f6}#ga-fight .gf-ten .tn{background:#fff;box-shadow:0 0 0 2px #202027}}' +
+      '#ga-fight{position:fixed;inset:0;z-index:' + (z + 6) + ';display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.72);backdrop-filter:blur(6px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
+      '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
+      '#ga-fight *{box-sizing:border-box}#ga-fight button{font-family:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}' +
+      '#ga-fight .gf-card{position:relative;display:flex;flex-direction:column;width:min(420px,100vw);height:min(760px,100vh);height:min(760px,100dvh);overflow:hidden;border-radius:28px;background:linear-gradient(#35c3e8,#1272b8 38%,#083a72 72%,#041b38);box-shadow:0 30px 80px rgba(0,0,0,.55)}' +
+      '@media(max-width:480px){#ga-fight .gf-card{border-radius:0;height:100vh;height:100dvh}}' +
+      '#ga-fight .gf-top{position:relative;z-index:2;display:grid;gap:8px;padding:14px 16px 0}#ga-fight .gf-head{display:flex;justify-content:space-between;align-items:center}' +
+      '#ga-fight .gf-title{font-size:22px;font-weight:900;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(0,0,0,.35)}' +
+      '#ga-fight .gf-quit{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.25);font-size:15px}' +
+      '#ga-fight .gf-gauges{display:grid;gap:4px;padding:8px 12px 10px;border-radius:16px;background:rgba(3,20,45,.38);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16)}' +
+      '#ga-fight .gf-lab{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#ffe08a}#ga-fight .gf-dist{color:#fff;font-variant-numeric:tabular-nums}' +
+      '#ga-fight .gf-bar{position:relative;height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}#ga-fight .gf-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}' +
+      '#ga-fight .gf-hpbar i{background:linear-gradient(90deg,#ff5f6d,#ffc371)}#ga-fight .gf-hookbar i{background:linear-gradient(90deg,#ff3d6e,#ff8a5c)}' +
+      '#ga-fight .gf-water{position:relative;flex:1;min-height:0;overflow:hidden}' +
+      '#ga-fight .gf-rays{position:absolute;inset:0 -30% 20%;background:repeating-linear-gradient(104deg,transparent 0 34px,rgba(255,255,255,.1) 46px 62px,transparent 78px 110px);-webkit-mask-image:linear-gradient(transparent,#000 22%,transparent);mask-image:linear-gradient(transparent,#000 22%,transparent);animation:gfRay 7s ease-in-out infinite alternate}@keyframes gfRay{from{transform:translateX(-24px)}to{transform:translateX(24px)}}' +
+      '#ga-fight .gf-water u{position:absolute;bottom:-20px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);animation:gfBub linear infinite}@keyframes gfBub{to{transform:translate(14px,-620px);opacity:0}}' +
+      '#ga-fight .gf-bed{position:absolute;left:0;bottom:0;width:100%;height:90px}' +
+      '#ga-fight .gf-line{position:absolute;inset:0;width:100%;height:100%}#ga-fight .ln{stroke:rgba(255,255,255,.85);stroke-width:1.4;vector-effect:non-scaling-stroke}' +
+      '#ga-fight .gf-fish{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.45,0,.2,1)}#ga-fight .gf-fish b{display:block}#ga-fight .gf-fish.right b{transform:scaleX(-1)}' +
+      '#ga-fight .gf-fish svg{display:block;width:100%;fill:#03162e;filter:drop-shadow(0 0 14px rgba(120,220,255,.7));animation:gfIdle 1.1s ease-in-out infinite alternate}#ga-fight .gf-fish circle{fill:#bff3ff}@keyframes gfIdle{from{transform:translateY(-6px) rotate(-3deg)}to{transform:translateY(6px) rotate(3deg)}}' +
+      '#ga-fight.thrash .gf-fish svg{animation:gfThrash .12s linear infinite alternate;filter:drop-shadow(0 0 18px #ff5f6d)}@keyframes gfThrash{from{transform:rotate(-16deg) translateX(-9px)}to{transform:rotate(16deg) translateX(9px)}}' +
+      '#ga-fight.thrash .gf-water{animation:gfShake .16s linear infinite}@keyframes gfShake{25%{transform:translate(3px,-2px)}75%{transform:translate(-3px,2px)}}' +
+      '#ga-fight .gf-card::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 12px rgba(255,40,70,.8);opacity:0;transition:opacity .2s}#ga-fight.danger .gf-card::after{opacity:1}' +
+      '#ga-fight .gf-dock{position:relative;z-index:2;display:grid;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#04182f}' +
+      '#ga-fight .gf-msg{min-height:22px;text-align:center;font-size:15px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.6)}#ga-fight .gf-msg.warn{color:#ff8a9a}' +
+      '#ga-fight .gf-pad{display:flex;align-items:center;justify-content:center;gap:18px}' +
+      '#ga-fight .gf-reel{--ten:0;position:relative;width:132px;height:132px;flex:none;border-radius:50%;padding:10px}' +
+      '#ga-fight.fighting .gf-reel::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0 calc(var(--ten)*2.7deg),rgba(255,255,255,.16) 0 270deg,transparent 0),conic-gradient(from 225deg,#4fd8ff,#3ee08f 25%,#3ee08f 48%,#ffd23f 56%,#ff3d5e 72%,transparent 75%);-webkit-mask:radial-gradient(closest-side,transparent 85%,#000 86%);mask:radial-gradient(closest-side,transparent 85%,#000 86%)}' +
+      '#ga-fight .gf-btn{display:grid;place-content:center;justify-items:center;gap:2px;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#6fd0ff,#2477f2 55%,#1747b8);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4);font-size:17px;font-weight:900;transition:transform .1s}' +
+      '#ga-fight .gf-btn svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}#ga-fight .gf-btn .k{fill:#ffd23f;stroke:none}' +
+      '#ga-fight .gf-btn.down{transform:scale(.94)}#ga-fight .gf-btn.down svg{animation:gfSpin .5s linear infinite}@keyframes gfSpin{to{transform:rotate(360deg)}}' +
+      '#ga-fight.hooking .gf-btn{background:radial-gradient(circle at 35% 28%,#ff9db0,#ff3d6e 55%,#c3124a);animation:gfPulse .3s ease-in-out infinite alternate}@keyframes gfPulse{to{transform:scale(1.07)}}' +
+      '#ga-fight .gf-l,#ga-fight .gf-r{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);font-size:40px;line-height:1;padding:0 0 6px}' +
+      '#ga-fight .gf-l.on,#ga-fight .gf-r.on{background:linear-gradient(#ffd23f,#ff9f1c);border-color:#fff3c4;box-shadow:0 0 20px rgba(255,196,48,.75)}' +
+      '#ga-fight .gf-skill{--sp:0%;height:44px;border-radius:99px;font-size:15px;font-weight:900;background:linear-gradient(90deg,#8b5cf6,#ec4899) 0 0/var(--sp) 100% no-repeat,rgba(255,255,255,.1)}#ga-fight .gf-skill:disabled{cursor:default;color:rgba(255,255,255,.6)}#ga-fight .gf-skill:not(:disabled){box-shadow:0 0 22px rgba(236,72,153,.85);animation:gfPulse .4s ease-in-out infinite alternate}' +
+      '#ga-fight .gf-pow{height:24px}#ga-fight .gf-pow::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 60%,rgba(62,224,143,.55) 60% 86%,#ffd23f 86%)}#ga-fight .gf-pow i{background:rgba(255,255,255,.7);border-radius:99px 0 0 99px;box-shadow:inset -4px 0 0 #fff}' +
+      '#ga-fight.hooking .gf-gauges,#ga-fight.hooking .gf-l,#ga-fight.hooking .gf-r,#ga-fight.hooking .gf-skill{visibility:hidden}#ga-fight.fighting .gf-hook{display:none}' +
+      '@media(max-height:560px){#ga-fight .gf-reel{width:104px;height:104px}#ga-fight .gf-dock{gap:5px}#ga-fight .gf-skill{height:34px}}' +
+      '@media(prefers-reduced-motion:reduce){#ga-fight *{animation:none!important}}' +
+      '#ga-result{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:' + (z + 7) + ';display:grid;justify-items:center;gap:4px;width:min(260px,calc(100vw - 40px));padding:22px 18px 18px;border-radius:26px;background:linear-gradient(165deg,#123d72,#07162e);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;cursor:pointer;animation:gfPop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes gfPop{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}}' +
+      '#ga-result .e{font-size:72px;line-height:1.2;filter:drop-shadow(0 0 22px rgba(120,220,255,.9))}#ga-result b{font-size:18px}#ga-result strong{font-size:34px;font-weight:900;color:#6fe3ff}#ga-result small{font-weight:800;color:#ffe08a}#ga-result em{font-style:normal;font-weight:900;padding:4px 18px;border-radius:99px;background:rgba(255,255,255,.16)}#ga-result em[data-g="S"]{background:linear-gradient(90deg,#ffd23f,#ff9f1c);color:#2b1a00}#ga-result em[data-g="A"]{background:linear-gradient(90deg,#3ee08f,#22c1c3);color:#032b1c}' +
       '#ga-hud .lv{grid-column:1/-1;display:grid;gap:4px;padding:3px 4px 5px;cursor:pointer;color:#245b91}' +
       '#ga-hud .lv .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px}#ga-hud .lv .t b{font-size:13px}#ga-hud .lv .t span{font-size:11px;opacity:.75}' +
       '#ga-hud .lv .x{height:6px;border-radius:3px;background:rgba(49,130,246,.18);overflow:hidden}#ga-hud .lv .x i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3182f6,#6ab0ff)}#ga-hud .lv small{font-size:10px;opacity:.6;text-align:right}' +
