@@ -2,7 +2,7 @@
  * 전제: ./js/app.js 가 같은 10.8.0 모듈로 initializeApp() 을 이미 한 상태(이 사이트가 그래요). app.js 보다 "뒤"에 불러오세요.
  * v2: 🏆 월간 랭킹(rankSync / rankTop / rankMe, 매달 1일 초기화) — Firestore 경로 gaonPetRankM/{YYYY-MM}/users/{uid}, 규칙은 firestore.rules.rank.snippet */
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import { getFirestore, doc, onSnapshot, runTransaction, collection, addDoc, serverTimestamp, query, orderBy, limit, where, getDocs, getCountFromServer } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import { getFirestore, doc, onSnapshot, runTransaction, collection, addDoc, serverTimestamp, query, orderBy, limit, where, getDocs, getCountFromServer, getDocFromServer } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
 const auth = getAuth(), db = getFirestore();
 const rankField = (key) => (key === 'score' ? 'score' : 'best.' + key);
@@ -24,6 +24,20 @@ function makeWallet(user) {
     }),
     claim: ({ packId, amount, name }) => addDoc(collection(db, 'gaonPetClaims'), {
       uid: user.uid, packId, amount, name, status: 'pending', createdAt: serverTimestamp()
+    }),
+
+    /* ── ☁ 계정 저장 ── */
+    saveLoad: async () => {
+      const s = await getDocFromServer(doc(db, 'gaonPetSaves', user.uid));
+      return s.exists() ? s.data() : null;
+    },
+    // baseRev 가 서버와 같을 때만 저장. 다르면 null
+    saveStore: (data, baseRev) => runTransaction(db, async (tx) => {
+      const sref = doc(db, 'gaonPetSaves', user.uid), s = await tx.get(sref);
+      const cur = s.exists() ? s.data().rev : 0;
+      if (cur !== baseRev) return null;
+      tx.set(sref, { data, rev: cur + 1, updatedAt: serverTimestamp() });
+      return cur + 1;
     }),
 
     /* ── 🏆 랭킹 ── */

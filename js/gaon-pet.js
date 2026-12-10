@@ -1012,6 +1012,54 @@
   function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '', rod: 0, prot: 0, protOn: false }; }
   function loadG() { try { var d = JSON.parse(localStorage.getItem(GKEY)); if (d && d.bait) return Object.assign(freshG(), d); } catch (e) {} return freshG(); }
   var G = loadG();
+  /* ── ☁ 계정 저장: 도감·레벨·랭킹 기록·미니게임 기록을 로그인 계정에 보관 ── */
+  var CKEY = 'gaonPet:cloud', CS = { uid: '', ready: false, busy: false, timer: 0 };
+  function cMeta() { try { return JSON.parse(localStorage.getItem(CKEY)) || {}; } catch (e) { return {}; } }
+  function cSetMeta(m) { try { localStorage.setItem(CKEY, JSON.stringify(m)); } catch (e) {} }
+  function cPack() { return JSON.stringify({ g: G, mini: miniLoad() }); }
+  function cQueue(ms) { if (CS.ready && !CS.timer) CS.timer = setTimeout(cPush, ms || 3000); }
+  function cMark() { var m = cMeta(); if (!m.uid) return; m.dirty = true; cSetMeta(m); cQueue(); }
+  function cApply(d) {
+    try { localStorage.setItem('gaonPet:backup', cPack()); } catch (e) {}   // 덮어쓰기 전 이 PC 기록 보관
+    var coins = G.coins;
+    G = Object.assign(freshG(), d.g || {});
+    if (WAL && WAL.subscribe) G.coins = coins;   // 코인은 서버 지갑 값 유지
+    try { localStorage.setItem(GKEY, JSON.stringify(G)); localStorage.setItem(MKEY, JSON.stringify(d.mini || {})); } catch (e) {}
+    hudUpdate(); if (panel && panel.style.display === 'block') renderPanel();
+  }
+  function cStart() {
+    clearTimeout(CS.timer);
+    var uid = (WAL && WAL.saveLoad && WAL.uid && WAL.uid()) || '', s = CS = { uid: uid, ready: false, busy: false, timer: 0 };
+    if (!uid) return;
+    (function load() {
+      WAL.saveLoad().then(function (r) {
+        if (s !== CS) return;
+        var m = cMeta();
+        if (r && !(m.uid === uid && m.dirty && m.rev === r.rev)) {   // 계정 기록 불러오기
+          cApply(JSON.parse(r.data)); cSetMeta({ uid: uid, rev: r.rev, dirty: false });
+        } else {                                                     // 이 PC 기록 올리기
+          if (!r && m.uid && m.uid !== uid) cApply({});              // 다른 사람 기록은 가져오지 않음
+          cSetMeta({ uid: uid, rev: r ? r.rev : 0, dirty: true });
+        }
+        s.ready = true; cPush(); rankQueue(true);
+      }).catch(function (e) { console.warn('[GaonPet] 계정 기록 불러오기 실패', e); if (s === CS) s.timer = setTimeout(load, 15000); });
+    })();
+  }
+  function cPush() {
+    var s = CS; clearTimeout(s.timer); s.timer = 0;
+    var m = cMeta(), failed = false;
+    if (!s.ready || s.busy || !m.dirty || m.uid !== s.uid) return;
+    s.busy = true; m.dirty = false; cSetMeta(m);
+    WAL.saveStore(cPack(), m.rev).then(function (rev) {
+      if (s !== CS) return;
+      if (rev == null) return cStart();                              // 다른 PC에서 먼저 저장함 → 그 기록을 불러옴
+      var n = cMeta(); n.rev = rev; cSetMeta(n);
+    }).catch(function (e) {
+      failed = true; console.warn('[GaonPet] 계정 저장 실패', e);
+      if (s === CS) { var n = cMeta(); n.dirty = true; cSetMeta(n); }
+    }).then(function () { s.busy = false; if (s === CS && cMeta().dirty) cQueue(failed ? 15000 : 0); });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') cPush(); });
   SP.server = !!(SP.portone || SP.claims);   // 서버 지갑 모드(코인은 Firestore 값만 신뢰)
   if (SP.server) G.coins = 0;               // 실결제 모드: 코인은 서버(Firestore) 값만 신뢰
   var SRV_DONATED = 0, WAL = null, walUnsub = null, walPrev = null, walBusy = false, PORTONE_SDK = 'https://cdn.portone.io/v2/browser-sdk.js';
@@ -1028,7 +1076,7 @@
     WAL = w || null; walPrev = null; SRV_DONATED = 0; hudUpdate();   // 로그인/로그아웃 시 이전 계정의 누적 후원액 초기화
     if (WAL && typeof WAL.subscribe === 'function') walUnsub = WAL.subscribe(onWalletCoins);
     else if (SP.server) onWalletCoins(0);
-    RK.cache = {}; RK.syncing = false;
+    RK.cache = {}; RK.syncing = false; cStart();
     if (WAL) setTimeout(function () { rankQueue(true); }, 900);   // 로그인하면 지금까지의 내 최고 기록을 한 번 올려요
   }
   function loadPortOne() {
@@ -1074,7 +1122,7 @@
       if (panel && panel.style.display === 'block') renderPanel();
     });
   }
-  function saveG() { try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {} }
+  function saveG() { try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {} cMark(); }
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
   function pickBait() {
@@ -1819,7 +1867,7 @@
     clearTimeout(RK.timer); RK.timer = setTimeout(rankPush, now ? 0 : 1500);
   }
   function rankPush() {
-    if (!rankReady() || RK.syncing) return;
+    if (!rankReady() || RK.syncing || (WAL.saveLoad && !CS.ready)) return;
     var best = rankBest(); if (!Object.keys(best).length) return;
     RK.syncing = true; RK.dirty = false; RK.tried = Date.now();
     Promise.resolve(WAL.rankSync({ name: rankName(), best: best, lmax: rankLmax(), month: rankMonth() })).then(function (changed) {
@@ -2335,7 +2383,7 @@
      캔버스로 직접 그려서 이미지가 필요 없어요. 최고 기록은 localStorage('gaonPet:mini')에 저장돼요. */
   var MKEY = 'gaonPet:mini', GM = null;
   function miniLoad() { try { return JSON.parse(localStorage.getItem(MKEY)) || {}; } catch (e) { return {}; } }
-  function miniSave(o) { try { localStorage.setItem(MKEY, JSON.stringify(o)); } catch (e) {} }
+  function miniSave(o) { try { localStorage.setItem(MKEY, JSON.stringify(o)); } catch (e) {} cMark(); }
   function gameStyle() {
     if (document.getElementById('gaon-pet-game-style')) return;
     var z = cfg.zIndex + 7, st = document.createElement('style'); st.id = 'gaon-pet-game-style';
