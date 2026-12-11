@@ -2603,7 +2603,7 @@
       '#ga-game .gg-card{box-sizing:border-box;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:14px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 14px 40px rgba(0,0,0,.35);display:grid;gap:8px;font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}' +
       '#ga-game .gg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}#ga-game .gg-t{font-size:16px;font-weight:800}' +
       '#ga-game .gg-x{border:0;background:rgba(128,128,128,.15);color:inherit;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer}' +
-      '#ga-game .gg-prev{padding:8px 10px;border-radius:12px;background:rgba(49,130,246,.08);font-size:12px;font-weight:700;text-align:center;line-height:1.6}#ga-game .gg-prev b{font-weight:800}#ga-game .gg-prev .pv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1px;vertical-align:middle}#ga-game .gg-prev .pv-pin{font-size:13px;letter-spacing:2px}' +
+      '#ga-game .gg-prev{padding:8px 10px;border-radius:12px;background:rgba(49,130,246,.08);font-size:12px;font-weight:700;text-align:center;line-height:1.6}#ga-game .gm-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#ga-game .gm-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#ga-game .gm-games span.on{background:#3182f6;color:#fff;opacity:1}#ga-game .gm-games span[data-a]{cursor:pointer;opacity:1}#ga-game .gg-prev b{font-weight:800}#ga-game .gg-prev .pv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1px;vertical-align:middle}#ga-game .gg-prev .pv-pin{font-size:13px;letter-spacing:2px}' +
       '#ga-game .gg-info{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:12px;background:rgba(128,128,128,.1);font-size:12px;font-weight:700}' +
       '#ga-game .gg-msg{min-height:22px;margin:2px 0;text-align:center;font-weight:800}' +
       '#ga-game canvas{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}' +
@@ -2646,7 +2646,9 @@
     if (LM !== 'vacation') setLife('vacation', true);
     gameClose(); menuHide(); closePanel(); gameStyle();
     var el = document.createElement('div'); el.id = 'ga-game';
-    el.innerHTML = '<div class="gg-card"><div class="gg-head"><span class="gg-t"></span><button class="gg-x" type="button" aria-label="닫기">✕</button></div><div class="gg-prev"></div><div class="gg-info"></div><canvas></canvas><div class="gg-sbw"></div><div class="gg-foot"></div><div class="gg-help"></div></div>';
+    var chips = [['omok', '⚫ 오목'], ['alkagi', '🪨 알까기'], ['pool', '🎱 당구'], ['bowl', '🎳 볼링']], gh = '';
+    chips.forEach(function (c) { gh += c[0] === kind ? '<span class="on">' + c[1] + '</span>' : '<span data-a="' + c[0] + '">' + c[1] + '</span>'; });
+    el.innerHTML = '<div class="gg-card"><div class="gg-head"><span class="gg-t"></span><button class="gg-x" type="button" aria-label="닫기">✕</button></div><div class="gm-games">' + gh + '</div><div class="gg-prev"></div><div class="gg-info"></div><canvas></canvas><div class="gg-sbw"></div><div class="gg-foot"></div><div class="gg-help"></div></div>';
     document.body.appendChild(el);
     GM = { kind: kind, el: el, cv: el.querySelector('canvas'), info: el.querySelector('.gg-info'), foot: el.querySelector('.gg-foot'), help: el.querySelector('.gg-help'), sb: el.querySelector('.gg-sbw'), prev: el.querySelector('.gg-prev'), raf: 0, last: 0 };
     GM.cx = GM.cv.getContext('2d');
@@ -2658,6 +2660,7 @@
     document.addEventListener('keydown', GM.key, true);
     el.addEventListener('pointerdown', function (e) { if (e.target === el) gameCloseAsk(); });
     el.querySelector('.gg-x').addEventListener('click', gameCloseAsk);
+    el.querySelector('.gm-games').addEventListener('click', function (e) { var t = e.target.closest('[data-a]'); if (t) gameSwitchTo(t.getAttribute('data-a')); });
     if (kind === 'pool') poolInit(); else if (kind === 'alkagi') alkagiInit(); else bowlInit();
     GM.last = performance.now();
     (function tick(t) { if (!GM) return; GM.raf = requestAnimationFrame(tick); var dt = Math.min(2.5, (t - GM.last) / 16.667); GM.last = t; if (GM.kind === 'pool') poolTick(dt); else if (GM.kind === 'alkagi') akTick(dt); else bowlTick(dt); })(GM.last);
@@ -2669,10 +2672,11 @@
     GM.el.querySelector('.gg-t').textContent = title;
   }
 
-  /* ───── 대전 뒤로가기/닫기 ─────
-     뒤로가기 버튼: 로비면 화면을 닫고, 대기 중이면 매칭을 취소하고 로비로,
-     대국·대전 중이면 기권 확인을 거친 뒤 기권 처리하고 로비로 돌아가요.
-     ✕ 닫기·바깥 클릭·ESC도 대국 중이면 같은 기권 확인을 거쳐요.
+  /* ───── 대전 닫기/게임 전환 ─────
+     맨 위 게임 선택 줄(.gm-games)로 다른 게임으로 전환해요. 뒤로가기 버튼은 없어요.
+     온라인 대전 중이면 기권 확인을 거친 뒤 기권 처리하고 전환하고, 대기 중이면 매칭을
+     취소하고 전환하고, AI전·연습모드·로비·종료된 게임은 확인 없이 전환해요.
+     ✕ 닫기·바깥 클릭·ESC는 대국 중이면 같은 기권 확인을 거쳐요.
      (gameClose() 자체는 프로그램에서 부르는 강제 닫기라 그대로 둬요) */
   function gameInBattle() {
     if (!GM) return false;
@@ -2690,30 +2694,20 @@
     else if (GM.kind === 'bowl') bowlResign();
     gameClose();
   }
-  function gameBack() {
-    if (!GM) return;
-    var k = GM.kind;
-    if (k === 'alkagi') {
-      if (GM.ak && GM.ak.state === 'lobby') { gameClose(); return; }
-      if (GM.ak && GM.ak.state === 'waiting') { akCancelWaiting(); return; }
-      if (!gameInBattle()) { akUnsubAll(); GM.room = null; GM.stones = akInitialStones(); akSetState('lobby'); return; }
+  function gameSwitchTo(target) {   // 맨 위 선택 줄로 다른 대전 게임으로 갈아타요
+    if (!GM || target === GM.kind) return;
+    var k = GM.kind, online = false, waiting = false;
+    if (k === 'alkagi') { online = !!(GM.ak && GM.ak.state === 'room' && GM.room && GM.room.status === 'playing'); waiting = !!(GM.ak && GM.ak.state === 'waiting'); }
+    else if (k === 'pool') { online = !!(GM.pv && GM.pv.kind === 'pvp' && GM.pv.state === 'room' && GM.room && GM.room.status === 'playing' && !GM.over); waiting = !!(GM.pv && GM.pv.state === 'waiting'); }
+    else if (k === 'bowl') { online = !!(GM.bv && GM.bv.kind === 'pvp' && GM.bv.state === 'room' && GM.room && GM.room.status === 'playing' && !GM.over); waiting = !!(GM.bv && GM.bv.state === 'waiting'); }
+    if (online) {
       if (!confirm('대국 중에 나가면 기권 처리돼요. 나갈까요?')) return;
-      akResign(); akUnsubAll(); GM.room = null; GM.stones = akInitialStones(); akSetState('lobby');
-    } else if (k === 'pool') {
-      if (GM.pv && GM.pv.state === 'lobby') { gameClose(); return; }
-      if (GM.pv && GM.pv.state === 'waiting') { poolCancelWaiting(); return; }
-      if (GM.pv && GM.pv.kind === 'practice') { poolUnsubAll(); GM.room = null; GM.balls = poolInitialBalls(); GM.pv = { kind: 'pvp', state: 'lobby', scores: { host: 0, guest: 0 }, shots: { host: 5, guest: 5 }, sent: false, retries: 0, turn: 'host', aiTimer: 0 }; GM.over = false; GM.ready = false; poolSetState('lobby'); return; }
-      if (!gameInBattle()) { poolUnsubAll(); GM.room = null; GM.balls = poolInitialBalls(); GM.pv = { kind: 'pvp', state: 'lobby', scores: { host: 0, guest: 0 }, shots: { host: 5, guest: 5 }, sent: false, retries: 0, turn: 'host', aiTimer: 0 }; GM.over = false; GM.ready = false; poolSetState('lobby'); return; }
-      if (!confirm('대국 중에 나가면 기권 처리돼요. 나갈까요?')) return;
-      poolResign(); poolUnsubAll(); GM.room = null; GM.balls = poolInitialBalls(); GM.pv = { kind: 'pvp', state: 'lobby', scores: { host: 0, guest: 0 }, shots: { host: 5, guest: 5 }, sent: false, retries: 0, turn: 'host', aiTimer: 0 }; GM.over = false; GM.ready = false; poolSetState('lobby');
-    } else if (k === 'bowl') {
-      if (GM.bv && GM.bv.state === 'lobby') { gameClose(); return; }
-      if (GM.bv && GM.bv.state === 'waiting') { bowlCancelWaiting(); return; }
-      if (GM.bv && GM.bv.kind === 'practice') { bowlUnsubAll(); GM.room = null; GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 }; GM.over = false; bowlReset(); bowlSetState('lobby'); return; }
-      if (!gameInBattle()) { bowlUnsubAll(); GM.room = null; GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 }; GM.over = false; bowlReset(); bowlSetState('lobby'); return; }
-      if (!confirm('대국 중에 나가면 기권 처리돼요. 나갈까요?')) return;
-      bowlResign(); bowlUnsubAll(); GM.room = null; GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 }; GM.over = false; bowlReset(); bowlSetState('lobby');
+      if (k === 'alkagi') akResign(); else if (k === 'pool') poolResign(); else bowlResign();
+    } else if (waiting) {
+      if (k === 'alkagi') akCancelWaiting(); else if (k === 'pool') poolCancelWaiting(); else bowlCancelWaiting();
     }
+    if (target === 'omok') { gameClose(); if (window.GaonMatch && window.GaonMatch.open) window.GaonMatch.open(); else alert('대전 파일(gaon-match.js)을 최신 버전으로 교체해 주세요.'); }
+    else gameOpen(target);   // gameOpen()이 내부에서 gameClose()를 먼저 해요
   }
   /* ───── 대전 미리보기 ─────
      오목 화면과 같은 형태 위에, 화면 맨 위에 붙는 작은 미리보기예요.
@@ -2781,7 +2775,6 @@
       else if (a === 'ai') poolStartAI();
       else if (a === 'practice') poolStartPractice();
       else if (a === 'cancel') poolCancelWaiting();
-      else if (a === 'back') gameBack();
       else if (a === 'resign') poolResign();
       else if (a === 'lobby') { poolUnsubAll(); GM.room = null; GM.balls = poolInitialBalls(); GM.pv = { kind: 'pvp', state: 'lobby', scores: { host: 0, guest: 0 }, shots: { host: 5, guest: 5 }, sent: false, retries: 0, turn: 'host', aiTimer: 0 }; GM.over = false; GM.ready = false; poolSetState('lobby'); }
       else if (a === 'easy' || a === 'cush') { GM.mode = a; GM.p.mode = a; var mm = miniLoad(); mm.pool = GM.p; miniSave(mm); poolFoot(); poolReset(); }
@@ -2832,13 +2825,13 @@
   function poolFoot() {
     if (!GM || GM.kind !== 'pool') return;
     if (GM.pv && GM.pv.kind === 'practice') {
-      GM.foot.innerHTML = '<button data-a="easy" class="' + (GM.mode === 'easy' ? 'on' : '') + '">4구 (쉬움)</button><button data-a="cush" class="' + (GM.mode === 'cush' ? 'on' : '') + '">3쿠션</button><button data-a="re">다시하기</button><button data-a="back" class="ghost">← 뒤로가기</button>';
+      GM.foot.innerHTML = '<button data-a="easy" class="' + (GM.mode === 'easy' ? 'on' : '') + '">4구 (쉬움)</button><button data-a="cush" class="' + (GM.mode === 'cush' ? 'on' : '') + '">3쿠션</button><button data-a="re">다시하기</button>';
       return;
     }
     var st = GM.pv ? GM.pv.state : 'lobby';
-    if (st === 'lobby') GM.foot.innerHTML = '<button data-a="random">🎲 랜덤 매칭</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 코드로 입장</button><button data-a="ai">🤖 AI와 대결</button><button data-a="practice">🏋️ 연습하기</button><button data-a="back" class="ghost">← 뒤로가기</button>';
-    else if (st === 'waiting') GM.foot.innerHTML = '<button data-a="cancel">매칭 취소</button><button data-a="back" class="ghost">← 뒤로가기</button>';
-    else GM.foot.innerHTML = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button><button data-a="back" class="ghost">← 뒤로가기</button>';
+    if (st === 'lobby') GM.foot.innerHTML = '<button data-a="random">🎲 랜덤 매칭</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 코드로 입장</button><button data-a="ai">🤖 AI와 대결</button><button data-a="practice">🏋️ 연습하기</button>';
+    else if (st === 'waiting') GM.foot.innerHTML = '<button data-a="cancel">매칭 취소</button>';
+    else GM.foot.innerHTML = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button>';
     gamePrev();
   }
   function poolSetState(st) { if (GM.pv) GM.pv.state = st; poolFoot(); poolInfo(); }
@@ -2964,21 +2957,19 @@
      PvP는 각자 자기 레인 10프레임 스코어 레이스(병렬 진행)예요. 연습은 기존 솔로 그대로. */
   function bowlInit() {
     gameSetup(BW.W, BW.H, '🎳 볼링 온라인 대전');
-    GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 };
+    GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, aiStage: '', finished: false, sent: false, retries: 0 };
     GM.bvUnsub = []; GM.room = null; GM.over = false;
     GM.cv.addEventListener('pointerdown', function (e) {
       if (!GM || GM.kind !== 'bowl' || GM.over) return;
       e.preventDefault();
       var q = gamePt(e); GM.bdrag = { x: q.x, moved: 0 };
-      if (GM.stage === 0) bowlAimFromX(q.x);
-      else if (GM.stage === 1) bowlSpinFromX(q.x);
+      if (GM.stage === 2) bowlSpinFromX(q.x);   // 스핀 단계에서만 드래그로 조절해요 (각도·힘은 자동 스윙)
       try { GM.cv.setPointerCapture(e.pointerId); } catch (x) {}
     });
     GM.cv.addEventListener('pointermove', function (e) {
       if (!GM || !GM.bdrag) return;
       var q = gamePt(e); GM.bdrag.moved += Math.abs(q.x - GM.bdrag.x); GM.bdrag.x = q.x;
-      if (GM.stage === 0) bowlAimFromX(q.x);
-      else if (GM.stage === 1) bowlSpinFromX(q.x);
+      if (GM.stage === 2) bowlSpinFromX(q.x);
     });
     GM.cv.addEventListener('pointerup', function () {
       var d = GM.bdrag; GM.bdrag = null;
@@ -2995,9 +2986,8 @@
       else if (a === 'ai') bowlStartAI();
       else if (a === 'practice') bowlStartPractice();
       else if (a === 'cancel') bowlCancelWaiting();
-      else if (a === 'back') gameBack();
       else if (a === 'resign') bowlResign();
-      else if (a === 'lobby') { bowlUnsubAll(); GM.room = null; GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 }; GM.over = false; bowlReset(); bowlSetState('lobby'); }
+      else if (a === 'lobby') { bowlUnsubAll(); GM.room = null; GM.bv = { kind: 'pvp', state: 'lobby', aiRolls: [], aiDone: false, aiTimer: 0, aiStage: '', finished: false, sent: false, retries: 0 }; GM.over = false; bowlReset(); bowlSetState('lobby'); }
       else if (a === 're') bowlReset();
     };
     bowlFoot(); bowlLobbySb();
@@ -3011,11 +3001,11 @@
   }
   function bowlFoot() {
     if (!GM || GM.kind !== 'bowl') return;
-    if (GM.bv && GM.bv.kind === 'practice') { GM.foot.innerHTML = '<button data-a="re">다시하기</button><button data-a="back" class="ghost">← 뒤로가기</button>'; return; }
+    if (GM.bv && GM.bv.kind === 'practice') { GM.foot.innerHTML = '<button data-a="re">다시하기</button>'; return; }
     var st = GM.bv ? GM.bv.state : 'lobby';
-    if (st === 'lobby') GM.foot.innerHTML = '<button data-a="random">🎲 랜덤 매칭</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 코드로 입장</button><button data-a="ai">🤖 AI와 대결</button><button data-a="practice">🏋️ 연습하기</button><button data-a="back" class="ghost">← 뒤로가기</button>';
-    else if (st === 'waiting') GM.foot.innerHTML = '<button data-a="cancel">매칭 취소</button><button data-a="back" class="ghost">← 뒤로가기</button>';
-    else GM.foot.innerHTML = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button><button data-a="back" class="ghost">← 뒤로가기</button>';
+    if (st === 'lobby') GM.foot.innerHTML = '<button data-a="random">🎲 랜덤 매칭</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 코드로 입장</button><button data-a="ai">🤖 AI와 대결</button><button data-a="practice">🏋️ 연습하기</button>';
+    else if (st === 'waiting') GM.foot.innerHTML = '<button data-a="cancel">매칭 취소</button>';
+    else GM.foot.innerHTML = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button>';
     gamePrev();
   }
   function bowlPins() {
@@ -3025,7 +3015,7 @@
   }
   function bowlReset() {
     GM.rolls = []; GM.fi = 0; GM.ri = 0; GM.f10 = []; GM.over = false; GM.pins = bowlPins();
-    GM.stage = 0; GM.t = 0; GM.ball = null; GM.hook = 0; GM.ang = 0; GM.spin = 0; GM.bdrag = null; GM.ax = 110; GM.msg = ''; GM.msgT = 0; GM.sweep = 0;
+    GM.stage = 0; GM.t = 0; GM.ball = null; GM.hook = 0; GM.ang = 0; GM.spin = 0; GM.pwr = 0; GM.viewT = 0; GM.bdrag = null; GM.ax = 110; GM.msg = ''; GM.msgT = 0; GM.sweep = 0;
     bowlUI();
   }
   function bowlStanding() { var n = 0; GM.pins.forEach(function (p) { if (p.up) n++; }); return n; }
@@ -3042,28 +3032,20 @@
       var opName = other === 'host' ? (GM.room.hostName || '상대') : (GM.room.guestName || '상대');
       GM.sb.innerHTML += '<div style="margin-top:6px;font-size:12px;opacity:.85">🤝 ' + opName + ' · 총점 <b>' + opTotal + '</b> · ' + opRolls.length + '구 ' + (GM.room.status === 'done' ? '· 종료' : '') + '</div>';
     } else if (GM.bv && GM.bv.kind === 'ai' && GM.bv.state === 'room') {
-      GM.sb.innerHTML += '<div style="margin-top:6px;font-size:12px;opacity:.85">🤖 AI · 총점 <b>' + bowlTotalOf(GM.bv.aiRolls) + '</b> · ' + GM.bv.aiRolls.length + '구</div>';
+      GM.sb.innerHTML += '<div style="margin-top:6px;font-size:12px;opacity:.85">🤖 AI · 총점 <b>' + bowlTotalOf(GM.bv.aiRolls) + '</b> · ' + GM.bv.aiRolls.length + '구' + (GM.bv.aiStage ? ' · ' + GM.bv.aiStage : '') + '</div>';
     }
     var best = (miniLoad().bowl || {}).best || 0;
     if (GM.bv && GM.bv.kind !== 'practice' && GM.bv.state === 'room') {
       var myT = fr[9].t !== null ? fr[9].t : total;
       var opT = GM.bv.kind === 'ai' ? bowlTotalOf(GM.bv.aiRolls) : (GM.room ? (((GM.room.totals || {})[(bowlRole() || 'host') === 'host' ? 'guest' : 'host'] || 0)) : 0);
       GM.info.innerHTML = '<span>' + (GM.over ? '게임 끝' : (GM.fi + 1) + '프레임 ' + (GM.ri + 1) + '구') + '</span><span>나 <b>' + myT + '</b> · ' + (GM.bv.kind === 'ai' ? 'AI' : '상대') + ' <b>' + opT + '</b></span><span>' + (GM.bv.kind === 'ai' ? '🤖 AI와 대결 중' : '스코어 레이스') + '</span>';
-      GM.help.textContent = GM.over ? '' : GM.stage === 0 ? '① 좌우 드래그/←→로 각도를 정하고 탭 (Space/Enter도 돼요)' : GM.stage === 1 ? '② 좌우 드래그/←→로 스핀을 정하고 탭 — 가운데면 직진, 끝쪽이면 크게 휘어요' : '';
+      GM.help.textContent = GM.over ? '' : GM.stage === 0 ? '① 화살표가 좌우로 왔다갔다 해요 — 탭하면 각도 확정 (Space/Enter도 돼요)' : GM.stage === 1 ? '② 힘 게이지가 왔다갔다 해요 — 탭하면 힘 확정' : GM.stage === 2 ? '③ 좌우 드래그/←→로 스핀을 정하고 탭 — 0이면 직진' : '';
       gamePrev();
       return;
     }
     GM.info.innerHTML = '<span>' + (GM.over ? '게임 끝' : (GM.fi + 1) + '프레임 ' + (GM.ri + 1) + '구') + '</span><span>점수 <b>' + (fr[9].t !== null ? fr[9].t : total) + '</b></span><span>최고 ' + best + '</span>';
-    GM.help.textContent = GM.over ? '' : GM.stage === 0 ? '① 좌우 드래그/←→로 각도를 정하고 탭 (Space/Enter도 돼요)' : GM.stage === 1 ? '② 좌우 드래그/←→로 스핀을 정하고 탭 — 가운데면 직진, 끝쪽이면 크게 휘어요' : '';
+    GM.help.textContent = GM.over ? '' : GM.stage === 0 ? '① 화살표가 좌우로 왔다갔다 해요 — 탭하면 각도 확정 (Space/Enter도 돼요)' : GM.stage === 1 ? '② 힘 게이지가 왔다갔다 해요 — 탭하면 힘 확정' : GM.stage === 2 ? '③ 좌우 드래그/←→로 스핀을 정하고 탭 — 0이면 직진' : '';
     gamePrev();
-  }
-  // 각도 조절: 캔버스 가로 위치로 조준 각도를 정해요 (-7°~+7°). 공은 가운데에서
-  // 출발하고 화살표 방향으로 굴러가요. (핀 덱이 좁아서 그 이상 기울이면 공이
-  // 핀을 빗나가 버려서, 실제 맞는 범위로 잡았어요. 시작 위치까지 함께 옮기면
-  // 최대 각도에서 레인을 벗어나 버려서 각도만 조절하게 했어요)
-  function bowlAimFromX(x) {
-    GM.ang = Math.max(-0.12, Math.min(0.12, (x - 110) / 110 * 0.12));
-    GM.ax = 110;
   }
   // 스핀 조절: -1(왼쪽으로 휘어짐) ~ +1(오른쪽으로 휘어짐), 0이면 직진
   function bowlSpinFromX(x) {
@@ -3071,20 +3053,20 @@
     GM.hook = GM.spin;
   }
   // ←/→ 키로 각도·스핀을 조금씩 조절해요 (단계에 따라 대상이 달라져요)
-  function bowlNudge(dir) {
+  function bowlNudge(dir) {   // ←/→ 키는 스핀 단계에서만 써요 (각도·힘은 자동 스윙으로 정해져요)
     if (!GM || GM.kind !== 'bowl' || GM.over) return;
-    if (GM.stage === 0) { GM.ang = Math.max(-0.12, Math.min(0.12, (GM.ang || 0) + dir * 0.015)); GM.ax = 110; }
-    else if (GM.stage === 1) { GM.spin = Math.max(-1, Math.min(1, (GM.spin || 0) + dir * 0.15)); GM.hook = GM.spin; }
+    if (GM.stage === 2) { GM.spin = Math.max(-1, Math.min(1, (GM.spin || 0) + dir * 0.15)); GM.hook = GM.spin; }
   }
   function bowlAct() {
     if (!GM || GM.kind !== 'bowl' || GM.over) return;
     if (GM.bv && GM.bv.kind === 'pvp' && (!GM.room || GM.room.status !== 'playing')) return;
-    if (GM.stage === 0) { GM.stage = 1; GM.t = 0; bowlUI(); }
-    else if (GM.stage === 1) {
-      GM.stage = 2; bowlUI();
+    if (GM.stage === 0) { GM.stage = 1; GM.t = 0; bowlUI(); }   // ① 각도 확정 → 힘 스윙으로
+    else if (GM.stage === 1) { GM.stage = 2; bowlUI(); }        // ② 힘 확정 → 스핀 단계로
+    else if (GM.stage === 2) {
+      GM.stage = 3; GM.viewT = 0; bowlUI();                      // ③ 스핀 확정 → 던지기 (위 화면→정면 화면 전환 시작)
       GM.hook = GM.spin || 0;   // 스핀값이 곧 회전(휘어짐)이 돼요. 0이면 직진해요.
-      var av = 7, ang = GM.ang || 0;
-      GM.ball = { x: GM.ax, y: BW.FOUL, vx: Math.sin(ang) * av, vy: -Math.cos(ang) * av, r: BW.BR, m: BW.BM, gut: false, done: false };
+      var av = 4 + (GM.pwr || 0) * 8, ang = GM.ang || 0;        // 힘 0~100 → 초속도 4~12
+      GM.ball = { x: GM.ax, y: BW.FOUL, vx: Math.sin(ang) * av, vy: -Math.cos(ang) * av, r: BW.BR, m: BW.BM, gut: false, done: false, rot: 0 };
       GM.simT = 0;
     }
   }
@@ -3093,12 +3075,14 @@
     if (b && !b.done) {
       if (!b.gut && b.y > 150) b.vx += GM.hook * 0.032 * dt;                 // 회전: 핀 앞까지 휘어짐
       b.x += b.vx * dt; b.y += b.vy * dt;
+      b.rot = (b.rot || 0) + Math.hypot(b.vx, b.vy) * dt * 0.12;   // 공이 굴러가면서 회전 표시가 돌아가요
       if (!b.gut && (b.x < BW.LX + 3 || b.x > BW.RX - 3) && b.y > 140) { b.gut = true; b.vx = 0; b.x = b.x < 110 ? 27 : 193; }
       if (b.y < 22) b.done = true;
       bd.push(b);
     }
     pins.forEach(function (p) {
       if (p.vx || p.vy) { p.x += p.vx * dt; p.y += p.vy * dt; var f = Math.pow(BW.PF, dt); p.vx *= f; p.vy *= f; if (Math.hypot(p.vx, p.vy) < 0.03) p.vx = p.vy = 0; }
+      if (p.fall > 0 && p.fall < 1) { p.fall = Math.min(1, p.fall + dt * 0.05); p.x += (p.fallDir || 1) * dt * 0.25; }   // 맞은 핀은 0.3~0.5초에 걸쳐 점진적으로 쓰러져요
       if (p.y < 40) { p.y = 40; p.vy = Math.abs(p.vy) * 0.3; }
       if (p.x < 24) { p.x = 24; p.vx = Math.abs(p.vx) * 0.3; } else if (p.x > 196) { p.x = 196; p.vx = -Math.abs(p.vx) * 0.3; }
       if (p.y > 300) { p.y = 300; p.vy = -Math.abs(p.vy) * 0.3; }
@@ -3115,7 +3099,10 @@
         if (rv > 0) {
           var imp = (1 + BW.RES) * rv / (1 / ma + 1 / mc);
           a.vx -= imp / ma * nx; a.vy -= imp / ma * ny; c.vx += imp / mc * nx; c.vy += imp / mc * ny;
-          if (rv > 0.25) { if (a !== b) a.hit = true; c.hit = true; }
+          if (rv > 0.25) {
+            if (a !== b) a.hit = true; c.hit = true;
+            [a, c].forEach(function (pp) { if (pp !== b && pp.up && !pp.fall) { pp.fall = 0.001; pp.fallDir = (pp.x >= 110 ? 1 : -1); pp.fallMax = 1.4 + Math.random() * 0.35; } });   // 맞은 핀 넘어짐 애니메이션 시작 (80~100°까지 쓰러져요)
+          }
         }
       }
     }
@@ -3125,12 +3112,14 @@
   }
   function bowlTick(dt) {
     var x = GM.cx, i;
-    if (GM.stage === 0 || GM.stage === 1) { GM.t += dt; }   // 조준 각도·스핀은 드래그/←→ 키로 직접 정해요
-    else if (GM.stage === 2) {
+    if (GM.stage === 0) { GM.t += dt; GM.ang = Math.sin(GM.t * 0.09) * 0.12; }   // ① 조준 화살표가 자동으로 좌우로 왔다갔다 해요 (-7°~+7°)
+    else if (GM.stage === 1) { GM.t += dt; var ph = (GM.t % 140) / 140; GM.pwr = ph < 0.5 ? ph * 2 : 2 - ph * 2; }   // ② 힘 게이지가 0↔100을 자동으로 왔다갔다 해요
+    else if (GM.stage === 3) {
+      if (GM.viewT < 1) GM.viewT = Math.min(1, GM.viewT + dt * 0.05);   // 던지는 순간 위 화면→정면 화면으로 짧게 전환돼요
       GM.simT += dt;
       var moving = bowlStep(dt);
       if (!moving || GM.simT > 420) bowlResolve();
-    } else if (GM.stage === 3) { GM.sweep -= dt; if (GM.sweep <= 0) bowlNext(); }
+    } else if (GM.stage === 4) { GM.sweep -= dt; if (GM.sweep <= 0) bowlNext(); }
     bowlDraw();
   }
   function bowlResolve() {
@@ -3157,7 +3146,7 @@
         else nextRoll = false;
       } else nextRoll = false;
     }
-    GM.needReset = reset; GM.stage = 3; GM.sweep = 55;
+    GM.needReset = reset; GM.stage = 4; GM.sweep = 55;
     if (!nextRoll) GM.over = true;
     bowlUI();
     if (GM.bv && GM.bv.kind === 'pvp' && GM.room) bowlSendRoll();
@@ -3179,9 +3168,9 @@
     bowlUI();
   }
   function bowlNext() {
-    if (GM.over) { GM.stage = 4; return; }
+    if (GM.over) { GM.stage = 5; return; }
     if (GM.needReset) GM.pins = bowlPins();
-    else GM.pins = GM.pins.filter(function (p) { return p.up; }).map(function (p) { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; p.hit = false; return p; });
+    else GM.pins = GM.pins.filter(function (p) { return p.up; }).map(function (p) { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; p.hit = false; p.fall = 0; p.fallDir = 0; p.fallMax = 0; return p; });
     GM.ball = null; GM.stage = 0; GM.t = 0; bowlUI();
   }
   /* 정면 화면 그리기: 위에서 내려다보는 화면이 아니라, 레인 끝 핀이 서 있는
@@ -3201,8 +3190,57 @@
     x.fillStyle = '#fff'; x.beginPath(); x.arc(0, -8.5 * s, 2.4 * s, 0, 7); x.fill(); x.stroke();  // 핀 머리
     x.restore();
   }
-  function bowlDraw() {
-    var x = GM.cx, W = GM.W, H = GM.H, i, b = GM.ball;
+  function bowlDraw() {   // 던지기 전엔 위에서 보는 화면, 던지는 순간 정면 화면으로 전환돼요
+    var x = GM.cx, W = GM.W, H = GM.H;
+    if (GM.stage <= 2) bowlDrawTop(x);
+    else if (GM.viewT < 1) {
+      bowlDrawTop(x);
+      x.save(); x.globalAlpha = GM.viewT;
+      x.translate(W / 2, H / 2); var sc = 1.15 - 0.15 * GM.viewT; x.scale(sc, sc); x.translate(-W / 2, -H / 2);
+      bowlDrawFront(x); x.restore();
+    } else bowlDrawFront(x);
+    if (GM.msgT > 0) { GM.msgT--; x.fillStyle = 'rgba(0,0,0,.6)'; rr(x, W / 2 - 78, H / 2 - 20, 156, 40, 12); x.fill(); x.fillStyle = '#fff'; x.font = '800 16px sans-serif'; x.textAlign = 'center'; x.fillText(GM.msg, W / 2, H / 2 + 6); }
+  }
+  function bowlDrawTop(x) {   // 조준·힘·스핀 단계: 위에서 내려다보는 레인 화면 (공이 아래, 핀 삼각형이 위)
+    var W = GM.W, H = GM.H, i;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#2b2f3a'; rr(x, 0, 0, W, H, 14); x.fill();
+    var g = x.createLinearGradient(0, 20, 0, 392); g.addColorStop(0, '#c99552'); g.addColorStop(1, '#e3b877');
+    x.fillStyle = g; x.fillRect(40, 20, 140, 372);
+    x.fillStyle = '#171a21'; x.fillRect(28, 20, 12, 372); x.fillRect(180, 20, 12, 372);   // 거터
+    x.strokeStyle = 'rgba(120,80,30,.25)'; x.lineWidth = 1;
+    for (i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(110 + i * 20, 392); x.lineTo(110 + i * 20, 20); x.stroke(); }
+    GM.pins.forEach(function (pn) {   // 서 있는 핀만 (삼각형)
+      if (!pn.up) return;
+      x.fillStyle = '#fff'; x.strokeStyle = '#8b8f99'; x.lineWidth = 1;
+      x.beginPath(); x.arc(pn.x, pn.y, BW.PR, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = '#e5383b'; x.fillRect(pn.x - BW.PR, pn.y - 1.5, BW.PR * 2, 3);
+    });
+    var bx = GM.ax, by = BW.FOUL, ang = GM.ang || 0;
+    var ex = bx + Math.sin(ang) * 160, ey = by - Math.cos(ang) * 160;
+    x.strokeStyle = 'rgba(49,130,246,.85)'; x.setLineDash([4, 5]); x.lineWidth = 2;
+    x.beginPath(); x.moveTo(bx, by); x.lineTo(ex, ey); x.stroke(); x.setLineDash([]);
+    x.fillStyle = 'rgba(49,130,246,.85)'; x.beginPath(); x.arc(ex, ey, 3, 0, 7); x.fill();
+    var bg = x.createRadialGradient(bx - 3, by - 3, 1, bx, by, BW.BR); bg.addColorStop(0, '#6fa6ff'); bg.addColorStop(1, '#1d3d85');
+    x.fillStyle = bg; x.beginPath(); x.arc(bx, by, BW.BR, 0, 7); x.fill();
+    x.textAlign = 'center'; x.font = '800 13px sans-serif';
+    if (GM.stage === 0) {
+      x.fillStyle = '#fff'; x.fillText('① 각도 ' + Math.round(ang * 57.3) + '° — 탭하면 확정', W / 2, 14);
+    } else if (GM.stage === 1) {
+      x.fillStyle = '#fff'; x.fillText('② 힘 ' + Math.round((GM.pwr || 0) * 100) + ' — 탭하면 확정', W / 2, 14);
+      x.fillStyle = 'rgba(0,0,0,.45)'; rr(x, 196, 100, 12, 200, 6); x.fill();
+      x.fillStyle = '#f7b731'; x.fillRect(196, 300 - (GM.pwr || 0) * 200, 12, (GM.pwr || 0) * 200);
+      x.fillStyle = '#fff'; x.fillRect(194, 300 - (GM.pwr || 0) * 200 - 2, 16, 4);
+    } else if (GM.stage === 2) {
+      x.fillStyle = '#fff'; x.fillText('③ 스핀 ' + (GM.spin > 0 ? '오른쪽 ' : GM.spin < 0 ? '왼쪽 ' : '') + Math.abs(GM.spin || 0).toFixed(1) + ' — 탭하면 던져요', W / 2, 14);
+      x.fillStyle = 'rgba(0,0,0,.45)'; rr(x, 50, 388, 120, 8, 4); x.fill();
+      x.fillStyle = '#4cd08a'; x.fillRect(100, 388, 20, 8);
+      x.fillStyle = '#fff'; x.fillRect(110 + (GM.spin || 0) * 58 - 2, 384, 4, 16);
+      if (GM.spin) { x.strokeStyle = 'rgba(49,130,246,.8)'; x.lineWidth = 2; x.beginPath(); x.arc(bx, by - 40, 26, -1.2, GM.spin > 0 ? 0.4 : -2.8, GM.spin < 0); x.stroke(); }
+    }
+  }
+  function bowlDrawFront(x) {   // 던진 뒤: 레인 끝 핀이 서 있는 정면 화면. 공은 굴러가며 점점 작아져요.
+    var W = GM.W, H = GM.H, i, b = GM.ball;
     x.clearRect(0, 0, W, H);
     x.fillStyle = '#2b2f3a'; rr(x, 0, 0, W, H, 14); x.fill();
     // 핀 뒤 벽 + 거터(양쪽 홈통) + 레인(사다리꼴, 멀수록 좁아요)
@@ -3219,33 +3257,24 @@
     // 접근 지점 화살표 (레인 아래)
     x.fillStyle = 'rgba(120,70,20,.55)';
     for (i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(110 + i * 22, 386 - Math.abs(i) * 4); x.lineTo(110 + i * 22 - 4, 394 - Math.abs(i) * 4); x.lineTo(110 + i * 22 + 4, 394 - Math.abs(i) * 4); x.fill(); }
-    // 공 (굴러갈수록 멀어져 작아져요)
+    // 공 (굴러갈수록 멀어져 작아져요. 구멍이 돌아가 굴러가는 게 보여요)
     var bx = b ? b.x : GM.ax, by = b ? b.y : BW.FOUL, bf = bowlFront(bx, by);
     if (!(b && b.done)) {
-      if (GM.stage < 2) {   // 조준 화살표: 각도 방향으로, 스핀 단계면 휘어지는 방향을 보여줘요
-        var ang = GM.ang || 0, len = 110;
-        var ex = bf.x + Math.sin(ang) * len, ey = bf.y - Math.cos(ang) * len;
-        x.strokeStyle = 'rgba(49,130,246,.7)'; x.setLineDash([4, 5]); x.lineWidth = 2;
-        x.beginPath(); x.moveTo(bf.x, bf.y - 10 * bf.s); x.lineTo(ex, ey); x.stroke(); x.setLineDash([]);
-        if (GM.stage === 1 && GM.spin) { x.strokeStyle = 'rgba(49,130,246,.7)'; x.beginPath(); x.arc(bf.x, bf.y - 40, 26, -1.2, GM.spin > 0 ? 0.4 : -2.8, GM.spin < 0); x.stroke(); }
-      }
       x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(bf.x + 2, bf.y + 4 * bf.s, BW.BR * bf.s, 3 * bf.s, 0, 0, 7); x.fill();
       var bg = x.createRadialGradient(bf.x - 3 * bf.s, bf.y - 3 * bf.s, 1, bf.x, bf.y, BW.BR * bf.s); bg.addColorStop(0, '#6fa6ff'); bg.addColorStop(1, '#1d3d85');
       x.fillStyle = bg; x.beginPath(); x.arc(bf.x, bf.y, BW.BR * bf.s, 0, 7); x.fill();
       x.fillStyle = '#10204a';
-      [[-2.5, -2.5], [1.2, -3], [-0.5, 1]].forEach(function (hh) { x.beginPath(); x.arc(bf.x + hh[0] * bf.s, bf.y + hh[1] * bf.s, Math.max(0.8, 1.2 * bf.s), 0, 7); x.fill(); });
+      var rot = b ? (b.rot || 0) : 0, rc = Math.cos(rot), rs = Math.sin(rot);
+      [[-2.5, -2.5], [1.2, -3], [-0.5, 1]].forEach(function (hh) { var hx = hh[0] * rc - hh[1] * rs, hy = hh[0] * rs + hh[1] * rc; x.beginPath(); x.arc(bf.x + hx * bf.s, bf.y + hy * bf.s, Math.max(0.8, 1.2 * bf.s), 0, 7); x.fill(); });
     }
-    // 핀 10개: 삼각형으로 서 있어요. 넘어진 핀은 눕혀서 흐리게 그려요 (공보다 뒤에 있어 공이 핀 뒤로 굴러가는 것처럼 보여요)
+    // 핀 10개: 삼각형으로 서 있어요. 맞은 핀은 점진적으로 쓰러지고(회전+미끄러짐), 이미 넘어진 핀은 눕혀서 흐리게 그려요
     GM.pins.forEach(function (pn) {
-      if (pn.up) bowlPinDraw(x, pn, 0, 1);
-      else bowlPinDraw(x, pn, 1.35, 0.45);
+      if (pn.up) {
+        var fa = 0, falpha = 1;
+        if (pn.fall > 0) { var fe = 1 - (1 - pn.fall) * (1 - pn.fall); fa = (pn.fallDir || 1) * (pn.fallMax || 1.5) * fe; falpha = 1 - 0.55 * pn.fall; }
+        bowlPinDraw(x, pn, fa, falpha);
+      } else bowlPinDraw(x, pn, 1.35, 0.45);
     });
-    if (GM.stage === 1) {   // 스핀 게이지
-      x.fillStyle = 'rgba(0,0,0,.45)'; rr(x, 50, 388, 120, 8, 4); x.fill();
-      x.fillStyle = '#4cd08a'; x.fillRect(100, 388, 20, 8);
-      x.fillStyle = '#fff'; x.fillRect(110 + (GM.spin || 0) * 58 - 2, 384, 4, 16);
-    }
-    if (GM.msgT > 0) { GM.msgT--; x.fillStyle = 'rgba(0,0,0,.6)'; rr(x, W / 2 - 78, H / 2 - 20, 156, 40, 12); x.fill(); x.fillStyle = '#fff'; x.font = '800 16px sans-serif'; x.textAlign = 'center'; x.fillText(GM.msg, W / 2, H / 2 + 6); }
   }
 
   /* ───────── 🎯 온라인 알까기 (턴제 대전) ─────────
@@ -3297,9 +3326,9 @@
   function akFoot() {
     if (!GM || GM.kind !== 'alkagi') return;
     var st = GM.ak ? GM.ak.state : 'lobby', h = '';
-    if (st === 'lobby') h = '<button data-a="random">🎲 랜덤 매칭 찾기</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 초대 코드로 입장</button><button data-a="back" class="ghost">← 뒤로가기</button>';
-    else if (st === 'waiting') h = '<button data-a="cancel">매칭 취소</button><button data-a="back" class="ghost">← 뒤로가기</button>';
-    else h = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button><button data-a="back" class="ghost">← 뒤로가기</button>';
+    if (st === 'lobby') h = '<button data-a="random">🎲 랜덤 매칭 찾기</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 초대 코드로 입장</button>';
+    else if (st === 'waiting') h = '<button data-a="cancel">매칭 취소</button>';
+    else h = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button>';
     GM.foot.innerHTML = h;
     gamePrev();
   }
@@ -3382,7 +3411,6 @@
       else if (a === 'invite') akCreateInvite();
       else if (a === 'join') akJoinByCode();
       else if (a === 'cancel') akCancelWaiting();
-      else if (a === 'back') gameBack();
       else if (a === 'resign') akResign();
       else if (a === 'lobby') { akUnsubAll(); GM.room = null; GM.stones = akInitialStones(); akSetState('lobby'); }
     };
@@ -3813,21 +3841,30 @@
   }
   function bowlStartAI() {   // 로그인·Firestore 없이 바로 로컬 AI전. AI는 자기 레인에서 따로 굴려요.
     bowlUnsubAll(); GM.room = null;
-    GM.bv = { kind: 'ai', state: 'room', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 };
+    GM.bv = { kind: 'ai', state: 'room', aiRolls: [], aiDone: false, aiTimer: 0, aiStage: '', finished: false, sent: false, retries: 0 };
     bowlReset(); bowlFoot(); bowlUI(); bowlAiSchedule();
     GM.msg = '🤖 AI와 대결 중'; GM.msgT = 120;
   }
   function bowlStartPractice() {   // 기존 솔로 그대로(10프레임). 로그인·Firestore 없이 해요.
     bowlUnsubAll(); GM.room = null;
-    GM.bv = { kind: 'practice', state: 'room', aiRolls: [], aiDone: false, aiTimer: 0, finished: false, sent: false, retries: 0 };
+    GM.bv = { kind: 'practice', state: 'room', aiRolls: [], aiDone: false, aiTimer: 0, aiStage: '', finished: false, sent: false, retries: 0 };
     bowlReset(); bowlFoot(); bowlUI();
   }
-  function bowlAiSchedule() {
+  function bowlAiSchedule() {   // AI도 사람과 같은 단계(조준 스윙→힘→스핀→던지기)를 거쳤다는 표시를 띄우고 굴려요
     var bv = GM.bv; if (!bv || bv.kind !== 'ai') return;
+    bv.aiStage = '조준 중…'; bowlUI();
     bv.aiTimer = setTimeout(function () {
       if (!GM || GM.kind !== 'bowl' || !GM.bv || GM.bv.kind !== 'ai') return;
-      bowlAiRoll();
-    }, 1000 + Math.random() * 800);
+      bv.aiStage = '힘 조절 중…'; bowlUI();
+      bv.aiTimer = setTimeout(function () {
+        if (!GM || GM.kind !== 'bowl' || !GM.bv || GM.bv.kind !== 'ai') return;
+        bv.aiStage = '스핀 중…'; bowlUI();
+        bv.aiTimer = setTimeout(function () {
+          if (!GM || GM.kind !== 'bowl' || !GM.bv || GM.bv.kind !== 'ai') return;
+          bv.aiStage = ''; bowlAiRoll();
+        }, 350 + Math.random() * 300);
+      }, 500 + Math.random() * 400);
+    }, 700 + Math.random() * 500);
   }
   function bowlAiRoll() {   // AI 한 투구: 볼링 물리와 같은 상수·충돌식으로 시뮬레이션해 쓰러뜨린 핀 수를 정해요.
     var bv = GM.bv; if (!bv || bv.kind !== 'ai' || bv.aiDone) return;

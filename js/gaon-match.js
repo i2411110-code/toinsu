@@ -91,6 +91,8 @@ function css() {
     '#gm-ov .gm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#gm-ov .gm-top b{font-size:16px;font-weight:800}' +
     '#gm-ov button{font:inherit;cursor:pointer;border:0}#gm-ov .gm-x{width:32px;height:32px;border-radius:50%;background:rgba(128,128,128,.15);color:inherit;font-size:15px}' +
     '#gm-ov .gm-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#gm-ov .gm-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#gm-ov .gm-games span.on{background:#3182f6;color:#fff;opacity:1}#gm-ov .gm-games span[data-a]{cursor:pointer;opacity:1}' +
+    '#gm-ov .gm-prev{display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:rgba(49,130,246,.08);font-size:12px;font-weight:700;line-height:1.6}#gm-ov .gm-prev canvas{width:64px;height:64px;border-radius:8px;flex:0 0 auto;background:#f0d29a}' +
+    '#gm-ov .gm-prev .gm-pv-t b{font-weight:800}' +
     '#gm-ov .gm-big{display:block;width:100%;padding:14px;margin:0 0 8px;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px}#gm-ov .gm-big.sub{background:rgba(49,130,246,.12);color:#3182f6}#gm-ov .gm-big:disabled{opacity:.5}' +
     '#gm-ov .gm-join{display:flex;gap:6px;margin:0 0 10px}#gm-ov .gm-join input{flex:1;min-width:0;box-sizing:border-box;padding:12px;border:1px solid rgba(128,128,128,.4);border-radius:12px;background:transparent;color:inherit;font:800 16px/1 inherit;letter-spacing:3px;text-transform:uppercase;text-align:center}' +
     '#gm-ov .gm-join button{padding:0 18px;border-radius:12px;background:#191f28;color:#fff;font-weight:800}' +
@@ -139,7 +141,7 @@ function onClick(e) {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a;
   if (a === 'close') closeOv();
-  else if (a === 'alkagi' || a === 'pool' || a === 'bowl') { closeOv(true); if (window.GaonPet && window.GaonPet.play) window.GaonPet.play(a); else alert('가온이 파일(gaon-pet.js)을 최신 버전으로 교체해 주세요.'); }
+  else if (a === 'alkagi' || a === 'pool' || a === 'bowl') { closeOv(); if (ov) return; if (window.GaonPet && window.GaonPet.play) window.GaonPet.play(a); else alert('가온이 파일(gaon-pet.js)을 최신 버전으로 교체해 주세요.'); }
   else if (a === 'rand') startQueue();
   else if (a === 'make') makeRoom();
   else if (a === 'join') joinByInput();
@@ -326,7 +328,9 @@ function renderCode() {
 /* ───────── 대국 화면 ───────── */
 function buildGame() {
   S.mode = 'game'; S.built = true;
-  body.innerHTML = '<div class="gm-vs"><div class="gm-p" data-c="0"><i class="gm-st b"></i><b></b></div><div class="gm-timer"></div><div class="gm-p" data-c="1"><i class="gm-st w"></i><b></b></div></div>' +
+  body.innerHTML = '<div class="gm-games"><span class="on">⚫ 오목</span><span data-a="alkagi">🪨 알까기</span><span data-a="pool">🎱 당구</span><span data-a="bowl">🎳 볼링</span></div>' +
+    '<div class="gm-prev"><canvas id="gm-pv" width="96" height="96"></canvas><div class="gm-pv-t"></div></div>' +
+    '<div class="gm-vs"><div class="gm-p" data-c="0"><i class="gm-st b"></i><b></b></div><div class="gm-timer"></div><div class="gm-p" data-c="1"><i class="gm-st w"></i><b></b></div></div>' +
     '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="resign" id="gm-rs">🏳 기권</button><button data-a="rematch" id="gm-rm" class="pri" style="display:none">🔄 다시 하기</button><button data-a="lobby" id="gm-lb" style="display:none">로비로</button></div>';
   S.cv = body.querySelector('canvas');
   const rect = S.cv.getBoundingClientRect();
@@ -396,6 +400,7 @@ function tick() {
   const left = MOVE_SEC - (Date.now() - last) / 1000;
   t.textContent = Math.max(0, Math.ceil(left)) + 's'; t.classList.toggle('urgent', left <= 10);
   if (turnUid(d) !== me.uid && left < -3 && !S.claim) { S.claim = true; claimTimeout(); }
+  gmPrev();
 }
 const WHY = { five: '', draw: '', dead: ' (막힌 판 무승부)', resign: ' (기권)', timeout: ' (시간 초과)' };
 function updateGame() {
@@ -417,6 +422,34 @@ function updateGame() {
     if (!S.ended) { S.ended = true; clearInterval(S.tick); try { localStorage.removeItem(RK); } catch (e) { /* 무시 */ } say(draw ? '무승부! 막상막하였어요' : win ? '이겼다! 🎉' : '아쉬워요… 다음엔 이길 거예요'); }
   }
   draw();
+  gmPrev();
+}
+/* ───────── 미리보기 ─────────
+   오목 게임 화면 맨 위(선택 줄 바로 아래)에 붙는 작은 미리보기예요.
+   미니 바둑판(작은 캔버스에 moves를 그려요) + 현재 차례·흑/백 돌 수·타이머를 보여줘요. */
+function gmPrev() {
+  const cv = body && body.querySelector('#gm-pv'), tx = body && body.querySelector('.gm-pv-t');
+  if (!cv || !tx || !S.room) return;
+  const d = S.room, o = outcome(d), mv = d.moves || [], m = 6, cell = (96 - 2 * m) / (N - 1);
+  const cx = cv.getContext('2d');
+  cx.clearRect(0, 0, 96, 96); cx.fillStyle = '#f0d29a'; cx.fillRect(0, 0, 96, 96);
+  cx.strokeStyle = '#6b5430'; cx.lineWidth = 0.5; cx.beginPath();
+  for (let i = 0; i < N; i++) { const p = m + i * cell; cx.moveTo(m, p); cx.lineTo(96 - m, p); cx.moveTo(p, m); cx.lineTo(p, 96 - m); }
+  cx.stroke();
+  const R = cell * 0.46;
+  mv.forEach((v, k) => {
+    const x = m + (v % N) * cell, y = m + ((v / N) | 0) * cell;
+    cx.fillStyle = k % 2 === 0 ? '#222' : '#fff'; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+  });
+  const bc = mv.filter((v, k) => k % 2 === 0).length, wc = mv.length - bc;
+  let left = '';
+  if (d.status === 'playing' && !o.over) {
+    const last = d.updatedAt && d.updatedAt.toMillis ? d.updatedAt.toMillis() : Date.now();
+    left = Math.max(0, Math.ceil(MOVE_SEC - (Date.now() - last) / 1000)) + '초';
+  }
+  const mc = myColor();
+  tx.innerHTML = '<b>⚫ 오목 미리보기</b><br>' + (o.over ? '종료 · ' + (o.w === 2 ? '무승부' : (o.w === mc ? '승리!' : '패배')) : (turnUid(d) === me.uid ? '내 차례 ' + (mc === 0 ? '⚫' : '⚪') : '상대 차례…')) +
+    ' · 흑 <b>' + bc + '</b> · 백 <b>' + wc + '</b>' + (left ? ' · <b>' + left + '</b>' : '');
 }
 
 /* ───────── 그리기 ───────── */
