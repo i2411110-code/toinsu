@@ -145,7 +145,7 @@ function makeWallet(user) {
         await deleteDoc(qref).catch(() => {}); // 이전 매칭 때 남은 큐 문서가 있으면 지워요 (안 지우면 setDoc이 update로 취급돼 규칙에 막혀요)
         await setDoc(qref, { uid: user.uid, name: (name || '').slice(0, 10), roomId: null, createdAt: serverTimestamp() });
         const snap = await getDocs(query(collection(db, 'gaonPetAlkagiQueue'), where('roomId', '==', null), limit(10)));
-        const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
+        const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid && (!d.createdAt || Date.now() / 1000 - d.createdAt.seconds < 600)).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
         const other = others[0];
         if (!other) return { waiting: true };
         const roomRef = doc(collection(db, 'gaonPetAlkagiRooms'));
@@ -243,7 +243,7 @@ function makeWallet(user) {
         await deleteDoc(qref).catch(() => {}); // 이전 매칭 때 남은 큐 문서가 있으면 지워요 (안 지우면 setDoc이 update로 취급돼 규칙에 막혀요)
         await setDoc(qref, { uid: user.uid, name: (name || '').slice(0, 10), roomId: null, createdAt: serverTimestamp() });
         const snap = await getDocs(query(collection(db, 'gaonPetPoolQueue'), where('roomId', '==', null), limit(10)));
-        const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
+        const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid && (!d.createdAt || Date.now() / 1000 - d.createdAt.seconds < 600)).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
         const other = others[0];
         if (!other) return { waiting: true };
         const roomRef = doc(collection(db, 'gaonPetPoolRooms'));
@@ -341,7 +341,7 @@ function makeWallet(user) {
         await deleteDoc(qref).catch(() => {}); // 이전 매칭 때 남은 큐 문서가 있으면 지워요 (안 지우면 setDoc이 update로 취급돼 규칙에 막혀요)
         await setDoc(qref, { uid: user.uid, name: (name || '').slice(0, 10), roomId: null, createdAt: serverTimestamp() });
         const snap = await getDocs(query(collection(db, 'gaonPetBowlQueue'), where('roomId', '==', null), limit(10)));
-        const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
+        const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid && (!d.createdAt || Date.now() / 1000 - d.createdAt.seconds < 600)).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
         const other = others[0];
         if (!other) return { waiting: true };
         const roomRef = doc(collection(db, 'gaonPetBowlRooms'));

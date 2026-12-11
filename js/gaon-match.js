@@ -144,6 +144,7 @@ function onClick(e) {
   else if (a === 'alkagi' || a === 'pool' || a === 'bowl') { closeOv(); if (ov) return; if (window.GaonPet && window.GaonPet.play) window.GaonPet.play(a); else alert('가온이 파일(gaon-pet.js)을 최신 버전으로 교체해 주세요.'); }
   else if (a === 'rand') startQueue();
   else if (a === 'make') makeRoom();
+  else if (a === 'ai' || a === 'practice') startLocal(a);
   else if (a === 'join') joinByInput();
   else if (a === 'resume') enterRoom(el.dataset.rid);
   else if (a === 'cancel') { cancelWaiting(); stopQueue(); showLobby(); }
@@ -165,15 +166,17 @@ function showLobby(msg) {
   S.mode = 'lobby';
   body.innerHTML =
     '<div class="gm-games"><span class="on">⚫ 오목</span><span data-a="alkagi">🪨 알까기</span><span data-a="pool">🎱 당구</span><span data-a="bowl">🎳 볼링</span></div>' +
-    '<button class="gm-big" data-a="rand">🎲 랜덤 매칭</button>' +
-    '<button class="gm-big sub" data-a="make">🔑 방 만들기 (초대 코드)</button>' +
-    '<div class="gm-join"><input id="gm-in" maxlength="6" placeholder="초대 코드" autocomplete="off"><button data-a="join">입장</button></div>' +
+    '<canvas></canvas><button class="gm-big" data-a="rand">🎲 랜덤 매칭</button>' +
+    '<button class="gm-big sub" data-a="make">✉️ 초대 방 만들기</button>' +
+    '<div class="gm-join"><input id="gm-in" maxlength="6" placeholder="초대 코드 6자리" autocomplete="off"><button data-a="join">🔑 코드로 입장</button></div>' +
+    '<button class="gm-big sub" data-a="ai">🤖 AI와 대결</button><button class="gm-big sub" data-a="practice">🏋️ 연습하기</button>' +
     '<div id="gm-resume"></div>' +
     (msg ? '<div class="gm-err">' + esc(msg) + '</div>' : '') +
     '<p class="gm-note">자유 오목(5목 이상 승) · 한 수당 ' + MOVE_SEC + '초 · 코인/랭킹과는 무관한 친선전이에요<br>알까기·당구·볼링은 위 게임 이름을 눌러 대전 로비로 가요 (온라인 대전은 로그인 필요, AI·연습은 로그인 없이 돼요)</p>';
   const inp = body.querySelector('#gm-in');
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinByInput(); });
   inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  drawExample();
   showResume();
 }
 async function showResume() {
@@ -329,7 +332,6 @@ function renderCode() {
 function buildGame() {
   S.mode = 'game'; S.built = true;
   body.innerHTML = '<div class="gm-games"><span class="on">⚫ 오목</span><span data-a="alkagi">🪨 알까기</span><span data-a="pool">🎱 당구</span><span data-a="bowl">🎳 볼링</span></div>' +
-    '<div class="gm-prev"></div>' +
     '<div class="gm-vs"><div class="gm-p" data-c="0"><i class="gm-st b"></i><b></b></div><div class="gm-timer"></div><div class="gm-p" data-c="1"><i class="gm-st w"></i><b></b></div></div>' +
     '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="resign" id="gm-rs">🏳 기권</button><button data-a="rematch" id="gm-rm" class="pri" style="display:none">🔄 다시 하기</button><button data-a="lobby" id="gm-lb" style="display:none">로비로</button></div>';
   S.cv = body.querySelector('canvas');
@@ -400,7 +402,7 @@ function tick() {
   const left = MOVE_SEC - (Date.now() - last) / 1000;
   t.textContent = Math.max(0, Math.ceil(left)) + 's'; t.classList.toggle('urgent', left <= 10);
   if (turnUid(d) !== me.uid && left < -3 && !S.claim) { S.claim = true; claimTimeout(); }
-  gmPrev();
+
 }
 const WHY = { five: '', draw: '', dead: ' (막힌 판 무승부)', resign: ' (기권)', timeout: ' (시간 초과)' };
 function updateGame() {
@@ -422,26 +424,54 @@ function updateGame() {
     if (!S.ended) { S.ended = true; clearInterval(S.tick); try { localStorage.removeItem(RK); } catch (e) { /* 무시 */ } say(draw ? '무승부! 막상막하였어요' : win ? '이겼다! 🎉' : '아쉬워요… 다음엔 이길 거예요'); }
   }
   draw();
-  gmPrev();
+
 }
-/* ───────── 미리보기 ─────────
-   오목 게임 화면 맨 위(선택 줄 바로 아래)에 붙는 작은 미리보기예요.
-   pet 게임 화면의 .gg-prev와 똑같은 텍스트 줄로, 현재 차례·흑/백 돌 수·턴 수·타이머를 보여줘요. */
-function gmPrev() {
-  // 미리보기는 pet 게임 화면의 .gg-prev와 똑같은 가운데 정렬 텍스트 줄이에요 (미니 바둑판 캔버스는 빼요).
-  // 내용: 차례·흑/백 돌 수·턴 수·타이머
-  const el = body && body.querySelector('.gm-prev');
-  if (!el || !S.room) return;
-  const d = S.room, o = outcome(d), mv = d.moves || [];
-  const bc = mv.filter((v, k) => k % 2 === 0).length, wc = mv.length - bc;
-  let left = '';
-  if (d.status === 'playing' && !o.over) {
-    const last = d.updatedAt && d.updatedAt.toMillis ? d.updatedAt.toMillis() : Date.now();
-    left = Math.max(0, Math.ceil(MOVE_SEC - (Date.now() - last) / 1000)) + '초';
+/* ───────── 예시 화면 · AI · 연습 (로그인/Firestore 없이) ───────── */
+function setCanvas() {
+  S.cv = body.querySelector('canvas'); S.cv.style.cssText = 'display:block;width:100%;max-width:360px;margin:0 auto 10px';
+  S.size = Math.max(240, Math.floor(S.cv.getBoundingClientRect().width)); S.dpr = Math.min(3, window.devicePixelRatio || 1);
+  S.cv.width = S.cv.height = S.size * S.dpr;
+}
+function drawExample() {
+  setCanvas();
+  S.room = { status: 'example', moves: [112, 113, 96, 128, 80, 64, 98, 97] }; draw(); S.room = null;
+}
+function aiPick(mv) {   // 내 연속 돌을 늘리거나 상대를 막는 자리를 고르는 간단한 AI
+  const b = boardOf(mv); let best = 112, top = -1;
+  for (let i = 0; i < N * N; i++) {
+    if (b[i] >= 0) continue;
+    let v = 14 - Math.abs(i % N - 7) - Math.abs(((i / N) | 0) - 7);
+    for (const c of [0, 1]) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      let n = 0, open = 0;
+      for (const d of [1, -1]) {
+        let x = i % N + dx * d, y = ((i / N) | 0) + dy * d;
+        while (x >= 0 && y >= 0 && x < N && y < N && b[y * N + x] === c) { n++; x += dx * d; y += dy * d; }
+        if (x >= 0 && y >= 0 && x < N && y < N && b[y * N + x] < 0) open++;
+      }
+      v += n >= 4 ? (c ? 100000 : 50000) : Math.pow(12, n) * open * (c ? 1.1 : 1);
+    }
+    if (v > top) { top = v; best = i; }
   }
-  const mc = myColor();
-  el.innerHTML = '<b>⚫ 오목 미리보기</b><br>' + (o.over ? '종료 · ' + (o.w === 2 ? '무승부' : (o.w === mc ? '승리!' : '패배')) : (turnUid(d) === me.uid ? '내 차례 ' + (mc === 0 ? '⚫' : '⚪') : '상대 차례…')) +
-    ' · 흑 <b>' + bc + '</b> · 백 <b>' + wc + '</b> · ' + mv.length + '수' + (left ? ' · <b>' + left + '</b>' : '');
+  return best;
+}
+function startLocal(kind) {
+  leaveAll(); S.mode = kind;
+  const room = S.room = { status: 'local', moves: [] };
+  body.innerHTML = '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="' + kind + '" class="pri">🔄 다시 하기</button><button data-a="lobby">로비로</button></div>';
+  setCanvas();
+  const msg = body.querySelector('.gm-msg');
+  const show = () => {
+    const r = judge(room.moves); draw();
+    msg.textContent = r ? (r.w === 2 ? '🤝 무승부' : kind === 'ai' ? (r.w === 0 ? '🎉 승리!' : '😢 패배') : (r.w === 0 ? '⚫ 흑 승리!' : '⚪ 백 승리!'))
+      : kind === 'ai' ? (room.moves.length % 2 ? 'AI 차례…' : '내 차례예요 ⚫') : (room.moves.length % 2 ? '백 차례 ⚪' : '흑 차례 ⚫');
+  };
+  S.cv.addEventListener('pointerup', (e) => {
+    const i = hit(e);
+    if (i < 0 || judge(room.moves) || room.moves.includes(i) || (kind === 'ai' && room.moves.length % 2)) return;
+    room.moves.push(i); show();
+    if (kind === 'ai' && !judge(room.moves)) setTimeout(() => { if (S.room !== room) return; room.moves.push(aiPick(room.moves)); show(); }, 400);
+  });
+  show();
 }
 
 /* ───────── 그리기 ───────── */
