@@ -8,6 +8,8 @@
  *  - gaonPetQueue/{uid}                 : 랜덤 매칭 대기열. 대기 중인 사람이 3초마다 서로를 훑어보고, 먼저 잡은 쪽이 트랜잭션으로 방을 만들어요
  *  - 룰: 자유 오목(5목 이상 승, 금수 없음) · 수마다 40초 · 기권/시간초과 승 · 방장(먼저 만든/먼저 잡은 쪽)이 흑
  *  - 코인·랭킹에는 연결하지 않았어요(친선전). 보상을 걸려면 Cloud Functions 검증이 필요합니다.
+ *  - 🪨 알까기·🎱 당구·🎳 볼링: 기본 HUD 메뉴에는 없고, 이 파일의 로비에서만 눌러서 시작해요(GaonPet.play('alkagi'/'pool'/'bowl')).
+ *    당구·볼링은 온라인 대전(PvP) 로비예요: 랜덤 매칭/초대 코드/기권 + 🤖 AI와 대결 + 🏋️ 연습하기. AI·연습은 로그인 없이 돼요.
  */
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import {
@@ -67,7 +69,7 @@ function css() {
     '#gm-ov .gm-card{box-sizing:border-box;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:14px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 14px 40px rgba(0,0,0,.35)}' +
     '#gm-ov .gm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#gm-ov .gm-top b{font-size:16px;font-weight:800}' +
     '#gm-ov button{font:inherit;cursor:pointer;border:0}#gm-ov .gm-x{width:32px;height:32px;border-radius:50%;background:rgba(128,128,128,.15);color:inherit;font-size:15px}' +
-    '#gm-ov .gm-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#gm-ov .gm-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#gm-ov .gm-games span.on{background:#3182f6;color:#fff;opacity:1}' +
+    '#gm-ov .gm-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#gm-ov .gm-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#gm-ov .gm-games span.on{background:#3182f6;color:#fff;opacity:1}#gm-ov .gm-games span[data-a]{cursor:pointer;opacity:1}' +
     '#gm-ov .gm-big{display:block;width:100%;padding:14px;margin:0 0 8px;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px}#gm-ov .gm-big.sub{background:rgba(49,130,246,.12);color:#3182f6}#gm-ov .gm-big:disabled{opacity:.5}' +
     '#gm-ov .gm-join{display:flex;gap:6px;margin:0 0 10px}#gm-ov .gm-join input{flex:1;min-width:0;box-sizing:border-box;padding:12px;border:1px solid rgba(128,128,128,.4);border-radius:12px;background:transparent;color:inherit;font:800 16px/1 inherit;letter-spacing:3px;text-transform:uppercase;text-align:center}' +
     '#gm-ov .gm-join button{padding:0 18px;border-radius:12px;background:#191f28;color:#fff;font-weight:800}' +
@@ -85,7 +87,7 @@ function css() {
 }
 
 function openOv() {
-  if (!me) { say('로그인하면 대전할 수 있어요!'); alert('로그인 후 이용할 수 있어요.'); return; }
+  // 로비는 로그인 없이도 열려요 (당구·볼링 AI전/연습은 로그인 없이 할 수 있어요). 오목 온라인 대전만 로그인이 필요해요.
   css();
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'gm-ov';
@@ -116,6 +118,7 @@ function onClick(e) {
   const el = e.target.closest('[data-a]'); if (!el) return;
   const a = el.dataset.a;
   if (a === 'close') closeOv();
+  else if (a === 'alkagi' || a === 'pool' || a === 'bowl') { closeOv(true); if (window.GaonPet && window.GaonPet.play) window.GaonPet.play(a); else alert('가온이 파일(gaon-pet.js)을 최신 버전으로 교체해 주세요.'); }
   else if (a === 'rand') startQueue();
   else if (a === 'make') makeRoom();
   else if (a === 'join') joinByInput();
@@ -131,13 +134,13 @@ function showLobby(msg) {
   if (!body) return;
   S.mode = 'lobby';
   body.innerHTML =
-    '<div class="gm-games"><span class="on">⚫ 오목</span><span>🪨 알까기 (준비 중)</span><span>🎱 당구 (준비 중)</span><span>🎳 볼링 (준비 중)</span></div>' +
+    '<div class="gm-games"><span class="on">⚫ 오목</span><span data-a="alkagi">🪨 알까기</span><span data-a="pool">🎱 당구</span><span data-a="bowl">🎳 볼링</span></div>' +
     '<button class="gm-big" data-a="rand">🎲 랜덤 매칭</button>' +
     '<button class="gm-big sub" data-a="make">🔑 방 만들기 (초대 코드)</button>' +
     '<div class="gm-join"><input id="gm-in" maxlength="6" placeholder="초대 코드" autocomplete="off"><button data-a="join">입장</button></div>' +
     '<div id="gm-resume"></div>' +
     (msg ? '<div class="gm-err">' + esc(msg) + '</div>' : '') +
-    '<p class="gm-note">자유 오목(5목 이상 승) · 한 수당 ' + MOVE_SEC + '초 · 코인/랭킹과는 무관한 친선전이에요</p>';
+    '<p class="gm-note">자유 오목(5목 이상 승) · 한 수당 ' + MOVE_SEC + '초 · 코인/랭킹과는 무관한 친선전이에요<br>알까기·당구·볼링은 위 게임 이름을 눌러 대전 로비로 가요 (온라인 대전은 로그인 필요, AI·연습은 로그인 없이 돼요)</p>';
   const inp = body.querySelector('#gm-in');
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinByInput(); });
   inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
@@ -158,6 +161,7 @@ function toast(t) { const m = body && body.querySelector('.gm-msg'); if (m) { m.
 
 /* ───────── 방 만들기 / 입장 ───────── */
 async function makeRoom() {
+  if (!me) { say('로그인하면 대전할 수 있어요!'); return showLobby('로그인 후 이용할 수 있어요.'); }
   stopQueue();
   try {
     let code = '';
@@ -175,6 +179,7 @@ async function makeRoom() {
   } catch (e) { showLobby(errText(e)); }
 }
 async function joinByInput() {
+  if (!me) { say('로그인하면 대전할 수 있어요!'); return showLobby('로그인 후 이용할 수 있어요.'); }
   const code = ((body && body.querySelector('#gm-in') || {}).value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 6) return showLobby('초대 코드는 6자리예요.');
   stopQueue();
@@ -210,6 +215,7 @@ function stopQueue() {
   if (S.mode === 'queue' && me) deleteDoc(doc(db, 'gaonPetQueue', me.uid)).catch(() => {});
 }
 async function startQueue() {
+  if (!me) { say('로그인하면 대전할 수 있어요!'); return showLobby('로그인 후 이용할 수 있어요.'); }
   if (S.mode === 'queue') return;
   stopQueue(); S.mode = 'queue'; S.qStart = Date.now(); renderQueue();
   const myQ = doc(db, 'gaonPetQueue', me.uid);
