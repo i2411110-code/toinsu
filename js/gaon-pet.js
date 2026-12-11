@@ -32,6 +32,7 @@
  *  v11 — 낚시 파이팅 창 축소 + 게이지(차오르는 막대·장력 막대) 선명하게 · 물고기 60종(레벨 해금) · 🛒 상점 낚싯대 강화(10등급 → 은 → 금 → 플래티넘 → 다이아, 실패 시 유지/하락/파손) · 💝 후원 등급 30단계
  *  v13 — 걷기 36컷 새 시트(보폭 동기화) · 😴 휴식 모드 = 돌아다니다가 📺 TV 보기 · 🍜 라면 먹기 · ☕ 커피 마시기(새 시트) 중 하나씩 등장 · 기쁨(joy) 자동 동작 제거
  *  v19 — 🎣 물고기 100종(일반 30 · 희귀 30 · 전설 27 · 한정 10 · 잡동사니 3) · 데이터는 fish-100.js 로 분리(gaon-pet.js 보다 먼저 불러오기) · 종마다 기본 별 1~5성 지정 · 한정 5종 추가(벚꽃·한여름·핼러윈·보름달·월급날)
+ *  v20 — 🎯 온라인 알까기(턴제 대전, gaon-wallet.js alkagi + Firestore gaonPetAlkagiRooms) · HUD 🎯 알까기 · GaonPet.play('alkagi')
  *  v18 — 기본 걷기 = 새 4컷 시트(왼쪽은 좌우 반전한 시트) · 🎅 산타 변신 뒤에는 산타 걷기(swalk)·산타 서기·산타 환호로 이어짐(트리가 사라지거나 잠들면 원래 모습으로)
  *  v17 — ① 걷기 = 새 시트(오른쪽 4컷 + 왼쪽 4컷, 한 바퀴 = 4컷 = 두 걸음) · walkFrameMs 200 / walkStep 0.58 로 보폭·속도 재동기화
  *       ② 🏖 휴가 모드 새 동작 'xmas': 🎅 산타 변신(8컷) → 🎄 트리 만들기·꾸미기(18컷) · 완성된 트리는 곰이 옆으로 움직여도 제자리에 남음(GaonPetConfig.xmasKeepMs 동안, 0이면 모드가 바뀔 때까지)
@@ -2550,7 +2551,7 @@
     document.head.appendChild(css);
     hud = document.createElement('div'); hud.id = 'ga-hud';
     hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="rest">😴 휴식 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
-    hud.querySelector('[data-p="fish"]').insertAdjacentHTML('afterend', '<button class="gv" data-g="pool">🎱 당구</button><button class="gv" data-g="bowl">🎳 볼링</button>');
+    hud.querySelector('[data-p="fish"]').insertAdjacentHTML('afterend', '<button class="gv" data-g="pool">🎱 당구</button><button class="gv" data-g="bowl">🎳 볼링</button><button class="gv" data-g="alkagi">🎯 알까기</button>');
     hudView();
     hud.addEventListener('click', function (e) {
       if (tapGuard(e)) return;
@@ -2589,7 +2590,7 @@
     hud = panel = pullBtn = null; cast = null; TRACK = null; cookJob = null;
   }
 
-  /* ───────── 휴가 모드 미니게임: 🎱 당구(4구·3쿠션) · 🎳 볼링 ─────────
+  /* ───────── 휴가 모드 미니게임: 🎱 당구(4구·3쿠션) · 🎳 볼링 · 🎯 온라인 알까기 ─────────
      캔버스로 직접 그려서 이미지가 필요 없어요. 최고 기록은 localStorage('gaonPet:mini')에 저장돼요. */
   var MKEY = 'gaonPet:mini', GM = null;
   function miniLoad() { try { return JSON.parse(localStorage.getItem(MKEY)) || {}; } catch (e) { return {}; } }
@@ -2615,6 +2616,11 @@
   }
   function gameClose() {
     if (!GM) return;
+    if (GM.kind === 'alkagi') { // 알까기 리스너 정리 + 대기 중 큐 정리 (방에 들어간 뒤에는 기권 버튼으로만 나감)
+      try { if (GM.akUnsub) GM.akUnsub.forEach(function (fn) { if (fn) fn(); }); } catch (e) {}
+      try { if (GM.ak && GM.ak.state === 'waiting' && WAL && WAL.alkagi && WAL.alkagi.cancelQueue) WAL.alkagi.cancelQueue().catch(function () {}); } catch (e) {}
+      try { if (GM.room && GM.room.status === 'waiting' && GM.room.hostUid && WAL && WAL.uid && WAL.uid() === GM.room.hostUid && WAL.alkagi && WAL.alkagi.deleteRoom) WAL.alkagi.deleteRoom(GM.room.id).catch(function () {}); } catch (e) {}
+    }
     cancelAnimationFrame(GM.raf);
     document.removeEventListener('keydown', GM.key, true);
     if (GM.el) GM.el.remove();
@@ -2637,9 +2643,9 @@
     document.addEventListener('keydown', GM.key, true);
     el.addEventListener('pointerdown', function (e) { if (e.target === el) gameClose(); });
     el.querySelector('.gg-x').addEventListener('click', gameClose);
-    if (kind === 'pool') poolInit(); else bowlInit();
+    if (kind === 'pool') poolInit(); else if (kind === 'alkagi') alkagiInit(); else bowlInit();
     GM.last = performance.now();
-    (function tick(t) { if (!GM) return; GM.raf = requestAnimationFrame(tick); var dt = Math.min(2.5, (t - GM.last) / 16.667); GM.last = t; if (GM.kind === 'pool') poolTick(dt); else bowlTick(dt); })(GM.last);
+    (function tick(t) { if (!GM) return; GM.raf = requestAnimationFrame(tick); var dt = Math.min(2.5, (t - GM.last) / 16.667); GM.last = t; if (GM.kind === 'pool') poolTick(dt); else if (GM.kind === 'alkagi') akTick(dt); else bowlTick(dt); })(GM.last);
     return true;
   }
   function gamePt(e) { var r = GM.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * GM.W / r.width, y: (e.clientY - r.top) * GM.H / r.height }; }
@@ -2969,6 +2975,289 @@
     if (GM.msgT > 0) { GM.msgT--; x.fillStyle = 'rgba(0,0,0,.6)'; rr(x, W / 2 - 78, H / 2 - 20, 156, 40, 12); x.fill(); x.fillStyle = '#fff'; x.font = '800 16px sans-serif'; x.textAlign = 'center'; x.fillText(GM.msg, W / 2, H / 2 + 6); }
   }
 
+  /* ───────── 🎯 온라인 알까기 (턴제 대전) ─────────
+     규칙: 각자 돌 5개. 내 차례에 내 돌 하나를 당구처럼 반대쪽으로 당겼다가 놓아 튕겨요.
+     판 밖으로 나간 돌은 제거돼요. 상대 돌 5개를 모두 떨어뜨리면 승리, 내 돌이 먼저
+     다 떨어지면 패배해요. (둘 다 동시에 0개가 되면 튕긴 사람이 져요)
+     동기화는 턴 단위예요: 튕긴 사람이 로컬에서 고정 dt로 시뮬레이션한 최종 돌 위치를
+     Firestore에 한 번에 쓰고, 상대는 onSnapshot으로 그 최종 위치만 받아 그려요.
+     실시간 물리 동기화가 아니므로, 두 클라이언트의 시뮬레이션이 달라도 최종 위치가
+     정답이 돼요. 로그인 + 최신 gaon-wallet.js(alkagi API)가 필요해요. */
+  var AK = { W: 380, H: 280, R: 11, L: 12, T: 12, RR: 368, BB: 268, FR: 0.984 };
+  function akInitialStones() {
+    var ys = [70, 105, 140, 175, 210], out = [], i;
+    for (i = 0; i < 5; i++) out.push({ id: 'h' + i, owner: 'host', x: 55, y: ys[i], vx: 0, vy: 0, alive: true });
+    for (i = 0; i < 5; i++) out.push({ id: 'g' + i, owner: 'guest', x: 325, y: ys[i], vx: 0, vy: 0, alive: true });
+    return out;
+  }
+  function akCloneStones(list) {
+    return (list || []).map(function (s) { return { id: s.id, owner: s.owner, x: +s.x || 0, y: +s.y || 0, vx: 0, vy: 0, alive: !!s.alive }; });
+  }
+  function akMyRole() {
+    var r = GM.room, uid = WAL && WAL.uid && WAL.uid();
+    if (!r || !uid) return null;
+    if (r.hostUid === uid) return 'host';
+    if (r.guestUid === uid) return 'guest';
+    return null;
+  }
+  function akIsMyTurn() {
+    var r = GM.room;
+    return !!(r && r.status === 'playing' && akMyRole() && akMyRole() === r.turn);
+  }
+  function akAlive(list, owner) {
+    var n = 0; (list || []).forEach(function (s) { if (s.alive && s.owner === owner) n++; }); return n;
+  }
+  function akUnsubAll() {
+    if (!GM || !GM.akUnsub) return;
+    GM.akUnsub.forEach(function (fn) { try { if (fn) fn(); } catch (e) {} });
+    GM.akUnsub = [];
+  }
+  function akInfo() {
+    if (!GM || GM.kind !== 'alkagi') return;
+    var r = GM.room, role = akMyRole(), me = 0, op = 0;
+    if (GM.stones) { me = akAlive(GM.stones, role || 'host'); op = akAlive(GM.stones, role === 'host' ? 'guest' : 'host'); }
+    var turnTxt = !r ? '로비' : r.status === 'waiting' ? '상대 대기 중' : r.status === 'done' ? '종료' : akIsMyTurn() ? '내 차례' : '상대 차례';
+    GM.info.innerHTML = '<span>' + turnTxt + '</span><span>내 돌 <b>' + me + '</b> · 상대 돌 <b>' + op + '</b></span><span>' + (r ? '턴 ' + (r.turnNo || 0) : '') + '</span>';
+    if (!GM.msg) GM.help.textContent = !r ? '로그인 후 랜덤 매칭 또는 초대 코드로 입장해요' : r.status === 'waiting' ? '상대가 들어오면 시작해요 · 초대 코드: ' + (r.inviteCode || '-') : r.status === 'done' ? (r.winner ? ((r.winner === role ? '승리!' : '패배…') + (r.result ? ' (' + r.result + ')' : '')) : '종료') : akIsMyTurn() ? '내 돌을 선택하고 반대쪽으로 당겼다가 놓으세요' : '상대가 튕기는 중…';
+  }
+  function akFoot() {
+    if (!GM || GM.kind !== 'alkagi') return;
+    var st = GM.ak ? GM.ak.state : 'lobby', h = '';
+    if (st === 'lobby') h = '<button data-a="random">🎲 랜덤 매칭 찾기</button><button data-a="invite">✉️ 초대 방 만들기</button><button data-a="join">🔑 초대 코드로 입장</button>';
+    else if (st === 'waiting') h = '<button data-a="cancel">매칭 취소</button>';
+    else h = '<button data-a="resign">🏳️ 기권하기</button><button data-a="lobby">로비로</button>';
+    GM.foot.innerHTML = h;
+  }
+  function akSetState(st) { if (GM.ak) GM.ak.state = st; akFoot(); akInfo(); }
+  function akListenRoom(roomId) {
+    akUnsubAll();
+    GM.akUnsub.push(WAL.alkagi.listenRoom(roomId, function (data) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      akOnRoom(data);
+    }));
+  }
+  function akOnRoom(data) {
+    if (!data) { GM.msg = '방을 찾을 수 없어요'; GM.msgT = 120; akSetState('lobby'); return; }
+    var prevTurn = GM.room ? (GM.room.turnNo || 0) : -1;
+    var prevStatus = GM.room ? GM.room.status : null;
+    GM.room = data;
+    if (data.status === 'waiting') { akSetState('waiting'); GM.stones = akInitialStones(); }
+    else {
+      akSetState('room');
+      if (data.stones && ((data.turnNo || 0) !== prevTurn || prevStatus !== data.status)) {
+        GM.stones = akCloneStones(data.stones);
+        GM.moving = false; GM.ready = akIsMyTurn(); GM.sent = false;
+        if (data.status === 'done') {
+          GM.msg = data.winner ? (data.winner === akMyRole() ? '🏆 승리!' : '😢 패배…') : '종료';
+          GM.msgT = 99999;
+          if (data.winner === akMyRole()) say('알까기 승리! 🎯');
+        }
+      }
+    }
+    if (data.status === 'playing' && (data.turnNo || 0) === 0 && prevTurn < 0) { GM.stones = akCloneStones(data.stones); GM.ready = akIsMyTurn(); }
+    akInfo();
+  }
+  function alkagiInit() {
+    gameSetup(AK.W, AK.H, '🎯 온라인 알까기');
+    GM.stones = akInitialStones(); GM.room = null; GM.ready = false; GM.moving = false; GM.drag = null; GM.msg = ''; GM.msgT = 0; GM.sent = false; GM.akUnsub = [];
+    GM.ak = { state: 'lobby' };
+    GM.sb.innerHTML = '<input id="ak-code" type="text" maxlength="6" placeholder="초대 코드 6자리" style="width:130px;padding:8px 10px;border:1px solid rgba(128,128,128,.4);border-radius:10px;font:700 13px inherit;background:transparent;color:inherit" autocomplete="off"> <span style="font-size:11px;opacity:.65">랜덤 매칭은 코드가 필요 없어요</span>';
+    if (!WAL || !WAL.uid || !WAL.uid()) {
+      GM.info.innerHTML = '<span>로그인하면 온라인 대전이 가능해요</span>';
+      GM.help.textContent = '로그인 후 다시 열어 주세요';
+      GM.foot.innerHTML = '';
+      akDraw(); return;
+    }
+    if (!WAL.alkagi) {
+      GM.info.innerHTML = '<span>지갑 파일을 최신 버전으로 교체해 주세요 (alkagi 없음)</span>';
+      GM.help.textContent = 'gaon-wallet.js v3 이상이 필요해요';
+      GM.foot.innerHTML = '';
+      akDraw(); return;
+    }
+    akFoot(); akInfo();
+    GM.cv.addEventListener('pointerdown', function (e) {
+      if (!GM || GM.kind !== 'alkagi' || !akIsMyTurn() || GM.moving || !GM.ready) return;
+      var q = gamePt(e), best = null, bd = 24, role = akMyRole(), i, s, d;
+      for (i = 0; i < GM.stones.length; i++) {
+        s = GM.stones[i];
+        if (!s.alive || s.owner !== role) continue;
+        d = Math.hypot(s.x - q.x, s.y - q.y);
+        if (d < bd) { bd = d; best = s; }
+      }
+      if (!best) return;
+      GM.drag = { stone: best, sx: q.x, sy: q.y, x: q.x, y: q.y };
+      try { GM.cv.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    GM.cv.addEventListener('pointermove', function (e) { if (GM && GM.drag) { var q = gamePt(e); GM.drag.x = q.x; GM.drag.y = q.y; } });
+    function akUp() {
+      var d = GM.drag; GM.drag = null;
+      if (!d || !GM || GM.kind !== 'alkagi' || !akIsMyTurn() || GM.moving) return;
+      var dx = d.sx - d.x, dy = d.sy - d.y, len = Math.hypot(dx, dy);
+      if (len < 10) return;
+      var pw = Math.min(len, 90) / 90, v = 1.2 + pw * 8.6;
+      d.stone.vx = dx / len * v; d.stone.vy = dy / len * v;
+      GM.moving = true; GM.ready = false; GM.sent = false; GM.shot = { id: d.stone.id, vx: d.stone.vx, vy: d.stone.vy };
+      GM.msg = ''; akInfo();
+    }
+    GM.cv.addEventListener('pointerup', akUp);
+    GM.cv.addEventListener('pointercancel', function () { if (GM) GM.drag = null; });
+    GM.foot.onclick = function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a || !GM || GM.kind !== 'alkagi') return;
+      if (a === 'random') akStartRandom();
+      else if (a === 'invite') akCreateInvite();
+      else if (a === 'join') akJoinByCode();
+      else if (a === 'cancel') akCancelWaiting();
+      else if (a === 'resign') akResign();
+      else if (a === 'lobby') { akUnsubAll(); GM.room = null; GM.stones = akInitialStones(); akSetState('lobby'); }
+    };
+  }
+  function akStartRandom() {
+    if (!WAL.alkagi) return;
+    GM.msg = '상대를 찾는 중…'; GM.msgT = 99999; akSetState('waiting'); akDraw();
+    Promise.resolve(WAL.alkagi.findMatch(rankName())).then(function (r) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      if (r && r.roomId) { akListenRoom(r.roomId); return; }
+      akUnsubAll();
+      GM.akUnsub.push(WAL.alkagi.listenQueue(function (q) {
+        if (!GM || GM.kind !== 'alkagi') return;
+        if (q && q.roomId) akListenRoom(q.roomId);
+      }));
+    }).catch(function (err) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      GM.msg = '매칭 실패: ' + String((err && (err.code || err.message)) || err); GM.msgT = 180; akSetState('lobby');
+    });
+  }
+  function akCreateInvite() {
+    if (!WAL.alkagi) return;
+    GM.msg = '초대 방 만드는 중…'; GM.msgT = 99999; akSetState('waiting');
+    Promise.resolve(WAL.alkagi.createInviteRoom(rankName())).then(function (r) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      if (r && r.roomId) akListenRoom(r.roomId);
+    }).catch(function (err) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      GM.msg = '방 만들기 실패: ' + String((err && (err.code || err.message)) || err); GM.msgT = 180; akSetState('lobby');
+    });
+  }
+  function akJoinByCode() {
+    if (!WAL.alkagi) return;
+    var inp = document.getElementById('ak-code'), code = inp ? inp.value.trim().toUpperCase() : '';
+    if (code.length !== 6) { GM.msg = '초대 코드 6자리를 입력해 주세요'; GM.msgT = 120; return; }
+    GM.msg = '입장하는 중…'; GM.msgT = 99999; akSetState('waiting');
+    Promise.resolve(WAL.alkagi.joinByCode(code, rankName())).then(function (r) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      if (r && r.roomId) akListenRoom(r.roomId);
+    }).catch(function (err) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      GM.msg = '입장 실패: ' + String((err && (err.message || err.code)) || err); GM.msgT = 180; akSetState('lobby');
+    });
+  }
+  function akCancelWaiting() {
+    akUnsubAll();
+    if (WAL.alkagi) {
+      if (GM.room && GM.room.status === 'waiting' && akMyRole() === 'host') Promise.resolve(WAL.alkagi.deleteRoom(GM.room.id)).catch(function () {});
+      Promise.resolve(WAL.alkagi.cancelQueue()).catch(function () {});
+    }
+    GM.room = null; GM.stones = akInitialStones(); akSetState('lobby');
+  }
+  function akResign() {
+    if (!GM.room || !WAL.alkagi) return;
+    var roomId = GM.room.id;
+    Promise.resolve(WAL.alkagi.resign(roomId)).catch(function (err) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      GM.msg = '기권 실패: ' + String((err && (err.message || err.code)) || err); GM.msgT = 120;
+    });
+  }
+  function akStep(dt) {
+    var B = GM.stones, i, j, b, o, sub = 2, k, R = AK.R;
+    for (k = 0; k < sub; k++) {
+      for (i = 0; i < B.length; i++) {
+        b = B[i]; if (!b.alive) continue;
+        b.x += b.vx * dt / sub; b.y += b.vy * dt / sub;
+        if (b.x < AK.L - 2 || b.x > AK.RR + 2 || b.y < AK.T - 2 || b.y > AK.BB + 2) { b.alive = false; b.vx = 0; b.vy = 0; }
+      }
+      for (i = 0; i < B.length; i++) for (j = i + 1; j < B.length; j++) {
+        b = B[i]; o = B[j]; if (!b.alive || !o.alive) continue;
+        var dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy);
+        if (d > 0 && d < R * 2) {
+          var nx = dx / d, ny = dy / d, ov = R * 2 - d;
+          b.x -= nx * ov / 2; b.y -= ny * ov / 2; o.x += nx * ov / 2; o.y += ny * ov / 2;
+          var rv = (b.vx - o.vx) * nx + (b.vy - o.vy) * ny;
+          if (rv > 0) { var imp = rv * 0.97; b.vx -= imp * nx; b.vy -= imp * ny; o.vx += imp * nx; o.vy += imp * ny; }
+        }
+      }
+    }
+    var f = Math.pow(AK.FR, dt), moving = false;
+    for (i = 0; i < B.length; i++) { b = B[i]; if (!b.alive) { b.vx = b.vy = 0; continue; } b.vx *= f; b.vy *= f; if (Math.hypot(b.vx, b.vy) < 0.04) { b.vx = b.vy = 0; } else moving = true; }
+    return moving;
+  }
+  function akTick(dt) {
+    if (GM.moving) {
+      var moving = akStep(dt);
+      if (!moving) { GM.moving = false; akSettle(); }
+    }
+    akDraw();
+  }
+  function akSettle() {
+    if (!GM || GM.kind !== 'alkagi' || GM.sent) return;
+    var role = akMyRole(), other = role === 'host' ? 'guest' : 'host';
+    var myN = akAlive(GM.stones, role), opN = akAlive(GM.stones, other), winner = null;
+    if (opN === 0 && myN > 0) winner = role;
+    else if (myN === 0 && opN > 0) winner = other;
+    else if (myN === 0 && opN === 0) winner = other; // 둘 다 떨어지면 튕긴 사람이 져요
+    GM.sent = true;
+    var room = GM.room, turnNo = (room ? (room.turnNo || 0) : 0) + 1;
+    var stones = GM.stones.map(function (s) { return { id: s.id, owner: s.owner, x: Math.round(s.x * 10) / 10, y: Math.round(s.y * 10) / 10, alive: !!s.alive }; });
+    if (!room || !WAL.alkagi) { GM.ready = akIsMyTurn(); return; }
+    Promise.resolve(WAL.alkagi.sendMove(room.id, {
+      stones: stones, turnNo: turnNo,
+      lastMove: { by: role, stoneId: GM.shot ? GM.shot.id : '', vx: GM.shot ? Math.round(GM.shot.vx * 100) / 100 : 0, vy: GM.shot ? Math.round(GM.shot.vy * 100) / 100 : 0 },
+      winner: winner, status: winner ? 'done' : 'playing', result: winner ? 'win' : ''
+    })).catch(function (err) {
+      if (!GM || GM.kind !== 'alkagi') return;
+      GM.sent = false; GM.ready = true;
+      GM.msg = '전송 실패: ' + String((err && (err.message || err.code)) || err) + ' · 다시 튕겨 주세요'; GM.msgT = 180;
+    });
+    if (winner) { GM.msg = winner === role ? '🏆 승리!' : '😢 패배…'; GM.msgT = 99999; }
+    akInfo();
+  }
+  function akDraw() {
+    if (!GM || GM.kind !== 'alkagi') return;
+    var x = GM.cx, W = GM.W, H = GM.H, i, s;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = '#6b3f1d'; rr(x, 0, 0, W, H, 14); x.fill();
+    x.fillStyle = '#f3e6c8'; x.fillRect(AK.L, AK.T, AK.RR - AK.L, AK.BB - AK.T);
+    x.strokeStyle = 'rgba(120,80,30,.35)'; x.lineWidth = 1;
+    for (i = 1; i < 8; i++) { x.beginPath(); x.moveTo(AK.L + (AK.RR - AK.L) * i / 8, AK.T); x.lineTo(AK.L + (AK.RR - AK.L) * i / 8, AK.BB); x.stroke(); }
+    for (i = 1; i < 6; i++) { x.beginPath(); x.moveTo(AK.L, AK.T + (AK.BB - AK.T) * i / 6); x.lineTo(AK.RR, AK.T + (AK.BB - AK.T) * i / 6); x.stroke(); }
+    x.fillStyle = 'rgba(49,130,246,.12)'; x.fillRect(AK.L, AK.T, 90, AK.BB - AK.T);
+    x.fillStyle = 'rgba(229,56,59,.10)'; x.fillRect(AK.RR - 90, AK.T, 90, AK.BB - AK.T);
+    var role = akMyRole();
+    if (GM.drag && GM.ready) {
+      var d = GM.drag, dx = d.sx - d.x, dy = d.sy - d.y, len = Math.hypot(dx, dy);
+      if (len > 4) {
+        var pw = Math.min(len, 90) / 90, ux = dx / len, uy = dy / len;
+        x.save(); x.setLineDash([5, 5]); x.strokeStyle = 'rgba(20,60,120,.9)'; x.lineWidth = 1.6;
+        x.beginPath(); x.moveTo(d.stone.x, d.stone.y); x.lineTo(d.stone.x + ux * (40 + pw * 120), d.stone.y + uy * (40 + pw * 120)); x.stroke(); x.restore();
+        x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(AK.L + 4, H - 12, 100, 5);
+        x.fillStyle = pw > 0.8 ? '#f04452' : pw > 0.45 ? '#f59e0b' : '#4cd08a'; x.fillRect(AK.L + 4, H - 12, 100 * pw, 5);
+      }
+    }
+    (GM.stones || []).forEach(function (st) {
+      if (!st.alive) return;
+      var isMine = st.owner === role;
+      x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.arc(st.x + 1.5, st.y + 2, AK.R, 0, 7); x.fill();
+      x.fillStyle = st.owner === 'host' ? '#3182f6' : '#e5383b'; x.beginPath(); x.arc(st.x, st.y, AK.R, 0, 7); x.fill();
+      x.strokeStyle = isMine ? '#fff' : 'rgba(0,0,0,.35)'; x.lineWidth = isMine ? 2.5 : 1; x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(st.x - 3.5, st.y - 3.5, 3, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.font = '800 10px sans-serif'; x.textAlign = 'center'; x.fillText(st.owner === 'host' ? 'H' : 'G', st.x, st.y + 3.5);
+    });
+    if (GM.drag && GM.drag.stone) { x.strokeStyle = '#ffd23f'; x.lineWidth = 2; x.beginPath(); x.arc(GM.drag.stone.x, GM.drag.stone.y, AK.R + 4, 0, 7); x.stroke(); }
+    if (!GM.room) { x.fillStyle = 'rgba(0,0,0,.55)'; x.font = '700 12px sans-serif'; x.textAlign = 'center'; x.fillText('랜덤 매칭 또는 초대 코드로 상대를 찾아요', W / 2, H - 22); }
+    else if (GM.room.status === 'waiting') { x.fillStyle = 'rgba(0,0,0,.55)'; x.font = '700 12px sans-serif'; x.textAlign = 'center'; x.fillText('상대 대기 중… 초대 코드: ' + (GM.room.inviteCode || '-'), W / 2, H - 22); }
+    else if (akIsMyTurn() && !GM.drag && !GM.moving) { x.fillStyle = 'rgba(0,0,0,.55)'; x.font = '700 12px sans-serif'; x.textAlign = 'center'; x.fillText('내 돌을 당겼다가 놓기', W / 2, H - 22); }
+    if (GM.msgT > 0) { GM.msgT--; x.fillStyle = 'rgba(0,0,0,.6)'; rr(x, W / 2 - 110, H / 2 - 17, 220, 34, 10); x.fill(); x.fillStyle = '#fff'; x.font = '800 14px sans-serif'; x.textAlign = 'center'; x.fillText(GM.msg, W / 2, H / 2 + 5); }
+  }
+
   window.GaonPet = {
     show: show,
     hide: hide,
@@ -2976,7 +3265,7 @@
     say: say,
     playFishing: playFishing,
     mode: function (m) { if (m === 'work' || m === 'rest' || m === 'vacation') setLife(m); return LM; },   // 모드 바꾸기/읽기
-    play: function (k) { return gameOpen(k === 'bowling' ? 'bowl' : k === 'billiards' ? 'pool' : k); },   // 'pool' | 'bowl'
+    play: function (k) { return gameOpen(k === 'bowling' ? 'bowl' : k === 'billiards' ? 'pool' : k); },   // 'pool' | 'bowl' | 'alkagi'
     setWallet: setWallet,
     setSponsorTotal: function (krw) { SRV_DONATED = Math.max(0, Math.floor(+krw || 0)); hudUpdate(); },   // 서버가 관리하는 누적 후원액(원)
     peek: peek,
