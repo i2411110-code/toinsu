@@ -1326,7 +1326,7 @@
     }
     if (tag === 'catch' && cast) {
       var f = cast.fish || rollFish(cast.bait), first = !G.seen[f.id];
-      var len = rollLen(f); if (cast.q === 2) len = Math.max(len, rollLen(f));
+      var len = cast.len || rollLen(f);
       var prev = (G.rec && G.rec[f.id]) || 0, isRec = false, big = !f.junk && len >= f.l[0] + (f.l[1] - f.l[0]) * 0.85;
       if (!G.rec) G.rec = {};
       if (len > prev) { G.rec[f.id] = len; isRec = prev > 0 && !f.junk; }
@@ -1369,6 +1369,121 @@
      장력이 빨간 구간 끝까지 차면 줄이 끊어지고, 너무 오래 느슨하면 바늘이 빠져요. 물고기가 날뛸 땐(경고 후) 손을 떼야 해요.
      물고기 체력을 0으로 만들면 성공! 등급(일반/희귀/전설)이 높을수록 힘이 세요. */
   var fight = null, fightEl = null;
+    /* ───────── 파이팅 튜닝: 수치는 여기서만 고치면 돼요 ─────────
+     sizeK = 길이(cm) 0~1 (로그 눈금) · rodK = 낚싯대 0~1 (대나무 1등급 ~ 다이아 10등급)
+     [a, b, c] = 기본값 a + sizeK×b + rodK×c */
+  var TUNE = {
+    cmMin: 10, cmMax: 2000,
+    // 아래 4개는 '배율'
+    rise:    [1, 0.20, 0.25],      // 감을 때 장력 상승
+    resist:  [1, 0.30, 0.40],      // 물고기 버티기(감는 대미지를 나눔)
+    tempo:   [1, 0.25, 0.20],      // 반항 속도(발악·방향 전환 빈도)
+    penalty: [1, 0.50, 0.50],      // 헛스윙·놓침 패널티
+    hookCut: [0, 200, 550],        // 챔질 시간에서 빼는 ms
+    warnMs:  [650, -80, -80],      // 발악 예고 시간
+    limitMs: [45000, 15000, 5000], // 파이팅 제한 시간
+    // 히팅 찬스
+    hitEvery: [900, 1800],          // 다음 판정까지 감는 시간(ms, 최소~최대)
+    hitProb:  [0.85, -0.20, -0.15],// 판정 때 열릴 확률
+    hitMs:    [1500, -300, -300],  // 커서가 끝까지 가는 시간
+    hitZone:  [0.36, -0.07, -0.06],// 금색 구간 너비(0~1)
+    hitStart: 0.52,                // 금색 구간 시작 위치
+    hitGrace: 160,                 // 열리자마자 누른 건 헛스윙으로 안 침(ms)
+    // 히팅 결과 (낚싯대가 좋을수록 이득)
+    hitDmg:    [16, -2, 11],       // 성공 대미지
+    hitPerfect: 1.4,               // 구간 가운데면 대미지 배율
+    hitRelief: [12, 0, 14],        // 성공 시 장력 감소(제어 보조)
+    whiffTen: 14, whiffHp: 5, missHp: 4   // penalty 배율이 곱해짐
+  };
+  function fightParams(cm, rod) {
+    var sk = Math.max(0, Math.min(1, Math.log(Math.max(1, cm) / TUNE.cmMin) / Math.log(TUNE.cmMax / TUNE.cmMin)));
+    var rk = Math.max(0, Math.min(1, rod / ROD_MAX)), p = { sizeK: sk, rodK: rk };
+    ['rise', 'resist', 'tempo', 'penalty', 'hookCut', 'warnMs', 'limitMs', 'hitProb', 'hitMs', 'hitZone', 'hitDmg', 'hitRelief']
+      .forEach(function (k) { var a = TUNE[k]; p[k] = a[0] + sk * a[1] + rk * a[2]; });
+    return p;
+  }
+  function hitWait() { return rnd(TUNE.hitEvery[0], TUNE.hitEvery[1]); }
+  function buddyIcon() { return cfg.hitBuddy === false ? '' : (cfg.hitBuddy || '🐶'); }
+  function buddyOn() { return !!buddyIcon() && G.buddy !== false; }
+
+  function hitSetup() {          // 파이팅 창에 타이밍 막대 · 강아지 · 켜기/끄기 버튼 · 전용 스타일 추가
+    var css = '<style>' +
+      '#ga-fight .gh-bar{position:absolute;left:8%;right:8%;bottom:14px;height:26px;border-radius:99px;background:rgba(2,12,28,.92);border:2px solid #ffd23f;display:none;z-index:3}' +
+      '#ga-fight.chance .gh-bar{display:block}#ga-fight .gh-bar i{position:absolute;top:0;bottom:0;background:#ffd23f}' +
+      '#ga-fight .gh-bar b{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff}' +
+      '#ga-fight.chance .gf-btn{background:radial-gradient(circle at 35% 28%,#ffe98a,#ff9f1c 60%,#c96a00)}' +
+      '#ga-fight .gh-pop{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:30px;font-weight:900;text-shadow:0 3px 12px #000;pointer-events:none;z-index:4;animation:ghPop .35s ease-out}' +
+      '#ga-fight .gh-buddy{position:absolute;left:10px;bottom:50px;font-size:46px;pointer-events:none;z-index:3}' +
+      '#ga-fight .gh-buddy.hit{animation:ghJump .6s ease-out}#ga-fight .gh-buddy.bad{animation:ghNo .4s ease-in-out}' +
+      '#ga-fight .gh-say{position:absolute;left:64px;bottom:84px;padding:6px 10px;border-radius:12px;background:#fff;color:#191f28;font-weight:800;z-index:3;pointer-events:none}' +
+      '#ga-fight .gh-toggle{margin-left:auto;margin-right:8px;height:30px;padding:0 10px;border-radius:99px;background:rgba(0,0,0,.25)}' +
+      '#ga-fight .gf-card.gh-shake{animation:ghShake .36s linear}' +
+      '@keyframes ghPop{from{transform:scale(1.9);opacity:0}}@keyframes ghJump{40%{transform:translate(46px,-60px) rotate(18deg) scale(1.3)}}' +
+      '@keyframes ghNo{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}@keyframes ghShake{20%,60%{transform:translate(-7px,3px)}40%,80%{transform:translate(7px,-3px)}}' +
+      '</style>';
+    fightEl.insertAdjacentHTML('beforeend', css);
+    fightEl.querySelector('.gf-water').insertAdjacentHTML('beforeend', '<div class="gh-bar"><i></i><b></b></div>' +
+      (buddyIcon() ? '<span class="gh-buddy" aria-hidden="true">' + buddyIcon() + '</span>' : ''));
+    if (!buddyIcon()) return;
+    var btn = document.createElement('button'), q = fightEl.querySelector('.gf-quit');
+    btn.type = 'button'; btn.className = 'gh-toggle';
+    function paint() {
+      btn.textContent = buddyIcon() + (buddyOn() ? ' ON' : ' OFF'); btn.setAttribute('aria-pressed', buddyOn());
+      fightEl.querySelector('.gh-buddy').style.display = buddyOn() ? '' : 'none';
+    }
+    btn.addEventListener('click', function () { G.buddy = !buddyOn(); saveG(); paint(); btn.blur(); });
+    q.parentNode.insertBefore(btn, q); paint();
+  }
+  function hitTemp(cls, text, ms) {     // 잠깐 떴다 사라지는 글자/말풍선
+    var old = fightEl.querySelector('.' + cls); if (old) old.remove();
+    var e = document.createElement('div'); e.className = cls; e.textContent = text;
+    fightEl.querySelector('.gf-water').appendChild(e);
+    setTimeout(function () { e.remove(); }, ms);
+    return e;
+  }
+  function hitFx(kind) {                // kind: 'perfect' | 'hit' | 'whiff' | 'miss'
+    if (!fightEl) return;
+    var good = kind === 'perfect' || kind === 'hit';
+    var pop = hitTemp('gh-pop', { perfect: 'PERFECT HIT!!', hit: 'HIT!', whiff: '헛스윙!', miss: '놓쳤다…' }[kind], 800);
+    pop.style.color = good ? '#ffd23f' : '#ff8a9a';
+    var card = fightEl.querySelector('.gf-card');
+    if (kind !== 'miss') { card.classList.remove('gh-shake'); void card.offsetWidth; card.classList.add('gh-shake'); }
+    if (navigator.vibrate && good) { try { navigator.vibrate(kind === 'perfect' ? [30, 30, 60] : 40); } catch (e) {} }
+    if (!buddyOn()) return;
+    var b = fightEl.querySelector('.gh-buddy');
+    b.classList.remove('hit', 'bad'); void b.offsetWidth; b.classList.add(good ? 'hit' : 'bad');
+    hitTemp('gh-say', { perfect: '멍!! 완벽해요!', hit: '멍! 좋아요!', whiff: '낑… 너무 급해요', miss: '끄응… 다음엔!' }[kind], 1100);
+  }
+  function hitOpen(F) {
+    F.chance = { t: 0, ms: F.p.hitMs, from: TUNE.hitStart, to: TUNE.hitStart + F.p.hitZone };
+    var z = fightEl.querySelector('.gh-bar i');
+    z.style.left = (F.chance.from * 100) + '%'; z.style.width = (F.p.hitZone * 100) + '%';
+    if (buddyOn()) hitTemp('gh-say', '멍! 지금이야, 챌 준비!', 900);
+  }
+  function hitClose(F) { F.chance = null; F.hitT = hitWait(); }
+  function hitFail(F, kind) {
+    var pen = F.p.penalty;
+    if (kind === 'whiff') { F.ten = Math.max(F.ten, Math.min(96, F.ten + TUNE.whiffTen * pen)); F.hp += TUNE.whiffHp * pen; }
+    else F.hp += TUNE.missHp * pen;
+    F.hp = Math.min(100, F.hp); hitClose(F); hitFx(kind);
+  }
+  function hitPress(F) {                // 찬스 중에 감기 버튼을 새로 누른 순간. true = 파이팅이 끝남
+    var c = F.chance, x = c.t / c.ms;
+    if (c.t < TUNE.hitGrace) return false;
+    if (x < c.from || x > c.to) { hitFail(F, 'whiff'); return false; }
+    var perfect = Math.abs(x - (c.from + c.to) / 2) <= (c.to - c.from) / 6;
+    F.hp -= F.p.hitDmg * (perfect ? TUNE.hitPerfect : 1);
+    F.ten = Math.max(0, F.ten - F.p.hitRelief);
+    F.sp = Math.min(100, F.sp + 20);
+    hitClose(F);
+    if (F.hp <= 0) { endFight(true); say('히팅으로 마무리! 💥'); return true; }
+    hitFx(perfect ? 'perfect' : 'hit');
+    return false;
+  }
+  function hitUI(F) {
+    fightEl.classList.toggle('chance', !!F.chance);
+    if (F.chance) fightEl.querySelector('.gh-bar b').style.left = Math.min(100, F.chance.t / F.chance.ms * 100) + '%';
+  }
   var DIFF = { '잡동사니': 1, '일반': 1, '희귀': 2, '전설': 3, '한정': 3 };
   function gfTop(title, extra) {
     return '<div class="gf-top"><div class="gf-head"><div class="gf-title">' + title + '</div><button type="button" class="gf-quit" aria-label="그만두기">✕</button></div>' + extra + '</div>';
@@ -1424,14 +1539,16 @@
     if (fight || !cast) return;
     var f = rollFish(cast.bait), d = DIFF[f.r] || 1;
     cast.fish = f;
-    var sx = stats();
-    fight = { f: f, d: d, sx: sx, phase: 'hook', t: 0, hookMs: 1700 - (d - 1) * 200 + sx.hook, hp: 100, ten: 0, hold: false, slack: 0, el: 0, st: 'calm', timer: 2200,
+    cast.len = rollLen(f); if (cast.q === 2) cast.len = Math.max(cast.len, rollLen(f));
+    var sx = stats(), p = fightParams(cast.len, rodN());
+    fight = { p: p, chance: null, hitT: hitWait(), f: f, d: d, sx: sx, phase: 'hook', t: 0, hookMs: Math.max(800, 1700 - (d - 1) * 200 + sx.hook - p.hookCut), hp: 100, ten: 0, hold: false, slack: 0, el: 0, st: 'calm', timer: 2200,
       dir: 0, dirT: 900, rod: 0, sp: 0, boost: 0, judge: '', fx: 50, fy: 62, rx: 50, fa: 0, face: 0, ww: 0 };
     mountFight('hooking', '낚시 파이팅', gfTop('입질!', '<div class="gf-gauges"><div class="gf-lab"><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span><span class="gf-dist"></span></div><div class="gf-bar gf-hpbar"><i class="hp"></i></div></div>') +
       gfScene(d) +
       '<div class="gf-dock"><div class="gf-msg">지금 눌러서 바늘을 걸어요!</div><div class="gf-ten"><div class="gf-lab"><span>장력 · 100%면 줄이 끊어져요</span><span class="gf-tv">0%</span></div><div class="gf-bar gf-tenbar"><i class="tn"></i></div></div><div class="gf-hook"><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
       '<div class="gf-pad"><button type="button" class="gf-l" aria-label="낚싯대 왼쪽">‹</button>' + gfReel('챔질!') + '<button type="button" class="gf-r" aria-label="낚싯대 오른쪽">›</button></div>' +
       '<button type="button" class="gf-skill" disabled><span>⚡ 필살 릴링</span></button></div>');
+    hitSetup();
     fightUI();
   }
   function fightSteer(dir) { var F = fight; if (!F || F.phase !== 'fight') return; F.rod = F.rod === dir ? 0 : dir; fightUI(); }
@@ -1476,7 +1593,11 @@
       F.phase = 'fight'; F.hold = true;
       fightEl.className = 'fighting'; fightEl.querySelector('.gf-title').textContent = '파이팅!';
       fightEl.querySelector('.gf-blabel').textContent = '감기';
-    } else F.hold = !!down;
+    } else {
+      var fresh = down && !F.hold;
+      F.hold = !!down;
+      if (fresh && F.chance && hitPress(F)) return;
+    }
     fightEl.querySelector('.gf-btn').classList.toggle('down', F.hold);
     fightUI();
   }
@@ -1492,14 +1613,24 @@
       if (F.t >= F.hookMs) return endFight(false, '놓쳤어요… 챔질이 늦었어요 💦');
       fightUI(); return;
     }
-    var d = F.d, thr = F.st === 'thrash';
-    F.el += dt; F.timer -= dt;
-    if (F.st === 'calm' && F.timer <= 0) { F.st = 'warn'; F.timer = 650; }
-    else if (F.st === 'warn' && F.timer <= 0) { F.st = 'thrash'; F.timer = 1400 + d * 250 + Math.random() * 500; F.ten += 10; }
-    else if (F.st === 'thrash' && F.timer <= 0) { F.st = 'calm'; F.timer = 3400 - d * 350 + Math.random() * 1500; }
-    var rise = (32 + d * 4) * F.sx.rise, fall = 42, drain = [0, 24, 20, 17][d] * F.sx.drain, regen = [0, 2, 3, 4][d];
+    var d = F.d, p = F.p, thr = F.st === 'thrash';
+    F.el += dt;
+    if (F.chance) {                    // 찬스 중에는 발악 타이머를 멈춤
+      F.chance.t += dt;
+      if (F.chance.t >= F.chance.ms) hitFail(F, 'miss');
+    } else {
+      F.timer -= dt;
+      if (F.st === 'calm' && F.hold && F.boost <= 0) {
+        F.hitT -= dt;
+        if (F.hitT <= 0) { if (Math.random() < p.hitProb) hitOpen(F); else F.hitT = hitWait(); }
+      }
+    }
+    if (F.st === 'calm' && F.timer <= 0) { F.st = 'warn'; F.timer = p.warnMs; }
+    else if (F.st === 'warn' && F.timer <= 0) { F.st = 'thrash'; F.timer = 1400 + d * 250 + Math.random() * 500; F.ten += 10 * p.rise; }
+    else if (F.st === 'thrash' && F.timer <= 0) { F.st = 'calm'; F.timer = (3400 - d * 350 + Math.random() * 1500) / p.tempo; }
+    var rise = (32 + d * 4) * F.sx.rise * p.rise, fall = 42, drain = [0, 24, 20, 17][d] * F.sx.drain / p.resist, regen = F.chance ? 0 : [0, 2, 3, 4][d];
     F.dirT -= dt;                                  // 물고기가 좌우로 달아남 → 낚싯대는 반대로
-    if (F.dirT <= 0) { F.dir = F.dir ? (Math.random() < 0.3 ? 0 : -F.dir) : (Math.random() < 0.5 ? -1 : 1); F.dirT = 2600 - d * 250 + Math.random() * 900; }
+    if (F.dirT <= 0) { F.dir = F.dir ? (Math.random() < 0.3 ? 0 : -F.dir) : (Math.random() < 0.5 ? -1 : 1); F.dirT = (2600 - d * 250 + Math.random() * 900) / p.tempo; }
     var good = F.dir !== 0 && F.rod === -F.dir, bad = F.dir !== 0 && !good;
     rise *= good ? 0.7 : bad ? 1.25 : 1; drain *= good ? 1.5 : bad ? 0.7 : 1;
     if (F.boost > 0) { F.boost -= dt; rise = 0; drain *= 2; }
@@ -1509,9 +1640,9 @@
     F.ten = Math.max(0, F.ten); F.hp = Math.min(100, F.hp);
     if (F.ten >= 100) return endFight(false, '줄이 끊어졌어요! 💥');
     if (F.hp <= 0) return endFight(true);
-    if (F.ten < 10 && !F.hold) F.slack += dt; else F.slack = Math.max(0, F.slack - dt * 2);
+    if (F.ten < 10 && !F.hold && !F.chance) F.slack += dt; else F.slack = Math.max(0, F.slack - dt * 2);
     if (F.slack > 3200) return endFight(false, '바늘이 빠졌어요… 💦');
-    if (F.el > 45000) return endFight(false, '물고기가 도망갔어요 🌊');
+    if (F.el > p.limitMs) return endFight(false, '물고기가 도망갔어요 🌊');
     var ang = -(F.ten / 100) * 2 + (F.st === 'thrash' ? Math.sin(F.el / 90) * 1.2 : 0);   // 장력에 따라 곰이 끌려감
     if (spA) spA.style.transform = spB.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)';
     bob.tug = F.st === 'thrash' ? 1 : F.hold ? 0.4 : 0.12;
@@ -1551,7 +1682,9 @@
     el.querySelector('.gf-l').classList.toggle('on', F.rod < 0);
     el.querySelector('.gf-r').classList.toggle('on', F.rod > 0);
     var m = el.querySelector('.gf-msg'), w = false, t;
-    if (F.st === 'warn') { t = '⚠ 물고기가 날뛰려 해요! 손을 떼요'; w = true; }
+    hitUI(F);
+    if (F.chance) t = '✨ 히팅 찬스! 뗐다가 금색에서 다시 누르기';
+    else if (F.st === 'warn') { t = '⚠ 물고기가 날뛰려 해요! 손을 떼요'; w = true; }
     else if (F.st === 'thrash') { t = '🔥 발악 중! 손을 떼세요!'; w = true; }
     else if (F.boost > 0) t = '⚡ 필살 릴링! 계속 감아요';
     else if (F.ten > 70) { t = '장력 위험! 살짝 풀어요'; w = true; }
@@ -1992,7 +2125,10 @@
     var n = rodN(), tr = ROD_TIERS[Math.floor(n / 10)], max = n >= ROD_MAX, i;
     var h = '<h4>🎣 낚싯대 강화</h4><div class="ga-rod"><div class="rt"><span class="e">' + tr.e + '</span><div><b style="color:' + tr.c + '">' + esc2(tr.n) + ' 낚싯대 ' + (n % 10 + 1) + '등급</b>' +
       '<small>🎣 챔질 +' + (n * 0.01).toFixed(2) + '초 · 💪 +' + (n * 0.8).toFixed(1) + '% · 🧵 -' + (n * 0.4).toFixed(1) + '% · 🍀 +' + (n * 0.6).toFixed(1) + '% · 📏 +' + (n * 0.2).toFixed(1) + '% · 🪱 +' + (n * 0.2).toFixed(1) + '%</small></div></div>' +
-      '<div class="ga-bar"><i style="width:' + (n / ROD_MAX * 100).toFixed(1) + '%"></i></div>';
+
+    var fp = fightParams(TUNE.cmMin, n);
+    h += '<small>⚖ 파이팅: 물고기 버티기 +' + Math.round((fp.resist - 1) * 100) + '% · 장력 상승 +' + Math.round((fp.rise - 1) * 100) +
+      '% 대신 💥 히팅 대미지 ' + Math.round(fp.hitDmg) + ' · 히팅 때 장력 -' + Math.round(fp.hitRelief) + '</small>';
     if (max) h += '<small>최고 등급 다이아 낚싯대 10등급이에요! 🎉</small></div>';
     else {
       var o = rodOdds(n), cost = rodCost(n), g = n % 10;
