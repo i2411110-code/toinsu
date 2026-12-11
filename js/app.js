@@ -544,12 +544,17 @@ document.addEventListener('keydown', function(e) {
 
 // ⚠️ 중복 분량을 완전히 제거하고 하나로 통합한 상태 제어 엔진
 async function proceedAfterAuth(user) {
+    const isChild = window.__gaonChild; // 창 안쪽 화면인지
+
     document.getElementById('auth-overlay').style.display = 'none';
     document.getElementById('user-display-email').innerText = user.email;
     window.__currentUserUid = user.uid;
     await loadUserIntegratedData(user.email);
-    updateVisitCounter(user.email);
-    logDailyAccess(user.email, window.currentUserDisplayName); // ✅ 이름도 함께 기록
+
+    if (!isChild) {
+        updateVisitCounter(user.email);
+        logDailyAccess(user.email, window.currentUserDisplayName);
+    }
 
     // ✅ 관리자 계정이면 접속자 목록 버튼 노출
     if (user.email === "dlsqh814@naver.com") {
@@ -557,12 +562,12 @@ async function proceedAfterAuth(user) {
         if (btn) btn.style.display = 'flex';
     }
 
-    window.checkAndShowNotice();
+    if (!isChild) window.checkAndShowNotice();
     window.loadComponent('main-dashboard');
-    window.startSessionTimer();
+    if (!isChild) window.startSessionTimer();
 
-    // 소속 또는 휴대폰 번호가 비어 있으면 마이페이지를 자동으로 띄움 (로그인 1회)
-    if (!window.currentUserAffiliation || !window.currentUserPhone) {
+    // 소속 또는 휴대폰 번호가 비어 있으면 마이페이지를 자동으로 띄움
+    if (!isChild && (!window.currentUserAffiliation || !window.currentUserPhone)) {
         setTimeout(() => window.openMypageModal(true), 600);
     }
 }
