@@ -47,15 +47,34 @@
         '.gwin-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;background:#1E293B;color:#fff;font-weight:700;font-size:14px}' +
         '.gwin-head span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         '.gwin-head button{border:0;border-radius:8px;padding:7px 10px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font:inherit;font-size:12px}' +
+        '.gwin-head button[hidden]{display:none}' +
         '.gwin iframe{flex:1;border:0;width:100%;min-height:0}' +
         '#gwin-dock{position:fixed;left:12px;bottom:calc(46px + env(safe-area-inset-bottom));z-index:3500;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 90px)}' +
         '#gwin-dock button{border:1px solid #BFDBFE;border-radius:20px;padding:8px 14px;background:#EFF6FF;color:#1D4ED8;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}' +
         '#gwin-dock .gwin-all{background:#2563EB;color:#fff}' +
+        '#gwin-dock [hidden]{display:none}' +
+        '#gwin-layer.max:not(.grid){padding:0;grid-template-columns:minmax(0,1fr)}' +
+        '#gwin-layer.max:not(.grid) .gwin{border-radius:0}' +
         '@media (max-width:768px){#gwin-layer{padding:env(safe-area-inset-top) 0 0}.gwin{border-radius:0}}'
     );
 
     var wins = {};
     var layer, dock, allBtn;
+    var maxed = false;   // 최대화 상태 (모든 창 공유)
+
+    // 버튼 라벨/표시 여부를 현재 상태에 맞게 갱신
+    function syncButtons() {
+        var keys = Object.keys(wins);
+        var n = keys.length;
+        var grid = layer.classList.contains('grid');
+        keys.forEach(function (k) {
+            wins[k].zoom.textContent = grid ? '하나씩 보기' : '모아보기';
+            wins[k].zoom.hidden = n < 2;
+            wins[k].max.textContent = maxed ? '원래 크기' : '최대화';
+            wins[k].max.hidden = grid;
+        });
+        allBtn.hidden = n < 2;
+    }
 
     function hideAll() {
         layer.classList.remove('show');
@@ -77,17 +96,18 @@
     // 창 하나 크게 보기
     function show(page) {
         layer.classList.remove('grid');
+        layer.classList.toggle('max', maxed);
         Object.keys(wins).forEach(function (k) {
             wins[k].el.classList.toggle('active', k === page);
-            wins[k].zoom.textContent = '모아보기';
         });
+        syncButtons();
         reveal();
     }
 
     // 열린 창 전부 그리드로 보기
     function showGrid() {
         layer.classList.add('grid');
-        Object.keys(wins).forEach(function (k) { wins[k].zoom.textContent = '크게'; });
+        syncButtons();
         reveal();
     }
 
@@ -97,24 +117,38 @@
         wins[page].el.remove();
         wins[page].chip.remove();
         delete wins[page];
-        var count = Object.keys(wins).length;
-        allBtn.hidden = count < 2;
-        if (!wasGrid || !count) minimize();
+        var keys = Object.keys(wins);
+        if (!keys.length) { minimize(); return; }
+        if (wasGrid) {
+            if (keys.length === 1) show(keys[0]); else syncButtons();
+        } else {
+            minimize();
+            syncButtons();
+        }
     }
 
     function open(page) {
         if (!wins[page]) {
             var el = document.createElement('div');
             el.className = 'gwin';
-            el.innerHTML = '<div class="gwin-head"><span></span><button type="button"></button>' +
-                '<button type="button">최대화</button><button type="button">닫기</button></div>';
+            el.innerHTML = '<div class="gwin-head"><span></span>' +
+                '<button type="button"></button><button type="button"></button>' +
+                '<button type="button">최소화</button><button type="button">닫기</button></div>';
             el.querySelector('span').textContent = PAGES[page];
             var btns = el.querySelectorAll('button');
+            // 모아보기 ↔ 하나씩 보기
             btns[0].onclick = function () {
                 if (layer.classList.contains('grid')) show(page); else showGrid();
             };
-            btns[1].onclick = minimize;
-            btns[2].onclick = function () { close(page); };
+            // 최대화 ↔ 원래 크기
+            btns[1].onclick = function () {
+                maxed = !maxed;
+                layer.classList.toggle('max', maxed);
+                syncButtons();
+            };
+            // 최소화 (아래 dock으로)
+            btns[2].onclick = minimize;
+            btns[3].onclick = function () { close(page); };
 
             var frame = document.createElement('iframe');
             frame.title = PAGES[page];
@@ -129,8 +163,8 @@
             chip.onclick = function () { show(page); };
             dock.appendChild(chip);
 
-            wins[page] = { el: el, chip: chip, zoom: btns[0] };
-            allBtn.hidden = Object.keys(wins).length < 2;
+            wins[page] = { el: el, chip: chip, zoom: btns[0], max: btns[1] };
+            syncButtons();
         }
         show(page);
     }
