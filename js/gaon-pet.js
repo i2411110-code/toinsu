@@ -702,6 +702,7 @@
   function closeContextMenu() { menuHide(); }
   function showContextMenu(e) {
     e.preventDefault(); e.stopPropagation();
+    lpFired = performance.now();
     menuShow(e);
   }
 
@@ -782,6 +783,7 @@
 
   function poke() {                       // 클릭/터치
     var now = performance.now();
+    if (now - lpFired < 700) return;      // 길게 눌러 메뉴를 연 직후 손을 뗄 때 생기는 클릭은 무시
     s.acts = 0;
     if (s.mode === 'peek') return unpeek();
     if (s.mode === 'leave') return say('퇴근하는 중이에요 🚗');
@@ -867,6 +869,7 @@
     spr = hopEl.querySelector('.gp-spr');
     spr.addEventListener('click', poke);
     spr.addEventListener('contextmenu', showContextMenu);
+    bindLongPress(spr);                                   // 📱 터치 길게 누르기 → 메뉴 (iOS 포함)
     spr.addEventListener('pointerenter', hover);
     deskEl = document.createElement('div'); deskEl.className = 'gp-desk'; root.insertBefore(deskEl, hopEl);
     Object.keys(IMG).forEach(function (n) { var im = new Image(); im.src = IMG[n]; });
@@ -890,7 +893,7 @@
     window.addEventListener('resize', onResize);
   }
 
-  function onResize() { s.x = Math.min(s.x, maxX()); setVw(); render(); }
+  function onResize() { SAB = null; s.x = Math.min(s.x, maxX()); setVw(); render(); }
 
   function hide() {
     closeContextMenu();
@@ -1206,13 +1209,15 @@
   function fxText(txt, x, y, color) { var e = fxMake('gf-txt', x, y); e.textContent = txt; if (color) e.style.color = color; fxAdd(e, 1700); }
   function fxSplash(x, y, big) { fxRing(x, y, big ? 34 : 22, 1000); if (big) setTimeout(function () { fxRing(x, y, 22, 900); }, 130); fxDrops(x, y - 4, big ? 9 : 5, big ? 46 : 28, big ? 34 : 22); }
   function fxPuff(x, y) { fxFly('gf-puff', x, y, 2, 16, 4, 1400); }
-  function catchFx(f) {
+  function catchFx(f, d) {
     if (f.junk) { fxDrops(56, 214, 6, 44, 30); return; }
     fxSplash(56, 216, true);
     var e = fxMake('gf-emo', 56, 200); e.textContent = f.e;
     e.style.setProperty('--dx', fxPx(96)); e.style.setProperty('--dy', fxPx(-78));
     fxAdd(e, 1400);
-    fxSpark(150, 70, RC[f.r] || '#7cc4ff', f.r === '일반' ? 4 : f.r === '희귀' ? 8 : 14, 60);
+    d = d || 1;
+    fxSpark(150, 70, d >= 4 ? STAR_T.color[d] : (RC[f.r] || '#7cc4ff'), STAR_T.spark[d], 60 + (d >= 4 ? 16 : 0));
+    if (d >= 5) setTimeout(function () { fxSpark(150, 70, '#ffd23f', 14, 84); }, 260);
   }
   function motion(m) {
     if (!specialEl) return;
@@ -1332,14 +1337,19 @@
       if (len > prev) { G.rec[f.id] = len; isRec = prev > 0 && !f.junk; }
       if (!f.junk) { var mr = rankRec(); if (len > (mr[f.id] || 0)) { mr[f.id] = len; setTimeout(function () { rankQueue(); }, 0); } }
       G.fish[f.id] = (G.fish[f.id] || 0) + 1; G.seen[f.id] = 1; G.cnt[f.id] = (G.cnt[f.id] || 0) + 1; G.unseen++; G.fresh[f.id] = 1;
+      var st = cast.star || starOf(f, len);
       var xp = XP_CATCH[f.r] || 1;
       if (first) xp += 5;
       if (isRec) xp += 4;
       if (big) xp += 3;
+      xp = Math.round(xp * STAR_T.xp[st]);                                              // ★ 4·5성 경험치 배율
+      if (!f.junk) { if (!G.star) G.star = {}; if (st > (G.star[f.id] || 0)) G.star[f.id] = st; }   // 종별 최고 별
+      var sBonus = f.junk ? 0 : STAR_T.snow[st]; if (sBonus) G.snow = (G.snow || 0) + sBonus;        // 보너스 눈꽃 (gainXp 가 저장)
       gainXp(xp);                                   // 저장·HUD 갱신 포함
       say(f.junk ? f.e + ' ' + f.n + '…' : f.e + ' ' + f.n + ' ' + cmText(len) + '!' + (f.lim ? ' ✨ 한정!' : first ? ' 📖 도감 등록' : '') + (isRec ? ' 🏅 신기록!' : big ? ' 📏 대물!' : ''));
-      catchFx(f);
-      showResult(f, len, isRec, first);
+      catchFx(f, st);
+      showResult(f, len, isRec, first, st);
+      starCelebrate(st, sBonus);
       fxText('+' + xp + ' XP', 208, 92, '#3182f6');
       if (isRec) fxText('🏅 신기록!', 208, 70, '#f59e0b'); else if (big) fxText('📏 대물!', 208, 70, '#16a34a');
     }
@@ -1484,7 +1494,64 @@
     fightEl.classList.toggle('chance', !!F.chance);
     if (F.chance) fightEl.querySelector('.gh-bar b').style.left = Math.min(100, F.chance.t / F.chance.ms * 100) + '%';
   }
-  var DIFF = { '잡동사니': 1, '일반': 1, '희귀': 2, '전설': 3, '한정': 3 };
+  /* ───────── ★ 별 등급(1~5성): 파이팅 난이도 · 보상 · 연출의 기준 ───────── */
+  var STAR_MAX = 5;
+  var DIFF = { '잡동사니': 1, '일반': 1, '희귀': 2, '전설': 3, '한정': 4 };
+  var STAR_T = {                      // 인덱스 = 별 개수 (0번은 자리만 차지)
+    drain: [0, 24, 20, 17, 15, 13],   // 감을 때 물고기 체력이 깎이는 속도 (클수록 쉬움)
+    regen: [0, 2, 3, 4, 5, 6],        // 손을 뗐을 때 물고기 체력 회복
+    xp:    [0, 1, 1, 1, 1.5, 2.2],    // 경험치 배율 (1~3성은 기존 그대로)
+    snow:  [0, 0, 0, 0, 1, 3],        // 보너스 눈꽃 (4·5성)
+    title: ['', '입질!', '입질!', '입질!', '큰 입질!!', '🔥 초대형 입질!!!'],
+    color: ['', '#7cc4ff', '#3182f6', '#f59e0b', '#ff7a45', '#d946ef'],
+    spark: [0, 4, 8, 14, 20, 28]      // 잡았을 때 반짝이 개수
+  };
+  function starOf(f, len) {
+    if (f.star) return Math.max(1, Math.min(STAR_MAX, f.star | 0));   // 3차: 물고기에 star:n 직접 지정 가능
+    if (f.junk) return 1;
+    var d = DIFF[f.r] || 1, ratio = (len - f.l[0]) / Math.max(1, f.l[1] - f.l[0]);
+    if (ratio >= 0.85) d++;                                                  // 대물
+    if (f.r === '전설' && ((f.p || 0) >= 12 || (f.lv || 0) >= 16)) d++;      // 최상급 전설
+    return Math.max(1, Math.min(STAR_MAX, d));
+  }
+  function starStr(d) { return '★'.repeat(d) + '☆'.repeat(STAR_MAX - d); }
+  function fishW(d) { return d <= 3 ? 62 + d * 22 : 128 + (d - 3) * 10; }    // 4·5성은 폭을 덜 키워서 화면 밖으로 안 나가게
+  function starAdjust(p, d) {         // 4성 이상만 파이팅 수치를 추가 조정 (1~3성은 기존 밸런스 그대로)
+    if (d <= 3) return p;
+    var k = d - 3;
+    p.hitZone = Math.max(0.16, p.hitZone * (1 - 0.10 * k));   // 히팅 금색 구간이 좁아짐
+    p.hitMs   = Math.max(700, p.hitMs * (1 - 0.06 * k));       // 커서가 더 빨리 지나감
+    p.hitDmg *= 1 + 0.10 * k;                                  // 대신 히팅이 더 세게 박힘
+    p.limitMs += 5000 * k;                                     // 오래 싸울 시간 보너스
+    p.warnMs  = Math.max(380, p.warnMs - 60 * k);              // 발악 예고가 짧아짐
+    return p;
+  }
+  function starCelebrate(d, bonus) {  // 4·5성 잡았을 때 연출: 문구 · 번쩍임 · 진동
+    if (d < 4) return;
+    fxText(d >= 5 ? '🌟 5성 대어!!' : '⭐ 4성 대물!', 128, 50, STAR_T.color[d]);
+    if (bonus) fxText('❄ +' + bonus, 208, 114, '#38bdf8');
+    if (navigator.vibrate) { try { navigator.vibrate(d >= 5 ? [40, 40, 40, 40, 140] : [40, 40, 80]); } catch (e) {} }
+    if (reduce) return;
+    var fl = document.createElement('div'); fl.className = 'gaon-star-flash'; fl.setAttribute('data-star', d);
+    document.body.appendChild(fl); setTimeout(function () { fl.remove(); }, 1100);
+  }
+  function starStyle() {              // 별 연출용 CSS (한 번만 주입)
+    if (document.getElementById('gaon-pet-star-style')) return;
+    var st = document.createElement('style'); st.id = 'gaon-pet-star-style';
+    st.textContent =
+      '#ga-fight[data-star="4"] .gf-card{box-shadow:0 0 0 2px #ff7a45,0 0 38px rgba(255,122,69,.55),0 30px 80px rgba(0,0,0,.55)}' +
+      '#ga-fight[data-star="5"] .gf-card{box-shadow:0 0 0 2px #d946ef,0 0 52px rgba(217,70,239,.7),0 30px 80px rgba(0,0,0,.55)}' +
+      '#ga-fight[data-star="4"] .gf-gauges .gf-lab span:first-child,#ga-fight[data-star="5"] .gf-gauges .gf-lab span:first-child{color:#ffd23f;text-shadow:0 0 8px currentColor}' +
+      '#ga-fight[data-star="5"] .gf-gauges .gf-lab span:first-child{animation:gaStarPulse .7s ease-in-out infinite alternate}' +
+      '@keyframes gaStarPulse{to{transform:scale(1.12);filter:brightness(1.4)}}' +
+      '#ga-result .gr-st{font-size:20px;letter-spacing:3px;color:#ffd23f;text-shadow:0 0 10px currentColor}' +
+      '#ga-result[data-star="4"]{border-color:#ff7a45;box-shadow:0 0 0 2px #ff7a45,0 0 46px rgba(255,122,69,.55),0 24px 60px rgba(0,0,0,.5)}' +
+      '#ga-result[data-star="5"]{border-color:#d946ef;box-shadow:0 0 0 2px #d946ef,0 0 60px rgba(217,70,239,.65),0 24px 60px rgba(0,0,0,.5)}' +
+      '.gaon-star-flash{position:fixed;inset:0;z-index:' + (cfg.zIndex + 8) + ';pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.85),rgba(255,210,63,.35) 40%,transparent 72%);animation:gaStarFlash 1s ease-out forwards}' +
+      '.gaon-star-flash[data-star="5"]{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.92),rgba(217,70,239,.4) 42%,transparent 74%)}' +
+      '@keyframes gaStarFlash{from{opacity:1}to{opacity:0}}';
+    document.head.appendChild(st);
+  }
   function gfTop(title, extra) {
     return '<div class="gf-top"><div class="gf-head"><div class="gf-title">' + title + '</div><button type="button" class="gf-quit" aria-label="그만두기">✕</button></div>' + extra + '</div>';
   }
@@ -1494,7 +1561,7 @@
     return '<div class="gf-water"><div class="gf-rays"></div>' + b +
       '<svg class="gf-bed" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62Q60 42 130 60T270 56T400 50V90H0Z" fill="#04182f"/><path d="M34 66q-14-24 2-48q-4 26 10 46zM60 68q12-18 2-36q18 18 8 36zM342 60q-14-26 4-52q-6 30 10 50zM366 62q14-18 4-34q18 16 8 34z" fill="#072a45"/></svg>' +
       (d ? '<svg class="gf-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ln" d="M50 0L50 55"/></svg>' +
-        '<span class="gf-fish" style="width:' + (62 + d * 22) + 'px"><b><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 31C16 12 40 6 62 10l12-8 4 12c8 3 14 7 18 11l20-17-6 22 6 22-20-17C84 47 70 52 56 51l-8 8-4-10C26 47 12 40 4 31Z"/><circle cx="22" cy="26" r="3.2"/></svg></b></span>' : '') +
+        '<span class="gf-fish" style="width:' + fishW(d) + 'px"><b><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 31C16 12 40 6 62 10l12-8 4 12c8 3 14 7 18 11l20-17-6 22 6 22-20-17C84 47 70 52 56 51l-8 8-4-10C26 47 12 40 4 31Z"/><circle cx="22" cy="26" r="3.2"/></svg></b></span>' : '') +
       '</div>';
   }
   function gfReel(label) {
@@ -1511,6 +1578,9 @@
     [['.gf-l', -1], ['.gf-r', 1]].forEach(function (a) { var b = fightEl.querySelector(a[0]); if (b) b.addEventListener('pointerdown', function (e) { e.preventDefault(); fightSteer(a[1]); }); });
     var sk = fightEl.querySelector('.gf-skill'); if (sk) sk.addEventListener('pointerdown', function (e) { e.preventDefault(); fightSkill(); });
     fightEl.querySelector('.gf-quit').addEventListener('click', fightQuit);
+    fightEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });                 // 감기 버튼 꾹 누를 때 뜨는 롱프레스 메뉴 차단
+    fightEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false }); // 스크롤·당겨서 새로고침 방지
+    fightEl.addEventListener('gesturestart', function (e) { e.preventDefault(); });                 // iOS 핀치 줌 방지
     document.body.appendChild(fightEl);
     clearTimeout(bubbleTimer); bubble.classList.remove('on');   // 팝업이 곰 머리 위를 쓰니 말풍선은 잠깐 숨김
     placeFight(); window.addEventListener('resize', placeFight);
@@ -1537,17 +1607,19 @@
   }
   function openFight() {
     if (fight || !cast) return;
-    var f = rollFish(cast.bait), d = DIFF[f.r] || 1;
+    var f = rollFish(cast.bait);
     cast.fish = f;
     cast.len = rollLen(f); if (cast.q === 2) cast.len = Math.max(cast.len, rollLen(f));
-    var sx = stats(), p = fightParams(cast.len, rodN());
+    var d = cast.star = starOf(f, cast.len);                       // ★ 1~5성 (길이가 정해진 뒤에 계산)
+    var sx = stats(), p = starAdjust(fightParams(cast.len, rodN()), d);
     fight = { p: p, chance: null, hitT: hitWait(), f: f, d: d, sx: sx, phase: 'hook', t: 0, hookMs: Math.max(800, 1700 - (d - 1) * 200 + sx.hook - p.hookCut), hp: 100, ten: 0, hold: false, slack: 0, el: 0, st: 'calm', timer: 2200,
       dir: 0, dirT: 900, rod: 0, sp: 0, boost: 0, judge: '', fx: 50, fy: 62, rx: 50, fa: 0, face: 0, ww: 0 };
-    mountFight('hooking', '낚시 파이팅', gfTop('입질!', '<div class="gf-gauges"><div class="gf-lab"><span>' + '★'.repeat(d) + '☆'.repeat(3 - d) + '</span><span class="gf-dist"></span></div><div class="gf-bar gf-hpbar"><i class="hp"></i></div></div>') +
+    mountFight('hooking', '낚시 파이팅', gfTop(STAR_T.title[d], '<div class="gf-gauges"><div class="gf-lab"><span>' + starStr(d) + '</span><span class="gf-dist"></span></div><div class="gf-bar gf-hpbar"><i class="hp"></i></div></div>') +
       gfScene(d) +
       '<div class="gf-dock"><div class="gf-msg">지금 눌러서 바늘을 걸어요!</div><div class="gf-ten"><div class="gf-lab"><span>장력 · 100%면 줄이 끊어져요</span><span class="gf-tv">0%</span></div><div class="gf-bar gf-tenbar"><i class="tn"></i></div></div><div class="gf-hook"><div class="gf-bar gf-hookbar"><i class="hk"></i></div></div>' +
       '<div class="gf-pad"><button type="button" class="gf-l" aria-label="낚싯대 왼쪽">‹</button>' + gfReel('챔질!') + '<button type="button" class="gf-r" aria-label="낚싯대 오른쪽">›</button></div>' +
       '<button type="button" class="gf-skill" disabled><span>⚡ 필살 릴링</span></button></div>');
+    fightEl.setAttribute('data-star', d); starStyle();   // fightPress 가 className 을 덮어써서 data 속성으로 보관
     hitSetup();
     fightUI();
   }
@@ -1561,15 +1633,16 @@
     }
     endFight(false, '포기했어요… 물고기가 가버렸어요 🌊');
   }
-  function showResult(f, len, isRec, first) {
+   function showResult(f, len, isRec, first, d) {
     var old = document.getElementById('ga-result'); if (old) old.remove();
     if (f.junk) return;
     var ratio = (len - f.l[0]) / (f.l[1] - f.l[0]), g = ratio >= 0.85 ? 'S' : ratio >= 0.6 ? 'A' : ratio >= 0.3 ? 'B' : 'C';
-    var el = document.createElement('div'); el.id = 'ga-result'; el.setAttribute('role', 'status');
-    el.innerHTML = '<small>' + f.r + (isRec ? ' · 🏅 신기록' : first ? ' · 📖 첫 등록' : '') + '</small><span class="e">' + f.e + '</span><b>' + f.n + '</b><strong>' + cmText(len) + '</strong><em data-g="' + g + '">' + g + '등급</em>';
+    d = d || 1; starStyle();
+    var el = document.createElement('div'); el.id = 'ga-result'; el.setAttribute('role', 'status'); el.setAttribute('data-star', d);
+    el.innerHTML = '<small>' + f.r + (isRec ? ' · 🏅 신기록' : first ? ' · 📖 첫 등록' : '') + '</small><div class="gr-st" aria-label="' + d + '성">' + starStr(d) + '</div><span class="e">' + f.e + '</span><b>' + f.n + '</b><strong>' + cmText(len) + '</strong><em data-g="' + g + '">' + g + '등급</em>';
     el.addEventListener('click', function () { el.remove(); });
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); }, 3500);
+    setTimeout(function () { el.remove(); }, d >= 4 ? 4800 : 3500);
   }
   function placeFight() {}                     // 전체 화면이라 위치 계산이 필요 없음
   function fightRelease() { fightPress(false); }
@@ -1591,7 +1664,7 @@
       var q = F.t / F.hookMs;                      // 빨리 챌수록 물고기 체력을 깎고 시작
       if (q < 0.35) { F.hp = 80; F.judge = 'PERFECT 챔질!'; } else if (q < 0.7) { F.hp = 90; F.judge = 'GREAT 챔질!'; }
       F.phase = 'fight'; F.hold = true;
-      fightEl.className = 'fighting'; fightEl.querySelector('.gf-title').textContent = '파이팅!';
+      fightEl.className = 'fighting'; fightEl.querySelector('.gf-title').textContent = F.d >= 4 ? '🔥 대물 파이팅!' : '파이팅!';
       fightEl.querySelector('.gf-blabel').textContent = '감기';
     } else {
       var fresh = down && !F.hold;
@@ -1628,7 +1701,7 @@
     if (F.st === 'calm' && F.timer <= 0) { F.st = 'warn'; F.timer = p.warnMs; }
     else if (F.st === 'warn' && F.timer <= 0) { F.st = 'thrash'; F.timer = 1400 + d * 250 + Math.random() * 500; F.ten += 10 * p.rise; }
     else if (F.st === 'thrash' && F.timer <= 0) { F.st = 'calm'; F.timer = (3400 - d * 350 + Math.random() * 1500) / p.tempo; }
-    var rise = (32 + d * 4) * F.sx.rise * p.rise, fall = 42, drain = [0, 24, 20, 17][d] * F.sx.drain / p.resist, regen = F.chance ? 0 : [0, 2, 3, 4][d];
+    var rise = (32 + d * 4) * F.sx.rise * p.rise, fall = 42, drain = STAR_T.drain[d] * F.sx.drain / p.resist, regen = F.chance ? 0 : STAR_T.regen[d];
     F.dirT -= dt;                                  // 물고기가 좌우로 달아남 → 낚싯대는 반대로
     if (F.dirT <= 0) { F.dir = F.dir ? (Math.random() < 0.3 ? 0 : -F.dir) : (Math.random() < 0.5 ? -1 : 1); F.dirT = (2600 - d * 250 + Math.random() * 900) / p.tempo; }
     var good = F.dir !== 0 && F.rod === -F.dir, bad = F.dir !== 0 && !good;
@@ -1672,7 +1745,7 @@
     if (!F.ww) F.ww = el.querySelector('.gf-water').clientWidth || 340;
     fe.style.left = F.fx.toFixed(2) + '%'; fe.style.top = F.fy.toFixed(2) + '%';
     fe.style.transform = 'translate(-50%,-50%) rotate(' + F.fa.toFixed(2) + 'deg)'; fe.classList.toggle('right', right);
-    var half = (62 + F.d * 22) / F.ww * 50, mx = F.fx + (right ? half : -half) * 0.9, my = F.fy;   // 줄은 물고기 입에 연결
+    var half = fishW(F.d) / F.ww * 50, mx= F.fx + (right ? half : -half) * 0.9, my = F.fy;   // 줄은 물고기 입에 연결
     var bend = Math.max(0, 1 - F.ten / 50) * 9 * Math.sin(F.el / 500);   // 느슨하면 줄이 살랑, 팽팽하면 일직선
     ln.setAttribute('d', 'M' + F.rx.toFixed(2) + ' 0Q' + ((F.rx + mx) / 2 + bend).toFixed(2) + ' ' + (my / 2).toFixed(2) + ' ' + mx.toFixed(2) + ' ' + my.toFixed(2));
     ln.style.stroke = F.ten > 70 ? '#ff8a9a' : F.ten > 45 ? '#ffe08a' : '';
@@ -2124,7 +2197,7 @@
   function rodShopHtml() {
     var n = rodN(), tr = ROD_TIERS[Math.floor(n / 10)], max = n >= ROD_MAX, i;
     var h = '<h4>🎣 낚싯대 강화</h4><div class="ga-rod"><div class="rt"><span class="e">' + tr.e + '</span><div><b style="color:' + tr.c + '">' + esc2(tr.n) + ' 낚싯대 ' + (n % 10 + 1) + '등급</b>' +
-      '<small>🎣 챔질 +' + (n * 0.01).toFixed(2) + '초 · 💪 +' + (n * 0.8).toFixed(1) + '% · 🧵 -' + (n * 0.4).toFixed(1) + '% · 🍀 +' + (n * 0.6).toFixed(1) + '% · 📏 +' + (n * 0.2).toFixed(1) + '% · 🪱 +' + (n * 0.2).toFixed(1) + '%</small></div></div>' +
+      '<small>🎣 챔질 +' + (n * 0.01).toFixed(2) + '초 · 💪 +' + (n * 0.8).toFixed(1) + '% · 🧵 -' + (n * 0.4).toFixed(1) + '% · 🍀 +' + (n * 0.6).toFixed(1) + '% · 📏 +' + (n * 0.2).toFixed(1) + '% · 🪱 +' + (n * 0.2).toFixed(1) + '%</small></div></div>';
 
     var fp = fightParams(TUNE.cmMin, n);
     h += '<small>⚖ 파이팅: 물고기 버티기 +' + Math.round((fp.resist - 1) * 100) + '% · 장력 상승 +' + Math.round((fp.rise - 1) * 100) +
@@ -2233,6 +2306,7 @@
     if (el && el.dataset && el.dataset.sel === 'rk') { RK.sel = el.value; renderPanel(); }
   }
   function onPanelClick(e) {
+    if (tapGuard(e)) return;
     var el = e.target.closest('[data-tab],[data-act]'); if (!el) return;
     if (el.dataset.tab) return openPanel(el.dataset.tab);
     var a = el.dataset.act.split(':'), k = a[0], v = a[1];
@@ -2298,16 +2372,30 @@
     return null;
   }
   var HUD_H = 190;
+  var SAB = null;                     // 아이폰 하단 안전 영역(px) — resize 때 다시 읽음
+  function safeBottom() {
+    if (SAB === null) {
+      var p = document.createElement('div');
+      p.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';
+      document.body.appendChild(p); SAB = parseFloat(getComputedStyle(p).paddingBottom) || 0; p.remove();
+    }
+    return SAB;
+  }
   function placeMenu() {
     if (!hud || !menuOn) return;
-    var w = hud.offsetWidth || 200, sl = sideLeft(w, 8);
-    if (sl !== null) {
-      hud.style.left = sl + 'px';
-      hud.style.bottom = 'calc(' + cfg.bottom + 'px + env(safe-area-inset-bottom,0px))';
-    } else {
-      hud.style.left = Math.min(Math.max(s.x + W / 2 - w / 2, 8), window.innerWidth - w - 8) + 'px';
-      hud.style.bottom = 'calc(' + (cfg.bottom + cfg.size - 6) + 'px + env(safe-area-inset-bottom,0px))';
+    var M = 8, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, sab = safeBottom();
+    var w = hud.offsetWidth || 216, sl = sideLeft(w, M), left, bottom;
+    if (sl !== null) { left = sl; bottom = cfg.bottom; }
+    else { left = s.x + W / 2 - w / 2; bottom = cfg.bottom + cfg.size - 6; }
+    left = Math.round(Math.min(Math.max(left, M), vw - w - M));            // 좌우: 화면 밖으로 안 나가게
+    hud.style.maxHeight = ''; hud.classList.remove('scr');
+    var h = hud.offsetHeight;
+    bottom = Math.min(bottom, vh - M - sab - h);                            // 위로 넘치면 아래로 내림
+    if (bottom < M) {                                                       // 그래도 안 들어가면 화면에 맞추고 안에서 스크롤
+      bottom = M; hud.style.maxHeight = (vh - M * 2 - sab) + 'px'; hud.classList.add('scr');
     }
+    hud.style.left = left + 'px';
+    hud.style.bottom = 'calc(' + Math.round(bottom) + 'px + env(safe-area-inset-bottom,0px))';
   }
   function menuShow(e) {
     if (!hud || !root || s.mode === 'special' || s.mode === 'peek' || performance.now() - peekAt < 500) return;
@@ -2330,11 +2418,19 @@
     var fl = hud.querySelector('.gfly'), bt = hud.querySelector('.gms');
     if (!fl) return;
     if (open) {
-      var r = hud.getBoundingClientRect();
-      fl.classList.toggle('lt', r.right + 176 > window.innerWidth && r.left >= 176);
+      var r = hud.getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth, need = 148 + 8 + 8;
+      var rightOk = r.right + need <= vw, leftOk = r.left - need >= 0;
+      fl.classList.remove('lt', 'in');
+      if (hud.classList.contains('scr') || (!rightOk && !leftOk)) fl.classList.add('in');   // 옆 자리가 없는 좁은 화면 → 메뉴 안쪽으로 펼침
+      else if (!rightOk) fl.classList.add('lt');
     }
     fl.classList.toggle('open', !!open);
     if (bt) { bt.classList.toggle('on', !!open); bt.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    if (open && menuOn) {                                                                    // 안쪽으로 펼치면 높이가 늘어나므로 다시 보정
+      placeMenu();
+      if (hud.classList.contains('scr') && !fl.classList.contains('in')) { fl.classList.remove('lt'); fl.classList.add('in'); placeMenu(); }
+      if (hud.classList.contains('scr')) { try { fl.scrollIntoView({ block: 'nearest' }); } catch (e) {} }   // 스크롤 메뉴 안에서 펼친 항목이 보이게
+    }
   }
   function gameOn() { return !!GM; }
   function menuHide() { menuOn = false; clearTimeout(menuTimer); if (hud) hud.classList.remove('on'); }
@@ -2346,15 +2442,69 @@
   }
   function placePanel() {
     if (!panel) return;
-    var w = Math.min(340, window.innerWidth - 32), sl = sideLeft(w, 16), bottom, left;
-    if (sl !== null) { left = sl; bottom = cfg.bottom; }   // 메뉴(hud)가 있던 바로 그 자리에 떠요
-    else { left = Math.min(Math.max(s.x + W / 2 - w / 2, 16), window.innerWidth - w - 16); bottom = cfg.bottom + cfg.size - 6; }
-    var mh = Math.max(160, Math.min(440, window.innerHeight - bottom - 12));
-    if (bottom + mh > window.innerHeight - 12) bottom = Math.max(8, window.innerHeight - 12 - mh);   // 위로 열려 잘리지 않게 화면 안으로
+    var vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, sab = safeBottom();
+    var M = vw < 420 ? 8 : 16, w = Math.min(340, vw - M * 2), sl = sideLeft(w, M), left, bottom, top = 12;
+    if (sl !== null) { left = sl; bottom = cfg.bottom; }                       // 메뉴(hud)가 있던 바로 그 자리
+    else { left = s.x + W / 2 - w / 2; bottom = cfg.bottom + cfg.size - 6; }
+    left = Math.round(Math.min(Math.max(left, M), vw - w - M));               // 좌우 클램프
+    var mh = Math.max(160, Math.min(440, vh - bottom - sab - top));
+    if (bottom + sab + mh > vh - top) bottom = Math.max(8, vh - top - sab - mh);   // 위로 열려 잘리지 않게
+    panel.style.width = w + 'px';
     panel.style.left = left + 'px';
-    panel.style.bottom = 'calc(' + bottom + 'px + env(safe-area-inset-bottom,0px))';
+    panel.style.bottom = 'calc(' + Math.round(bottom) + 'px + env(safe-area-inset-bottom,0px))';
     panel.style.maxHeight = mh + 'px';
   }
+  /* ───────── 📱 모바일 터치 최적화 ───────── */
+  var TAP_GUARD_MS = 260, tapLast = { k: '', t: 0 }, lpFired = 0, LP_MS = 520, LP_MOVE = 10;
+  function tapGuard(e) {               // 같은 버튼이 짧은 시간에 두 번 눌리면(더블탭·고스트 클릭) 두 번째는 무시
+    var el = e.target && e.target.closest ? e.target.closest('button,[data-act],[data-tab],[data-p],[data-g],[data-m]') : null;
+    if (!el) return false;
+    var d = el.dataset, k = [d.act, d.tab, d.p, d.g, d.m, el.className].join('|'), now = performance.now();
+    if (tapLast.k === k && now - tapLast.t < TAP_GUARD_MS) { e.preventDefault(); e.stopPropagation(); return true; }
+    tapLast.k = k; tapLast.t = now; return false;
+  }
+  function bindLongPress(el) {         // iOS Safari 는 contextmenu 이벤트가 안 와서 직접 구현
+    var timer = 0, sx = 0, sy = 0, pid = -1;
+    function cancel() { clearTimeout(timer); timer = 0; pid = -1; }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' || e.isPrimary === false) return;      // 마우스는 우클릭이 따로 있음
+      cancel(); pid = e.pointerId; sx = e.clientX; sy = e.clientY;
+      timer = setTimeout(function () {
+        timer = 0; lpFired = performance.now();
+        if (navigator.vibrate) { try { navigator.vibrate(18); } catch (x) {} }
+        menuShow();
+      }, LP_MS);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (timer && e.pointerId === pid && Math.hypot(e.clientX - sx, e.clientY - sy) > LP_MOVE) cancel();   // 손가락이 움직이면 취소
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.addEventListener(n, cancel); });
+  }
+  function touchStyle() {
+    if (document.getElementById('gaon-pet-touch-style')) return;
+    var st = document.createElement('style'); st.id = 'gaon-pet-touch-style';
+    st.textContent =
+      '#gaon-pet .gp-spr,#gaon-pet .ga-pull,#ga-hud,#ga-hud *,#ga-panel button,#ga-panel .ga-fish,#ga-panel .ga-dx,#ga-panel .ga-tabs,#ga-result{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+      '#ga-panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}' +
+      '#ga-panel input,#ga-panel textarea,#ga-panel select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}' +
+      '#ga-panel .ga-name,#ga-panel .ga-rksel{font-size:16px!important}' +                       // iOS 는 16px 미만 입력창을 탭하면 화면을 확대함
+      '#ga-hud{box-sizing:border-box;width:216px;max-width:calc(100vw - 16px)}' +                  // 좁은 화면 보정 (기존 200px+패딩 = 216px)
+      '#ga-hud.scr{overflow-y:auto;overscroll-behavior:contain}' +
+      '#ga-hud .gfly.in{position:static;grid-column:1/-1;width:auto;padding:6px 0 0;background:transparent;box-shadow:none;transform-origin:top}' +
+      '#ga-hud .gfly.in button{transform:translateY(-8px) scale(.94)}' +
+      '#ga-hud button:active,#ga-panel button:active{transform:scale(.96);filter:brightness(.94)}' +
+      '@media(pointer:coarse){#ga-hud button{min-height:44px}#ga-panel .chip{padding:10px 13px}#ga-panel .ga-tabs button{min-height:44px}#ga-panel .ga-acts button{padding:12px 2px}#ga-panel .ga-item button{padding:12px 14px}}' +
+      '#ga-fight{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}' +
+      '#ga-game{overscroll-behavior:none}#ga-game .gg-card{touch-action:pan-y;overscroll-behavior:contain}';
+    document.head.appendChild(st);
+  }
+  function touchSetup() {
+    touchStyle();
+    var noCtx = function (e) { var t = e.target; if (t && t.closest && t.closest('input,textarea,select')) return; e.preventDefault(); };
+    if (hud) hud.addEventListener('contextmenu', noCtx);
+    if (panel) panel.addEventListener('contextmenu', noCtx);
+  }
+
   function arcadeMount() {
     var z = cfg.zIndex, css = document.createElement('style'); css.id = 'gaon-pet-arcade-style';
     css.textContent =
@@ -2481,6 +2631,7 @@
     hud.querySelector('[data-p="fish"]').insertAdjacentHTML('afterend', '<button class="gv" data-g="pool">🎱 당구</button><button class="gv" data-g="bowl">🎳 볼링</button>');
     hudView();
     hud.addEventListener('click', function (e) {
+      if (tapGuard(e)) return;
       if (e.target.closest('.gms')) { modeFly(!hud.querySelector('.gfly').classList.contains('open')); return; }
       var mb = e.target.closest('[data-m]');
       if (mb) {
@@ -2504,11 +2655,12 @@
     pullBtn.setAttribute('aria-label', '낚싯대 당기기'); pullBtn.innerHTML = '<span>눌러!</span>';
     pullBtn.addEventListener('click', onPull);
     root.appendChild(pullBtn);
+    touchSetup();
     hudUpdate();
     setTimeout(function () { if (root && canCheckIn() && s.mode !== 'peek' && s.mode !== 'special') say('오늘 출석 도장 찍으러 와요! 🎒'); }, 2500);
   }
   function arcadeUnmount() {
-    ['ga-hud', 'ga-panel', 'ga-fight', 'ga-result', 'ga-game', 'gaon-pet-arcade-style', 'gaon-pet-game-style'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+    ['ga-hud', 'ga-panel', 'ga-fight', 'ga-result', 'ga-game', 'gaon-pet-arcade-style', 'gaon-pet-game-style', 'gaon-pet-star-style', 'gaon-pet-touch-style'].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
     document.removeEventListener('pointerdown', menuOutside, true); document.removeEventListener('keydown', menuKey, true);
     clearTimeout(menuTimer); menuOn = false;
     closeFight(); gameClose(); biteDelay = 0; lvQueue = []; bob.mode = 'off';
