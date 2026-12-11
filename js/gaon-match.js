@@ -7,6 +7,7 @@
  *  - gaonPetRooms/{방코드 또는 자동ID}  : 대국 1판 = 문서 1개. moves(0~224 착수 순서)만 쌓고, 승패는 양쪽 클라이언트가 moves 로 똑같이 계산
  *  - gaonPetQueue/{uid}                 : 랜덤 매칭 대기열. 대기 중인 사람이 3초마다 서로를 훑어보고, 먼저 잡은 쪽이 트랜잭션으로 방을 만들어요
  *  - 룰: 자유 오목(5목 이상 승, 금수 없음) · 수마다 40초 · 기권/시간초과 승 · 방장(먼저 만든/먼저 잡은 쪽)이 흑
+ *  - 막힌 판: 어느 쪽도 5목을 만들 수 있는 라인이 없으면 무승부(judge/deadBoard) · 끝나면 🔄 다시 하기(랜덤은 다시 매칭, 초대 방장은 새 방, 게스트는 로비로)
  *  - 코인·랭킹에는 연결하지 않았어요(친선전). 보상을 걸려면 Cloud Functions 검증이 필요합니다.
  *  - 🪨 알까기·🎱 당구·🎳 볼링: 기본 HUD 메뉴에는 없고, 이 파일의 로비에서만 눌러서 시작해요(GaonPet.play('alkagi'/'pool'/'bowl')).
  *    당구·볼링은 온라인 대전(PvP) 로비예요: 랜덤 매칭/초대 코드/기권 + 🤖 AI와 대결 + 🏋️ 연습하기. AI·연습은 로그인 없이 돼요.
@@ -23,7 +24,26 @@ let me = null;
 
 /* ───────── 오목 규칙 (순수 함수) ───────── */
 function boardOf(moves) { const b = new Int8Array(N * N).fill(-1); moves.forEach((m, i) => { b[m] = i % 2; }); return b; }
-// 마지막 수 기준 승부 판정: { w: 0(흑)|1(백)|2(무승부), cells } | null
+// 막힌 판 판정: 길이 5짜리 모든 라인을 검사해, 흑·백 어느 쪽도 5목을 만들 수 있는
+// 라인이 하나도 없으면(모든 5칸 라인이 흑·백을 둘 다 포함하고 있으면) 무승부예요.
+// 빈칸만 있는 라인이나 한쪽 색만 있는 라인은 그쪽이 아직 만들 수 있어 막힌 판이 아니에요.
+function deadBoard(moves) {
+  const b = boardOf(moves);
+  let blackCan = false, whiteCan = false;
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const ex = x + dx * 4, ey = y + dy * 4;
+      if (ex < 0 || ex >= N || ey < 0 || ey >= N) continue;
+      let hasB = false, hasW = false;
+      for (let k = 0; k < 5; k++) { const v = b[(y + dy * k) * N + (x + dx * k)]; if (v === 0) hasB = true; else if (v === 1) hasW = true; }
+      if (!hasW) blackCan = true;   // 백 돌이 없는 라인 → 흑이 아직 만들 수 있음
+      if (!hasB) whiteCan = true;   // 흑 돌이 없는 라인 → 백이 아직 만들 수 있음
+      if (blackCan && whiteCan) return false;
+    }
+  }
+  return !(blackCan || whiteCan);
+}
+// 마지막 수 기준 승부 판정: { w: 0(흑)|1(백)|2(무승부), cells, why } | null
 function judge(moves) {
   if (!moves.length) return null;
   const b = boardOf(moves), last = moves[moves.length - 1], c = b[last], x = last % N, y = (last / N) | 0;
@@ -33,14 +53,15 @@ function judge(moves) {
       let cx = x + dx * s, cy = y + dy * s;
       while (cx >= 0 && cy >= 0 && cx < N && cy < N && b[cy * N + cx] === c) { cells.push(cy * N + cx); cx += dx * s; cy += dy * s; }
     }
-    if (cells.length >= 5) return { w: c, cells };
+    if (cells.length >= 5) return { w: c, cells, why: 'five' };
   }
-  return moves.length >= N * N ? { w: 2, cells: [] } : null;
+  if (deadBoard(moves)) return { w: 2, cells: [], why: 'dead' };
+  return moves.length >= N * N ? { w: 2, cells: [], why: 'draw' } : null;
 }
 // 방 문서 → 결과. 승부는 moves 에서, 기권/시간초과는 result 에서
 function outcome(d) {
   const j = judge(d.moves || []);
-  if (j) return { over: true, w: j.w, cells: j.cells, why: j.w === 2 ? 'draw' : 'five' };
+  if (j) return { over: true, w: j.w, cells: j.cells, why: j.why || (j.w === 2 ? 'draw' : 'five') };
   if (d.status === 'done' && d.result) return { over: true, w: d.result.loser === d.hostUid ? 1 : 0, cells: [], why: d.result.type };
   if (d.status === 'done') return { over: true, w: 2, cells: [], why: 'draw' };
   return { over: false };
@@ -126,6 +147,13 @@ function onClick(e) {
   else if (a === 'cancel') { cancelWaiting(); stopQueue(); showLobby(); }
   else if (a === 'copy') copyCode();
   else if (a === 'resign') { if (confirm('기권할까요?')) resign().catch((er) => toast(errText(er))); }
+  else if (a === 'rematch') {
+    const d = S.room, wasRandom = !d || !d.code, isHost = !!(d && d.hostUid === me.uid);
+    leaveAll();
+    if (wasRandom) startQueue();                 // 랜덤 매칭으로 들어왔으면 다시 랜덤 매칭
+    else if (isHost) makeRoom();                 // 초대 방 방장이면 새 초대 방을 만들고 새 코드를 보여줘요
+    else showLobby('방장이 새 방을 만들면 코드를 입력해 주세요.');   // 게스트는 로비로 돌아가 새 코드를 입력해요
+  }
   else if (a === 'lobby') { const was = S.room; leaveAll(); showLobby(); if (was) say('다음에 또 한 판!'); }
 }
 
@@ -299,7 +327,7 @@ function renderCode() {
 function buildGame() {
   S.mode = 'game'; S.built = true;
   body.innerHTML = '<div class="gm-vs"><div class="gm-p" data-c="0"><i class="gm-st b"></i><b></b></div><div class="gm-timer"></div><div class="gm-p" data-c="1"><i class="gm-st w"></i><b></b></div></div>' +
-    '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="resign" id="gm-rs">🏳 기권</button><button data-a="lobby" id="gm-lb" style="display:none">로비로</button></div>';
+    '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="resign" id="gm-rs">🏳 기권</button><button data-a="rematch" id="gm-rm" class="pri" style="display:none">🔄 다시 하기</button><button data-a="lobby" id="gm-lb" style="display:none">로비로</button></div>';
   S.cv = body.querySelector('canvas');
   const rect = S.cv.getBoundingClientRect();
   S.size = Math.max(240, Math.floor(rect.width)); S.dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -369,7 +397,7 @@ function tick() {
   t.textContent = Math.max(0, Math.ceil(left)) + 's'; t.classList.toggle('urgent', left <= 10);
   if (turnUid(d) !== me.uid && left < -3 && !S.claim) { S.claim = true; claimTimeout(); }
 }
-const WHY = { five: '', draw: '', resign: ' (기권)', timeout: ' (시간 초과)' };
+const WHY = { five: '', draw: '', dead: ' (막힌 판 무승부)', resign: ' (기권)', timeout: ' (시간 초과)' };
 function updateGame() {
   const d = S.room, o = outcome(d), mc = myColor();
   const ps = body.querySelectorAll('.gm-p');
@@ -385,7 +413,7 @@ function updateGame() {
     const win = o.w === mc, draw = o.w === 2;
     msg.className = 'gm-msg ' + (draw ? '' : win ? 'win' : 'lose');
     msg.textContent = (draw ? '🤝 무승부' : win ? '🎉 승리!' : '😢 패배') + (WHY[o.why] || '');
-    body.querySelector('#gm-rs').style.display = 'none'; body.querySelector('#gm-lb').style.display = '';
+    body.querySelector('#gm-rs').style.display = 'none'; body.querySelector('#gm-rm').style.display = ''; body.querySelector('#gm-lb').style.display = '';
     if (!S.ended) { S.ended = true; clearInterval(S.tick); try { localStorage.removeItem(RK); } catch (e) { /* 무시 */ } say(draw ? '무승부! 막상막하였어요' : win ? '이겼다! 🎉' : '아쉬워요… 다음엔 이길 거예요'); }
   }
   draw();
