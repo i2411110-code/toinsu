@@ -142,6 +142,7 @@ function makeWallet(user) {
       // 랜덤 매칭: 큐에 등록하고 대기 중인 다른 큐를 찾아 방을 만듦. 바로 매칭되면 roomId, 아니면 {waiting:true}
       findMatch: async (name) => {
         const qref = doc(db, 'gaonPetAlkagiQueue', user.uid);
+        await deleteDoc(qref).catch(() => {}); // 이전 매칭 때 남은 큐 문서가 있으면 지워요 (안 지우면 setDoc이 update로 취급돼 규칙에 막혀요)
         await setDoc(qref, { uid: user.uid, name: (name || '').slice(0, 10), roomId: null, createdAt: serverTimestamp() });
         const snap = await getDocs(query(collection(db, 'gaonPetAlkagiQueue'), where('roomId', '==', null), limit(10)));
         const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
@@ -239,6 +240,7 @@ function makeWallet(user) {
       },
       findMatch: async (name) => {
         const qref = doc(db, 'gaonPetPoolQueue', user.uid);
+        await deleteDoc(qref).catch(() => {}); // 이전 매칭 때 남은 큐 문서가 있으면 지워요 (안 지우면 setDoc이 update로 취급돼 규칙에 막혀요)
         await setDoc(qref, { uid: user.uid, name: (name || '').slice(0, 10), roomId: null, createdAt: serverTimestamp() });
         const snap = await getDocs(query(collection(db, 'gaonPetPoolQueue'), where('roomId', '==', null), limit(10)));
         const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
@@ -336,6 +338,7 @@ function makeWallet(user) {
       },
       findMatch: async (name) => {
         const qref = doc(db, 'gaonPetBowlQueue', user.uid);
+        await deleteDoc(qref).catch(() => {}); // 이전 매칭 때 남은 큐 문서가 있으면 지워요 (안 지우면 setDoc이 update로 취급돼 규칙에 막혀요)
         await setDoc(qref, { uid: user.uid, name: (name || '').slice(0, 10), roomId: null, createdAt: serverTimestamp() });
         const snap = await getDocs(query(collection(db, 'gaonPetBowlQueue'), where('roomId', '==', null), limit(10)));
         const others = snap.docs.map((d) => d.data()).filter((d) => d.uid && d.uid !== user.uid).sort((a, b) => ((a.createdAt && a.createdAt.seconds) || 0) - ((b.createdAt && b.createdAt.seconds) || 0));
