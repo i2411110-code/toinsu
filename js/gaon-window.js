@@ -107,7 +107,7 @@
             var el = document.createElement('div');
             el.className = 'gwin';
             el.innerHTML = '<div class="gwin-head"><span></span><button type="button"></button>' +
-                '<button type="button">최소화</button><button type="button">닫기</button></div>';
+                '<button type="button">최대화</button><button type="button">닫기</button></div>';
             el.querySelector('span').textContent = PAGES[page];
             var btns = el.querySelectorAll('button');
             btns[0].onclick = function () {
