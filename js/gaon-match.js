@@ -91,15 +91,15 @@ function css() {
     '#gm-ov .gm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#gm-ov .gm-top b{font-size:16px;font-weight:800}' +
     '#gm-ov button{font:inherit;cursor:pointer;border:0}#gm-ov .gm-x{width:32px;height:32px;border-radius:50%;background:rgba(128,128,128,.15);color:inherit;font-size:15px}' +
     '#gm-ov .gm-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#gm-ov .gm-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#gm-ov .gm-games span.on{background:#3182f6;color:#fff;opacity:1}#gm-ov .gm-games span[data-a]{cursor:pointer;opacity:1}' +
-    '#gm-ov .gm-prev{display:flex;gap:10px;align-items:center;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:rgba(49,130,246,.08);font-size:12px;font-weight:700;line-height:1.6}#gm-ov .gm-prev canvas{width:64px;height:64px;border-radius:8px;flex:0 0 auto;background:#f0d29a}' +
-    '#gm-ov .gm-prev .gm-pv-t b{font-weight:800}' +
+    '#gm-ov .gm-prev{padding:8px 10px;border-radius:12px;background:rgba(49,130,246,.08);font-size:12px;font-weight:700;text-align:center;line-height:1.6}' +
+    '#gm-ov .gm-prev b{font-weight:800}' +
     '#gm-ov .gm-big{display:block;width:100%;padding:14px;margin:0 0 8px;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px}#gm-ov .gm-big.sub{background:rgba(49,130,246,.12);color:#3182f6}#gm-ov .gm-big:disabled{opacity:.5}' +
     '#gm-ov .gm-join{display:flex;gap:6px;margin:0 0 10px}#gm-ov .gm-join input{flex:1;min-width:0;box-sizing:border-box;padding:12px;border:1px solid rgba(128,128,128,.4);border-radius:12px;background:transparent;color:inherit;font:800 16px/1 inherit;letter-spacing:3px;text-transform:uppercase;text-align:center}' +
     '#gm-ov .gm-join button{padding:0 18px;border-radius:12px;background:#191f28;color:#fff;font-weight:800}' +
     '#gm-ov .gm-note{margin:6px 0 0;font-size:12px;opacity:.6}#gm-ov .gm-err{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:rgba(240,68,82,.12);color:#f04452;font-size:13px}' +
     '#gm-ov .gm-center{text-align:center;padding:14px 4px}#gm-ov .gm-code{display:inline-block;margin:10px 0;padding:12px 20px;border-radius:14px;background:rgba(49,130,246,.1);color:#3182f6;font:900 34px/1 inherit;letter-spacing:8px}' +
     '#gm-ov .gm-row{display:flex;gap:8px;justify-content:center;margin-top:10px}#gm-ov .gm-row button{padding:10px 16px;border-radius:12px;background:rgba(128,128,128,.16);color:inherit;font-weight:800}#gm-ov .gm-row button.pri{background:#3182f6;color:#fff}' +
-    '#gm-ov .gm-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px}' +
+    '#gm-ov .gm-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:8px;margin-bottom:8px}' +
     '#gm-ov .gm-p{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 9px;border-radius:12px;border:2px solid transparent;background:rgba(128,128,128,.1)}#gm-ov .gm-p.turn{border-color:#3182f6;background:rgba(49,130,246,.1)}#gm-ov .gm-p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gm-ov .gm-p:last-child{flex-direction:row-reverse}' +
     '#gm-ov .gm-st{flex:0 0 16px;width:16px;height:16px;border-radius:50%}#gm-ov .gm-st.b{background:radial-gradient(circle at 35% 30%,#666,#111)}#gm-ov .gm-st.w{background:radial-gradient(circle at 35% 30%,#fff,#d8d8d8);border:1px solid #aaa;box-sizing:border-box}' +
     '#gm-ov .gm-timer{min-width:42px;text-align:center;font-weight:900;font-size:15px}#gm-ov .gm-timer.urgent{color:#f04452}' +
@@ -329,7 +329,7 @@ function renderCode() {
 function buildGame() {
   S.mode = 'game'; S.built = true;
   body.innerHTML = '<div class="gm-games"><span class="on">⚫ 오목</span><span data-a="alkagi">🪨 알까기</span><span data-a="pool">🎱 당구</span><span data-a="bowl">🎳 볼링</span></div>' +
-    '<div class="gm-prev"><canvas id="gm-pv" width="96" height="96"></canvas><div class="gm-pv-t"></div></div>' +
+    '<div class="gm-prev"></div>' +
     '<div class="gm-vs"><div class="gm-p" data-c="0"><i class="gm-st b"></i><b></b></div><div class="gm-timer"></div><div class="gm-p" data-c="1"><i class="gm-st w"></i><b></b></div></div>' +
     '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="resign" id="gm-rs">🏳 기권</button><button data-a="rematch" id="gm-rm" class="pri" style="display:none">🔄 다시 하기</button><button data-a="lobby" id="gm-lb" style="display:none">로비로</button></div>';
   S.cv = body.querySelector('canvas');
@@ -426,21 +426,13 @@ function updateGame() {
 }
 /* ───────── 미리보기 ─────────
    오목 게임 화면 맨 위(선택 줄 바로 아래)에 붙는 작은 미리보기예요.
-   미니 바둑판(작은 캔버스에 moves를 그려요) + 현재 차례·흑/백 돌 수·타이머를 보여줘요. */
+   pet 게임 화면의 .gg-prev와 똑같은 텍스트 줄로, 현재 차례·흑/백 돌 수·턴 수·타이머를 보여줘요. */
 function gmPrev() {
-  const cv = body && body.querySelector('#gm-pv'), tx = body && body.querySelector('.gm-pv-t');
-  if (!cv || !tx || !S.room) return;
-  const d = S.room, o = outcome(d), mv = d.moves || [], m = 6, cell = (96 - 2 * m) / (N - 1);
-  const cx = cv.getContext('2d');
-  cx.clearRect(0, 0, 96, 96); cx.fillStyle = '#f0d29a'; cx.fillRect(0, 0, 96, 96);
-  cx.strokeStyle = '#6b5430'; cx.lineWidth = 0.5; cx.beginPath();
-  for (let i = 0; i < N; i++) { const p = m + i * cell; cx.moveTo(m, p); cx.lineTo(96 - m, p); cx.moveTo(p, m); cx.lineTo(p, 96 - m); }
-  cx.stroke();
-  const R = cell * 0.46;
-  mv.forEach((v, k) => {
-    const x = m + (v % N) * cell, y = m + ((v / N) | 0) * cell;
-    cx.fillStyle = k % 2 === 0 ? '#222' : '#fff'; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
-  });
+  // 미리보기는 pet 게임 화면의 .gg-prev와 똑같은 가운데 정렬 텍스트 줄이에요 (미니 바둑판 캔버스는 빼요).
+  // 내용: 차례·흑/백 돌 수·턴 수·타이머
+  const el = body && body.querySelector('.gm-prev');
+  if (!el || !S.room) return;
+  const d = S.room, o = outcome(d), mv = d.moves || [];
   const bc = mv.filter((v, k) => k % 2 === 0).length, wc = mv.length - bc;
   let left = '';
   if (d.status === 'playing' && !o.over) {
@@ -448,8 +440,8 @@ function gmPrev() {
     left = Math.max(0, Math.ceil(MOVE_SEC - (Date.now() - last) / 1000)) + '초';
   }
   const mc = myColor();
-  tx.innerHTML = '<b>⚫ 오목 미리보기</b><br>' + (o.over ? '종료 · ' + (o.w === 2 ? '무승부' : (o.w === mc ? '승리!' : '패배')) : (turnUid(d) === me.uid ? '내 차례 ' + (mc === 0 ? '⚫' : '⚪') : '상대 차례…')) +
-    ' · 흑 <b>' + bc + '</b> · 백 <b>' + wc + '</b>' + (left ? ' · <b>' + left + '</b>' : '');
+  el.innerHTML = '<b>⚫ 오목 미리보기</b><br>' + (o.over ? '종료 · ' + (o.w === 2 ? '무승부' : (o.w === mc ? '승리!' : '패배')) : (turnUid(d) === me.uid ? '내 차례 ' + (mc === 0 ? '⚫' : '⚪') : '상대 차례…')) +
+    ' · 흑 <b>' + bc + '</b> · 백 <b>' + wc + '</b> · ' + mv.length + '수' + (left ? ' · <b>' + left + '</b>' : '');
 }
 
 /* ───────── 그리기 ───────── */
