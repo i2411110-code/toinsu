@@ -2599,17 +2599,19 @@
     if (document.getElementById('gaon-pet-game-style')) return;
     var z = cfg.zIndex + 7, st = document.createElement('style'); st.id = 'gaon-pet-game-style';
     st.textContent =
-      '#ga-game{position:fixed;inset:0;z-index:' + z + ';display:flex;align-items:center;justify-content:center;background:rgba(15,25,40,.45);font:600 13px/1.4 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:gfIn .16s ease-out}' +
-      '#ga-game .gg-card{box-sizing:border-box;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:14px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 14px 40px rgba(0,0,0,.35);display:grid;gap:8px;font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}' +
-      '#ga-game .gg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}#ga-game .gg-t{font-size:16px;font-weight:800}' +
+      '#ga-game{position:fixed;inset:0;z-index:' + z + ';display:flex;align-items:center;justify-content:center;background:rgba(15,25,40,.5);font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:gfIn .16s ease-out}' +
+      '#ga-game .gg-card{box-sizing:border-box;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:14px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 14px 40px rgba(0,0,0,.35)}' +
+      '#ga-game .gg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#ga-game .gg-t{font-size:16px;font-weight:800}' +
       '#ga-game .gg-x{border:0;background:rgba(128,128,128,.15);color:inherit;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer}' +
+      '#ga-game button{font:inherit;cursor:pointer;border:0}' +
       '#ga-game .gg-prev{padding:8px 10px;border-radius:12px;background:rgba(49,130,246,.08);font-size:12px;font-weight:700;text-align:center;line-height:1.6}#ga-game .gm-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#ga-game .gm-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#ga-game .gm-games span.on{background:#3182f6;color:#fff;opacity:1}#ga-game .gm-games span[data-a]{cursor:pointer;opacity:1}#ga-game .gg-prev b{font-weight:800}#ga-game .gg-prev .pv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1px;vertical-align:middle}#ga-game .gg-prev .pv-pin{font-size:13px;letter-spacing:2px}' +
-      '#ga-game .gg-info{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:12px;background:rgba(128,128,128,.1);font-size:12px;font-weight:700}' +
-      '#ga-game .gg-msg{min-height:22px;margin:2px 0;text-align:center;font-weight:800}' +
+      '#ga-game .gg-info{display:flex;justify-content:space-between;gap:8px;margin:8px 0;padding:7px 9px;border-radius:12px;background:rgba(128,128,128,.1);font-size:12px;font-weight:700}' +
+      '#ga-game .gg-msg{min-height:22px;margin:2px 0 8px;text-align:center;font-weight:800}' +
       '#ga-game canvas{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}' +
       '#ga-game .gm-big{display:block;width:100%;padding:14px;margin:0 0 8px;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px}#ga-game .gm-big.sub{background:rgba(49,130,246,.12);color:#3182f6}#ga-game .gm-big:disabled{opacity:.5}' +
       '#ga-game .gm-row{display:flex;gap:8px;justify-content:center;margin-top:10px}#ga-game .gm-row button{padding:10px 16px;border-radius:12px;background:rgba(128,128,128,.16);color:inherit;font-weight:800}#ga-game .gm-row button.pri{background:#3182f6;color:#fff}' +
-      '#ga-game .gg-help{font-size:11px;opacity:.65;text-align:center}' +
+      '#ga-game .gg-help{margin-top:8px;font-size:11px;opacity:.65;text-align:center}#ga-game .gg-help:empty{display:none}' +
+      '#ga-game .gg-sbw{margin-top:8px}#ga-game .gg-sbw:empty{display:none}' +
       '#ga-game .gg-sb{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;font-size:10px;text-align:center}' +
       '#ga-game .gg-sb div{border:1px solid rgba(128,128,128,.3);border-radius:4px;padding:2px 0;min-height:30px}#ga-game .gg-sb div.cur{border-color:#3182f6;background:rgba(49,130,246,.1)}' +
       '#ga-game .gg-sb b{display:block;font-size:11px}#ga-game .gg-sb em{font-style:normal;opacity:.6;font-size:9px;display:block}' +
