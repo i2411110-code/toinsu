@@ -1352,36 +1352,22 @@
     return p;
   }
   function hitWait() { return rnd(TUNE.hitEvery[0], TUNE.hitEvery[1]); }
-  function buddyIcon() { return cfg.hitBuddy === false ? '' : (cfg.hitBuddy || '🐶'); }
-  function buddyOn() { return !!buddyIcon() && G.buddy !== false; }
+  function buddyIcon() { return ''; } // 강아지 버디 제거됨
+  function buddyOn() { return false; }
 
-  function hitSetup() {          // 파이팅 창에 타이밍 막대 · 강아지 · 켜기/끄기 버튼 · 전용 스타일 추가
+  function hitSetup() {          // 파이팅 창에 타이밍 막대 · 전용 스타일 추가 (강아지 버디 제거됨)
     var css = '<style>' +
       '#ga-fight .gh-bar{position:absolute;left:8%;right:8%;bottom:14px;height:26px;border-radius:99px;background:rgba(2,12,28,.92);border:2px solid #ffd23f;display:none;z-index:3}' +
       '#ga-fight.chance .gh-bar{display:block}#ga-fight .gh-bar i{position:absolute;top:0;bottom:0;background:#ffd23f}' +
       '#ga-fight .gh-bar b{position:absolute;top:-6px;bottom:-6px;width:6px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff}' +
       '#ga-fight.chance .gf-btn{background:radial-gradient(circle at 35% 28%,#ffe98a,#ff9f1c 60%,#c96a00)}' +
       '#ga-fight .gh-pop{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:30px;font-weight:900;text-shadow:0 3px 12px #000;pointer-events:none;z-index:4;animation:ghPop .35s ease-out}' +
-      '#ga-fight .gh-buddy{position:absolute;left:10px;bottom:50px;font-size:46px;pointer-events:none;z-index:3}' +
-      '#ga-fight .gh-buddy.hit{animation:ghJump .6s ease-out}#ga-fight .gh-buddy.bad{animation:ghNo .4s ease-in-out}' +
-      '#ga-fight .gh-say{position:absolute;left:64px;bottom:84px;padding:6px 10px;border-radius:12px;background:#fff;color:#191f28;font-weight:800;z-index:3;pointer-events:none}' +
-      '#ga-fight .gh-toggle{margin-left:auto;margin-right:8px;height:30px;padding:0 10px;border-radius:99px;background:rgba(0,0,0,.25)}' +
       '#ga-fight .gf-card.gh-shake{animation:ghShake .36s linear}' +
       '@keyframes ghPop{from{transform:scale(1.9);opacity:0}}@keyframes ghJump{40%{transform:translate(46px,-60px) rotate(18deg) scale(1.3)}}' +
       '@keyframes ghNo{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}@keyframes ghShake{20%,60%{transform:translate(-7px,3px)}40%,80%{transform:translate(7px,-3px)}}' +
       '</style>';
     fightEl.insertAdjacentHTML('beforeend', css);
-    fightEl.querySelector('.gf-water').insertAdjacentHTML('beforeend', '<div class="gh-bar"><i></i><b></b></div>' +
-      (buddyIcon() ? '<span class="gh-buddy" aria-hidden="true">' + buddyIcon() + '</span>' : ''));
-    if (!buddyIcon()) return;
-    var btn = document.createElement('button'), q = fightEl.querySelector('.gf-quit');
-    btn.type = 'button'; btn.className = 'gh-toggle';
-    function paint() {
-      btn.textContent = buddyIcon() + (buddyOn() ? ' ON' : ' OFF'); btn.setAttribute('aria-pressed', buddyOn());
-      fightEl.querySelector('.gh-buddy').style.display = buddyOn() ? '' : 'none';
-    }
-    btn.addEventListener('click', function () { G.buddy = !buddyOn(); saveG(); paint(); btn.blur(); });
-    q.parentNode.insertBefore(btn, q); paint();
+    fightEl.querySelector('.gf-water').insertAdjacentHTML('beforeend', '<div class="gh-bar"><i></i><b></b></div>');
   }
   function hitTemp(cls, text, ms) {     // 잠깐 떴다 사라지는 글자/말풍선
     var old = fightEl.querySelector('.' + cls); if (old) old.remove();
@@ -1398,16 +1384,13 @@
     var card = fightEl.querySelector('.gf-card');
     if (kind !== 'miss') { card.classList.remove('gh-shake'); void card.offsetWidth; card.classList.add('gh-shake'); }
     if (navigator.vibrate && good) { try { navigator.vibrate(kind === 'perfect' ? [30, 30, 60] : 40); } catch (e) {} }
-    if (!buddyOn()) return;
-    var b = fightEl.querySelector('.gh-buddy');
-    b.classList.remove('hit', 'bad'); void b.offsetWidth; b.classList.add(good ? 'hit' : 'bad');
-    hitTemp('gh-say', { perfect: '멍!! 완벽해요!', hit: '멍! 좋아요!', whiff: '낑… 너무 급해요', miss: '끄응… 다음엔!' }[kind], 1100);
+
   }
   function hitOpen(F) {
     F.chance = { t: 0, ms: F.p.hitMs, from: TUNE.hitStart, to: TUNE.hitStart + F.p.hitZone };
     var z = fightEl.querySelector('.gh-bar i');
     z.style.left = (F.chance.from * 100) + '%'; z.style.width = (F.p.hitZone * 100) + '%';
-    if (buddyOn()) hitTemp('gh-say', '멍! 지금이야, 챌 준비!', 900);
+
   }
   function hitClose(F) { F.chance = null; F.hitT = hitWait(); }
   function hitFail(F, kind) {
