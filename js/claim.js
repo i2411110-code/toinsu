@@ -1223,6 +1223,24 @@ window.generateSpecPDF = async function (fileKey, companyName, mode) {
     });
     console.info('[ClaimSpec]', companyName, 'drawn:', report.drawn.length, 'skipped:', report.skipped);
 
+    // 현대해상 2~5페이지 상단: 피보험자 성함 · 생년월일(6자리)/성별 (spec에 칸이 없어 직접 기입)
+    if (fileKey === 'hyundai') {
+        try {
+            pdfDoc.registerFontkit(window.fontkit);
+            const headerFont = await pdfDoc.embedFont(fontBytes);
+            const jm = splitJumin(fd.jumin);
+            const gd = (jm.jumin2 || '').charAt(0);
+            const gender = ['1', '3', '5', '7'].includes(gd) ? '남' : ['2', '4', '6', '8'].includes(gd) ? '여' : '';
+            const birthGender = jm.jumin1 ? (gender ? jm.jumin1 + '/' + gender : jm.jumin1) : '';
+            const headerOpt = { font: headerFont, size: 11, color: window.PDFLib.rgb(50/255, 50/255, 50/255) };
+            pdfDoc.getPages().forEach((page, i) => {
+                if (i === 0) return;
+                if (fd.insuredName) page.drawText(fd.insuredName, { x: 84, y: 743, ...headerOpt });
+                if (birthGender) page.drawText(birthGender, { x: 287, y: 743, ...headerOpt });
+            });
+        } catch (e) { console.warn('[현대해상 헤더] 기입 실패:', e); }
+    }
+
     const fileName = `${fd.insuredName || '청구서'}_${companyName || ''}.pdf`;
     await outputPdf(pdfDoc, mode, fileName);
     return true;
@@ -1441,11 +1459,7 @@ function _claimStepValid(step) {
             if (!need(val('form-contractor-phone'), '계약자 연락처를 입력해주세요.', 'form-contractor-phone')) return false;
         }
     }
-    if (step === 2) {
-        if (!need(val('form-year').length === 4 && val('form-month') && val('form-day'),
-                  '진료(사고)일자를 입력해주세요.', 'form-year')) return false;
-        if (!need(val('form-content'), '질병/사고내용을 입력해주세요.', 'form-content')) return false;
-    }
+    // 2단계(진료/사고 일시·내용)는 비워도 다음 단계로 넘어갈 수 있음
     if (step === 3) {
         if (val('form-account-type') !== '기지급') {
             if (!need(val('form-bank-name'), '은행명을 입력해주세요.', 'form-bank-name')) return false;
