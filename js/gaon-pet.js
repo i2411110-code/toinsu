@@ -32,6 +32,7 @@
  *  v11 — 낚시 파이팅 창 축소 + 게이지(차오르는 막대·장력 막대) 선명하게 · 물고기 60종(레벨 해금) · 🛒 상점 낚싯대 강화(10등급 → 은 → 금 → 플래티넘 → 다이아, 실패 시 유지/하락/파손) · 💝 후원 등급 30단계
  *  v13 — 걷기 36컷 새 시트(보폭 동기화) · 😴 휴식 모드 = 돌아다니다가 📺 TV 보기 · 🍜 라면 먹기 · ☕ 커피 마시기(새 시트) 중 하나씩 등장 · 기쁨(joy) 자동 동작 제거
  *  v19 — 🎣 물고기 100종(일반 30 · 희귀 30 · 전설 27 · 한정 10 · 잡동사니 3) · 데이터는 fish-100.js 로 분리(gaon-pet.js 보다 먼저 불러오기) · 종마다 기본 별 1~5성 지정 · 한정 5종 추가(벚꽃·한여름·핼러윈·보름달·월급날)
+ *  v22 — 📖 도감 보상을 물고기 100종에 맞춰 확장(65·70·75·80·85·90·95·100종) · 🏆 대물 도감(종마다 대물 1마리, 달성 종 수 보상) · 📋 오늘의 의뢰(매일 3개, 날짜마다 바뀜) · 새 저장 값 G.bigMile / G.q (기존 저장과 호환)
  *  v21 — 🎱 당구·🎳 볼링 온라인 대전(PvP, gaon-wallet.js pool/bowl + Firestore gaonPetPool/BowlQueue/Rooms) · 🤖 AI 대전 · 🏋️ 연습모드 · 당구 물리 개선(FR 0.996/파워 14)
  *  v20 — 🎯 온라인 알까기(턴제 대전, gaon-wallet.js alkagi + Firestore gaonPetAlkagiRooms) · HUD 🎯 알까기 · GaonPet.play('alkagi')
  *  v18 — 기본 걷기 = 새 4컷 시트(왼쪽은 좌우 반전한 시트) · 🎅 산타 변신 뒤에는 산타 걷기(swalk)·산타 서기·산타 환호로 이어짐(트리가 사라지거나 잠들면 원래 모습으로)
@@ -953,7 +954,7 @@
   // 낚시 단계: 11=기다림(랜덤) · 12~13=입질(이때 눌러야 함) · 14=당겨 올림 · 15=월척(획득) · 16~17=마무리
   var holeMade = false, cast = null, hud = null, panel = null, pullBtn = null, tab = 'inv', panelMsg = '', pendingPack = null;
 
-  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '', rod: 0, prot: 0, protOn: false }; }
+  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '', rod: 0, prot: 0, protOn: false, bigMile: {}, q: null }; }
   function loadG() { try { var d = JSON.parse(localStorage.getItem(GKEY)); if (d && d.bait) return Object.assign(freshG(), d); } catch (e) {} return freshG(); }
   var G = loadG();
   /* ── ☁ 계정 저장: 도감·레벨·랭킹 기록·미니게임 기록을 로그인 계정에 보관 ── */
@@ -1286,6 +1287,7 @@
       xp = Math.round(xp * STAR_T.xp[st]);                                              // ★ 4·5성 경험치 배율
       if (!f.junk) { if (!G.star) G.star = {}; if (st > (G.star[f.id] || 0)) G.star[f.id] = st; }   // 종별 최고 별
       var sBonus = f.junk ? 0 : STAR_T.snow[st]; if (sBonus) G.snow = (G.snow || 0) + sBonus;        // 보너스 눈꽃 (gainXp 가 저장)
+      questHit(f, st, big);                         // v22: 오늘의 의뢰 진행 (아래 gainXp 가 같이 저장)
       gainXp(xp);                                   // 저장·HUD 갱신 포함
       say(f.junk ? f.e + ' ' + f.n + '…' : f.e + ' ' + f.n + ' ' + cmText(len) + '!' + (f.lim ? ' ✨ 한정!' : first ? ' 📖 도감 등록' : '') + (isRec ? ' 🏅 신기록!' : big ? ' 📏 대물!' : ''));
       catchFx(f, st);
@@ -1773,7 +1775,36 @@
     { n: 45, s: 320, b: { gold: 5 },  t: '전설의 어부' },
     { n: 50, s: 400, b: { gold: 6 },  t: '바다의 왕' },
     { n: 55, s: 500, b: { gold: 8 },  t: '북극 해왕' },
-    { n: 60, s: 700, b: { gold: 10 }, t: '도감 마스터' }
+    { n: 60, s: 700, b: { gold: 10 }, t: '도감 마스터' },
+    { n: 65,  s: 800,  b: { gold: 10 },              t: '해구의 탐험가' },   // v22: 100종에 맞춰 이어붙임 (위 항목은 저장된 수령 기록 때문에 그대로 둬요)
+    { n: 70,  s: 900,  b: { gold: 11 },              t: '파도의 군주' },
+    { n: 75,  s: 1000, b: { gold: 12 },              t: '전설 수집가' },
+    { n: 80,  s: 1150, b: { gold: 13 },              t: '북극 대제독' },
+    { n: 85,  s: 1300, b: { gold: 14 },              t: '오로라 낚시꾼' },
+    { n: 90,  s: 1500, b: { gold: 15 },              t: '낚시의 신' },
+    { n: 95,  s: 1800, b: { gold: 16, shrimp: 10 },  t: '신화의 어부' },
+    { n: 100, s: 3000, b: { gold: 25, shrimp: 20 },  t: '가온 낚시 황제' }   // 한정 10종(날짜·시간 조건)까지 모두 모아야 해요
+  ];
+  /* v22: 🏆 대물 도감 보상 — '대물(길이 상위 15%)'을 낚은 종이 n종일 때 (잡동사니 제외, 종 수가 늘면 마지막 '전부' 단계가 따라가요) */
+  var BIG_ALL = FISH.filter(function (f) { return !f.junk; }).length;
+  var BIG_MILES = [
+    { n: 5,  s: 30,  b: { shrimp: 3 } },
+    { n: 10, s: 50,  b: { shrimp: 4 } },
+    { n: 20, s: 80,  b: { gold: 2 } },
+    { n: 30, s: 120, b: { gold: 3 } },
+    { n: 40, s: 160, b: { gold: 4 } },
+    { n: 50, s: 220, b: { gold: 5 } },
+    { n: 60, s: 300, b: { gold: 6 } },
+    { n: 70, s: 400, b: { gold: 8 } },
+    { n: 80, s: 550, b: { gold: 10 } },
+    { n: 90, s: 800, b: { gold: 12 } }
+  ];
+  if (BIG_ALL > 90) BIG_MILES.push({ n: BIG_ALL, s: 1500, b: { gold: 20, shrimp: 10 } });   // 전부!
+  /* v22: 📋 오늘의 의뢰 — 칸마다 3가지 중 날짜에 따라 하나가 나와요 (k: 조건 · n: 목표 · r: 보상) */
+  var QUESTS = [
+    { r: { s: 5,  b: { worm: 3 } },   v: [{ t: '물고기 6마리 낚기', k: 'any', n: 6 }, { t: '일반 물고기 4마리 낚기', k: 'common', n: 4 }, { t: '물고기 8마리 낚기', k: 'any', n: 8 }] },
+    { r: { s: 9,  b: { shrimp: 1 } }, v: [{ t: '희귀 이상 물고기 2마리 낚기', k: 'rare', n: 2 }, { t: '📏 대물 1마리 낚기', k: 'big', n: 1 }, { t: '희귀 이상 물고기 3마리 낚기', k: 'rare', n: 3 }] },
+    { r: { s: 15, b: { shrimp: 2 } }, v: [{ t: '전설 이상 물고기 1마리 낚기', k: 'legend', n: 1 }, { t: '★3 이상 물고기 1마리 낚기', k: 's3', n: 1 }, { t: '희귀 이상 물고기 4마리 낚기', k: 'rare', n: 4 }] }
   ];
   var TIERS = [   // 누적 후원액(원)별 후원자 등급 30단계: 새싹 → 나무 → 숲 → 북극 → 하늘 → 전설  [금액, 이름, 이모지]
     [1000, '새싹', '🌱'], [2000, '풀잎', '🍃'], [3000, '클로버', '🍀'], [5000, '꽃봉오리', '🌷'], [7000, '들꽃', '🌼'],
@@ -1908,7 +1939,7 @@
   }
 
   function seenCount() { return FISH.filter(function (f) { return G.seen[f.id] || G.fish[f.id] || G.cooked[f.id]; }).length; }
-  function claimable() { var n = seenCount(); return MILES.filter(function (m) { return n >= m.n && !G.mile[m.n]; }).length; }
+  function claimable() { var n = seenCount(); return MILES.filter(function (m) { return n >= m.n && !G.mile[m.n]; }).length + bigClaimable(); }
   function claimMile(n) {
     var m = null; MILES.forEach(function (x) { if (x.n === n) m = x; });
     if (!m || G.mile[n] || seenCount() < n) return;
@@ -1918,6 +1949,77 @@
     saveG(); hudUpdate();
     panelMsg = '🏅 "' + esc(m.t) + '" 도감 보상! ' + ico('snow') + ' +' + m.s + rewardText(m.b);
     say('도감 보상 받았어요!');
+  }
+  /* ───────── v22: 🏆 대물 도감 ─────────
+     종마다 '대물'(길이 상위 15% = 낚시 결과에 📏 대물!이 붙는 기준)을 한 번씩 낚으면 채워져요.
+     따로 쌓는 값 없이 종별 최고 기록(G.rec)으로 판단하니, 예전에 낚은 대물도 바로 인정돼요. 저장하는 건 보상 수령 표시(G.bigMile)뿐이에요. */
+  function bigFish() { return FISH.filter(function (f) { return !f.junk; }); }
+  function bigDone(f) { return !f.junk && !!(G.rec && G.rec[f.id] >= f.l[0] + (f.l[1] - f.l[0]) * 0.85); }
+  function bigCount() { return bigFish().filter(bigDone).length; }
+  function bigClaimable() { var n = bigCount(), b = G.bigMile || {}; return BIG_MILES.filter(function (m) { return n >= m.n && !b[m.n]; }).length; }
+  function claimBig(n) {
+    var m = null; BIG_MILES.forEach(function (x) { if (x.n === n) m = x; });
+    if (!G.bigMile) G.bigMile = {};
+    if (!m || G.bigMile[n] || bigCount() < n) return;
+    G.bigMile[n] = 1; G.snow += m.s;
+    if (m.b) Object.keys(m.b).forEach(function (id) { G.bait[id] += m.b[id]; });
+    saveG(); hudUpdate();
+    panelMsg = '🏆 대물 도감 ' + n + '종 보상! ' + ico('snow') + ' +' + m.s + rewardText(m.b);
+    say('대물 도감 보상 받았어요!');
+  }
+  function bigHtml() {
+    var n = bigCount(), tot = bigFish().length, b = G.bigMile || {};
+    return '<h4>🏆 대물 도감 · <b>' + n + ' / ' + tot + '종</b></h4><p class="ga-sub">종마다 📏 대물(길이 상위 15%)을 한 번씩 낚으면 채워져요 · 도감 칸에 📏가 붙어요</p>' + BIG_MILES.map(function (m) {
+      var ok = n >= m.n, done = b[m.n];
+      return '<div class="ga-item"><span class="e">' + (done ? '✅' : '📏') + '</span><div><b>대물 ' + m.n + '종' + (m.n >= tot ? ' · 전부!' : '') + '</b><small>' + ico('snow') + ' ' + m.s + rewardText(m.b) + '</small></div>' +
+        (done ? '<button disabled>완료</button>' : '<button data-act="bmile:' + m.n + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '받기' : n + '/' + m.n) + '</button>') + '</div>';
+    }).join('');
+  }
+
+  /* ───────── v22: 📋 오늘의 의뢰 ─────────
+     매일 3개(🌱쉬움 · 🌿보통 · 🔥어려움). 어떤 의뢰가 나오는지는 날짜로 정해져서 기기가 달라도 같아요.
+     진행은 G.q = { d: 날짜, p: [진행 3칸], c: [수령 3칸] } — 날짜가 바뀌면 새로 시작해요. */
+  function questState() {
+    var d = todayKey();
+    if (!G.q || G.q.d !== d || !G.q.p || !G.q.c) G.q = { d: d, p: [0, 0, 0], c: [0, 0, 0] };
+    return G.q;
+  }
+  function questOf(i) { var Q = QUESTS[i]; return Q.v[(dayNum(todayKey()) + i) % Q.v.length]; }
+  function questOk(k, f, st, big) {
+    if (k === 'any') return true;
+    if (k === 'common') return f.r === '일반';
+    if (k === 'rare') return f.r === '희귀' || f.r === '전설' || f.r === '한정';
+    if (k === 'legend') return f.r === '전설' || f.r === '한정';
+    if (k === 'big') return !!big;
+    if (k === 's3') return st >= 3;
+    return false;
+  }
+  function questHit(f, st, big) {   // 물고기를 낚을 때마다 (잡동사니는 세지 않아요). 저장은 이어서 부르는 gainXp 가 해요
+    if (f.junk) return;
+    var q = questState();
+    for (var i = 0; i < QUESTS.length; i++) {
+      var v = questOf(i);
+      if (q.c[i] || q.p[i] >= v.n) continue;
+      if (questOk(v.k, f, st, big)) q.p[i]++;
+    }
+  }
+  function questReady() { var q = questState(), n = 0; for (var i = 0; i < QUESTS.length; i++) if (!q.c[i] && q.p[i] >= questOf(i).n) n++; return n; }
+  function questClaim(i) {
+    var q = questState(), v = QUESTS[i] && questOf(i), r = QUESTS[i] && QUESTS[i].r;
+    if (!v || q.c[i] || q.p[i] < v.n) return;
+    q.c[i] = 1; G.snow += r.s;
+    Object.keys(r.b).forEach(function (id) { G.bait[id] += r.b[id]; });
+    saveG(); hudUpdate();
+    panelMsg = '📋 의뢰 완료! ' + ico('snow') + ' +' + r.s + rewardText(r.b);
+    say('의뢰 완료! 고마워요');
+  }
+  function questHtml() {
+    var q = questState();
+    return '<h4>📋 오늘의 의뢰 · 매일 바뀌어요</h4>' + QUESTS.map(function (Q, i) {
+      var v = questOf(i), p = Math.min(q.p[i], v.n), ok = p >= v.n, done = q.c[i];
+      return '<div class="ga-item"><span class="e">' + (done ? '✅' : ['🌱', '🌿', '🔥'][i]) + '</span><div><b>' + esc2(v.t) + '</b><small>' + p + ' / ' + v.n + ' · ' + ico('snow') + ' ' + Q.r.s + rewardText(Q.r.b) + '</small></div>' +
+        (done ? '<button disabled>완료</button>' : '<button data-act="qclaim:' + i + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '받기' : p + '/' + v.n) + '</button>') + '</div>';
+    }).join('');
   }
   function oddsHtml() {
     var tots = [0, 0, 0], L0 = lvInfo().lv;
@@ -1950,7 +2052,7 @@
     h += sortedFish().map(function (f) {
       var got = G.seen[f.id] || G.fish[f.id] || G.cooked[f.id], hd = '';
       if (f.r !== lastR) { lastR = f.r; hd = '<h5 class="ga-dh">' + f.r + '</h5>'; }
-      if (got) return hd + '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + '</em></div>';
+      if (got) return hd + '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + (bigDone(f) ? ' 📏' : '') + '</em></div>';
       return hd + '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : (f.lv > 1 ? 'Lv.' + f.lv + '부터' : '')) + '</em></div>';
     }).join('') + '</div><h4>도감 보상</h4>';
     h += MILES.map(function (m) {
@@ -1958,7 +2060,7 @@
       return '<div class="ga-item"><span class="e">' + (done ? '✅' : '🏅') + '</span><div><b>' + m.n + '종 · ' + esc(m.t) + '</b><small>' + ico('snow') + ' ' + m.s + rewardText(m.b) + '</small></div>' +
         (done ? '<button disabled>완료</button>' : '<button data-act="mile:' + m.n + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '받기' : n + '/' + m.n) + '</button>') + '</div>';
     }).join('');
-    return h + oddsHtml();
+    return h + bigHtml() + oddsHtml();
   }
   function tierHtml() {
     var k = donated(), t = tierOf(k), nx = null;
@@ -2148,7 +2250,7 @@
   function addCoins(n) { G.coins += n; saveG(); hudUpdate(); }
   function hudUpdate() {
     if (!hud) return;
-    var b = byId(BAITS, G.use) || BAITS[0], bInv = hud.querySelector('.bi'), bDex = hud.querySelector('.bx'), att = canCheckIn(), c = claimable();
+    var b = byId(BAITS, G.use) || BAITS[0], bInv = hud.querySelector('.bi'), bDex = hud.querySelector('.bx'), att = canCheckIn() || questReady() > 0, c = claimable();
     var LI = lvInfo();
     hud.querySelector('.lv').innerHTML = '<div class="t"><b>Lv.' + LI.lv + '</b><span>' + esc2(LI.title) + '</span></div><div class="x"><i style="width:' + LI.pct.toFixed(1) + '%"></i></div><small>' + (LI.need ? LI.cur + ' / ' + LI.need + ' XP' : 'MAX') + '</small>';
     hud.querySelector('.st').innerHTML = '<span>' + bi(b) + '<b>' + G.bait[b.id] + '</b></span><span>' + ico('coin') + '<b>' + G.coins + '</b></span><span>' + ico('snow') + '<b>' + G.snow + '</b></span>';
@@ -2172,7 +2274,7 @@
     if (panelMsg) h += '<p class="ga-msg">' + panelMsg + '</p>';
     var i;
     if (tab === 'inv') {
-      h += attHtml() + '<h4>미끼 · 눌러서 장착</h4><div class="ga-row">' + BAITS.map(function (b) {
+      h += attHtml() + questHtml() + '<h4>미끼 · 눌러서 장착</h4><div class="ga-row">' + BAITS.map(function (b) {
         return '<button data-act="use:' + b.id + '" class="chip' + (G.use === b.id ? ' on' : '') + '">' + bi(b) + ' ' + b.n + ' ×' + G.bait[b.id] + '</button>';
       }).join('') + '</div><h4>잡은 물고기 · 눌러서 굽기 / 먹기</h4>';
       var got = sortedFish().filter(function (f) { return (G.fish[f.id] || 0) + (G.cooked[f.id] || 0) > 0; });
@@ -2241,6 +2343,8 @@
     else if (k === 'sell') sellFish(v);
     else if (k === 'sbuy') snowBuy(v);
     else if (k === 'mile') claimMile(+v);
+    else if (k === 'bmile') claimBig(+v);
+    else if (k === 'qclaim') questClaim(+v);
     else if (k === 'junk') junkTrade();
     else if (k === 'sel') selFish = (selFish === v ? '' : v);
     else if (k === 'grill' || k === 'eat') { if (playCook(v, k)) return; }
