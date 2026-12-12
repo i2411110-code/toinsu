@@ -534,7 +534,7 @@
   };
   function plotPos(i) {
     if (view === 'gh') {
-      if (bgRec(now()).ok) return { x: 136 + (i % 3) * 84, y: 257 + Math.floor(i / 3) * 72, w: 61, h: 54 };
+      if (bgRec(now()).ok) return { x: 146 + (i % 3) * 79, y: 250 + Math.floor(i / 3) * 72, w: 61, h: 54 };
       return { x: 105 + (i % 3) * 113, y: 200 + Math.floor(i / 3) * 92, w: 100, h: 76 };
     }
     if (bgRec(now()).ok) return { x: 257 + (i % 3) * 62, y: 273 + Math.floor(i / 3) * 60, w: 44, h: 42 };
@@ -547,7 +547,7 @@
   var BREW_ICON = { berry_jam: [0, 1], tomato_soup: [2, 1], corn_tea: [1, 2], pumpkin_pie: [2, 3], tangerine_cheong: [3, 2], apple_cider: [1, 1] };
   function brewIconHtml(r) {
     var rec = loadAsset('brew_sheet.png', true), cell = r ? BREW_ICON[r.id] : [0, 0];
-    if (rec.ok && cell) return '<span class="e gf-brewicon" style="background-image:url(' + rec.img.src + ');background-size:400% 400%;background-position:' + (cell[0] * 100 / 3) + '% ' + (cell[1] * 100 / 3) + '%"></span>';
+    if (rec.ok && cell) return '<span class="e gf-brewicon" style="background-image:url(' + ASSET + 'brew_sheet.png);background-size:400% 400%;background-position:' + (cell[0] * 100 / 3) + '% ' + (cell[1] * 100 / 3) + '%"></span>';
     return '<span class="e">' + (r ? r.emoji : '🫙') + '</span>';
   }
   function drawFx(ctx) {
@@ -1144,6 +1144,7 @@
     })();
   }
   function sceneClick(mx, my) {
+    var wasFish = fishReady; fishReady = false;
     var farm = loadFarm(), plots = plotsOf(farm, view), t = now();
     for (var i = 0; i < plots.length; i++) {
       var q = plotPos(i);
@@ -1152,7 +1153,7 @@
       walkThen(q.x + q.w / 2, q.y + q.h + 16, null); render();
       return;
     }
-    if (selectedPlot) { selectedPlot = null; render(); }
+    if (selectedPlot || wasFish) { selectedPlot = null; render(); }
     var asset = bgRec(t).ok;
     if (asset && view === 'field' && plots.length < 9) { // 잠긴 배경 칸 클릭 안내
       for (var li = plots.length; li < 9; li++) {
@@ -1177,7 +1178,7 @@
       return;
     }
     if (view === 'field' && Math.hypot(mx - (asset ? 120 : 62), my - (asset ? 455 : 452)) < 95) { // 연못 부두 → 낚시
-      fishReady = true; selectedPlot = null;
+      fishReady = true; selectedPlot = null; render();
       walkThen(asset ? 188 : 112, asset ? 468 : 452, function () { render(); });
       return;
     }
