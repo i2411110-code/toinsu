@@ -954,7 +954,7 @@
   // 낚시 단계: 11=기다림(랜덤) · 12~13=입질(이때 눌러야 함) · 14=당겨 올림 · 15=월척(획득) · 16~17=마무리
   var holeMade = false, cast = null, hud = null, panel = null, pullBtn = null, tab = 'inv', panelMsg = '', pendingPack = null;
 
-  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '', rod: 0, prot: 0, protOn: false, bigMile: {}, q: null }; }
+  function freshG() { return { coins: 0, snow: 0, bait: { worm: 3, shrimp: 0, gold: 0 }, use: 'worm', fish: {}, cooked: {}, seen: {}, cnt: {}, unseen: 0, fresh: {}, streak: 0, last: '', mile: {}, title: '', donated: 0, xp: 0, rec: {}, nick: '', rod: 0, prot: 0, protOn: false, bigMile: {}, q: null, farm: null }; }
   function loadG() { try { var d = JSON.parse(localStorage.getItem(GKEY)); if (d && d.bait) return Object.assign(freshG(), d); } catch (e) {} return freshG(); }
   var G = loadG();
   /* ── ☁ 계정 저장: 도감·레벨·랭킹 기록·미니게임 기록을 로그인 계정에 보관 ── */
@@ -1289,6 +1289,7 @@
       var sBonus = f.junk ? 0 : STAR_T.snow[st]; if (sBonus) G.snow = (G.snow || 0) + sBonus;        // 보너스 눈꽃 (gainXp 가 저장)
       questHit(f, st, big);                         // v22: 오늘의 의뢰 진행 (아래 gainXp 가 같이 저장)
       gainXp(xp);                                   // 저장·HUD 갱신 포함
+      try { var farmDrop = window.GaonFarm && window.GaonFarm.onCatch && window.GaonFarm.onCatch(f); if (farmDrop) fxText(farmDrop, 208, 48, '#16a34a'); } catch (e) {}   // 🌾 농장 연동: 씨앗·생선 비료 드롭
       say(f.junk ? f.e + ' ' + f.n + '…' : f.e + ' ' + f.n + ' ' + cmText(len) + '!' + (f.lim ? ' ✨ 한정!' : first ? ' 📖 도감 등록' : '') + (isRec ? ' 🏅 신기록!' : big ? ' 📏 대물!' : ''));
       catchFx(f, st);
       showResult(f, len, isRec, first, st);
@@ -4072,6 +4073,17 @@
     mode: function (m) { if (m === 'work' || m === 'rest' || m === 'vacation') setLife(m); return LM; },   // 모드 바꾸기/읽기
     play: function (k) { return gameOpen(k === 'bowling' ? 'bowl' : k === 'billiards' ? 'pool' : k); },   // 'pool' | 'bowl' | 'alkagi'
     setWallet: setWallet,
+    /* 🌾 농장 다리(gaon-farm.js 전용): 농장 상태는 G.farm 에 들어가 localStorage·계정 저장에 함께 보관돼요.
+       눈꽃·물고기·미끼·XP 는 여기서만 바꿔서 낚시 저장과 어긋나지 않게 해요. */
+    farm: {
+      snapshot: function () { return { snow: G.snow || 0, coins: G.coins || 0, bait: Object.assign({}, G.bait), fish: Object.assign({}, G.fish), cooked: Object.assign({}, G.cooked), level: lvInfo().lv, xp: G.xp || 0, farm: G.farm ? JSON.parse(JSON.stringify(G.farm)) : null }; },
+      setFarm: function (f) { if (f && typeof f === 'object') { G.farm = f; saveG(); } },
+      spendSnow: function (n) { n = Math.max(0, Math.floor(+n || 0)); if ((G.snow || 0) < n) return false; G.snow -= n; saveG(); hudUpdate(); return true; },
+      gainSnow: function (n) { G.snow = (G.snow || 0) + Math.max(0, Math.floor(+n || 0)); saveG(); hudUpdate(); },
+      consumeFish: function (id, n) { n = Math.max(1, Math.floor(+n || 1)); if ((G.fish[id] || 0) < n) return false; G.fish[id] -= n; saveG(); hudUpdate(); if (panel && panel.style.display === 'block') renderPanel(); return true; },
+      addBait: function (id, n) { if (!G.bait.hasOwnProperty(id)) return false; G.bait[id] += Math.max(0, Math.floor(+n || 0)); saveG(); hudUpdate(); return true; },
+      gainXp: function (n) { return gainXp(+n || 0); }
+    },
     setSponsorTotal: function (krw) { SRV_DONATED = Math.max(0, Math.floor(+krw || 0)); hudUpdate(); },   // 서버가 관리하는 누적 후원액(원)
     peek: peek,
     unpeek: unpeek,
