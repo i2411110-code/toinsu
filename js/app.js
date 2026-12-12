@@ -1587,6 +1587,53 @@ window.renderCrmAgeInfo = function() {
         + ' (D-' + dday + ')';
 };
 
+window.addCrmContractRow = function(c) {
+    c = c || {};
+    const wrap = document.getElementById('crm-contract-rows');
+    if (!wrap) return;
+    const row = document.createElement('div');
+    row.className = 'crm-contract-row';
+    const sel = (cls, opts, val) => '<select class="' + cls + '">' + opts.map(o =>
+        '<option value="' + o + '"' + (o === val ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+    row.innerHTML =
+        '<input class="cc-insurer" placeholder="예: 삼성생명" value="' + (c.insurer || '') + '">' +
+        '<input class="cc-product" placeholder="예: 유니버셜종신" value="' + (c.product || '') + '">' +
+        '<input class="cc-date" type="date" value="' + (c.joinDate || '') + '">' +
+        '<input class="cc-premium" placeholder="원" inputmode="numeric" value="' + (c.premium || '') + '">' +
+        sel('cc-myeonchaek', ['90일', '없음', '180일', '1년'], c.myeonchaek || '90일') +
+        sel('cc-gamaek', ['1년', '없음', '2년', '3년'], c.gamaek || '1년') +
+        sel('cc-renewal', ['비갱신', '갱신'], c.renewal || '비갱신') +
+        '<button type="button" title="삭제" onclick="this.parentElement.remove(); window.syncCrmContractEmpty();">✕</button>';
+    wrap.appendChild(row);
+    window.syncCrmContractEmpty();
+};
+
+window.syncCrmContractEmpty = function() {
+    const wrap = document.getElementById('crm-contract-rows');
+    const empty = document.getElementById('crm-contract-empty');
+    if (wrap && empty) empty.style.display = wrap.children.length ? 'none' : '';
+};
+
+window.collectCrmContracts = function() {
+    return [...document.querySelectorAll('#crm-contract-rows .crm-contract-row')].map(row => ({
+        insurer: row.querySelector('.cc-insurer').value.trim(),
+        product: row.querySelector('.cc-product').value.trim(),
+        joinDate: row.querySelector('.cc-date').value,
+        premium: row.querySelector('.cc-premium').value.trim(),
+        myeonchaek: row.querySelector('.cc-myeonchaek').value,
+        gamaek: row.querySelector('.cc-gamaek').value,
+        renewal: row.querySelector('.cc-renewal').value
+    })).filter(c => c.insurer || c.product || c.joinDate);
+};
+
+window.fillCrmContracts = function(contracts) {
+    const wrap = document.getElementById('crm-contract-rows');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    (contracts || []).forEach(c => window.addCrmContractRow(c));
+    window.syncCrmContractEmpty();
+};
+
 window.submitCrmData = async function() {
     const name = document.getElementById('c_name').value.trim();
     if(!name) { alert("식별 데이터인 '성함'은 필수 필드입니다."); return; }
@@ -1604,8 +1651,9 @@ window.submitCrmData = async function() {
     window.globalClientRegistry[name] = {
         ...prev,
         savedAt: Date.now(),
-        contractDate: document.getElementById('c_contract_date')?.value || '',
-        insurer: document.getElementById('c_insurer')?.value || '',
+        contracts: window.collectCrmContracts(),
+        contractDate: (window.collectCrmContracts()[0] || {}).joinDate || document.getElementById('c_contract_date')?.value || '',
+        insurer: (window.collectCrmContracts()[0] || {}).insurer || document.getElementById('c_insurer')?.value || '',
         family: document.getElementById('c_family')?.value || '',
         folder: document.getElementById('c_folder')?.value || '',
         csItem: document.getElementById('c_cs_item')?.value || '',
@@ -1638,6 +1686,7 @@ window.submitCrmData = async function() {
 window.resetCrmInputForm = function() {
     const ids = ['c_name','c_relation','c_phone','c_idnum','c_idnum_front','c_idnum_back','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea','c_contract_date','c_insurer','c_family','c_folder','c_cs_item','c_bojang_file','c_hira_file'];
     const ageEl = document.getElementById('crm-age-info'); if (ageEl) ageEl.textContent = '';
+    window.fillCrmContracts([]);
     ['c_bojang_current','c_hira_current'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
     ids.forEach(id => document.getElementById(id).value = "");
     document.getElementById('c_contract').value = "완료";
@@ -1794,6 +1843,8 @@ window.triggerDirectEdit = function(name) {
     document.getElementById('c_progress').value = d.progress || '';
     const setIf = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
     setIf('c_contract_date', d.contractDate); setIf('c_insurer', d.insurer);
+    window.fillCrmContracts(d.contracts && d.contracts.length ? d.contracts
+        : (d.contractDate || d.insurer) ? [{ insurer: d.insurer || '', joinDate: d.contractDate || '' }] : []);
     setIf('c_family', d.family); setIf('c_folder', d.folder); setIf('c_cs_item', d.csItem);
     const bc = document.getElementById('c_bojang_current');
     if (bc) bc.textContent = d.bojangFile ? '현재 첨부: ' + d.bojangFile.name : '';
@@ -3568,15 +3619,26 @@ window.crmCareEvents = function(name, d) {
         if (s < today) s = crmAddMonths(s, 12);
         events.push({ type: 'sangryeong', name, date: s });
     }
-    if (d.contractDate) {
-        const c = crmDateOnly(new Date(d.contractDate + 'T00:00:00'));
-        if (!isNaN(c)) {
-            events.push({ type: 'myeonchaek', name, date: crmAddDays(c, 90) });        // 면책 종료: 계약일+90일
-            events.push({ type: 'gamaek', name, date: crmAddMonths(c, 12) });          // 감액 종료: 계약일+1년
-            events.push({ type: 'contract1', name, date: crmAddMonths(c, 12) });       // 계약 1년
-            events.push({ type: 'contract2', name, date: crmAddMonths(c, 24) });       // 계약 2년
+    const contracts = (d.contracts && d.contracts.length) ? d.contracts
+        : d.contractDate ? [{ joinDate: d.contractDate, myeonchaek: '90일', gamaek: '1년' }] : [];
+    contracts.forEach(ct => {
+        if (!ct.joinDate) return;
+        const c = crmDateOnly(new Date(ct.joinDate + 'T00:00:00'));
+        if (isNaN(c)) return;
+        const label = ct.insurer ? name + ' (' + ct.insurer + ')' : name;
+        const my = ct.myeonchaek || '90일';
+        if (my !== '없음') {
+            const days = my === '180일' ? 180 : my === '1년' ? 365 : 90;
+            events.push({ type: 'myeonchaek', name: label, date: crmAddDays(c, days) });
         }
-    }
+        const ga = ct.gamaek || '1년';
+        if (ga !== '없음') {
+            const months = ga === '2년' ? 24 : ga === '3년' ? 36 : 12;
+            events.push({ type: 'gamaek', name: label, date: crmAddMonths(c, months) });
+        }
+        events.push({ type: 'contract1', name: label, date: crmAddMonths(c, 12) });
+        events.push({ type: 'contract2', name: label, date: crmAddMonths(c, 24) });
+    });
     return events;
 };
 
@@ -3639,6 +3701,8 @@ window.renderCrmCare = function() {
     });
 
     const all = [];
+    const countList = document.getElementById('crm-count-list');
+    if (countList) countList.textContent = Object.keys(window.globalClientRegistry || {}).length;
     Object.entries(window.globalClientRegistry || {}).forEach(([name, d]) => {
         window.crmCareEvents(name, d).forEach(ev => all.push(ev));
     });
@@ -3653,6 +3717,9 @@ window.renderCrmCare = function() {
             <div style="background:${t.color};color:#fff;font-weight:800;font-size:12.5px;padding:7px 10px;display:flex;justify-content:space-between;">${t.label}<span>${list.length}</span></div>
             <div style="padding:9px 10px;font-size:12.5px;line-height:1.9;">${body}</div></div>`;
     }).join('');
+
+    const countCal = document.getElementById('crm-count-calendar');
+    if (countCal) countCal.textContent = all.filter(ev => ev.date >= from && ev.date <= to).length;
 
     // 달력
     const calEl = document.getElementById('crm-calendar');

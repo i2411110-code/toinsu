@@ -16,9 +16,10 @@
     <div class="crm-layout">
         <!-- ── 왼쪽 메뉴 ── -->
         <nav class="crm-side">
+            <div class="crm-side-title">고객관리 <span>CRM</span></div>
             <button id="btn-tab-input" class="crm-side-btn active" onclick="window.switchPrivateTab('input')">✏ 고객 정보 입력</button>
-            <button id="btn-tab-list" class="crm-side-btn" onclick="window.switchPrivateTab('list')">👥 고객 관리</button>
-            <button id="btn-tab-calendar" class="crm-side-btn" onclick="window.switchPrivateTab('calendar'); if (window.renderCrmCare) window.renderCrmCare();">📅 달력</button>
+            <button id="btn-tab-list" class="crm-side-btn" onclick="window.switchPrivateTab('list')">👥 고객 관리 <span class="crm-side-badge" id="crm-count-list">0</span></button>
+            <button id="btn-tab-calendar" class="crm-side-btn" onclick="window.switchPrivateTab('calendar'); if (window.renderCrmCare) window.renderCrmCare();">📅 달력 <span class="crm-side-badge" id="crm-count-calendar">0</span></button>
         </nav>
 
         <div class="crm-main">
@@ -49,8 +50,8 @@
                                     <option value="출력 X">출력 X</option>
                                 </select>
                             </div>
-                            <div class="form-group"><label>계약일</label><input id="c_contract_date" type="date" class="form-control"></div>
-                            <div class="form-group"><label>보험사</label><input id="c_insurer" class="form-control"></div>
+                            <input id="c_contract_date" type="hidden">
+                            <input id="c_insurer" type="hidden">
                             <div class="form-group"><label>가족지정</label><input id="c_family" class="form-control" placeholder="가족 이름 또는 전화번호"></div>
                             <div class="form-group"><label>폴더</label><input id="c_folder" class="form-control"></div>
                             <div class="form-group"><label>CS물품</label><input id="c_cs_item" class="form-control"></div>
@@ -65,7 +66,6 @@
                             <div class="form-group crm-span3"><label>5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
                             <div class="form-group crm-span3"><label>진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
                         </div>
-                        <button class="btn-action" style="width:100%; background:#F97316; color:#fff; font-weight:800; padding:14px; margin-top:14px; border-radius:11px;" onclick="window.submitCrmData()">고객 등록 완료</button>
                     </div>
 
                     <!-- 카톡 붙여넣기 -->
@@ -82,6 +82,18 @@
                         <button class="btn-action" style="width:100%; background:#fff; border:1px solid #E2E8F0; color:#64748B; padding:10px; margin-top:8px; border-radius:11px;" onclick="document.getElementById('ai-raw-textarea').value=''">지우기</button>
                     </div>
                 </div>
+                <div class="office-box" style="margin-top:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <h4 style="margin:0; color:#0B2D6B;">[계약고객] 가입 상품 세부 정보</h4>
+                        <button type="button" onclick="window.addCrmContractRow()" style="border:0;background:#F97316;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;cursor:pointer;">+ 계약 추가</button>
+                    </div>
+                    <div class="crm-contract-head">
+                        <span>보험사</span><span>상품명</span><span>가입일자</span><span>월보험료(원)</span><span>면책</span><span>감액</span><span>갱신</span><span></span>
+                    </div>
+                    <div id="crm-contract-rows"></div>
+                    <div id="crm-contract-empty" style="font-size:12.5px;color:#94A3B8;padding:10px 2px;">계약이 없으면 비워두세요. 계약을 넣으면 면책·감액 종료일이 자동 계산돼요.</div>
+                </div>
+                <button class="btn-action" style="width:100%; background:#F97316; color:#fff; font-weight:800; padding:15px; margin-top:14px; border-radius:11px; font-size:15px;" onclick="window.submitCrmData()">고객 등록 완료</button>
             </div>
 
             <!-- ══ 고객 관리 ══ -->
@@ -163,8 +175,17 @@
 </div><!-- /sub-page -->
 
 <style>
-.crm-layout { display:grid; grid-template-columns:148px minmax(0,1fr); gap:10px; align-items:start; margin-left:-10px; }
-.crm-side { background:#0B2D6B; border-radius:14px; padding:12px 8px; display:grid; gap:6px; position:sticky; top:12px; }
+.crm-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:0; align-items:stretch; width:100vw; margin-left:calc(50% - 50vw); }
+.crm-side { background:linear-gradient(180deg,#0B2D6B,#071C46); padding:18px 10px; display:grid; gap:6px; align-content:start; min-height:calc(100vh - 150px); }
+.crm-side-title { color:#fff; font-weight:900; font-size:17px; padding:2px 10px 16px; }
+.crm-side-title span { color:#F97316; }
+.crm-side-badge { float:right; background:rgba(255,255,255,.18); border-radius:999px; padding:1px 9px; font-size:11px; font-weight:800; }
+.crm-main { padding:0 16px 20px; min-width:0; }
+.crm-contract-head, .crm-contract-row { display:grid; grid-template-columns:1.1fr 1.2fr 1fr .9fr .7fr .7fr .8fr 32px; gap:6px; align-items:center; }
+.crm-contract-head { font-size:11.5px; font-weight:800; color:#64748B; text-align:center; margin-top:12px; }
+.crm-contract-row { margin-top:6px; }
+.crm-contract-row input, .crm-contract-row select { border:1px solid #E2E8F0; border-radius:8px; padding:9px 8px; font-size:12.5px; min-width:0; width:100%; box-sizing:border-box; font-family:inherit; }
+.crm-contract-row button { border:1px solid #E2E8F0; background:#fff; border-radius:8px; height:36px; cursor:pointer; }
 .crm-side-btn { border:0; background:transparent; color:#DCE8FF; font-weight:700; font-size:13px; border-radius:9px; padding:11px 12px; text-align:left; cursor:pointer; font-family:inherit; }
 .crm-side-btn:hover { background:rgba(255,255,255,.12); }
 .crm-side-btn.active { background:#F97316; color:#fff; }
@@ -177,7 +198,10 @@
 .crm-cal-wrap { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; }
 @media (max-width: 900px) {
     .crm-layout { grid-template-columns:1fr; }
-    .crm-side { grid-template-columns:repeat(3,1fr); position:static; }
+    .crm-side { grid-template-columns:repeat(3,1fr); min-height:0; }
+    .crm-side-title { display:none; }
+    .crm-contract-head { display:none; }
+    .crm-contract-row { grid-template-columns:1fr 1fr; }
     .crm-side-btn { text-align:center; padding:10px 4px; font-size:12px; }
     .crm-input-wrap { grid-template-columns:1fr; }
     .crm-cal-wrap { grid-template-columns:1fr; }
