@@ -533,7 +533,7 @@
   };
   function plotPos(i) {
     if (view === 'gh') {
-      if (bgRec(now()).ok) return { x: 142 + (i % 3) * 84, y: 265 + Math.floor(i / 3) * 72, w: 61, h: 54 };
+      if (bgRec(now()).ok) return { x: 136 + (i % 3) * 84, y: 257 + Math.floor(i / 3) * 72, w: 61, h: 54 };
       return { x: 105 + (i % 3) * 113, y: 200 + Math.floor(i / 3) * 92, w: 100, h: 76 };
     }
     if (bgRec(now()).ok) return { x: 257 + (i % 3) * 62, y: 273 + Math.floor(i / 3) * 60, w: 44, h: 42 };
@@ -673,8 +673,8 @@
           ? { img: sheet.img, row: CROP_ROW[p.cropId], rows: 4 } : null;
       if (sprite) {
         var sw = sprite.img.width / 4, sh = sprite.img.height / sprite.rows;
-        var scale = Math.min(q.w / sw, q.h / sh), dw = sw * scale, dh = sh * scale;
-        ctx.drawImage(sprite.img, stage * sw, sprite.row * sh, sw, sh, cx - dw / 2, q.y + (q.h - dh) / 2, dw, dh);
+        var scale = Math.min(q.w / sw, q.h / sh) * (view === 'gh' ? 0.9 : 1), dw = sw * scale, dh = sh * scale;
+        ctx.drawImage(sprite.img, stage * sw, sprite.row * sh, sw, sh, cx - dw / 2, q.y + q.h - dh - 2, dw, dh);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
           var ang = (li / (3 + stage * 2)) * Math.PI - Math.PI;
