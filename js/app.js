@@ -391,10 +391,35 @@ async function logDailyAccess(email, name) {
     }
 }
 
-window.checkAndShowNotice = function() {
-    const hideUntil = localStorage.getItem('hideNoticeGaon');
-    if (!hideUntil || new Date().getTime() > parseInt(hideUntil)) {
+window.checkAndShowNotice = async function() {
+    try {
+        // 공지 목록이 아직 안 불러와졌으면 직접 조회
+        if (!_noticeList.length) {
+            const { collection, getDocs, orderBy, query } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+            const db = await getDB();
+            const snap = await getDocs(query(collection(db, "notices"), orderBy("createdAt", "desc")));
+            _noticeList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+        const popup = _noticeList.find(n => n.popup);
+        if (!popup) return; // 선택된 팝업 공지가 없으면 표시 안 함
+
+        // 하루 동안 보지 않기 (공지별)
+        try {
+            const hide = JSON.parse(localStorage.getItem('hideNoticeGaon') || 'null');
+            if (hide && hide.id === popup.id && Date.now() < hide.until) return;
+        } catch (e) { /* 옛 형식이면 무시하고 표시 */ }
+
+        window.__popupNoticeId = popup.id;
+        const titleEl = document.getElementById('notice-modal-title');
+        const contentEl = document.getElementById('notice-modal-content');
+        if (titleEl) titleEl.innerHTML = '<i class="bi bi-megaphone-fill" style="color:var(--main-blue);"></i> ' +
+            popup.title.replace(/</g, '&lt;');
+        if (contentEl) contentEl.textContent = popup.content || '';
+        const chk = document.getElementById('hide-notice-chk');
+        if (chk) chk.checked = false;
         document.getElementById('notice-modal').style.display = 'flex';
+    } catch (e) {
+        console.error('로그인 팝업 공지 확인 실패:', e);
     }
 };
 
@@ -1766,9 +1791,10 @@ window.copyHelpTemplate = function() {
 
 window.closeNotice = function() {
     if (document.getElementById('hide-notice-chk').checked) {
-        const now = new Date().getTime();
-        const tomorrow = now + (24 * 60 * 60 * 1000);
-        localStorage.setItem('hideNoticeGaon', tomorrow);
+        localStorage.setItem('hideNoticeGaon', JSON.stringify({
+            id: window.__popupNoticeId || '',
+            until: Date.now() + (24 * 60 * 60 * 1000)
+        }));
     }
     document.getElementById('notice-modal').style.display = 'none';
 }
@@ -2760,9 +2786,11 @@ window.openNoticeListModal = async function() {
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                     <span style="background:#EAF2FE; color:#2563EB; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">공지</span>
                     ${n.published ? '<span style="background:#F0FDF4; color:#16A34A; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;"><i class="bi bi-megaphone-fill"></i> 슬라이드</span>' : ''}
+                    ${n.popup ? '<span style="background:#FFF4E5; color:#D97706; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">로그인 팝업 중</span>' : ''}
                     <span style="font-size:11px; color:#B0B8C1; margin-left:auto;">${fmtDate(n.createdAt)}</span>
                 </div>
                 <div style="font-size:15px; font-weight:700; color:#191F28;">${n.title}</div>
+                ${isAdmin ? `<div style="margin-top:9px;"><button type="button" onclick="event.stopPropagation(); window.toggleNoticePopup('${n.id}')" style="font-size:12px; font-weight:700; font-family:inherit; cursor:pointer; padding:6px 11px; border-radius:8px; ${n.popup ? 'color:#F04452; border:1px solid #FBD5D8; background:#FFF5F5;' : 'color:#2563EB; border:1px solid #BFDBFE; background:#EAF2FE;'}">${n.popup ? '팝업 해제' : '로그인 팝업으로 설정'}</button></div>` : ''}
             </div>
         `).join('');
     } catch(e) {
@@ -2869,6 +2897,37 @@ window.saveNotice = async function() {
         msgEl.style.color = '#EF4444';
         msgEl.textContent = '저장 실패: ' + e.message;
         msgEl.style.display = 'block';
+    }
+};
+
+// ---- 로그인 팝업 공지 설정/해제 (관리자 전용) ----
+window.toggleNoticePopup = async function(id) {
+    if (window.__currentUserEmail !== NOTICE_ADMIN_EMAIL) {
+        alert('관리자만 설정할 수 있습니다.');
+        return;
+    }
+    const target = _noticeList.find(n => n.id === id);
+    if (!target) return;
+    try {
+        const { doc, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+        const db = await getDB();
+        if (target.popup) {
+            await updateDoc(doc(db, "notices", id), { popup: false });
+            target.popup = false;
+        } else {
+            // 기존 팝업 공지 해제 후 새로 설정 (하나만 유지)
+            for (const n of _noticeList) {
+                if (n.popup && n.id !== id) {
+                    await updateDoc(doc(db, "notices", n.id), { popup: false });
+                    n.popup = false;
+                }
+            }
+            await updateDoc(doc(db, "notices", id), { popup: true });
+            target.popup = true;
+        }
+        window.openNoticeListModal();
+    } catch (e) {
+        alert('팝업 설정 실패: ' + e.message);
     }
 };
 

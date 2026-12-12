@@ -578,7 +578,7 @@
                     </div>
 
                     <!-- 업데이트 소식 -->
-                    <button class="nav-menu-btn" onclick="document.getElementById('notice-modal').style.display='flex'">업데이트 소식</button>
+                    <button class="nav-menu-btn" onclick="window.openNoticeListModal()">업데이트 소식</button>
 
                     <!-- 커뮤니티 (카톡 오픈채팅) -->
                     <a class="nav-menu-btn" href="https://open.kakao.com/o/sZoxSRGh" target="_blank" rel="noopener">커뮤니티</a>
@@ -625,7 +625,7 @@
                 { label: '캘린더', desc: '일정 관리', run: function () { window.navTool('page-calendar'); } },
                 { label: '보장분석 리포트', desc: '고객 보장 분석', run: function () { window.navTool('coverage-report'); } },
                 { label: '가온 오피스', desc: '토스 DB 자동화', run: function () { window.navTool('page-가온 오피스'); } },
-                { label: '업데이트 소식', desc: '포털 업데이트 안내', run: function () { document.getElementById('notice-modal').style.display = 'flex'; } },
+                { label: '업데이트 소식', desc: '공지사항 목록', run: function () { window.openNoticeListModal(); } },
                 { label: '커뮤니티', desc: '카카오톡 오픈채팅', run: function () { window.open('https://open.kakao.com/o/sZoxSRGh', '_blank', 'noopener'); } },
                 { label: '마이페이지', desc: '내 정보 관리', run: function () { window.openMypageModal(); } }
             ];
@@ -1158,11 +1158,11 @@
         <div id="notice-modal" class="portal-modal" style="z-index: 3000;">
             <div class="modal-body" style="max-width: 400px; padding: 25px;" onclick="event.stopPropagation()">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom: 2px solid var(--main-blue); padding-bottom:10px;">
-                    <h3 style="font-size:18px; font-weight:700; color:var(--text-dark); margin:0;">
+                    <h3 id="notice-modal-title" style="font-size:18px; font-weight:700; color:var(--text-dark); margin:0;">
                         <i class="bi bi-megaphone-fill" style="color:var(--main-blue);"></i> 가온 원 공지사항
                     </h3>
                 </div>
-                <div class="modal-text-view" style="max-height: 1000px; background:#fff; border:none; padding:0; margin-bottom:15px; font-size:14px; color:#334155; line-height:1.6;">
+                <div id="notice-modal-content" class="modal-text-view" style="max-height: 60vh; overflow-y:auto; background:#fff; border:none; padding:0; margin-bottom:15px; font-size:14px; color:#334155; line-height:1.6; white-space:pre-wrap;">
     <b>[업데이트 안내]</b><br>
 - 카카오톡 로그인 시 이름이 정상적으로 표시되도록 수정되었습니다.<br>
 - 상단 '가온 원' 클릭 시 메인 화면으로 이동하는 기능이 추가되었습니다.<br>
