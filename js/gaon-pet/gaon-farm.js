@@ -71,9 +71,7 @@
     { id: 'apple_cider', name: '사과 사이다', emoji: '🧃', need: { apple: 3 }, fish: 0, min: 20, sell: 26, xp: 15, lv: 4 }
   ];
   var MUTANT_OF = { spring: 'rainbow_berry', summer: 'star_melon', autumn: 'gold_pumpkin', winter: 'aurora_tangerine' };
-  var EXPAND = [ // 밭 확장: 칸 수 → {눈꽃, 필요 레벨}
-    { plots: 9, snow: 20, lv: 2 }, { plots: 12, snow: 40, lv: 4 }
-  ];
+  var EXPAND = [{ plots: 9, snow: 20, lv: 2 }]; // 배경 3x3이라 최대 9칸
   var GREENHOUSE = { snow: 50, lv: 5, plots: 4 };   // 온실: 계절 무시
   var BREW_SLOT2 = { snow: 30, lv: 4 };
   var WATER_CUT = 0.2, FERT_CUT = 0.3;              // 물주기/비료: 남은 시간 단축 비율
@@ -126,6 +124,10 @@
     ['seeds', 'crops', 'brews', 'dex'].forEach(function (k) { if (!f.inventory[k]) f.inventory[k] = {}; });
     if (typeof f.inventory.fert !== 'number') f.inventory.fert = 0;
     f.stats = f.stats || { planted: 0, harvested: 0, mutants: 0, brewed: 0 };
+    if (f.field.plots.length > 9) { // 3x3 배경이라 최대 9칸, 넘친 작물은 소지품으로
+      f.field.plots.slice(9).forEach(function (pl) { if (pl.state === 'growing' && pl.cropId) f.inventory.crops[pl.cropId] = (f.inventory.crops[pl.cropId] || 0) + 1; });
+      f.field.plots = f.field.plots.slice(0, 9);
+    }
     return f;
   }
 
@@ -334,7 +336,7 @@
     st.textContent =
       '#gf-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(10,18,32,.55);backdrop-filter:blur(3px);font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:gfIn .18s ease-out}' +
       '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
-      '#gf-ov .gf-card{box-sizing:border-box;width:min(460px,calc(100vw - 16px));height:min(760px,calc(100vh - 16px));display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#f4f8ee;color:#22301c;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
+      '#gf-ov .gf-card{box-sizing:border-box;width:min(548px,calc(100vw - 16px));height:min(760px,calc(100vh - 16px));display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#f4f8ee;color:#22301c;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
       '#gf-ov button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}' +
       /* 하늘 헤더 */
       '#gf-ov .gf-scene{position:relative;flex:0 0 auto;padding:14px 16px 30px;color:#fff;overflow:hidden}' +
@@ -515,8 +517,8 @@
      스타듀밸리식 탑다운 장면: 잔디·집·연못·울타리·밭 타일 위를 가온이가 걸어다녀요.
      그림은 전부 코드로 그리는 오리지널 픽셀 아트예요(외부 이미지 없음). */
   var view = 'field', tool = 'seed';
-  var SW = 432, SH = 528;
-  var char = { x: 330, y: 150, tx: 330, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0, actKind: '', pop: null };
+  var SW = 512, SH = 528;
+  var char = { x: 400, y: 150, tx: 400, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0, actKind: '', pop: null };
   var particles = [], floats = [], rafId = 0, sceneFarm = null, sceneSnap = null;
   var CROP_COLOR = { carrot: '#f28c28', strawberry: '#e83a4e', cabbage: '#7ac74f', pea: '#58b368', sakura_radish: '#f7a8c4', rainbow_berry: '#b46ae8',
     tomato: '#e83a2e', corn: '#ffd94d', watermelon: '#3d9440', sunflower: '#ffc61a', pineapple: '#e8b93a', star_melon: '#ffe066',
@@ -529,113 +531,12 @@
     winter: { sky: '#a8c8ee', grass1: '#eef6ff', grass2: '#ddebf8', tree: '#5a7a8a', tree2: '#ffffff', soil: '#6b5a48', soil2: '#594a3a' }
   };
   function plotPos(i) {
-    var col = i % 3, row = Math.floor(i / 3);
-    if (view === 'gh' && bgRec(now()).ok) return { x: (i % 2 ? 255 : 113), y: (i < 2 ? 255 : 313), w: 64, h: 44 };
-    if (bgRec(now()).ok) return { x: 221 + col * 48, y: 271 + row * 49, w: 46, h: 36 };
-    return { x: 118 + col * 92, y: 168 + row * 84, w: 84, h: 76 };
-  }
-  function walkThen(x, y, fn) {
-    char.tx = x; char.ty = y; char.onArrive = fn || null;
-    if (Math.abs(char.x - x) < 6 && Math.abs(char.y - y) < 6) { char.onArrive = null; if (fn) { char.actT = Date.now(); fn(); } }
-  }
-  var fxAnims = [];
-  function spawn(x, y, kind, n) {
-    var fxRow = { water: 0, spark: 1, heart: 2, dirt: 3 }[kind];
-    if (fxRow != null && (n || 10) > 3) fxAnims.push({ x: x, y: y, row: fxRow, t0: performance.now() });
-    for (var i = 0; i < (n || 10); i++) particles.push({
-      x: x + (Math.random() - 0.5) * 50, y: y - 6, vx: (Math.random() - 0.5) * 1.6,
-      vy: kind === 'water' ? 1.6 + Math.random() : -1 - Math.random() * 1.6,
-      life: 34 + Math.random() * 22, kind: kind
-    });
-  }
-  function floatText(x, y, txt, color) { floats.push({ x: x, y: y, txt: txt, color: color || '#fff', life: 70 }); }
-
-  var ASSET = 'js/gaon-pet/gaon-assets/', assetImgs = {};
-  function loadAsset(name, keyWhite) {
-    if (assetImgs[name]) return assetImgs[name];
-    var rec = { img: null, ok: false, state: 'pending' };
-    assetImgs[name] = rec;
-    var im = new Image();
-    im.onload = function () {
-      rec.img = im;
-      if (keyWhite) {
-        try {
-          var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
-          var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
-          var d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data;
-          if (name === 'gaon_char.png' || name === 'gaon_action.png') {
-            var W = cv.width, H = cv.height, seen = new Uint8Array(W * H), stack = [];
-            var isBg = function (x, y) { var i = (y * W + x) * 4; return Math.min(a[i], a[i + 1], a[i + 2]) > 235; };
-            for (var bx = 0; bx < W; bx++) { stack.push(bx, 0, bx, H - 1); }
-            for (var by = 0; by < H; by++) { stack.push(0, by, W - 1, by); }
-            while (stack.length) {
-              var y = stack.pop(), x = stack.pop();
-              if (x < 0 || y < 0 || x >= W || y >= H || seen[y * W + x] || !isBg(x, y)) continue;
-              seen[y * W + x] = 1; a[(y * W + x) * 4 + 3] = 0;
-              stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
-            }
-          } else {
-            for (var i = 0; i < a.length; i += 4) {
-              var m = Math.min(a[i], a[i + 1], a[i + 2]);
-              if (m > 242) a[i + 3] = 0;
-              else if (m > 228) a[i + 3] = Math.round(255 * (242 - m) / 14);
-            }
-          }
-          cx.putImageData(d, 0, 0); rec.img = cv;
-        } catch (e) { /* 원본 그대로 사용 */ }
-      }
-      rec.ok = true; rec.state = 'ok';
-      if (name === 'harvest_24.png' && ov) render();
-    };
-    im.onerror = function () { rec.ok = false; rec.state = 'fail'; };
-    im.src = ASSET + name;
-    return rec;
-  }
-  function bgRec(t) { return loadAsset(view === 'gh' ? 'bg_greenhouse.png' : 'bg_' + seasonAt(t) + '.png', false); }
-  function preloadAssets() {
-    bgRec(now());
-    ['gaon_char.png', 'gaon_action.png', 'harvest_24.png', 'crops_4x4.png',
-     'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png', 'bg_greenhouse.png', 'brew_sheet.png', 'farm_fx.png']
-      .forEach(function (n) { loadAsset(n, true); });
-  }
-  // 스프라이트가 로드됐으면 이미지만, 아니면 이모지만 반환
-  function cropSpriteHtml(c, cls) {
-    var i = CROPS.indexOf(c), rec = loadAsset('harvest_24.png', true);
-    if (!rec.ok || i < 0) return c.emoji;
-    return '<i class="' + cls + '" style="background-image:url(' + ASSET + 'harvest_24.png);background-position:' +
-      ((i % 4) / 3 * 100) + '% ' + (Math.floor(i / 4) / 5 * 100) + '%"></i>';
-  }
-  var BREW_ICON = { berry_jam: [0, 1], tomato_soup: [2, 1], corn_tea: [1, 2], pumpkin_pie: [2, 3], tangerine_cheong: [3, 2], apple_cider: [1, 1] };
-  function brewIconHtml(r, cls) {
-    var rec = loadAsset('brew_sheet.png', true), pos = r ? BREW_ICON[r.id] : [0, 0];
-    if (!rec.ok || !pos) return '<span class="e">' + (r ? r.emoji : '🍯') + '</span>';
-    return '<span class="e"><i class="' + (cls || '') + '" style="display:block;width:100%;height:100%;background-image:url(' + ASSET + 'brew_sheet.png);background-size:400% 400%;background-position:' +
-      (pos[0] / 3 * 100) + '% ' + (pos[1] / 3 * 100) + '%"></i></span>';
-  }
-  function cropIconHtml(c) {
-    return '<span class="e gf-cropicon">' + cropSpriteHtml(c, '') + '</span>';
-  }
-  function drawLoadingScene(ctx, t) {
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-    var g = ctx.createLinearGradient(0, 0, 0, SH);
-    g.addColorStop(0, '#a8dcf7'); g.addColorStop(0.55, '#cdeeb8'); g.addColorStop(1, '#8fce6e');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
-    ctx.font = '54px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🌾', SW / 2, SH / 2 - 14 + Math.sin(t / 320) * 5);
-    ctx.font = '900 16px sans-serif'; ctx.fillStyle = '#2f6b28';
-    ctx.fillText('농장 불러오는 중' + '.'.repeat(1 + Math.floor(t / 420) % 3), SW / 2, SH / 2 + 30);
-    ctx.textAlign = 'left';
-  }
-  var CROP_ROW = { strawberry: 0, watermelon: 1, pumpkin: 2, tangerine: 3 };
-  function drawFx(ctx) {
-    var rec = loadAsset('farm_fx.png', true), nowMs = performance.now();
-    fxAnims = fxAnims.filter(function (a) { return nowMs - a.t0 < 560; });
-    if (!rec.ok) return;
-    var sw = rec.img.width / 4, sh = rec.img.height / 4;
-    fxAnims.forEach(function (a) {
-      var f = Math.min(3, Math.floor((nowMs - a.t0) / 140));
-      ctx.drawImage(rec.img, f * sw, a.row * sh, sw, sh, a.x - 36, a.y - 52, 72, 72);
-    });
+    if (view === 'gh') {
+      if (bgRec(now()).ok) return { x: 150 + (i % 2) * 150, y: 255 + Math.floor(i / 2) * 58, w: 110, h: 46 };
+      return { x: 150 + (i % 2) * 150, y: 200 + Math.floor(i / 2) * 92, w: 110, h: 76 };
+    }
+    if (bgRec(now()).ok) return { x: 262 + (i % 3) * 57, y: 272 + Math.floor(i / 3) * 58, w: 54, h: 43 };
+    return { x: 180 + (i % 3) * 86, y: 168 + Math.floor(i / 3) * 84, w: 78, h: 76 };
   }
   function drawSelection(ctx) {
     if (!selectedPlot || selectedPlot.where !== view) return;
@@ -644,12 +545,13 @@
   }
   function drawAssetScene(ctx, t, bg) {
     ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.drawImage(bg.img, 0, 0, SW, SH);
+    var bs = Math.max(SW / bg.img.width, SH / bg.img.height), bw = bg.img.width * bs, bh = bg.img.height * bs;
+    ctx.drawImage(bg.img, (SW - bw) / 2, (SH - bh) / 2, bw, bh);
     var farm = sceneFarm, plots = farm ? plotsOf(farm, view) : [];
     var sheet = loadAsset('crops_4x4.png', true);
     plots.forEach(function (p, idx) {
       var q = plotPos(idx), cx = q.x + q.w / 2;
-      if (idx >= 9) { // 배경 9칸 밖 확장 칸(10~12)은 흙 타일을 직접 그림
+      if (false) {
         ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.roundRect(q.x - 2, q.y + 3, q.w + 4, q.h, 8); ctx.fill();
         var soil = ctx.createLinearGradient(0, q.y, 0, q.y + q.h);
         soil.addColorStop(0, '#8a5a34'); soil.addColorStop(1, '#6e4525');
@@ -758,21 +660,26 @@
   function drawCharSprite(ctx, t) {
     var elapsed = Date.now() - char.actT;
     var action = loadAsset('gaon_action.png', true);
-    var useAction = action.ok && ((char.actKind === 'plant' && elapsed < 950) || (char.actKind === 'harvest' && elapsed < 1700));
-    var rec = useAction ? action : loadAsset('gaon_char.png', true);
+    var fishSheet = loadAsset('gaon_fish.png', true);
+    var useFish = fishSheet.ok && char.actKind === 'fish' && elapsed < 1750;
+    var useAction = action.ok && ((char.actKind === 'plant' && elapsed < 950) || (char.actKind === 'harvest' && elapsed < 1700) || (char.actKind === 'fish' && elapsed >= 1750 && elapsed < 2350));
+    var rec = useFish ? fishSheet : useAction ? action : loadAsset('gaon_char.png', true);
     if (!rec.ok) { drawBear(ctx, t);
     drawFx(ctx); }
     else {
-      var frame = useAction
-        ? (char.actKind === 'plant' ? (Math.floor(elapsed / 240) % 2) : (elapsed < 420 ? 2 : 3))
+      var frame = useFish
+        ? (elapsed < 350 ? 0 : elapsed < 700 ? 1 : elapsed < 1050 ? 2 : 3)
+        : useAction
+        ? (char.actKind === 'plant' ? (Math.floor(elapsed / 240) % 2) : char.actKind === 'fish' ? 3 : (elapsed < 420 ? 2 : 3))
         : (char.actKind === 'water' && elapsed < 600 ? 3 : char.moving ? (Math.floor(t / 180) % 2 ? 1 : 2) : 0);
       var iw = rec.img.width / 4, ih = rec.img.height;
       var bob = char.moving && !useAction ? Math.abs(Math.sin(t / 105)) * 3.5 : Math.sin(t / 720) * 1.1;
       ctx.fillStyle = 'rgba(0,0,0,.24)';
       ctx.beginPath(); ctx.ellipse(char.x, char.y + 24, 17, 5, 0, 0, 7); ctx.fill();
       ctx.save();
-      if (char.dir < 0 && frame !== 3 && !useAction) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
-      ctx.drawImage(rec.img, frame * iw, ih * (useAction ? 0.36 : 0.335), iw, ih * (useAction ? 0.3 : 0.335),
+      if (char.dir < 0 && frame !== 3 && !useAction && !useFish) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
+      if (useFish) ctx.drawImage(rec.img, frame * iw, ih * 0.18, iw, ih * 0.64, char.x - 36, char.y - 52, 72, 72);
+      else ctx.drawImage(rec.img, frame * iw, ih * (useAction ? 0.36 : 0.335), iw, ih * (useAction ? 0.3 : 0.335),
         char.x - 24, char.y - 40 - bob, 48, 64);
       ctx.restore();
       if (!useAction && elapsed < 500 && char.actKind === 'fert') {
@@ -794,6 +701,19 @@
       } else {
         ctx.font = Math.round(26 * popScale) + 'px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(char.pop.emoji, char.x, popY + 9 * popScale); ctx.textAlign = 'left';
+      }
+    }
+    if (char.actKind === 'fish' && elapsed < 1400 && !loadAsset('gaon_fish.png', true).ok) { // 시트 없을 때 코드 모션
+      var fp = Math.min(1, elapsed / 620), swing = Math.sin(fp * Math.PI);
+      var hx = char.x - 14, hy = char.y - 12 - swing * 16;
+      var tipX = hx - 46 - fp * 22, tipY = hy - 34 + fp * 30;
+      ctx.strokeStyle = '#7a4a22'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx + 8, hy + 8); ctx.lineTo(tipX, tipY); ctx.stroke();
+      if (fp > 0.55) {
+        var bp = (fp - 0.55) / 0.45, bx = tipX - bp * 52, by = tipY + bp * bp * 58;
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.quadraticCurveTo((tipX + bx) / 2, Math.min(tipY, by) - 14, bx, by); ctx.stroke();
+        ctx.fillStyle = '#e83a4e'; ctx.beginPath(); ctx.arc(bx, by, 3.4, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by - 2.4, 2, 0, 7); ctx.fill();
       }
     }
   }
@@ -1134,21 +1054,26 @@
         return;
       }
     }
-    if (asset && mx > 28 && mx < 128 && my > 82 && my < 212) { // 온실
+    if (asset && mx > 33 && mx < 152 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
         if (farm.field.greenhouse.unlocked) { view = 'gh'; selectedPlot = null; render(); }
         else floatText(86, 196, '🏡 온실은 Lv.5에 지을 수 있어요', '#fff');
       });
       return;
     }
-    if (asset && mx > 378 && my > 62 && my < 132) { // 양조 오크통
-      walkThen(392, 140, function () { tab = 'brew'; selectedPlot = null; render(); });
+    if (asset && mx > 448 && my > 62 && my < 132) { // 양조 오크통
+      walkThen(465, 140, function () { tab = 'brew'; selectedPlot = null; render(); });
       return;
     }
-    if (Math.hypot(mx - (asset ? 74 : 62), my - (asset ? 497 : 452)) < 58) { // 연못 부두
-      walkThen(asset ? 96 : 112, asset ? 492 : 452, null);
-      spawn(asset ? 74 : 62, asset ? 486 : 440, 'water', 12);
-      floatText(asset ? 96 : 84, asset ? 452 : 404, '🎣 낚시는 휴가 메뉴에서!', '#dff2ff');
+    if (Math.hypot(mx - (asset ? 120 : 62), my - (asset ? 455 : 452)) < 95) { // 연못 부두 → 낚시
+      walkThen(asset ? 188 : 112, asset ? 468 : 452, function () {
+        char.actKind = 'fish'; char.actT = Date.now(); char.dir = -1;
+        spawn(asset ? 120 : 62, asset ? 462 : 440, 'water', 14);
+        floatText(char.x, char.y - 58, '🎣 낚시 시작!', '#dff2ff');
+        render();
+        setTimeout(function () { spawn(asset ? 120 : 62, asset ? 462 : 440, 'water', 16); floatText(char.x, char.y - 66, '🐟 잡았다!', '#dff2ff'); render(); }, 1800);
+        setTimeout(function () { close(); if (w.GaonPet && w.GaonPet.playFishing) w.GaonPet.playFishing(); }, 2400);
+      });
       return;
     }
     if (mx > (asset ? 186 : 292) && mx < (asset ? 348 : 416) && my > (asset ? 66 : 38) && my < (asset ? 196 : 152)) {
