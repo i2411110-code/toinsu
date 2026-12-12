@@ -252,12 +252,14 @@
 .crm-side-btn { border:0; background:transparent; color:#4E5968; font-weight:700; font-size:13px; border-radius:10px; padding:11px 12px; text-align:left; cursor:pointer; font-family:inherit; }
 .crm-side-btn:hover { background:#F2F4F6; }
 .crm-side-btn.active { background:#EAF2FE; color:#2563EB; font-weight:800; }
-.crm-input-wrap { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start; }
+.crm-input-wrap { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:14px; align-items:start; }
+.crm-input-wrap > div:last-child { position:sticky; top:12px; }
 .crm-form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px 12px; }
 .crm-form-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 12px; }
 .crm-form-grid4 .form-group { margin:0; }
 .crm-form-grid4 label { font-size:12px; font-weight:700; color:#4E5968; display:block; margin-bottom:3px; }
 @media (max-width: 1100px) { .crm-form-grid4 { grid-template-columns:1fr 1fr; } }
+@media (max-width: 700px) { .crm-input-wrap { grid-template-columns:1fr; } .crm-input-wrap > div:last-child { position:static; } }
 @media (max-width: 560px) { .crm-form-grid4 { grid-template-columns:1fr; } }
 .crm-span3 { grid-column:1 / -1; }
 .crm-form-grid .form-group { margin:0; }
@@ -271,12 +273,13 @@
     .crm-contract-head { display:none; }
     .crm-contract-row { grid-template-columns:1fr 1fr; }
     .crm-side-btn { text-align:center; padding:10px 4px; font-size:12px; }
-    .crm-input-wrap { grid-template-columns:1fr; }
+    .crm-input-wrap { grid-template-columns:minmax(0,1fr) 280px; }
     .crm-cal-wrap { grid-template-columns:1fr; }
 }
 @media (max-width: 1100px) {
     .crm-form-grid { grid-template-columns:1fr 1fr; }
 }
+@media (max-width: 700px) { .crm-input-wrap { grid-template-columns:1fr; } .crm-input-wrap > div:last-child { position:static; } }
 @media (max-width: 560px) {
     .crm-form-grid { grid-template-columns:1fr; }
     .crm-layout { margin-left:0; }
