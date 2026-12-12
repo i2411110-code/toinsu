@@ -12,14 +12,14 @@
 
     <div style="padding: 15px 20px;">
         <div style="display: flex; background: #F2F4F6; padding: 4px; border-radius: 12px; margin-bottom: 15px;">
-            <button class="form-toggle-btn active" onclick="window.switchClaimTab(this, 'grid-nonlife')" style="flex: 1; padding: 12px; border:1px solid #2563EB; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:white; color:#2563EB; box-shadow:0 2px 4px rgba(0,0,0,0.05);">손해보험</button>
-            <button class="form-toggle-btn" onclick="window.switchClaimTab(this, 'grid-life')" style="flex: 1; padding: 12px; border:none; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:transparent; color:#8B95A1;">생명보험</button>
+            <button class="form-toggle-btn active" onclick="window.switchClaimTab(this, 'claim-grid-nonlife')" style="flex: 1; padding: 12px; border:1px solid #2563EB; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:white; color:#2563EB; box-shadow:0 2px 4px rgba(0,0,0,0.05);">손해보험</button>
+            <button class="form-toggle-btn" onclick="window.switchClaimTab(this, 'claim-grid-life')" style="flex: 1; padding: 12px; border:none; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:transparent; color:#8B95A1;">생명보험</button>
             <button class="form-toggle-btn" onclick="window.switchClaimTab(this, 'grid-liability')" style="flex: 1; padding: 12px; border:none; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:transparent; color:#8B95A1;">배상책임</button>
         </div>
 
         <p style="font-size:11px; color:#8B95A1; margin-bottom:15px;"><span style="color:#FF6B6B;">●</span> 가상팩스 등록이 필요한 보험사</p>
 
-        <div id="grid-nonlife" class="ins-grid-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+        <div id="claim-grid-nonlife" class="ins-grid-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
              <div class="ins-select-card" onclick="window.selectClaimCompany(this, '현대해상')" style="background:white; border:1px solid #E5E8EB; border-radius:12px; padding:15px 5px; text-align:center; cursor:pointer; transition:all 0.2s; position:relative;">
                 <img src="보험사 로고/hyundai.png" style="height:24px; object-fit:contain; margin-bottom:10px;" alt="현대해상" onerror="this.style.display='none'">
                 <div style="font-size:12px; font-weight:700; color:#4E5968;">현대해상</div>
@@ -105,7 +105,7 @@
             </div>
         </div>
 
-        <div id="grid-life" class="ins-grid-container" style="display: none; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+        <div id="claim-grid-life" class="ins-grid-container" style="display: none; grid-template-columns: repeat(3, 1fr); gap: 10px;">
             <div class="ins-select-card" onclick="window.selectClaimCompany(this, 'ABL생명')" style="background:white; border:1px solid #E5E8EB; border-radius:12px; padding:15px 5px; text-align:center; cursor:pointer; transition:all 0.2s; position:relative;">
                 <img src="보험사 로고/abl.png" style="height:24px; object-fit:contain; margin-bottom:10px;" alt="ABL">
                 <div style="font-size:12px; font-weight:700; color:#4E5968;">ABL생명</div>

@@ -917,3 +917,41 @@ body.in-sub-page #floating-back-btn { display: inline-flex; }
 .toss-home-btn,
 .toss-hero-home-btn,
 .inline-home-btn { display: none !important; }
+
+/* ── 브라우저식 탭 바 ── */
+.portal-tabbar {
+    display: none;
+    background: #E9EEF6;
+    padding: 10px 34px 0;
+    gap: 6px;
+    align-items: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.portal-tabbar::-webkit-scrollbar { display: none; }
+.portal-tabbar.show { display: flex; }
+.portal-tab {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #DCE5F2; color: #4E5968;
+    font-size: 14px; font-weight: 700; font-family: inherit;
+    border: none; border-radius: 12px 12px 0 0;
+    padding: 11px 16px;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    transition: background .15s, color .15s;
+}
+.portal-tab:hover { background: #EDF2FA; }
+.portal-tab.active {
+    background: #F4F6FA; color: #191F28; font-weight: 800;
+    box-shadow: 0 -4px 14px rgba(15,23,42,0.06);
+}
+.portal-tab-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    font-size: 11px; color: #94A3B8; line-height: 1;
+}
+.portal-tab-close:hover { background: #DCE3ED; color: #191F28; }
+.portal-tab.dragging { opacity: 0.45; }
+@media (max-width: 768px) {
+    .portal-tabbar { padding: 8px 12px 0; }
+    .portal-tab { font-size: 13px; padding: 10px 13px; }
+}

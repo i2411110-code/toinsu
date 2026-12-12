@@ -576,7 +576,12 @@ async function proceedAfterAuth(user) {
     }
 
     if (!isChild) window.checkAndShowNotice();
-    window.loadComponent('main-dashboard');
+    window.loadComponent('main-dashboard').then(() => {
+        const startPage = new URLSearchParams(window.location.search).get('page');
+        if (startPage && PORTAL_TAB_TITLES[startPage] && startPage !== 'main-dashboard') {
+            window.loadComponent(startPage);
+        }
+    });
     if (!isChild) window.startSessionTimer();
 
     // 소속 또는 휴대폰 번호가 비어 있으면 마이페이지를 자동으로 띄움
@@ -973,6 +978,102 @@ window.executeRegistrySync = syncRegistryToDatabase;
 // ==========================================
 // [SPA 부품 조립(라우팅) 엔진 추가]
 // ==========================================
+
+// ==========================================
+// 브라우저식 탭 시스템
+// ==========================================
+const PORTAL_TAB_TITLES = {
+    'main-dashboard': '🏠 메인',
+    'page-insure': '보험사 전산',
+    'page-private': '전산 관리실',
+    'page-claim-main': '청구의 모든것',
+    'page-claim-select': '보험사 선택',
+    'page-claim-form': '청구서 작성',
+    'page-calculator': '재무 계산기',
+    'page-silbi': '실비 계산기',
+    'page-terms': '약관 조회',
+    'page-hira-medical-analysis': '심평원 분석',
+    'page-recruit': '이직 컨설팅',
+    'page-calendar': '캘린더',
+    'coverage-report': '보장분석 리포트',
+    'page-가온 오피스': '가온 오피스',
+    'page-gongsil': '공시실',
+    'page-news': '오늘의 뉴스'
+};
+const _portalTabs = new Map(); // pageId -> { container, tabEl }
+let _portalActiveTab = null;
+
+function renderPortalTabs() {
+    const bar = document.getElementById('portal-tabbar');
+    if (!bar) return;
+    bar.classList.toggle('show', _portalTabs.size > 1);
+    bar.innerHTML = '';
+    _portalTabs.forEach((tab, pageId) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'portal-tab' + (pageId === _portalActiveTab ? ' active' : '');
+        el.draggable = pageId !== 'main-dashboard';
+        el.title = pageId === 'main-dashboard' ? '' : '밖으로 끌면 새 창으로 열려요';
+        const label = document.createElement('span');
+        label.textContent = PORTAL_TAB_TITLES[pageId] || pageId;
+        el.appendChild(label);
+        if (pageId !== 'main-dashboard') {
+            const close = document.createElement('span');
+            close.className = 'portal-tab-close';
+            close.textContent = '✕';
+            close.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closePortalTab(pageId);
+            });
+            el.appendChild(close);
+        }
+        el.addEventListener('click', () => window.loadComponent(pageId));
+        el.addEventListener('dragstart', (e) => {
+            el.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', pageId); } catch (_) {}
+        });
+        el.addEventListener('dragend', (e) => {
+            el.classList.remove('dragging');
+            // 창 밖으로 끌어낸 경우 새 창으로 열기
+            const outside = e.clientX <= 0 || e.clientY <= 0 ||
+                e.clientX >= window.innerWidth || e.clientY >= window.innerHeight;
+            if (outside && pageId !== 'main-dashboard') {
+                window.open(window.location.pathname + '?page=' + encodeURIComponent(pageId), '_blank');
+                closePortalTab(pageId);
+            }
+        });
+        tab.tabEl = el;
+        bar.appendChild(el);
+    });
+}
+
+function activatePortalTab(pageId) {
+    _portalActiveTab = pageId;
+    _portalTabs.forEach((tab, id) => {
+        tab.container.style.display = id === pageId ? '' : 'none';
+    });
+    window.__currentPage = pageId;
+    document.body.classList.toggle('in-sub-page', pageId !== 'main-dashboard');
+    renderPortalTabs();
+}
+
+function closePortalTab(pageId) {
+    const tab = _portalTabs.get(pageId);
+    if (!tab) return;
+    tab.container.remove();
+    _portalTabs.delete(pageId);
+    if (_portalActiveTab === pageId) {
+        const ids = Array.from(_portalTabs.keys());
+        const next = ids.length ? ids[ids.length - 1] : 'main-dashboard';
+        if (_portalTabs.has(next)) activatePortalTab(next);
+        else window.loadComponent('main-dashboard');
+    } else {
+        renderPortalTabs();
+    }
+}
+window.closePortalTab = closePortalTab;
+
 window.loadComponent = async function(pageId, extraAction) {
     // 💡 1. 가온 오피스 클릭 시, 화면을 불러오기 전 서버 권한부터 즉시 체크합니다.
     if (pageId === 'page-가온 오피스') {
@@ -1007,15 +1108,29 @@ if (!allowedUsers.includes(currentUserEmail) && !allowedUsers.includes(currentUs
     }
 
     const root = document.getElementById('app-root');
+
+    // 이미 열린 탭이면 그대로 전환 (입력 상태 유지)
+    if (_portalTabs.has(pageId)) {
+        activatePortalTab(pageId);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        refreshPortalTab(pageId);
+        if (typeof extraAction === 'function') extraAction();
+        return;
+    }
+
     let url = `components/${pageId}.html`;
+    const container = document.createElement('div');
+    container.className = 'portal-tab-page';
+    container.dataset.pageId = pageId;
 
     try {
         const response = await fetch(url, { cache: 'no-cache' });
         if (!response.ok) throw new Error('파일을 찾을 수 없습니다.');
         const html = await response.text();
-        root.innerHTML = html;
-        window.__currentPage = pageId;
-        document.body.classList.toggle('in-sub-page', pageId !== 'main-dashboard');
+        container.innerHTML = html;
+        root.appendChild(container);
+        _portalTabs.set(pageId, { container });
+        activatePortalTab(pageId);
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         // 심평원 진료내역 분석 초기화
@@ -1131,7 +1246,7 @@ if (pageId === 'page-hira-medical-analysis') {
             requestAnimationFrame(() => {
                 const firstBtn = document.querySelector('.form-toggle-btn');
                 if (firstBtn && typeof window.switchClaimTab === 'function') {
-                    window.switchClaimTab(firstBtn, 'grid-nonlife');
+                    window.switchClaimTab(firstBtn, 'claim-grid-nonlife');
                 }
             });
         }
@@ -1139,7 +1254,7 @@ if (pageId === 'page-hira-medical-analysis') {
         // 재무 계산기 - 인라인 스크립트 재실행
                 if (pageId === 'page-calculator' || pageId === 'coverage-report') {
             requestAnimationFrame(() => {
-                root.querySelectorAll('script').forEach(old => {
+                container.querySelectorAll('script').forEach(old => {
                     const s = document.createElement('script');
                     s.textContent = old.textContent;
                     document.body.appendChild(s);
@@ -1154,7 +1269,34 @@ if (pageId === 'page-hira-medical-analysis') {
         }
     } catch (error) {
         console.error("로딩 실패:", error);
-        root.innerHTML = `<div style="padding:50px; text-align:center;">오류: 화면을 불러올 수 없습니다.</div>`;
+        container.remove();
+        _portalTabs.delete(pageId);
+        container.innerHTML = '';
+        const errBox = document.createElement('div');
+        errBox.style.cssText = 'padding:50px; text-align:center;';
+        errBox.textContent = '오류: 화면을 불러올 수 없습니다.';
+        root.appendChild(errBox);
+        setTimeout(() => errBox.remove(), 4000);
+        renderPortalTabs();
+    }
+}
+
+
+// 탭으로 다시 돌아왔을 때 데이터 새로고침
+function refreshPortalTab(pageId) {
+    if (pageId === 'page-private') {
+        const titleEl = document.getElementById('user-private-title');
+        if (titleEl) titleEl.innerText = (window.__currentUserEmail || '') + " 전용 제어실";
+        if (typeof window.renderCombinedCrmList === 'function') window.renderCombinedCrmList();
+        if (typeof window.renderSchedule === 'function') window.renderSchedule();
+    }
+    if (pageId === 'page-claim-main' && typeof window.loadClaimDashboard === 'function') {
+        window.loadClaimDashboard();
+    }
+    if (pageId === 'main-dashboard') {
+        const el = document.getElementById('main-user-name');
+        if (el) el.innerText = (window.currentUserDisplayName || '') + '님';
+        if (typeof window.refreshNoticeTicker === 'function') window.refreshNoticeTicker();
     }
 }
 
