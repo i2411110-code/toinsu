@@ -889,29 +889,7 @@ body {
     .cca-header { text-align: center; }
 }
 
-/* ── 뒤로가기 버튼 (검색줄 오른쪽, TODAY/TOTAL과 같은 줄) ── */
-#floating-back-btn {
-    display: none;
-    align-items: center; gap: 4px;
-    background: #123B8F; color: white;
-    border: none; border-radius: 999px;
-    padding: 11px 18px 11px 13px;
-    font-size: 14px; font-weight: 800; font-family: inherit;
-    box-shadow: 0 10px 24px rgba(18,59,143,0.35);
-    cursor: pointer;
-    transition: transform .15s, background .15s;
-}
-#floating-back-btn:hover { background: #1D4ED8; transform: translateY(-1px); }
-#floating-back-btn:active { transform: scale(0.96); }
-body.in-sub-page #floating-back-btn { display: inline-flex; }
-
-@media (max-width: 768px) {
-    .header-subbar { display: none; padding: 10px 16px 0; }
-    body.in-sub-page .header-subbar { display: flex; }
-    .global-search-wrap, .access-pill, .counter-combined { display: none !important; }
-    .header-subbar-right { margin-left: 0; }
-    #floating-back-btn { padding: 10px 16px 10px 12px; font-size: 13.5px; }
-}
+@media (max-width: 768px) { .header-subbar { display: none; } }
 
 /* 기존 상단 '메인화면 / 돌아가기' 버튼 숨김 */
 .toss-home-btn,
