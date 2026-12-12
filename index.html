@@ -543,7 +543,7 @@
     <div class="nav-tool-grid" style="margin-top:10px;">
         <button class="nav-tool-item" onclick="window.switchToMainView()"><i class="bi bi-house-fill"></i> 메인 화면</button>
         <button class="nav-tool-item" onclick="window.navTool('page-insure','nonlife')"><i class="bi bi-building"></i> 보험사 전산</button>
-        <button class="nav-tool-item" onclick="window.navTool('page-private')"><i class="bi bi-people-fill"></i> 전산 관리실 (AI·고객)</button>
+        <button class="nav-tool-item" onclick="window.navTool('page-private')"><i class="bi bi-people-fill"></i> 고객관리</button>
         <button class="nav-tool-item" onclick="window.navTool('page-claim-main')"><i class="bi bi-send-fill"></i> 청구의 모든것</button>
         <button class="nav-tool-item" onclick="window.switchToClaimView()"><i class="bi bi-file-earmark-medical"></i> 청구 서류 안내</button>
         <button class="nav-tool-item" onclick="window.navTool('page-calculator')"><i class="bi bi-calculator-fill"></i> 재무 계산기</button>
@@ -610,7 +610,7 @@
             var INDEX = [
                 { label: '메인 화면', desc: '홈으로 이동', run: function () { window.switchToMainView(); } },
                 { label: '보험사 전산', desc: '보험사 전산 바로가기', run: function () { window.navTool('page-insure', 'nonlife'); } },
-                { label: '전산 관리실', desc: 'AI·고객 관리', run: function () { window.navTool('page-private'); } },
+                { label: '고객관리', desc: 'AI·고객 관리', run: function () { window.navTool('page-private'); } },
                 { label: '청구의 모든것', desc: '보험금 청구', run: function () { window.navTool('page-claim-main'); } },
                 { label: '청구 서류 안내', desc: '고객센터·약관·구비서류', run: function () { window.switchToClaimView(); } },
                 { label: '재무 계산기', desc: '재무 설계 계산', run: function () { window.navTool('page-calculator'); } },
