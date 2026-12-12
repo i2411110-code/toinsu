@@ -1299,6 +1299,9 @@ if (pageId === 'page-hira-medical-analysis') {
             });
         }
 
+        // 이직 컨설팅 - 게시글 목록 로드
+        if (pageId === 'page-recruit' && window.loadRecruitPosts) window.loadRecruitPosts();
+
         // 재무 계산기 - 인라인 스크립트 재실행
                 if (pageId === 'page-calculator' || pageId === 'coverage-report') {
             requestAnimationFrame(() => {
@@ -1348,6 +1351,7 @@ function refreshPortalTab(pageId) {
         if (el) el.innerText = (window.currentUserDisplayName || '') + '님';
         if (typeof window.refreshNoticeTicker === 'function') window.refreshNoticeTicker();
     }
+    if (pageId === 'page-recruit' && window.loadRecruitPosts) window.loadRecruitPosts();
 }
 
 // 탭 전환 기능을 예약 실행으로 바꾼 똑똑한 네비게이션
@@ -3014,4 +3018,209 @@ window.openTodayAccessModal = async function() {
 
 window.closeTodayAccessModal = function() {
     document.getElementById('today-access-modal').style.display = 'none';
+};
+
+// ==========================================
+// 이직 컨설팅 — 회사 홍보 게시판 (관리자 승인제)
+// ==========================================
+let _recruitPosts = [];
+let _recruitPhotoData = '';
+
+function recruitEsc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function recruitIsAdmin() {
+    return window.__currentUserEmail === NOTICE_ADMIN_EMAIL;
+}
+
+window.loadRecruitPosts = async function() {
+    const listEl = document.getElementById('recruit-list');
+    const adminBox = document.getElementById('recruit-admin-box');
+    if (!listEl) return;
+    try {
+        const { collection, getDocs, orderBy, query } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+        const db = await getDB();
+        const snap = await getDocs(query(collection(db, "recruit_posts"), orderBy("createdAt", "desc")));
+        _recruitPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const myEmail = window.__currentUserEmail || '';
+        const visible = _recruitPosts.filter(p => p.status === 'approved' || p.authorEmail === myEmail);
+
+        listEl.innerHTML = visible.length ? visible.map(p => `
+            <div class="recruit-card" onclick="window.openRecruitDetail('${p.id}')">
+                ${p.photo ? `<img class="recruit-card-img" src="${p.photo}" alt="">` : '<div class="recruit-card-noimg">🏢</div>'}
+                <div class="recruit-card-body">
+                    <div class="recruit-card-company">${recruitEsc(p.company)}</div>
+                    <div class="recruit-card-desc">${recruitEsc(p.desc)}</div>
+                    <div class="recruit-card-meta">
+                        <span>${recruitEsc(p.authorName || '')} · ${fmtDate(p.createdAt)}</span>
+                        ${p.status !== 'approved' ? '<span class="recruit-badge-pending">승인 대기</span>' : ''}
+                    </div>
+                </div>
+            </div>`).join('')
+            : '<div class="recruit-empty">아직 게시된 회사 소개가 없습니다.<br>첫 번째로 우리 회사를 홍보해보세요.</div>';
+
+        // 관리자 승인 대기 목록
+        if (adminBox) {
+            const pending = _recruitPosts.filter(p => p.status === 'pending');
+            if (recruitIsAdmin() && pending.length) {
+                adminBox.style.display = 'block';
+                adminBox.className = 'recruit-admin-box';
+                adminBox.innerHTML = `<div class="recruit-admin-title">👑 관리자 승인 대기 ${pending.length}건</div>` +
+                    pending.map(p => `
+                    <div class="recruit-admin-item">
+                        ${p.photo ? `<img class="recruit-admin-thumb" src="${p.photo}" alt="">` : '<span class="recruit-admin-thumb">🏢</span>'}
+                        <span style="flex:1; min-width:160px;">
+                            <b style="color:#191F28; font-size:14px;">${recruitEsc(p.company)}</b><br>
+                            <span style="font-size:12px; color:#8B95A1;">${recruitEsc(p.authorName || '')} (${recruitEsc(p.authorEmail || '')}) · ${fmtDate(p.createdAt)}<br>${recruitEsc((p.desc || '').slice(0, 60))}…<br>연락처: ${recruitEsc(p.contact || '')}</span>
+                        </span>
+                        <button class="recruit-btn-approve" onclick="window.approveRecruitPost('${p.id}')">승인</button>
+                        <button class="recruit-btn-reject" onclick="window.rejectRecruitPost('${p.id}')">반려</button>
+                    </div>`).join('');
+            } else {
+                adminBox.style.display = 'none';
+                adminBox.innerHTML = '';
+            }
+        }
+    } catch (e) {
+        console.error('이직 컨설팅 목록 로드 실패:', e);
+        listEl.innerHTML = '<div class="recruit-empty">불러오기에 실패했습니다. 잠시 후 다시 시도해주세요.</div>';
+    }
+};
+
+window.openRecruitDetail = function(id) {
+    const p = _recruitPosts.find(x => x.id === id);
+    if (!p) return;
+    const img = document.getElementById('recruit-detail-img');
+    if (p.photo) { img.src = p.photo; img.style.display = 'block'; }
+    else img.style.display = 'none';
+    document.getElementById('recruit-detail-company').textContent = p.company || '';
+    document.getElementById('recruit-detail-meta').textContent =
+        (p.authorName || '') + ' · ' + fmtDate(p.createdAt) + (p.status !== 'approved' ? ' · 승인 대기 중' : '');
+    document.getElementById('recruit-detail-desc').textContent = p.desc || '';
+    const contactBtn = document.getElementById('recruit-detail-contact');
+    const contact = (p.contact || '').trim();
+    if (/^https?:\/\//i.test(contact)) {
+        contactBtn.href = contact;
+        contactBtn.textContent = '💬 카카오톡으로 문의하기';
+        contactBtn.style.background = '#FEE500';
+        contactBtn.style.color = '#181600';
+    } else {
+        contactBtn.href = 'tel:' + contact.replace(/[^0-9+]/g, '');
+        contactBtn.textContent = '📞 ' + contact;
+        contactBtn.style.background = '#2563EB';
+        contactBtn.style.color = 'white';
+    }
+    document.getElementById('recruit-detail-modal').style.display = 'flex';
+};
+
+window.openRecruitWriter = function() {
+    _recruitPhotoData = '';
+    ['recruit-company', 'recruit-desc', 'recruit-contact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    const preview = document.getElementById('recruit-photo-preview');
+    const hint = document.getElementById('recruit-photo-hint');
+    if (preview) preview.style.display = 'none';
+    if (hint) hint.style.display = 'inline';
+    const msg = document.getElementById('recruit-save-msg');
+    if (msg) msg.style.display = 'none';
+    document.getElementById('recruit-writer-modal').style.display = 'flex';
+};
+
+window.closeRecruitWriter = function() {
+    document.getElementById('recruit-writer-modal').style.display = 'none';
+};
+
+// 사진 압축 (최대 900px, JPEG) 후 dataURL 저장
+window.onRecruitPhoto = function(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+            const max = 900;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            _recruitPhotoData = canvas.toDataURL('image/jpeg', 0.82);
+            const preview = document.getElementById('recruit-photo-preview');
+            const hint = document.getElementById('recruit-photo-hint');
+            preview.src = _recruitPhotoData;
+            preview.style.display = 'block';
+            if (hint) hint.style.display = 'none';
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+};
+
+window.submitRecruitPost = async function() {
+    const company = document.getElementById('recruit-company').value.trim();
+    const desc = document.getElementById('recruit-desc').value.trim();
+    const contact = document.getElementById('recruit-contact').value.trim();
+    const msg = document.getElementById('recruit-save-msg');
+    const btn = document.getElementById('recruit-submit-btn');
+    const fail = text => {
+        msg.textContent = text;
+        msg.style.color = '#EF4444';
+        msg.style.display = 'block';
+    };
+    if (!company) return fail('회사명을 입력해주세요.');
+    if (!desc) return fail('회사 설명을 입력해주세요.');
+    if (!contact) return fail('연락처를 입력해주세요.');
+
+    btn.disabled = true;
+    btn.textContent = '등록 중...';
+    try {
+        const { collection, addDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+        const db = await getDB();
+        await addDoc(collection(db, "recruit_posts"), {
+            company, desc, contact,
+            photo: _recruitPhotoData || '',
+            authorEmail: window.__currentUserEmail || '',
+            authorName: window.currentUserDisplayName || '',
+            status: recruitIsAdmin() ? 'approved' : 'pending',
+            createdAt: serverTimestamp()
+        });
+        window.closeRecruitWriter();
+        alert(recruitIsAdmin() ? '게시되었습니다.' : '등록 신청이 완료되었습니다. 관리자 승인 후 게시됩니다.');
+        window.loadRecruitPosts();
+    } catch (e) {
+        fail('등록 실패: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '등록 신청하기';
+    }
+};
+
+window.approveRecruitPost = async function(id) {
+    if (!recruitIsAdmin()) return;
+    try {
+        const { doc, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+        const db = await getDB();
+        await updateDoc(doc(db, "recruit_posts", id), { status: 'approved' });
+        window.loadRecruitPosts();
+    } catch (e) {
+        alert('승인 실패: ' + e.message);
+    }
+};
+
+window.rejectRecruitPost = async function(id) {
+    if (!recruitIsAdmin()) return;
+    if (!confirm('이 글을 반려(삭제)하시겠습니까?')) return;
+    try {
+        const { doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+        const db = await getDB();
+        await deleteDoc(doc(db, "recruit_posts", id));
+        window.loadRecruitPosts();
+    } catch (e) {
+        alert('반려 실패: ' + e.message);
+    }
 };
