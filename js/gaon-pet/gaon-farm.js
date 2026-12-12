@@ -1265,6 +1265,7 @@
   function onKey(e) { if (e.key === 'Escape') close(); }
   function open() {
     preloadAssets();
+  setInterval(inject, 1500);
     css();
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'gf-ov';
@@ -1307,12 +1308,13 @@
     if (anchor) anchor.insertAdjacentElement('afterend', b); else hud.appendChild(b);
   }
   preloadAssets();
+  setInterval(inject, 1500);
   if (document.body) {
-    new MutationObserver(inject).observe(document.body, { childList: true });
+    new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
     inject();
   } else {
     document.addEventListener('DOMContentLoaded', function () {
-      new MutationObserver(inject).observe(document.body, { childList: true });
+      new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
       inject();
     });
   }
