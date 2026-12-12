@@ -583,7 +583,7 @@
   };
   function plotPos(i) {
     if (view === 'gh') {
-      if (bgRec(now()).ok) return { x: 146 + (i % 3) * 79, y: 250 + Math.floor(i / 3) * 72, w: 61, h: 54 };
+      if (bgRec(now()).ok) return { x: 142 + (i % 3) * 83, y: 255 + Math.floor(i / 3) * 72, w: 60, h: 57 };
       return { x: 105 + (i % 3) * 113, y: 200 + Math.floor(i / 3) * 92, w: 100, h: 76 };
     }
     if (bgRec(now()).ok) return { x: 257 + (i % 3) * 62, y: 273 + Math.floor(i / 3) * 60, w: 44, h: 42 };
@@ -747,7 +747,7 @@
       if (sprite) {
         var sw = sprite.img.width / 4, sh = sprite.img.height / sprite.rows;
         var box = spriteBox(sprite.img, stage * sw, sprite.row * sh, sw, sh);
-        var scale = Math.min(q.w * 0.98 / box.w, q.h * 1.18 / box.h), dw = box.w * scale, dh = box.h * scale;
+        var scale = Math.min(q.w * (view === 'gh' ? 1.3 : 0.98) / box.w, q.h * (view === 'gh' ? 1.55 : 1.18) / box.h), dw = box.w * scale, dh = box.h * scale;
         ctx.drawImage(sprite.img, box.x, box.y, box.w, box.h, cx - dw / 2, q.y + q.h - dh - 1, dw, dh);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
@@ -1452,7 +1452,7 @@
     }
     msg = ''; selectedPlot = null;
     render();
-    clearInterval(tick); cancelAnimationFrame(rafId);
+    clearInterval(tick);
     tick = setInterval(function () {
       if (!ov) return;
       var t = now(), crossed = false;
