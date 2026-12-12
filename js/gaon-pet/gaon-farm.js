@@ -321,105 +321,191 @@
     return out;
   }
 
-  /* ───────── 화면 (틀·버튼 값은 대전 화면 gaon-match.js 와 동일) ───────── */
+  /* ───────── 화면 v2: 게임형 UI (계절 하늘 · 흙 밭 타일 · 하단 내비) ───────── */
   var ov = null, body = null, tab = 'field', sel = null, tick = 0, dexCtl = null;
   function css() {
     if (document.getElementById('gf-css')) return;
     var st = document.createElement('style'); st.id = 'gf-css';
     st.textContent =
-      '#gf-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(15,25,40,.5);font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:gfIn .16s ease-out}' +
+      '#gf-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(10,18,32,.55);backdrop-filter:blur(3px);font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:gfIn .18s ease-out}' +
       '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
-      '#gf-ov .gf-card{box-sizing:border-box;width:min(440px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;padding:14px;border-radius:20px;background:#fff;color:#191f28;box-shadow:0 14px 40px rgba(0,0,0,.35)}' +
-      '#gf-ov .gf-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#gf-ov .gf-top b{font-size:16px;font-weight:800}' +
-      '#gf-ov button{font:inherit;cursor:pointer;border:0}#gf-ov .gf-x{width:32px;height:32px;border-radius:50%;background:rgba(128,128,128,.15);color:inherit;font-size:15px}' +
-      '#gf-ov .gf-games{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#gf-ov .gf-games span{padding:6px 11px;border-radius:999px;background:rgba(128,128,128,.14);font-size:12px;opacity:.55}#gf-ov .gf-games span.on{background:#3182f6;color:#fff;opacity:1}#gf-ov .gf-games span[data-a]{cursor:pointer;opacity:1}' +
-      '#gf-ov .gf-big{display:block;width:100%;padding:14px;margin:0 0 8px;border-radius:14px;background:#3182f6;color:#fff;font-weight:800;font-size:15px}#gf-ov .gf-big.sub{background:rgba(49,130,246,.12);color:#3182f6}#gf-ov .gf-big:disabled{opacity:.5}' +
-      '#gf-ov .gf-note{margin:6px 0 0;font-size:12px;opacity:.6}#gf-ov .gf-err{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:rgba(240,68,82,.12);color:#f04452;font-size:13px}' +
-      '#gf-ov .gf-row{display:flex;gap:8px;justify-content:center;margin-top:10px}#gf-ov .gf-row button{padding:10px 16px;border-radius:12px;background:rgba(128,128,128,.16);color:inherit;font-weight:800}#gf-ov .gf-row button.pri{background:#3182f6;color:#fff}' +
-      '#gf-ov .gf-msg{min-height:22px;margin:2px 0 8px;text-align:center;font-weight:800}' +
-      '#gf-ov .gf-st{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#gf-ov .gf-st span{padding:6px 10px;border-radius:999px;background:rgba(49,130,246,.1);font-size:12px;font-weight:800}' +
-      '#gf-ov .gf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
-      '#gf-ov .gf-plot{padding:10px 6px;border-radius:14px;background:rgba(128,128,128,.1);text-align:center}#gf-ov .gf-plot.ready{background:rgba(58,154,79,.16);outline:2px solid #3a9a4f}' +
-      '#gf-ov .gf-plot .e{display:block;font-size:30px;line-height:1.25}#gf-ov .gf-plot b{display:block;font-size:13px}#gf-ov .gf-plot small{display:block;font-size:11px;opacity:.7;min-height:16px}' +
-      '#gf-ov .gf-plot .bar{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden;margin:5px 2px}#gf-ov .gf-plot .bar i{display:block;height:100%;background:#3a9a4f}' +
-      '#gf-ov .gf-plot button{margin:2px;padding:7px 9px;border-radius:10px;background:rgba(49,130,246,.14);color:#3182f6;font-size:12px;font-weight:800}#gf-ov .gf-plot button.pri{background:#3182f6;color:#fff}' +
-      '#gf-ov h4{margin:14px 0 6px;font-size:14px}' +
-      '#gf-ov .gf-item{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:rgba(128,128,128,.08)}' +
-      '#gf-ov .gf-item .e{font-size:22px}#gf-ov .gf-item .tx{flex:1;min-width:0}#gf-ov .gf-item b{display:block;font-size:13px}#gf-ov .gf-item small{font-size:11px;opacity:.7}' +
-      '#gf-ov .gf-item button{padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);color:#3182f6;font-size:12px;font-weight:800;white-space:nowrap}#gf-ov .gf-item button:disabled{opacity:.45;cursor:default}' +
-      '@media(prefers-color-scheme:dark){#gf-ov .gf-card{background:#202027;color:#f2f4f6}#gf-ov .gf-big.sub{color:#8ebdff}#gf-ov .gf-plot button,#gf-ov .gf-item button{color:#8ebdff}}';
+      '#gf-ov .gf-card{box-sizing:border-box;width:min(460px,calc(100vw - 16px));height:min(760px,calc(100vh - 16px));display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#f4f8ee;color:#22301c;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
+      '#gf-ov button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}' +
+      /* 하늘 헤더 */
+      '#gf-ov .gf-scene{position:relative;flex:0 0 auto;padding:14px 16px 30px;color:#fff;overflow:hidden}' +
+      '#gf-ov .gf-scene.spring{background:linear-gradient(180deg,#7ec8f7 0%,#bfe8ff 55%,#e8f9d8 100%)}' +
+      '#gf-ov .gf-scene.summer{background:linear-gradient(180deg,#38a8f0 0%,#8fd8ff 55%,#d8f7c8 100%)}' +
+      '#gf-ov .gf-scene.autumn{background:linear-gradient(180deg,#7a9fd8 0%,#f7c98b 60%,#f9e3b8 100%)}' +
+      '#gf-ov .gf-scene.winter{background:linear-gradient(180deg,#5b7fb8 0%,#a8c8ee 55%,#eef6ff 100%)}' +
+      '#gf-ov .gf-sun{position:absolute;top:14px;right:52px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff8d6,#ffd94d 65%,rgba(255,217,77,0) 72%);animation:gfPulse 3s ease-in-out infinite}' +
+      '@keyframes gfPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}' +
+      '#gf-ov .gf-cloud{position:absolute;background:rgba(255,255,255,.85);border-radius:999px;filter:blur(1px);animation:gfDrift 26s linear infinite}' +
+      '#gf-ov .gf-cloud.c1{top:16px;left:-70px;width:74px;height:22px}#gf-ov .gf-cloud.c2{top:44px;left:-120px;width:52px;height:16px;animation-duration:38s;opacity:.7}' +
+      '@keyframes gfDrift{to{transform:translateX(600px)}}' +
+      '#gf-ov .gf-hills{position:absolute;left:-10%;right:-10%;bottom:-26px;height:64px;background:radial-gradient(ellipse 55% 100% at 22% 100%,#79c25e 98%,transparent),radial-gradient(ellipse 60% 110% at 78% 100%,#5da84a 98%,transparent)}' +
+      '#gf-ov .gf-scene.winter .gf-hills{background:radial-gradient(ellipse 55% 100% at 22% 100%,#ffffff 98%,transparent),radial-gradient(ellipse 60% 110% at 78% 100%,#e6f1ff 98%,transparent)}' +
+      '#gf-ov .gf-scene-top{position:relative;display:flex;align-items:flex-start;justify-content:space-between;z-index:2}' +
+      '#gf-ov .gf-title{font-size:21px;font-weight:900;letter-spacing:-.5px;text-shadow:0 2px 10px rgba(30,60,20,.35)}' +
+      '#gf-ov .gf-sub{font-size:12px;font-weight:700;opacity:.92;text-shadow:0 1px 6px rgba(30,60,20,.4)}' +
+      '#gf-ov .gf-x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.28);color:#fff;font-size:15px;font-weight:800;backdrop-filter:blur(4px)}' +
+      '#gf-ov .gf-res{position:relative;z-index:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}' +
+      '#gf-ov .gf-res span{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;background:rgba(20,40,25,.32);color:#fff;font-size:12.5px;font-weight:800;backdrop-filter:blur(4px)}' +
+      /* 본문 스크롤 */
+      '#gf-ov .gf-scroll{flex:1;overflow-y:auto;padding:14px 14px 18px;overscroll-behavior:contain}' +
+      '#gf-ov .gf-toast{margin:0 0 12px;padding:11px 14px;border-radius:16px;background:#22301c;color:#eaffdf;font-weight:800;text-align:center;box-shadow:0 8px 20px rgba(34,48,28,.3);animation:gfToast .3s cubic-bezier(.2,1.4,.4,1)}' +
+      '@keyframes gfToast{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}' +
+      '#gf-ov .gf-sec{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-size:15px;font-weight:900}' +
+      '#gf-ov .gf-sec:first-child{margin-top:2px}#gf-ov .gf-sec small{font-size:11.5px;font-weight:700;opacity:.55}' +
+      '#gf-ov .gf-note{margin:6px 2px 0;font-size:12px;opacity:.6}' +
+      '#gf-ov .gf-err{margin:8px 0;padding:12px;border-radius:14px;background:rgba(240,68,82,.12);color:#d92d3f;font-size:13px;font-weight:700}' +
+      /* 밭 타일 */
+      '#gf-ov .gf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}' +
+      '#gf-ov .gf-plot{position:relative;aspect-ratio:1/1.08;border-radius:18px;overflow:hidden;text-align:center;padding:0;width:100%;' +
+      'background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 3px,transparent 3px 15px),linear-gradient(180deg,#9a6a42,#7c5230 70%,#6b4527);' +
+      'box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(0,0,0,.28),0 6px 14px rgba(90,60,30,.25)}' +
+      '#gf-ov .gf-plot.gh{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 3px,transparent 3px 15px),linear-gradient(180deg,#8a7a52,#6f6040 70%,#5d5136)}' +
+      '#gf-ov .gf-plot .gf-crop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:46px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:gfSway 3.2s ease-in-out infinite;transform-origin:50% 85%}' +
+      '@keyframes gfSway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}' +
+      '#gf-ov .gf-plot .gf-name{position:absolute;left:0;right:0;bottom:20px;color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 5px rgba(0,0,0,.6)}' +
+      '#gf-ov .gf-plot .gf-timer{position:absolute;top:7px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.42);color:#fff;font-size:10.5px;font-weight:800;white-space:nowrap}' +
+      '#gf-ov .gf-plot .gf-bar{position:absolute;left:10px;right:10px;bottom:8px;height:6px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}' +
+      '#gf-ov .gf-plot .gf-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#8be04e,#3fae4a);transition:width 1s linear}' +
+      '#gf-ov .gf-plot .gf-act{position:absolute;bottom:24px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);font-size:16px;box-shadow:0 4px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}' +
+      '#gf-ov .gf-plot .gf-act.water{left:7px}#gf-ov .gf-plot .gf-act.fert{right:7px}#gf-ov .gf-plot .gf-act:active{transform:scale(.9)}' +
+      '#gf-ov .gf-plot.empty{cursor:pointer}#gf-ov .gf-plot.empty .gf-plus{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:rgba(255,255,255,.85);font-weight:900}' +
+      '#gf-ov .gf-plot.empty .gf-plus b{font-size:26px;line-height:1}#gf-ov .gf-plot.empty .gf-plus small{font-size:11px}' +
+      '#gf-ov .gf-plot.ready{cursor:pointer;box-shadow:inset 0 0 0 3px #ffd94d,inset 0 -8px 14px rgba(0,0,0,.28),0 0 22px rgba(255,200,40,.65)}' +
+      '#gf-ov .gf-plot.ready .gf-crop{animation:gfBounce .9s ease-in-out infinite}' +
+      '@keyframes gfBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.07)}}' +
+      '#gf-ov .gf-badge{position:absolute;top:7px;left:50%;transform:translateX(-50%);padding:3px 11px;border-radius:999px;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#5b3a00;font-size:11px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.3);white-space:nowrap}' +
+      '#gf-ov .gf-wide{display:block;width:100%;padding:15px;margin:12px 0 0;border-radius:18px;background:linear-gradient(180deg,#57b84c,#3d9440);color:#fff;font-weight:900;font-size:14.5px;box-shadow:0 8px 18px rgba(61,148,64,.4),inset 0 2px 0 rgba(255,255,255,.35)}' +
+      '#gf-ov .gf-wide:active{transform:scale(.98)}#gf-ov .gf-wide.sub{background:linear-gradient(180deg,#ffffff,#eef6e6);color:#3d7a34;box-shadow:0 6px 14px rgba(90,120,70,.18)}' +
+      /* 씨앗 고르기 시트 */
+      '#gf-ov .gf-sheet{margin-top:14px;padding:14px;border-radius:22px;background:#fff;box-shadow:0 14px 34px rgba(60,90,40,.22);animation:gfSheet .28s cubic-bezier(.2,1.2,.4,1)}' +
+      '@keyframes gfSheet{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
+      '#gf-ov .gf-sheet h4{margin:0 0 10px;font-size:15px;font-weight:900}' +
+      '#gf-ov .gf-seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
+      '#gf-ov .gf-seed{padding:12px 4px 10px;border-radius:16px;background:#f4f8ee;text-align:center;box-shadow:inset 0 0 0 2px #e2eed2}' +
+      '#gf-ov .gf-seed .e{display:block;font-size:32px}#gf-ov .gf-seed b{display:block;font-size:12.5px;margin-top:2px}' +
+      '#gf-ov .gf-seed small{display:block;font-size:10.5px;opacity:.6;font-weight:700}' +
+      '#gf-ov .gf-seed .cnt{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#57b84c;color:#fff;font-size:11px;font-weight:900}' +
+      '#gf-ov .gf-seed:disabled{opacity:.42}#gf-ov .gf-seed:disabled .cnt{background:#b9c4ae}' +
+      '#gf-ov .gf-seed.rare{box-shadow:inset 0 0 0 2px #7cc4f5;background:#eef7ff}' +
+      /* 상점 카드 */
+      '#gf-ov .gf-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}' +
+      '#gf-ov .gf-scard{padding:14px 12px;border-radius:20px;background:#fff;box-shadow:0 8px 20px rgba(80,110,60,.14);text-align:center}' +
+      '#gf-ov .gf-scard.rare{box-shadow:0 8px 20px rgba(60,130,200,.2),inset 0 0 0 2px #bfe0fa}' +
+      '#gf-ov .gf-scard.off{opacity:.75}' +
+      '#gf-ov .gf-scard .e{display:block;font-size:40px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.18))}' +
+      '#gf-ov .gf-scard b{display:block;font-size:14px;margin-top:2px}#gf-ov .gf-scard small{display:block;font-size:11px;opacity:.6;font-weight:700;min-height:30px}' +
+      '#gf-ov .gf-buy{margin-top:8px;padding:9px 18px;border-radius:999px;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#5b3a00;font-weight:900;box-shadow:0 6px 14px rgba(245,166,35,.4)}' +
+      '#gf-ov .gf-buy:disabled{opacity:.45;box-shadow:none}' +
+      /* 목록 행 */
+      '#gf-ov .gf-item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border-radius:18px;background:#fff;box-shadow:0 6px 16px rgba(80,110,60,.12)}' +
+      '#gf-ov .gf-item .e{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#f4f8ee}' +
+      '#gf-ov .gf-item .tx{flex:1;min-width:0}#gf-ov .gf-item b{display:block;font-size:13.5px}#gf-ov .gf-item small{font-size:11px;opacity:.62;font-weight:700}' +
+      '#gf-ov .gf-item button{padding:9px 12px;border-radius:999px;background:#eaf5df;color:#3d7a34;font-size:12px;font-weight:900;white-space:nowrap}' +
+      '#gf-ov .gf-item button.pri{background:linear-gradient(180deg,#57b84c,#3d9440);color:#fff}' +
+      '#gf-ov .gf-item button:disabled{opacity:.42}' +
+      /* 양조 항아리 */
+      '#gf-ov .gf-jars{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}' +
+      '#gf-ov .gf-jar{position:relative;padding:18px 10px 14px;border-radius:22px;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(180deg,#a9743f,#7c4f26);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 10px 22px rgba(120,80,40,.35)}' +
+      '#gf-ov .gf-jar .e{display:block;font-size:44px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}' +
+      '#gf-ov .gf-jar b{display:block;font-size:14px;margin-top:2px}#gf-ov .gf-jar small{font-size:11.5px;font-weight:800;opacity:.9}' +
+      '#gf-ov .gf-jar .gf-bar{margin:10px 8px 0;height:7px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}' +
+      '#gf-ov .gf-jar .gf-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd94d,#f5a623)}' +
+      '#gf-ov .gf-jar .gf-collect{margin-top:10px;padding:10px 22px;border-radius:999px;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#5b3a00;font-weight:900;box-shadow:0 6px 14px rgba(0,0,0,.3)}' +
+      '#gf-ov .gf-jar.idle{opacity:.82}' +
+      /* 하단 내비 */
+      '#gf-ov .gf-nav{flex:0 0 auto;display:flex;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 -8px 24px rgba(60,90,40,.14)}' +
+      '#gf-ov .gf-nav button{flex:1;padding:7px 0 5px;border-radius:16px;font-size:11px;font-weight:900;color:#7a8a6e;display:flex;flex-direction:column;align-items:center;gap:1px}' +
+      '#gf-ov .gf-nav button i{font-style:normal;font-size:21px;line-height:1.15}' +
+      '#gf-ov .gf-nav button.on{background:#eaf5df;color:#2f6b28}' +
+      '#gf-ov .gf-dexwrap{background:#fff;border-radius:20px;padding:6px;box-shadow:0 8px 20px rgba(80,110,60,.12)}' +
+      '@media(prefers-color-scheme:dark){#gf-ov .gf-card{background:#1d2618;color:#e8f2dd}#gf-ov .gf-sheet,#gf-ov .gf-scard,#gf-ov .gf-item,#gf-ov .gf-dexwrap{background:#2a3622}#gf-ov .gf-seed{background:#22301c;box-shadow:inset 0 0 0 2px #3a4d2e}#gf-ov .gf-seed.rare{background:#1e2c3a}#gf-ov .gf-item .e{background:#22301c}#gf-ov .gf-nav{background:rgba(29,38,24,.94)}#gf-ov .gf-nav button{color:#9db38e}#gf-ov .gf-nav button.on{background:#33482a;color:#cdeeb8}#gf-ov .gf-wide.sub{background:linear-gradient(180deg,#33482a,#2a3d22);color:#cdeeb8}}' +
+      '@media(prefers-reduced-motion:reduce){#gf-ov *{animation-duration:.01s!important;animation-iteration-count:1!important}}';
     document.head.appendChild(st);
   }
 
   function plotHtml(p, where, idx, t) {
+    var gh = where === 'gh' ? ' gh' : '';
     if (p.state !== 'growing') {
-      return '<div class="gf-plot"><span class="e">🟫</span><b>빈 밭</b><small>&nbsp;</small>' +
-        '<button data-a="sel:' + where + ':' + idx + '">🌱 심기</button></div>';
+      return '<button class="gf-plot empty' + gh + '" data-a="sel:' + where + ':' + idx + '" aria-label="씨앗 심기">' +
+        '<span class="gf-plus"><b>+</b><small>씨앗 심기</small></span></button>';
     }
     var c = crop(p.cropId) || { emoji: '🌱', name: p.cropId };
     var total = Math.max(1, p.readyAt - p.plantedAt), pct = Math.min(100, Math.max(0, (t - p.plantedAt) / total * 100));
     var ready = t >= p.readyAt;
     var stage = ready ? c.emoji : pct < 34 ? '🌱' : pct < 75 ? '🌿' : c.emoji;
-    var h = '<div class="gf-plot' + (ready ? ' ready' : '') + '"><span class="e">' + stage + '</span><b>' + esc(c.name) + (p.fert ? ' 🐟' : '') + '</b>' +
-      '<small data-timer="' + p.readyAt + '">' + fmtLeft(p.readyAt - t) + '</small>' +
-      '<div class="bar"><i style="width:' + pct.toFixed(0) + '%"></i></div>';
-    if (ready) h += '<button class="pri" data-a="harvest:' + where + ':' + idx + '">🧺 수확</button>';
-    else {
-      if (!(p.lastWateredAt > p.plantedAt)) h += '<button data-a="water:' + where + ':' + idx + '">💧 물</button>';
-      if (!p.fert) h += '<button data-a="fert:' + where + ':' + idx + '">🐟 비료</button>';
+    var scale = (0.55 + pct / 100 * 0.55).toFixed(2);
+    var inner = '<span class="gf-crop"><span style="transform:scale(' + scale + ')">' + stage + '</span></span>' +
+      '<span class="gf-name">' + esc(c.name) + (p.fert ? ' 🐟' : '') + '</span>' +
+      '<span class="gf-bar"><i style="width:' + pct.toFixed(0) + '%"></i></span>';
+    if (ready) {
+      return '<button class="gf-plot ready' + gh + '" data-a="harvest:' + where + ':' + idx + '" aria-label="' + esc(c.name) + ' 수확">' +
+        '<span class="gf-badge">✨ 수확!</span>' + inner + '</button>';
     }
+    var h = '<div class="gf-plot' + gh + '"><span class="gf-timer" data-timer="' + p.readyAt + '">' + fmtLeft(p.readyAt - t) + '</span>' + inner;
+    if (!(p.lastWateredAt > p.plantedAt)) h += '<button class="gf-act water" data-a="water:' + where + ':' + idx + '" aria-label="물주기">💧</button>';
+    if (!p.fert) h += '<button class="gf-act fert" data-a="fert:' + where + ':' + idx + '" aria-label="생선 비료 주기">🐟</button>';
     return h + '</div>';
   }
   function seedPickerHtml(farm) {
     if (!sel) return '';
     var season = seasonAt(now());
     var list = CROPS.filter(function (c) { return c.tier !== 'mutant' && (sel.where === 'gh' || c.season === season); });
-    var h = '<h4>🌱 ' + (sel.where === 'gh' ? '온실' : '밭') + '에 심을 씨앗</h4>';
+    var h = '<div class="gf-sheet"><h4>🌱 ' + (sel.where === 'gh' ? '온실' : '밭') + '에 심을 씨앗을 골라요</h4><div class="gf-seeds">';
     var any = false;
     list.forEach(function (c) {
       var n = farm.inventory.seeds[c.id] || 0;
       if (n > 0) any = true;
-      h += '<div class="gf-item"><span class="e">' + c.emoji + '</span><div class="tx"><b>' + esc(c.name) + ' 씨앗 ×' + n + '</b>' +
-        '<small>' + seasonName(c.season) + ' · ' + c.growMin + '분 · 팔면 ❄ ' + c.sell + '</small></div>' +
-        '<button data-a="plant:' + c.id + '"' + (n > 0 ? '' : ' disabled') + '>심기</button></div>';
+      h += '<button class="gf-seed' + (c.tier === 'rare' ? ' rare' : '') + '" data-a="plant:' + c.id + '"' + (n > 0 ? '' : ' disabled') + '>' +
+        '<span class="e">' + c.emoji + '</span><b>' + esc(c.name) + '</b>' +
+        '<small>' + c.growMin + '분 · ❄' + c.sell + '</small><span class="cnt">씨앗 ' + n + '</span></button>';
     });
-    if (!any) h += '<p class="gf-note">씨앗이 없어요. 🌱 씨앗·교환 탭에서 사거나, 🎣 낚시로 씨앗을 주워 오세요.</p>';
-    return h;
+    h += '</div>';
+    if (!any) h += '<p class="gf-note">씨앗이 없어요. 아래 🛒 상점에서 사거나, 🎣 낚시로 씨앗을 주워 오세요.</p>';
+    return h + '</div>';
   }
   function fieldHtml(s, farm, t) {
-    var h = '<div class="gf-grid">' + farm.field.plots.map(function (p, i) { return plotHtml(p, 'field', i, t); }).join('') + '</div>';
+    var readyN = farm.field.plots.concat(farm.field.greenhouse.plots).filter(function (p) { return p.state === 'growing' && t >= p.readyAt; }).length;
+    var h = '<div class="gf-sec">🌾 내 밭 <small>' + farm.field.plots.length + '칸' + (readyN ? ' · ✨ 수확할 작물 ' + readyN + '개' : '') + '</small></div>' +
+      '<div class="gf-grid">' + farm.field.plots.map(function (p, i) { return plotHtml(p, 'field', i, t); }).join('') + '</div>';
     var next = null;
     EXPAND.forEach(function (e) { if (!next && farm.field.plots.length < e.plots) next = e; });
-    if (next) h += '<div class="gf-row"><button data-a="expand">🌾 밭 넓히기 ' + farm.field.plots.length + '→' + next.plots + '칸 · ❄ ' + next.snow + ' · Lv.' + next.lv + '</button></div>';
-    h += '<h4>🏡 온실</h4>';
+    if (next) h += '<button class="gf-wide sub" data-a="expand">🌾 밭 넓히기 ' + farm.field.plots.length + '→' + next.plots + '칸 · ❄ ' + next.snow + ' · Lv.' + next.lv + '</button>';
+    h += '<div class="gf-sec">🏡 온실 <small>계절 무시</small></div>';
     if (farm.field.greenhouse.unlocked) {
-      h += '<div class="gf-grid">' + farm.field.greenhouse.plots.map(function (p, i) { return plotHtml(p, 'gh', i, t); }).join('') + '</div>' +
-        '<p class="gf-note">온실에서는 계절 상관없이 아무 작물이나 심을 수 있어요.</p>';
+      h += '<div class="gf-grid">' + farm.field.greenhouse.plots.map(function (p, i) { return plotHtml(p, 'gh', i, t); }).join('') + '</div>';
     } else {
-      h += '<button class="gf-big sub" data-a="greenhouse">🏡 온실 짓기 · ❄ ' + GREENHOUSE.snow + ' · 낚시 Lv.' + GREENHOUSE.lv + ' (계절 무시 ' + GREENHOUSE.plots + '칸)</button>';
+      h += '<button class="gf-wide" data-a="greenhouse">🏡 온실 짓기 · ❄ ' + GREENHOUSE.snow + ' · 낚시 Lv.' + GREENHOUSE.lv + '</button>' +
+        '<p class="gf-note">온실에서는 계절 상관없이 아무 작물이나 심을 수 있어요.</p>';
     }
     return h + seedPickerHtml(farm);
   }
   function shopHtml(s, farm) {
-    var season = seasonAt(now()), h = '<h4>🌱 씨앗 사기 (' + seasonName(season) + ' 제철 + 온실용 전부)</h4>';
-    CROPS.filter(function (c) { return c.tier !== 'mutant'; }).forEach(function (c) {
-      var off = c.season !== season;
-      h += '<div class="gf-item"><span class="e">' + c.emoji + '</span><div class="tx"><b>' + esc(c.name) + ' 씨앗 ×' + (farm.inventory.seeds[c.id] || 0) + '</b>' +
-        '<small>' + seasonName(c.season) + (off ? ' (온실 전용)' : '') + ' · ' + c.growMin + '분 · 팔면 ❄ ' + c.sell + '</small></div>' +
-        '<button data-a="seed:' + c.id + '"' + (s.snow >= c.seed ? '' : ' disabled') + '>❄ ' + c.seed + '</button></div>';
-    });
-    h += '<h4>🧺 수확한 작물</h4>';
+    var season = seasonAt(now());
+    var h = '<div class="gf-sec">🌱 씨앗 상점 <small>' + seasonName(season) + ' 제철 먼저</small></div><div class="gf-cards">';
+    CROPS.filter(function (c) { return c.tier !== 'mutant'; })
+      .sort(function (a, b) { return (a.season === season ? 0 : 1) - (b.season === season ? 0 : 1); })
+      .forEach(function (c) {
+        var off = c.season !== season;
+        h += '<div class="gf-scard' + (c.tier === 'rare' ? ' rare' : '') + (off ? ' off' : '') + '"><span class="e">' + c.emoji + '</span><b>' + esc(c.name) + '</b>' +
+          '<small>' + seasonName(c.season) + (off ? ' · 온실 전용' : '') + '<br>' + c.growMin + '분 · 팔면 ❄' + c.sell + ' · 보유 ' + (farm.inventory.seeds[c.id] || 0) + '</small>' +
+          '<button class="gf-buy" data-a="seed:' + c.id + '"' + (s.snow >= c.seed ? '' : ' disabled') + '>❄ ' + c.seed + ' 사기</button></div>';
+      });
+    h += '</div><div class="gf-sec">🧺 수확한 작물 <small>팔거나 미끼로 바꿔요</small></div>';
     var owned = CROPS.filter(function (c) { return (farm.inventory.crops[c.id] || 0) > 0; });
-    if (!owned.length) h += '<p class="gf-note">아직 수확한 작물이 없어요.</p>';
+    if (!owned.length) h += '<p class="gf-note">아직 수확한 작물이 없어요. 밭에서 키워 보세요.</p>';
     owned.forEach(function (c) {
       var n = farm.inventory.crops[c.id];
       h += '<div class="gf-item"><span class="e">' + c.emoji + '</span><div class="tx"><b>' + esc(c.name) + ' ×' + n + '</b><small>팔면 개당 ❄ ' + c.sell + '</small></div>' +
-        '<button data-a="sell:' + c.id + '">판매</button>' +
+        '<button class="pri" data-a="sell:' + c.id + '">판매</button>' +
         '<button data-a="baitw:' + c.id + '"' + (n >= 3 ? '' : ' disabled') + '>3개→🪱×3</button>' +
         '<button data-a="baits:' + c.id + '"' + (n >= 5 ? '' : ' disabled') + '>5개→🦐×2</button></div>';
     });
-    h += '<h4>🐟 물고기 → 생선 비료 (보유 비료 ×' + farm.inventory.fert + ')</h4>' +
-      '<p class="gf-note">비료를 주면 남은 성장 시간 -30%, 변이 확률 2배, 가끔 수확량 +1이에요. 잡동사니도 비료가 돼요.</p>';
+    h += '<div class="gf-sec">🐟 생선 비료 <small>보유 ×' + farm.inventory.fert + '</small></div>' +
+      '<p class="gf-note" style="margin-bottom:10px">물고기를 비료로 바꿔요. 비료를 주면 남은 시간 -30%, 변이 확률 2배, 가끔 수확량 +1이에요.</p>';
     var fishes = Object.keys(s.fish || {}).filter(function (id) { return (s.fish[id] || 0) > 0; });
     if (!fishes.length) h += '<p class="gf-note">가진 물고기가 없어요. 🎣 낚시하러 가요!</p>';
     fishes.forEach(function (id) {
@@ -430,34 +516,34 @@
     return h;
   }
   function brewHtml(s, farm, t) {
-    var h = '<div class="gf-grid" style="grid-template-columns:repeat(2,1fr)">';
+    var h = '<div class="gf-sec">🍯 양조 항아리</div><div class="gf-jars">';
     farm.brewery.slots.forEach(function (sl, i) {
-      if (sl.state !== 'brewing') { h += '<div class="gf-plot"><span class="e">🍯</span><b>빈 양조 칸</b><small>&nbsp;</small></div>'; return; }
+      if (sl.state !== 'brewing') { h += '<div class="gf-jar idle"><span class="e">🍯</span><b>빈 항아리</b><small>아래에서 골라 양조해요</small></div>'; return; }
       var r = recipe(sl.recipeId), ready = t >= sl.endsAt;
       var pct = Math.min(100, Math.max(0, (t - sl.startedAt) / Math.max(1, sl.endsAt - sl.startedAt) * 100));
-      h += '<div class="gf-plot' + (ready ? ' ready' : '') + '"><span class="e">' + r.emoji + '</span><b>' + esc(r.name) + '</b>' +
+      h += '<div class="gf-jar"><span class="e">' + r.emoji + '</span><b>' + esc(r.name) + '</b>' +
         '<small data-timer="' + sl.endsAt + '">' + fmtLeft(sl.endsAt - t) + '</small>' +
-        '<div class="bar"><i style="width:' + pct.toFixed(0) + '%"></i></div>' +
-        (ready ? '<button class="pri" data-a="collect:' + i + '">받기</button>' : '') + '</div>';
+        '<div class="gf-bar"><i style="width:' + pct.toFixed(0) + '%"></i></div>' +
+        (ready ? '<button class="gf-collect" data-a="collect:' + i + '">✨ 받기</button>' : '') + '</div>';
     });
     h += '</div>';
-    if (farm.brewery.slots.length < 2) h += '<div class="gf-row"><button data-a="brewslot">🍯 양조 칸 늘리기 · ❄ ' + BREW_SLOT2.snow + ' · Lv.' + BREW_SLOT2.lv + '</button></div>';
-    h += '<h4>🍯 양조하기</h4>';
+    if (farm.brewery.slots.length < 2) h += '<button class="gf-wide sub" data-a="brewslot">🍯 항아리 늘리기 · ❄ ' + BREW_SLOT2.snow + ' · Lv.' + BREW_SLOT2.lv + '</button>';
+    h += '<div class="gf-sec">📜 양조 레시피</div>';
     RECIPES.forEach(function (r) {
       var needTxt = Object.keys(r.need).map(function (id) {
         var c = crop(id); return c.emoji + ' ' + c.name + ' ' + (farm.inventory.crops[id] || 0) + '/' + r.need[id];
       }).join(' · ') + (r.fish ? ' · 🐟 물고기 1' : '');
       h += '<div class="gf-item"><span class="e">' + r.emoji + '</span><div class="tx"><b>' + esc(r.name) + '</b>' +
-        '<small>' + needTxt + ' · ' + r.min + '분 · 팔면 ❄ ' + r.sell + ' · 먹으면 +' + r.xp + ' XP · Lv.' + r.lv + '</small></div>' +
-        '<button data-a="brew:' + r.id + '">양조</button></div>';
+        '<small>' + needTxt + '<br>' + r.min + '분 · 팔면 ❄' + r.sell + ' · 먹으면 +' + r.xp + 'XP · Lv.' + r.lv + '</small></div>' +
+        '<button class="pri" data-a="brew:' + r.id + '">양조</button></div>';
     });
     var owned = RECIPES.filter(function (r) { return (farm.inventory.brews[r.id] || 0) > 0; });
     if (owned.length) {
-      h += '<h4>🎁 완성품</h4>';
+      h += '<div class="gf-sec">🎁 완성품</div>';
       owned.forEach(function (r) {
         h += '<div class="gf-item"><span class="e">' + r.emoji + '</span><div class="tx"><b>' + esc(r.name) + ' ×' + farm.inventory.brews[r.id] + '</b>' +
           '<small>팔면 ❄ ' + r.sell + ' · 먹으면 +' + r.xp + ' XP</small></div>' +
-          '<button data-a="brewsell:' + r.id + '">판매</button><button data-a="breweat:' + r.id + '">먹기</button></div>';
+          '<button data-a="brewsell:' + r.id + '">판매</button><button class="pri" data-a="breweat:' + r.id + '">먹기</button></div>';
       });
     }
     return h;
@@ -465,23 +551,25 @@
 
   function render() {
     if (!ov || !body) return;
-    var s = snap(), farm = loadFarm(), t = now();
+    var s = snap(), farm = loadFarm(), t = now(), season = seasonAt(t);
     if (!s) {
-      body.innerHTML = '<p class="gf-err">농장은 최신 gaon-pet.js(농장 다리 포함)가 필요해요. gaon-pet.js 를 교체하고 강력 새로고침해 주세요.</p>';
+      body.innerHTML = '<div class="gf-scroll"><p class="gf-err">농장은 최신 gaon-pet.js(농장 다리 포함)가 필요해요. gaon-pet.js 를 교체하고 강력 새로고침해 주세요.</p></div>';
       return;
     }
-    var tabs = [['field', '🌾 밭'], ['shop', '🌱 씨앗·교환'], ['brew', '🍯 양조'], ['dex', '📖 도감']];
-    var h = '<div class="gf-games">' + tabs.map(function (x) {
-      return '<span data-a="tab:' + x[0] + '"' + (tab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</span>';
-    }).join('') + '</div>';
-    h += '<div class="gf-st"><span>' + seasonName(seasonAt(t)) + '</span><span>❄ 눈꽃 ' + s.snow + '</span>' +
-      '<span>🐟 비료 ' + farm.inventory.fert + '</span><span>🎣 Lv.' + s.level + '</span>' +
-      '<span>🧺 수확 ' + (farm.stats.harvested || 0) + '회</span></div>';
-    if (msg) h += '<div class="gf-msg">' + esc(msg) + '</div>';
+    var tabs = [['field', '🌾', '밭'], ['shop', '🛒', '상점'], ['brew', '🍯', '양조'], ['dex', '📖', '도감']];
+    var h = '<div class="gf-scene ' + season + '"><span class="gf-sun"></span><span class="gf-cloud c1"></span><span class="gf-cloud c2"></span><span class="gf-hills"></span>' +
+      '<div class="gf-scene-top"><div><div class="gf-title">🌾 가온이 농장</div><div class="gf-sub">' + seasonName(season) + ' · 수확 ' + (farm.stats.harvested || 0) + '회' + (farm.stats.mutants ? ' · ✨ 변이 ' + farm.stats.mutants + '회' : '') + '</div></div>' +
+      '<button class="gf-x" data-a="close" aria-label="닫기">✕</button></div>' +
+      '<div class="gf-res"><span>❄ 눈꽃 ' + s.snow + '</span><span>🐟 비료 ' + farm.inventory.fert + '</span><span>🎣 Lv.' + s.level + '</span></div></div>';
+    h += '<div class="gf-scroll">';
+    if (msg) h += '<div class="gf-toast">' + esc(msg) + '</div>';
     if (tab === 'field') h += fieldHtml(s, farm, t);
     else if (tab === 'shop') h += shopHtml(s, farm);
     else if (tab === 'brew') h += brewHtml(s, farm, t);
-    else h += '<div id="gf-dex"></div>' + (w.GaonFarmDex ? '' : '<p class="gf-note">gaon-farm-dex.js 를 gaon-farm.js 보다 먼저 불러오면 작물 도감이 여기 떠요.</p>');
+    else h += '<div class="gf-dexwrap"><div id="gf-dex"></div></div>' + (w.GaonFarmDex ? '' : '<p class="gf-note">gaon-farm-dex.js 를 gaon-farm.js 보다 먼저 불러오면 작물 도감이 여기 떠요.</p>');
+    h += '</div><nav class="gf-nav">' + tabs.map(function (x) {
+      return '<button data-a="tab:' + x[0] + '"' + (tab === x[0] ? ' class="on"' : '') + '><i>' + x[1] + '</i>' + x[2] + '</button>';
+    }).join('') + '</nav>';
     body.innerHTML = h;
     dexCtl = null;
     if (tab === 'dex' && w.GaonFarmDex) {
@@ -520,7 +608,7 @@
     css();
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'gf-ov';
-      ov.innerHTML = '<div class="gf-card"><div class="gf-top"><b>🌾 가온이 농장</b><button class="gf-x" data-a="close" aria-label="닫기">✕</button></div><div id="gf-body"></div></div>';
+      ov.innerHTML = '<div class="gf-card" id="gf-body"></div>';
       ov.addEventListener('click', onClick);
       ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(); });
       document.body.appendChild(ov);
