@@ -2690,6 +2690,7 @@
     hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="rest">😴 휴식 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
     hudView();
     function hudAction(e) {
+      if (performance.now() - lpFired < 700) return;   // 롱프레스로 메뉴 연 직후 손 떼며 생기는 pointerup·click 무시 (숨기기 오작동 방지)
       if (tapGuard(e)) return;
       if (e.target.closest('.gms')) { modeFly(!hud.querySelector('.gfly').classList.contains('open')); return; }
       var mb = e.target.closest('[data-m]');
