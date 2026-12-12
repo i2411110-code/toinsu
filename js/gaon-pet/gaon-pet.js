@@ -411,6 +411,7 @@
   var REST_ACTS = ['tv', 'ramen', 'coffee', 'thumbs'];         // 휴식 모드 자동 동작 — 기쁨(joy)은 제외
   var contextMenu = null;
   var root, bubble, spr, reactEl, poseEl, hopEl, specialEl, fishingBtn, rafId = 0, last = 0, bubbleTimer = 0, frameT = 0, settleT = 0;
+  var dragBottom = null, dragging = false;   // 🖱 드래그로 옮긴 높이(bottom px), null이면 기본 위치
   var s = { x: 20, dir: 1, mode: 'stop', pose: '', frame: 0, walkPhase: 0, walkRate: 0, until: 0, acts: 0, lastAct: '', clicks: [], hoverAt: 0, seq: null, si: 0, st: 0, settle: false, turnPending: false };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -715,7 +716,7 @@
   function loop(t) {
     rafId = requestAnimationFrame(loop);
     var dt = Math.min(64, t - last); last = t;
-    if (document.hidden) return;
+    if (document.hidden || dragging) return;
     if (xmOn && s.mode !== 'act') xmLeave();
     if (s.glide != null) {                                   // 🎄 트리 자리를 화면 안쪽으로 잡을 때 부드럽게 이동
       if (s.mode !== 'act') s.glide = null;
@@ -783,6 +784,75 @@
     bubble.classList.add('on');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () { bubble.classList.remove('on'); }, ms || (text.length > 22 ? 4600 : 2400));
+  }
+
+  /* ───────── 🥠 포춘쿠키 ───────── */
+  var FORTUNES = [
+    '오늘은 작은 연락 하나가 큰 계약으로 이어지는 날이에요.',
+    '기다리던 소식이 곧 도착해요. 메일함을 한 번 확인해보세요.',
+    '오늘 만나는 고객은 당신의 설명에 고개를 끄덕일 거예요.',
+    '서두르지 마세요. 꼼꼼함이 오늘의 행운을 부릅니다.',
+    '오래된 인연에게 안부를 전하면 좋은 일이 생겨요.',
+    '오늘의 청구는 한 번에 통과될 기운이 느껴져요.',
+    '새로운 제안이 들어오는 날. 열린 마음으로 들어보세요.',
+    '작은 정리가 큰 여유를 만들어요. 책상부터 정리해볼까요?',
+    '오늘은 말보다 듣는 것이 이득인 날이에요.',
+    '행운은 준비된 사람에게 와요. 오늘 준비가 빛날 거예요.',
+    '뜻밖의 칭찬을 듣는 날. 겸손하게 받아들이세요.',
+    '미뤄둔 일 하나를 끝내면 운이 술술 풀려요.',
+    '오늘의 만남에서 미래의 단골이 탄생할지도 몰라요.',
+    '숫자보다 진심이 통하는 날이에요.',
+    '잠깐의 휴식이 오후의 집중력을 선물해요.',
+    '고객의 걱정을 먼저 알아채면 신뢰가 두 배가 돼요.',
+    '오늘은 새로운 도전을 시작하기 좋은 날이에요.',
+    '웃는 얼굴에 복이 와요. 오늘은 많이 웃어보세요.',
+    '작은 친절이 큰 소개로 돌아오는 날이에요.',
+    '계획대로 안 돼도 괜찮아요. 더 좋은 길이 열릴 거예요.',
+    '오늘 확인한 서류 하나가 내일의 수고를 덜어줘요.',
+    '기회는 전화 한 통 거리만큼 가까이 있어요.',
+    '오늘의 당신은 어제보다 한 걸음 더 나아가 있어요.',
+    '따뜻한 차 한 잔과 함께 좋은 소식이 찾아와요.'
+  ];
+  function fortuneCookie() {
+    var d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    var seed = 0; for (var i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+    var msg = FORTUNES[seed % FORTUNES.length];
+    var lucky = (seed % 45) + 1;
+    menuHide();
+    if (!reduce) { hopEl.classList.remove('on'); void hopEl.offsetWidth; hopEl.classList.add('on'); }
+    say('🥠 ' + msg + ' (행운의 숫자 ' + lucky + ')', 6000);
+  }
+
+  /* ───────── 🖱 드래그로 옮기기 ───────── */
+  function bindDrag(el) {
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || s.mode === 'peek' || s.mode === 'special') return;
+      var sx = e.clientX, sy = e.clientY, startX = s.x;
+      var startBottom = dragBottom != null ? dragBottom : cfg.bottom;
+      var moved = false;
+      function mv(ev) {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 7) return;
+        if (!moved) { moved = true; dragging = true; menuHide(); closePanel(); el.style.cursor = 'grabbing'; }
+        s.x = Math.min(Math.max(startX + (ev.clientX - sx), 0), maxX());
+        dragBottom = Math.min(Math.max(startBottom + (sy - ev.clientY), 0), Math.max(0, window.innerHeight - cfg.size - 8));
+        root.style.bottom = dragBottom + 'px';
+        render();
+      }
+      function up() {
+        window.removeEventListener('pointermove', mv);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        el.style.cursor = '';
+        if (moved) {
+          dragging = false;
+          lpFired = performance.now();   // 드래그 직후 클릭(말풍선) 방지
+          try { localStorage.setItem('gaonPet:pos', JSON.stringify({ x: Math.round(s.x), bottom: Math.round(dragBottom) })); } catch (err) {}
+        }
+      }
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
   }
 
   function poke() {                       // 클릭/터치
@@ -872,6 +942,7 @@
     poseEl = hopEl.querySelector('.gp-pose');
     spr = hopEl.querySelector('.gp-spr');
     spr.addEventListener('click', poke);
+    bindDrag(spr);                                   // 🖱 마우스/터치 드래그로 옮기기
     spr.addEventListener('contextmenu', showContextMenu);
     bindLongPress(spr);                                   // 📱 터치 길게 누르기 → 메뉴 (iOS 포함)
     spr.addEventListener('pointerenter', hover);
@@ -886,6 +957,16 @@
 
     schedSync();
     s.x = rnd(10, Math.max(20, maxX() / 2));
+    try {   // 드래그로 옮겨둔 위치 복원
+      var savedPos = JSON.parse(localStorage.getItem('gaonPet:pos') || 'null');
+      if (savedPos && typeof savedPos.x === 'number') {
+        s.x = Math.min(Math.max(savedPos.x, 0), maxX());
+        if (typeof savedPos.bottom === 'number' && savedPos.bottom > 0) {
+          dragBottom = Math.min(savedPos.bottom, Math.max(0, window.innerHeight - cfg.size - 8));
+          root.style.bottom = dragBottom + 'px';
+        }
+      }
+    } catch (e) {}
     s.dir = Math.random() < 0.5 ? 1 : -1;
     s.pose = ''; s.acts = 0; s.lastAct = ''; s.mode = 'stop'; s.walkPhase = 0; s.walkRate = 0; s.turnPending = false;
     render();
@@ -2452,8 +2533,9 @@
     if (!hud || !menuOn) return;
     var M = 8, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, sab = safeBottom();
     var w = hud.offsetWidth || 216, sl = sideLeft(w, M), left, bottom;
-    if (sl !== null) { left = sl; bottom = cfg.bottom; }
-    else { left = s.x + W / 2 - w / 2; bottom = cfg.bottom + cfg.size - 6; }
+    var pb = dragBottom != null ? dragBottom : cfg.bottom;
+    if (sl !== null) { left = sl; bottom = pb; }
+    else { left = s.x + W / 2 - w / 2; bottom = pb + cfg.size - 6; }
     left = Math.round(Math.min(Math.max(left, M), vw - w - M));            // 좌우: 화면 밖으로 안 나가게
     hud.style.maxHeight = ''; hud.classList.remove('scr');
     var h = hud.offsetHeight;
@@ -2511,8 +2593,9 @@
     if (!panel) return;
     var vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, sab = safeBottom();
     var M = vw < 420 ? 8 : 16, w = Math.min(340, vw - M * 2), sl = sideLeft(w, M), left, bottom, top = 12;
-    if (sl !== null) { left = sl; bottom = cfg.bottom; }                       // 메뉴(hud)가 있던 바로 그 자리
-    else { left = s.x + W / 2 - w / 2; bottom = cfg.bottom + cfg.size - 6; }
+    var pb2 = dragBottom != null ? dragBottom : cfg.bottom;
+    if (sl !== null) { left = sl; bottom = pb2; }                       // 메뉴(hud)가 있던 바로 그 자리
+    else { left = s.x + W / 2 - w / 2; bottom = pb2 + cfg.size - 6; }
     left = Math.round(Math.min(Math.max(left, M), vw - w - M));               // 좌우 클램프
     var mh = Math.max(160, Math.min(440, vh - bottom - sab - top));
     if (bottom + sab + mh > vh - top) bottom = Math.max(8, vh - top - sab - mh);   // 위로 열려 잘리지 않게
@@ -2694,7 +2777,7 @@
       '#gaon-pet .ga-pull.bite span{display:block}@keyframes gaPull{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(css);
     hud = document.createElement('div'); hud.id = 'ga-hud';
-    hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="rest">😴 휴식 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
+    hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fortune">🥠 포춘쿠키</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="rest">😴 휴식 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
     hudView();
     function hudAction(e) {
       if (performance.now() - lpFired < 700) return;   // 롱프레스로 메뉴 연 직후 손 떼며 생기는 pointerup·click 무시 (숨기기 오작동 방지)
@@ -2708,6 +2791,7 @@
       var gb = e.target.closest('[data-g]'); if (gb) return gameOpen(gb.getAttribute('data-g'));
       var b = e.target.closest('[data-p]'); if (!b) return;
       if (b.dataset.p === 'fish') return playFishing();
+      if (b.dataset.p === 'fortune') return fortuneCookie();
       if (b.dataset.p === 'peek') return peek();
       if (panel.style.display === 'block' && tab === b.dataset.p) closePanel(); else openPanel(b.dataset.p);
     }
