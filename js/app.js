@@ -1019,6 +1019,7 @@ const PORTAL_TAB_TITLES = {
     'page-terms': '약관 조회',
     'page-hira-medical-analysis': '심평원 분석',
     'page-recruit': '이직 컨설팅',
+    'page-customer-center': '고객센터',
     'page-calendar': '캘린더',
     'coverage-report': '보장분석 리포트',
     'page-가온 오피스': '가온 오피스',
@@ -1301,6 +1302,7 @@ if (pageId === 'page-hira-medical-analysis') {
 
         // 이직 컨설팅 - 게시글 목록 로드
         if (pageId === 'page-recruit' && window.loadRecruitPosts) window.loadRecruitPosts();
+        if (pageId === 'page-customer-center' && window.renderCustomerCenter) window.renderCustomerCenter();
 
         // 재무 계산기 - 인라인 스크립트 재실행
                 if (pageId === 'page-calculator' || pageId === 'coverage-report') {
@@ -3222,5 +3224,80 @@ window.rejectRecruitPost = async function(id) {
         window.loadRecruitPosts();
     } catch (e) {
         alert('반려 실패: ' + e.message);
+    }
+};
+
+// ==========================================
+// 고객센터 — 보험사 번호 안내
+// ==========================================
+const CUSTOMER_CENTERS = [
+    // 손해보험
+    ['DB손해보험', '1588-0100', '손해보험'], ['삼성화재', '1588-5114', '손해보험'],
+    ['한화손해보험', '1566-8000', '손해보험'], ['현대해상', '1588-5656', '손해보험'],
+    ['메리츠화재', '1566-7711', '손해보험'], ['롯데손해보험', '1588-3344', '손해보험'],
+    ['KB손해보험', '1544-0114', '손해보험'], ['MG손해보험', '1588-5959', '손해보험'],
+    ['NH농협손해보험', '1644-9000', '손해보험'], ['하나손해보험', '1566-3000', '손해보험'],
+    ['흥국화재', '1688-1688', '손해보험'], ['AIG손해보험', '1544-2792', '손해보험'],
+    ['라이나손해보험', '1566-5800', '손해보험'], ['THE K 손해보험', '1577-3993', '손해보험'],
+    ['캐롯손해보험', '1566-0300', '손해보험'], ['AXA손해보험', '1588-5114', '손해보험'],
+    ['카카오페이손해보험', '1544-0022', '손해보험'], ['신한EZ손해보험', '1544-2580', '손해보험'],
+    // 생명보험
+    ['교보생명', '1588-1001', '생명보험'], ['신한라이프', '1588-5580', '생명보험'],
+    ['메트라이프', '1588-9600', '생명보험'], ['삼성생명', '1588-3114', '생명보험'],
+    ['KDB생명', '1588-4040', '생명보험'], ['KB라이프', '1588-3374', '생명보험'],
+    ['흥국생명', '1588-2288', '생명보험'], ['DB생명', '1588-3131', '생명보험'],
+    ['동양생명', '1577-1004', '생명보험'], ['ABL생명', '1588-6500', '생명보험'],
+    ['IBK연금보험', '1577-4117', '생명보험'], ['라이나생명', '1588-0058', '생명보험'],
+    ['한화생명', '1588-6363', '생명보험'], ['하나생명', '1577-1112', '생명보험'],
+    ['미래에셋생명', '1588-0220', '생명보험'], ['NH농협생명', '1544-4000', '생명보험'],
+    ['AIA생명', '1588-9898', '생명보험'], ['처브라이프', '1599-4600', '생명보험'],
+    ['BNP파리바 카디프생명', '1688-1118', '생명보험'], ['푸본현대생명', '1577-3311', '생명보험'],
+    ['iM라이프', '1588-4770', '생명보험'],
+    // 공제·기타
+    ['우체국보험', '1599-0100', '공제·기타'], ['MG새마을금고', '1599-9010', '공제·기타'],
+    ['신협', '1544-3030', '공제·기타'], ['수협', '1588-4119', '공제·기타']
+];
+let _ccCat = '전체';
+
+window.setCustomerCenterCat = function(btn) {
+    _ccCat = btn.dataset.ccCat;
+    document.querySelectorAll('#cc-tabs .cc-tab').forEach(b =>
+        b.classList.toggle('active', b.dataset.ccCat === _ccCat));
+    window.renderCustomerCenter();
+};
+
+window.renderCustomerCenter = function() {
+    const grid = document.getElementById('cc-grid');
+    if (!grid) return;
+    const q = (document.getElementById('cc-search-input')?.value || '').trim().replace(/\s/g, '');
+    const badgeCls = { '손해보험': 'cc-badge-nonlife', '생명보험': 'cc-badge-life', '공제·기타': 'cc-badge-etc' };
+    const rows = CUSTOMER_CENTERS.filter(([name, phone, cat]) =>
+        (_ccCat === '전체' || cat === _ccCat) &&
+        (!q || name.replace(/\s/g, '').includes(q) || phone.replace(/-/g, '').includes(q)));
+    grid.innerHTML = rows.length ? rows.map(([name, phone, cat]) => `
+        <div class="cc-card">
+            <div class="cc-card-head">
+                <span class="cc-card-name">${name}</span>
+                <span class="cc-badge ${badgeCls[cat]}">${cat}</span>
+            </div>
+            <div class="cc-phone">${phone}</div>
+            <div class="cc-actions">
+                <a class="cc-call" href="tel:${phone.replace(/-/g, '')}">📞 전화 걸기</a>
+                <button class="cc-copy" onclick="window.copyCustomerPhone(this, '${phone}')">번호 복사</button>
+            </div>
+        </div>`).join('')
+        : '<div class="cc-empty">검색 결과가 없습니다.</div>';
+};
+
+window.copyCustomerPhone = function(btn, phone) {
+    const done = () => {
+        const old = btn.textContent;
+        btn.textContent = '복사됨 ✓';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+    };
+    if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(phone).then(done).catch(() => prompt('번호를 복사하세요', phone));
+    } else {
+        prompt('번호를 복사하세요', phone);
     }
 };

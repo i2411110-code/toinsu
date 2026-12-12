@@ -1,0 +1,50 @@
+<div class="sub-page toss" style="display:block; padding: 0; background:transparent; box-shadow:none;">
+
+    <div class="cc-hero">
+        <div class="cc-hero-tag">고객센터</div>
+        <h1 class="cc-hero-title">보험사 고객센터 안내</h1>
+        <div class="cc-search">
+            <span>🔍</span>
+            <input type="text" id="cc-search-input" placeholder="보험사명을 검색하세요" oninput="window.renderCustomerCenter()">
+        </div>
+    </div>
+
+    <div class="cc-tabs" id="cc-tabs">
+        <button class="cc-tab active" data-cc-cat="전체" onclick="window.setCustomerCenterCat(this)">전체</button>
+        <button class="cc-tab" data-cc-cat="손해보험" onclick="window.setCustomerCenterCat(this)">손해보험</button>
+        <button class="cc-tab" data-cc-cat="생명보험" onclick="window.setCustomerCenterCat(this)">생명보험</button>
+        <button class="cc-tab" data-cc-cat="공제·기타" onclick="window.setCustomerCenterCat(this)">공제·기타</button>
+    </div>
+
+    <div id="cc-grid" class="cc-grid"></div>
+
+</div>
+
+<style>
+.cc-hero { background: linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%); border-radius: 24px; padding: 28px 30px; color: white; margin-bottom: 16px; }
+.cc-hero-tag { font-size: 13px; font-weight: 700; opacity: 0.85; }
+.cc-hero-title { font-size: 24px; font-weight: 900; margin: 6px 0 0; }
+.cc-search { background: white; border-radius: 12px; margin-top: 18px; padding: 4px 16px; display: flex; align-items: center; gap: 9px; }
+.cc-search input { flex: 1; border: none; outline: none; font-size: 14px; font-family: inherit; padding: 11px 0; color: #191F28; background: transparent; }
+.cc-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.cc-tab { background: white; border: 1px solid #E5EAF1; color: #4E5968; font-size: 13px; font-weight: 700; font-family: inherit; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+.cc-tab.active { background: #2563EB; border-color: #2563EB; color: white; font-weight: 800; }
+.cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 13px; }
+.cc-card { background: white; border: 1px solid #EEF1F5; border-radius: 16px; padding: 18px; }
+.cc-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cc-card-name { font-weight: 900; color: #191F28; font-size: 15.5px; }
+.cc-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.cc-badge-nonlife { background: #EAF2FE; color: #2563EB; }
+.cc-badge-life { background: #F0FDF4; color: #16A34A; }
+.cc-badge-etc { background: #FFF4E5; color: #D97706; }
+.cc-phone { font-size: 21px; font-weight: 900; color: #123B8F; margin-top: 12px; letter-spacing: 0.5px; }
+.cc-actions { display: flex; gap: 8px; margin-top: 14px; }
+.cc-call { flex: 1; text-align: center; background: #2563EB; color: white; font-size: 13px; font-weight: 800; padding: 10px; border-radius: 10px; text-decoration: none; }
+.cc-copy { flex: 1; text-align: center; background: #F2F4F6; color: #4E5968; font-size: 13px; font-weight: 700; font-family: inherit; padding: 10px; border-radius: 10px; border: none; cursor: pointer; }
+.cc-empty { grid-column: 1 / -1; text-align: center; color: #B0B8C1; font-size: 14px; padding: 48px 0; background: white; border: 1px solid #EEF1F5; border-radius: 16px; }
+@media (max-width: 640px) {
+    .cc-hero { padding: 22px 20px; }
+    .cc-hero-title { font-size: 20px; }
+    .cc-grid { grid-template-columns: 1fr; }
+}
+</style>
