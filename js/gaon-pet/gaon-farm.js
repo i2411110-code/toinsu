@@ -503,8 +503,9 @@
     autumn: { sky: '#a8bde0', grass1: '#b8a04e', grass2: '#a89242', tree: '#d97b2e', tree2: '#e8a03a', soil: '#7c5230', soil2: '#684324' },
     winter: { sky: '#a8c8ee', grass1: '#eef6ff', grass2: '#ddebf8', tree: '#5a7a8a', tree2: '#ffffff', soil: '#6b5a48', soil2: '#594a3a' }
   };
-  function plotPos(i) { // 밭 타일 위치 (3열)
+  function plotPos(i) {
     var col = i % 3, row = Math.floor(i / 3);
+    if (bgRec(now()).ok) return { x: 221 + col * 48, y: 271 + row * 49, w: 46, h: 36 };
     return { x: 118 + col * 92, y: 168 + row * 84, w: 84, h: 76 };
   }
   function walkThen(x, y, fn) {
@@ -520,6 +521,135 @@
   }
   function floatText(x, y, txt, color) { floats.push({ x: x, y: y, txt: txt, color: color || '#fff', life: 70 }); }
 
+  var ASSET = 'js/gaon-pet/gaon-assets/', assetImgs = {};
+  function loadAsset(name, keyWhite) {
+    if (assetImgs[name]) return assetImgs[name];
+    var rec = { img: null, ok: false };
+    assetImgs[name] = rec;
+    var im = new Image();
+    im.onload = function () {
+      rec.img = im;
+      if (keyWhite) {
+        try {
+          var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+          var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+          var d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data;
+          for (var i = 0; i < a.length; i += 4) {
+            var m = Math.min(a[i], a[i + 1], a[i + 2]);
+            if (m > 242) a[i + 3] = 0;
+            else if (m > 228) a[i + 3] = Math.round(255 * (242 - m) / 14);
+          }
+          cx.putImageData(d, 0, 0); rec.img = cv;
+        } catch (e) { /* 원본 그대로 사용 */ }
+      }
+      rec.ok = true;
+    };
+    im.onerror = function () { rec.ok = false; };
+    im.src = ASSET + name;
+    return rec;
+  }
+  function bgRec(t) { return loadAsset('bg_' + seasonAt(t) + '.png', false); }
+  var CROP_ROW = { strawberry: 0, watermelon: 1, pumpkin: 2, tangerine: 3 };
+  function drawAssetScene(ctx, t, bg) {
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.drawImage(bg.img, 0, 0, SW, SH);
+    var farm = sceneFarm, plots = farm ? plotsOf(farm, view) : [];
+    var sheet = loadAsset('crops_4x4.png', true);
+    plots.forEach(function (p, idx) {
+      var q = plotPos(idx), cx = q.x + q.w / 2;
+      if (p.state !== 'growing') return;
+      var c = crop(p.cropId) || { emoji: '🌱', tier: 'normal' };
+      var pct = Math.min(1, Math.max(0, (t - p.plantedAt) / Math.max(1, p.readyAt - p.plantedAt)));
+      var ready = t >= p.readyAt;
+      var stage = ready ? 3 : pct < 0.25 ? 0 : pct < 0.55 ? 1 : pct < 0.85 ? 2 : 3;
+      if (p.lastWateredAt > p.plantedAt && !ready) {
+        ctx.fillStyle = 'rgba(46,28,14,.42)';
+        ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 8); ctx.fill();
+        ctx.fillStyle = 'rgba(140,200,250,.8)';
+        for (var k = 0; k < 5; k++) ctx.fillRect(q.x + 6 + srand(idx * 9 + k) * (q.w - 12), q.y + 5 + srand(idx * 7 + k) * (q.h - 10), 2.4, 3.4);
+      }
+      var sway = Math.sin(t / 520 + idx * 1.7) * 1.6, size = 34 + stage * 13;
+      if (c.tier === 'mutant') {
+        var gl = ctx.createRadialGradient(cx, q.y + q.h / 2, 2, cx, q.y + q.h / 2, 34);
+        gl.addColorStop(0, 'rgba(255,217,77,.75)'); gl.addColorStop(1, 'rgba(255,217,77,0)');
+        ctx.fillStyle = gl; ctx.fillRect(cx - 36, q.y - 20, 72, 72);
+      }
+      if (sheet.ok && CROP_ROW[p.cropId] != null) {
+        var iw = sheet.img.width / 4, ih = sheet.img.height / 4;
+        ctx.drawImage(sheet.img, stage * iw, CROP_ROW[p.cropId] * ih, iw, ih,
+          cx - size / 2 + sway, q.y + q.h - size + 4, size, size);
+      } else {
+        for (var li = 0; li < 3 + stage * 2; li++) {
+          var ang = (li / (3 + stage * 2)) * Math.PI - Math.PI;
+          ctx.fillStyle = li % 2 ? '#57b84c' : '#3d9440';
+          ctx.beginPath();
+          ctx.ellipse(cx + Math.cos(ang) * (6 + stage * 6) + sway, q.y + q.h - 8 - Math.sin(-ang) * (6 + stage * 9),
+            5 + stage * 2.6, 3.4 + stage * 1.8, 0, 0, 7);
+          ctx.fill();
+        }
+        if (stage >= 2) {
+          ctx.font = (17 + stage * 7) + 'px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(c.emoji, cx + sway, q.y + q.h - 12 - stage * 4);
+          ctx.textAlign = 'left';
+        }
+      }
+      ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+      if (ready) {
+        var bob = Math.sin(t / 230 + idx) * 2.5, bw = 58;
+        ctx.fillStyle = '#f5a623'; ctx.beginPath(); ctx.roundRect(cx - bw / 2, q.y - 24 + bob, bw, 19, 9.5); ctx.fill();
+        ctx.fillStyle = '#5b3a00'; ctx.fillText('✨ 수확!', cx, q.y - 10.5 + bob);
+        if (Math.random() < 0.07) spawn(cx, q.y + 16, 'spark', 1);
+      } else {
+        var label = fmtLeft(p.readyAt - t).replace(' 남음', '');
+        var tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = 'rgba(24,34,20,.62)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, q.y - 22, tw, 16, 8); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(label, cx, q.y - 10.5);
+      }
+      ctx.textAlign = 'left';
+    });
+    drawCharSprite(ctx, t);
+    particles = particles.filter(function (pt) { return pt.life > 0; });
+    particles.forEach(function (pt) {
+      pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+      ctx.fillStyle = pt.kind === 'water' ? 'rgba(90,180,245,.92)' : pt.kind === 'spark' ? '#ffd94d' : '#a9743f';
+      ctx.fillRect(pt.x, pt.y, 3.5, pt.kind === 'water' ? 6.5 : 3.5);
+    });
+    floats = floats.filter(function (f) { return f.life > 0; });
+    floats.forEach(function (f) {
+      f.y -= 0.55; f.life--;
+      ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(f.txt, f.x + 1, f.y + 1);
+      ctx.fillStyle = f.color; ctx.fillText(f.txt, f.x, f.y); ctx.textAlign = 'left';
+    });
+    var hour = new Date(t).getHours() + new Date(t).getMinutes() / 60;
+    var night = hour < 6 || hour >= 19 ? 0.34 : hour < 7.5 || hour >= 17.5 ? 0.16 : 0;
+    if (night) { ctx.fillStyle = 'rgba(16,26,68,' + night + ')'; ctx.fillRect(0, 0, SW, SH); }
+    var d = new Date(t);
+    var clock = seasonName(seasonAt(t)) + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + '  ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    ctx.font = '900 13px sans-serif';
+    var cw = ctx.measureText(clock).width + 24;
+    ctx.fillStyle = 'rgba(30,42,26,.74)'; ctx.beginPath(); ctx.roundRect(SW - cw - 10, 10, cw, 27, 13.5); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(clock, SW - cw + 2, 28.5);
+  }
+  function drawCharSprite(ctx, t) {
+    var rec = loadAsset('gaon_char.png', true);
+    if (!rec.ok) { drawBear(ctx, t); return; }
+    var acting = Date.now() - char.actT < 500;
+    var frame = acting && tool === 'water' ? 3 : char.moving ? (Math.floor(t / 180) % 2 ? 1 : 2) : 0;
+    var iw = rec.img.width / 4, ih = rec.img.height;
+    var bob = char.moving ? Math.abs(Math.sin(t / 105)) * 3.5 : Math.sin(t / 720) * 1.1;
+    ctx.fillStyle = 'rgba(0,0,0,.24)';
+    ctx.beginPath(); ctx.ellipse(char.x, char.y + 24, 17, 5, 0, 0, 7); ctx.fill();
+    ctx.save();
+    if (char.dir < 0 && frame !== 3) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(rec.img, frame * iw, ih * 0.335, iw, ih * 0.335, char.x - 24, char.y - 40 - bob, 48, 64);
+    ctx.restore();
+    if (acting && tool !== 'water') {
+      ctx.font = '17px sans-serif';
+      ctx.fillText(tool === 'fert' ? '🐟' : tool === 'harvest' ? '🧺' : '🌱', char.x + 18 * char.dir - 8, char.y - 6);
+    }
+  }
   function srand(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function drawScene(ctx, t) {
     ctx.setTransform(2, 0, 0, 2, 0, 0); // 내부 해상도 2배 (선명한 픽셀)
@@ -827,7 +957,8 @@
         var fn = char.onArrive; char.onArrive = null; char.actT = Date.now(); fn();
         return; // 액션이 render()를 부르면 새 캔버스에서 루프 재시작
       }
-      drawScene(ctx, now());
+      var bg = bgRec(now());
+      if (bg.ok) drawAssetScene(ctx, now(), bg); else drawScene(ctx, now());
       rafId = requestAnimationFrame(loop);
     })();
   }
@@ -854,12 +985,27 @@
       }
       return;
     }
-    if (Math.hypot(mx - 62, my - 452) < 58) { // 연못
-      walkThen(112, 452, null); spawn(62, 440, 'water', 12);
-      floatText(84, 404, '🎣 낚시는 휴가 메뉴에서!', '#dff2ff');
+    var asset = bgRec(t).ok;
+    if (asset && mx > 28 && mx < 128 && my > 82 && my < 212) { // 온실
+      walkThen(86, 218, function () {
+        if (farm.field.greenhouse.unlocked) { view = 'gh'; sel = null; render(); }
+        else floatText(86, 196, '🏡 온실은 Lv.5에 지을 수 있어요', '#fff');
+      });
       return;
     }
-    if (mx > 292 && mx < 416 && my > 38 && my < 152) { walkThen(354, 176, null); return; } // 집
+    if (asset && mx > 378 && my > 62 && my < 132) { // 양조 오크통
+      walkThen(392, 140, function () { tab = 'brew'; sel = null; render(); });
+      return;
+    }
+    if (Math.hypot(mx - (asset ? 74 : 62), my - (asset ? 497 : 452)) < 58) { // 연못 부두
+      walkThen(asset ? 96 : 112, asset ? 492 : 452, null);
+      spawn(asset ? 74 : 62, asset ? 486 : 440, 'water', 12);
+      floatText(asset ? 96 : 84, asset ? 452 : 404, '🎣 낚시는 휴가 메뉴에서!', '#dff2ff');
+      return;
+    }
+    if (mx > (asset ? 186 : 292) && mx < (asset ? 348 : 416) && my > (asset ? 66 : 38) && my < (asset ? 196 : 152)) {
+      walkThen(asset ? 276 : 354, asset ? 206 : 176, null); return;
+    } // 집
     walkThen(Math.max(24, Math.min(SW - 24, mx)), Math.max(120, Math.min(SH - 30, my)), null);
   }
   function fieldHtml(s, farm, t) {
