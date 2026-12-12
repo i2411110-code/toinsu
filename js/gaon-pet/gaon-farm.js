@@ -158,6 +158,54 @@
   var msg = '';
   function plotsOf(farm, where) { return where === 'gh' ? farm.field.greenhouse.plots : farm.field.plots; }
 
+
+  var QUESTS = [
+    { id:'plant3', kind:'plant', goal:3, name:'씨앗 3개 심기', snow:6 },
+    { id:'harvest3', kind:'harvest', goal:3, name:'작물 3개 수확하기', snow:8 },
+    { id:'water2', kind:'water', goal:2, name:'물 2번 주기', fert:1 },
+    { id:'fert1', kind:'fert', goal:1, name:'생선 비료 1번 주기', snow:5 },
+    { id:'sell2', kind:'sell', goal:2, name:'작물 2개 판매하기', snow:6 },
+    { id:'brew1', kind:'brew', goal:1, name:'양조 1번 완성하기', snow:10 },
+    { id:'plant5', kind:'plant', goal:5, name:'씨앗 5개 심기', snow:10 },
+    { id:'harvest5', kind:'harvest', goal:5, name:'작물 5개 수확하기', fert:2 }
+  ];
+  function questDay() { var d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+  function ensureQuest(farm) {
+    var day = questDay();
+    if (!farm.quest || farm.quest.day !== day) {
+      var seed = 0; for (var i=0;i<day.length;i++) seed = (seed*31 + day.charCodeAt(i)) >>> 0;
+      var pool = QUESTS.slice(), list = [];
+      for (var k=0;k<3;k++) { seed = (seed*1103515245 + 12345) >>> 0; list.push({ id: pool.splice(seed % pool.length,1)[0].id, prog:0, claimed:false }); }
+      farm.quest = { day: day, list: list };
+    }
+    return farm.quest;
+  }
+  function questHit(farm, kind) {
+    ensureQuest(farm).list.forEach(function (q) {
+      var def = QUESTS.filter(function (x){return x.id===q.id;})[0];
+      if (def && def.kind === kind && !q.claimed) q.prog = Math.min(def.goal, q.prog + 1);
+    });
+  }
+  function claimQuest(id) {
+    var b = bridge(), farm = loadFarm(), q = ensureQuest(farm).list.filter(function(x){return x.id===id;})[0];
+    var def = QUESTS.filter(function(x){return x.id===id;})[0];
+    if (!b || !q || !def || q.claimed || q.prog < def.goal) return;
+    q.claimed = true;
+    if (def.fert) farm.inventory.fert += def.fert;
+    commit(farm);
+    if (def.snow) b.gainSnow(def.snow);
+    msg = '📋 퀘스트 완료! ' + (def.snow ? '❄ +' + def.snow : '🐟 비료 +' + def.fert); render();
+  }
+  function questHtml(farm) {
+    var h = '<div class="gf-sec">📋 오늘의 농장 퀘스트</div>';
+    ensureQuest(farm).list.forEach(function (q) {
+      var def = QUESTS.filter(function(x){return x.id===q.id;})[0]; if (!def) return;
+      var done = q.prog >= def.goal;
+      h += '<div class="gf-item"><span class="e">' + (q.claimed ? '✅' : done ? '🎁' : '📋') + '</span><div class="tx"><b>' + def.name + '</b><small>' + q.prog + ' / ' + def.goal + ' · 보상 ' + (def.snow ? '❄ ' + def.snow : '🐟 비료 ' + def.fert) + '</small></div>' +
+        (done && !q.claimed ? '<button data-a="quest:' + def.id + '">받기</button>' : '') + '</div>';
+    });
+    return h;
+  }
   function plant(where, idx, cropId) {
     var b = bridge(), s = snap(), farm = loadFarm(), c = crop(cropId), p = plotsOf(farm, where)[idx];
     if (!b || !c || !p || p.state !== 'empty') return;
@@ -166,7 +214,7 @@
     farm.inventory.seeds[cropId]--;
     var t = now();
     plotsOf(farm, where)[idx] = { state: 'growing', cropId: cropId, plantedAt: t, readyAt: t + c.growMin * 60000, lastWateredAt: 0, fert: false };
-    farm.stats.planted++;
+    farm.stats.planted++; questHit(farm,'plant');
     char.actKind = 'plant'; char.actT = Date.now();
     commit(farm);
     msg = c.emoji + ' ' + c.name + ' 심었어요! ' + c.growMin + '분 뒤 수확해요.';
@@ -177,7 +225,7 @@
     if (!p || p.state !== 'growing' || t >= p.readyAt) return;
     if (p.lastWateredAt > p.plantedAt) { msg = '이미 물을 줬어요 💧'; return render(); }
     p.readyAt = t + Math.round((p.readyAt - t) * (1 - WATER_CUT));
-    p.lastWateredAt = t;
+    p.lastWateredAt = t; questHit(farm,'water');
     char.actKind = 'water'; char.actT = Date.now();
     commit(farm); msg = '💧 물 줬어요. 남은 시간이 줄었어요.'; render();
   }
@@ -188,7 +236,7 @@
     if (farm.inventory.fert <= 0) { msg = '생선 비료가 없어요. 잡은 물고기를 비료로 바꿔 보세요.'; return render(); }
     farm.inventory.fert--;
     char.actKind = 'fert'; char.actT = Date.now();
-    p.fert = true;
+    p.fert = true; questHit(farm,'fert');
     p.readyAt = t + Math.round((p.readyAt - t) * (1 - FERT_CUT));
     commit(farm); msg = '🐟 생선 비료! 빨리 자라고 변이 확률도 2배예요.'; render();
   }
@@ -202,7 +250,7 @@
     var qty = 1 + (p.fert && Math.random() < 0.5 ? 1 : 0);
     farm.inventory.crops[got.id] = (farm.inventory.crops[got.id] || 0) + qty;
     farm.inventory.dex[got.id] = true;
-    farm.stats.harvested++;
+    farm.stats.harvested++; questHit(farm,'harvest');
     if (mut) farm.stats.mutants++;
     char.actKind = 'harvest'; char.actT = Date.now();
     char.pop = { id: got.id, emoji: got.emoji, until: Date.now() + 1700 };
@@ -223,7 +271,7 @@
   function sellCrop(cropId) {
     var b = bridge(), farm = loadFarm(), c = crop(cropId);
     if (!b || !c || (farm.inventory.crops[cropId] || 0) <= 0) return;
-    farm.inventory.crops[cropId]--;
+    farm.inventory.crops[cropId]--; questHit(farm,'sell');
     commit(farm); b.gainSnow(c.sell);
     msg = c.emoji + ' ' + c.name + ' 판매! ❄ +' + c.sell; render();
   }
@@ -295,7 +343,7 @@
     var r = recipe(sl.recipeId);
     farm.brewery.slots[idx] = { state: 'idle' };
     farm.inventory.brews[r.id] = (farm.inventory.brews[r.id] || 0) + 1;
-    farm.stats.brewed++;
+    farm.stats.brewed++; questHit(farm,'brew');
     commit(farm);
     msg = r.emoji + ' ' + r.name + ' 완성! 팔거나 먹어 보세요.'; render();
   }
@@ -418,6 +466,7 @@
       /* 양조 항아리 */
       '#gf-ov .gf-jars{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}' +
       '#gf-ov .gf-jar{position:relative;padding:18px 10px 14px;border-radius:22px;text-align:center;color:#fff;overflow:hidden;background:linear-gradient(180deg,#a9743f,#7c4f26);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 10px 22px rgba(120,80,40,.35)}' +
+      '#gf-ov .gf-brewicon{background-repeat:no-repeat}#gf-ov .gf-item .gf-brewicon{width:44px;height:44px}#gf-ov .gf-jar .gf-brewicon{width:72px;height:72px;margin:0 auto}' +
       '#gf-ov .gf-jar .e{display:block;font-size:44px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}' +
       '#gf-ov .gf-jar b{display:block;font-size:14px;margin-top:2px}#gf-ov .gf-jar small{font-size:11.5px;font-weight:800;opacity:.9}' +
       '#gf-ov .gf-jar .gf-bar{margin:10px 8px 0;height:7px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}' +
@@ -1216,7 +1265,7 @@
   }
   function shopHtml(s, farm) {
     var season = seasonAt(now());
-    var h = '<div class="gf-sec">🌱 씨앗 상점 <small>' + seasonName(season) + ' 제철 먼저</small></div><div class="gf-cards">';
+    var h = questHtml(farm) + '<div class="gf-sec">🌱 씨앗 상점 <small>' + seasonName(season) + ' 제철 먼저</small></div><div class="gf-cards">';
     CROPS.filter(function (c) { return c.tier !== 'mutant'; })
       .sort(function (a, b) { return (a.season === season ? 0 : 1) - (b.season === season ? 0 : 1); })
       .forEach(function (c) {
@@ -1378,6 +1427,7 @@
       setTimeout(function () { spawn(120, 462, 'water', 16); floatText(char.x, char.y - 66, '🐟 잡았다!', '#dff2ff'); render(); }, 1800);
       setTimeout(function () { close(); if (w.GaonPet && w.GaonPet.playFishing) w.GaonPet.playFishing(); }, 2400);
     }
+    else if (p[0] === 'quest') claimQuest(p[1]);
     else if (p[0] === 'expand') expand();
     else if (p[0] === 'greenhouse') unlockGreenhouse();
     else if (p[0] === 'brewslot') addBrewSlot();
