@@ -2542,6 +2542,11 @@ function startTicker(publishedList) {
     }
 })();
 
+// 메인 공지 바가 나중에 로드될 때 티커 다시 시작
+window.refreshNoticeTicker = function() {
+    if (_noticeList.length) startTicker(_noticeList.filter(n => n.published));
+};
+
 // ---- 공지 목록 모달 열기 ----
 window.openNoticeListModal = async function() {
     const modal = document.getElementById('notice-list-modal');
