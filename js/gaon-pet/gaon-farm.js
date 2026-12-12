@@ -553,6 +553,7 @@
         } catch (e) { /* 원본 그대로 사용 */ }
       }
       rec.ok = true; rec.state = 'ok';
+      if (name === 'harvest_24.png' && ov) render();
     };
     im.onerror = function () { rec.ok = false; rec.state = 'fail'; };
     im.src = ASSET + name;
@@ -565,11 +566,15 @@
      'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png']
       .forEach(function (n) { loadAsset(n, true); });
   }
+  // 스프라이트가 로드됐으면 이미지만, 아니면 이모지만 반환
+  function cropSpriteHtml(c, cls) {
+    var i = CROPS.indexOf(c), rec = loadAsset('harvest_24.png', true);
+    if (!rec.ok || i < 0) return c.emoji;
+    return '<i class="' + cls + '" style="background-image:url(' + ASSET + 'harvest_24.png);background-position:' +
+      ((i % 4) / 3 * 100) + '% ' + (Math.floor(i / 4) / 5 * 100) + '%"></i>';
+  }
   function cropIconHtml(c) {
-    var i = CROPS.indexOf(c);
-    return '<span class="e gf-cropicon">' + c.emoji +
-      '<i style="background-image:url(' + ASSET + 'harvest_24.png);background-position:' +
-      ((i % 4) / 3 * 100) + '% ' + (Math.floor(i / 4) / 5 * 100) + '%"></i></span>';
+    return '<span class="e gf-cropicon">' + cropSpriteHtml(c, '') + '</span>';
   }
   function drawLoadingScene(ctx, t) {
     ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -613,7 +618,7 @@
         ctx.fillStyle = 'rgba(140,200,250,.8)';
         for (var k = 0; k < 5; k++) ctx.fillRect(q.x + 6 + srand(idx * 9 + k) * (q.w - 12), q.y + 5 + srand(idx * 7 + k) * (q.h - 10), 2.4, 3.4);
       }
-      var sway = Math.sin(t / 520 + idx * 1.7) * 1.6, size = 34 + stage * 13;
+      var sway = Math.sin(t / 520 + idx * 1.7) * 1.6;
       if (c.tier === 'mutant') {
         var gl = ctx.createRadialGradient(cx, q.y + q.h / 2, 2, cx, q.y + q.h / 2, 34);
         gl.addColorStop(0, 'rgba(255,217,77,.75)'); gl.addColorStop(1, 'rgba(255,217,77,0)');
@@ -625,12 +630,10 @@
         : sheet.ok && CROP_ROW[p.cropId] != null
           ? { img: sheet.img, col: stage, row: CROP_ROW[p.cropId], rows: 4 } : null;
       if (sprite) {
-        var sw2 = sprite.img.width / 4, sh2 = sprite.img.height / sprite.rows;
-        var insetX = sw2 * 0.02, insetY = sh2 * 0.02;
-        var dw = size, dh = dw * (sh2 - insetY * 2) / (sw2 - insetX * 2);
-        ctx.drawImage(sprite.img,
-          sprite.col * sw2 + insetX, sprite.row * sh2 + insetY, sw2 - insetX * 2, sh2 - insetY * 2,
-          cx - dw / 2 + sway, q.y + q.h - dh + 6, dw, dh);
+        var bb = spriteBox(sprite.img, sprite.col, sprite.row, sprite.rows);
+        var dw = q.w * (0.85 + stage * 0.033), dh = dw * bb.h / bb.w;   // 타일 폭의 85~95%
+        if (dh > q.h * 1.5) { dh = q.h * 1.5; dw = dh * bb.w / bb.h; }
+        ctx.drawImage(sprite.img, bb.x, bb.y, bb.w, bb.h, cx - dw / 2 + sway, q.y + q.h - dh + 4, dw, dh);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
           var ang = (li / (3 + stage * 2)) * Math.PI - Math.PI;
@@ -743,6 +746,25 @@
         ctx.fillText(char.pop.emoji, char.x, popY + 9 * popScale); ctx.textAlign = 'left';
       }
     }
+  }
+  // 칸의 투명 여백을 뺀 실제 그림 영역(캐시)
+  function spriteBox(img, col, row, rows) {
+    var key = col + ',' + row + ',' + rows;
+    img._bb = img._bb || {};
+    if (img._bb[key]) return img._bb[key];
+    var sw = img.width / 4, sh = img.height / rows, x0 = col * sw, y0 = row * sh;
+    var box = { x: x0 + sw * 0.02, y: y0 + sh * 0.02, w: sw * 0.96, h: sh * 0.96 };
+    try {
+      var cv = document.createElement('canvas'), W = Math.ceil(sw), H = Math.ceil(sh);
+      cv.width = W; cv.height = H;
+      var cx = cv.getContext('2d'); cx.drawImage(img, x0, y0, sw, sh, 0, 0, W, H);
+      var a = cx.getImageData(0, 0, W, H).data, mnX = W, mnY = H, mxX = -1, mxY = -1;
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 40) {
+        if (x < mnX) mnX = x; if (x > mxX) mxX = x; if (y < mnY) mnY = y; if (y > mxY) mxY = y;
+      }
+      if (mxX >= mnX && mxY >= mnY) box = { x: x0 + mnX, y: y0 + mnY, w: mxX - mnX + 1, h: mxY - mnY + 1 };
+    } catch (e) { /* 기본 영역 사용 */ }
+    return (img._bb[key] = box);
   }
   function srand(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function drawScene(ctx, t) {
@@ -1218,11 +1240,8 @@
     var TIER = { normal: '일반', rare: '희귀', mutant: '변이' };
     CROPS.filter(function (c) { return c.season === dexSeason; }).forEach(function (c) {
       var got = !!dex[c.id];
-      var dIdx = CROPS.indexOf(c);
-      var icon = got ? '<i class="gf-dexicon" style="background-image:url(' + ASSET + 'harvest_24.png);background-position:' +
-        ((dIdx % 4) / 3 * 100) + '% ' + (Math.floor(dIdx / 4) / 5 * 100) + '%"></i>' : '';
       h += '<div class="gf-dexcard ' + c.tier + (got ? '' : ' off') + '">' +
-        '<span class="e">' + (got ? c.emoji : '❔') + icon + '</span><b>' + (got ? esc(c.name) : '???') + '</b>' +
+        '<span class="e">' + (got ? cropSpriteHtml(c, 'gf-dexicon') : '❔') + '</span><b>' + (got ? esc(c.name) : '???') + '</b>' +
         '<small>' + (got ? TIER[c.tier] + ' · 팔면 ❄' + c.sell : TIER[c.tier] === '변이' ? '수확 때 변이로 등장' : '아직 못 만났어요') + '</small></div>';
     });
     return h + '</div><p class="gf-note">변이 작물은 씨앗이 없어요. 수확할 때 낮은 확률로 나오고, 생선 비료를 주면 확률이 2배예요.</p>';
