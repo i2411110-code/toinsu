@@ -167,7 +167,7 @@
     char.actKind = 'plant'; char.actT = Date.now();
     commit(farm);
     msg = c.emoji + ' ' + c.name + ' 심었어요! ' + c.growMin + '분 뒤 수확해요.';
-    sel = null; render();
+    render();
   }
   function water(where, idx) {
     var farm = loadFarm(), p = plotsOf(farm, where)[idx], t = now();
@@ -327,7 +327,7 @@
   }
 
   /* ───────── 화면 v2: 게임형 UI (계절 하늘 · 흙 밭 타일 · 하단 내비) ───────── */
-  var ov = null, body = null, tab = 'field', sel = null, tick = 0, dexCtl = null;
+  var ov = null, body = null, tab = 'field', selectedPlot = null, tick = 0, dexCtl = null;
   function css() {
     if (document.getElementById('gf-css')) return;
     var st = document.createElement('style'); st.id = 'gf-css';
@@ -427,18 +427,17 @@
       '#gf-ov .gf-nav button i{font-style:normal;font-size:21px;line-height:1.15}' +
       '#gf-ov .gf-nav button.on{background:#eaf5df;color:#2f6b28}' +
       '#gf-ov .gf-dexwrap{background:#fff;border-radius:20px;padding:6px;box-shadow:0 8px 20px rgba(80,110,60,.12)}' +
-      '@media(prefers-color-scheme:dark){#gf-ov .gf-card{background:#1d2618;color:#e8f2dd}#gf-ov .gf-sheet,#gf-ov .gf-scard,#gf-ov .gf-item,#gf-ov .gf-dexwrap{background:#2a3622}#gf-ov .gf-seed{background:#22301c;box-shadow:inset 0 0 0 2px #3a4d2e}#gf-ov .gf-seed.rare{background:#1e2c3a}#gf-ov .gf-item .e{background:#22301c}#gf-ov .gf-nav{background:rgba(29,38,24,.94)}#gf-ov .gf-nav button{color:#9db38e}#gf-ov .gf-nav button.on{background:#33482a;color:#cdeeb8}#gf-ov .gf-wide.sub{background:linear-gradient(180deg,#33482a,#2a3d22);color:#cdeeb8}}' +
+      '@media(prefers-color-scheme:dark){#gf-ov .gf-card{background:#1d2618;color:#e8f2dd}#gf-ov .gf-sheet,#gf-ov .gf-scard,#gf-ov .gf-item,#gf-ov .gf-dexwrap{background:#2a3622}#gf-ov .gf-seed{background:#22301c;box-shadow:inset 0 0 0 2px #3a4d2e}#gf-ov .gf-seed.rare{background:#1e2c3a}#gf-ov .gf-item .e{background:#22301c}#gf-ov .gf-nav{background:rgba(29,38,24,.94)}#gf-ov .gf-dock{background:#2a3622}#gf-ov .gf-nav button{color:#9db38e}#gf-ov .gf-nav button.on{background:#33482a;color:#cdeeb8}#gf-ov .gf-wide.sub{background:linear-gradient(180deg,#33482a,#2a3d22);color:#cdeeb8}}' +
       '#gf-ov .gf-stage{border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(60,90,40,.3),inset 0 0 0 3px rgba(255,255,255,.5)}' +
       '#gf-ov #gf-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}' +
-      '#gf-ov .gf-tools{display:flex;gap:8px;margin:10px 0 2px}' +
-      '#gf-ov .gf-plotmenu{display:flex;gap:8px;align-items:center;margin:10px 0 2px;padding:10px 12px;border-radius:18px;background:#fff;box-shadow:0 10px 24px rgba(80,110,60,.2)}' +
-      '#gf-ov .gf-plotmenu b{flex:1;font-size:13.5px}' +
-      '#gf-ov .gf-plotmenu button{padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#7ed957,#3fae4a);color:#fff;font-weight:900;box-shadow:0 6px 14px rgba(63,174,74,.35)}' +
-      '#gf-ov .gf-plotmenu button:disabled{opacity:.45;box-shadow:none}' +
-      '#gf-ov .gf-plotmenu .x{background:#eef3e6;color:#5a6e4e;box-shadow:none;padding:10px 12px}' +
-      '#gf-ov .gf-tools button{flex:1;padding:9px 0 7px;border-radius:16px;background:linear-gradient(180deg,#c98a4e,#a9743f);color:#fff8ec;font-size:11px;font-weight:900;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 6px 14px rgba(120,80,40,.3);display:flex;flex-direction:column;align-items:center;gap:1px}' +
-      '#gf-ov .gf-tools button i{font-style:normal;font-size:21px;line-height:1.15}' +
-      '#gf-ov .gf-tools button.on{box-shadow:inset 0 0 0 3px #ffd94d,0 0 16px rgba(255,200,40,.55);transform:translateY(-3px)}' +
+      '#gf-ov .gf-dock{flex:0 0 auto;padding:10px 12px;background:#fff;box-shadow:0 -8px 20px rgba(60,90,40,.16)}' +
+      '#gf-ov .gf-dock .gf-toast{margin:0 0 8px;padding:8px 12px;font-size:12.5px}' +
+      '#gf-ov .gf-dock-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900}#gf-ov .gf-dock-head b{flex:1}' +
+      '#gf-ov .gf-dock-head button{padding:4px 10px;border-radius:999px;background:#eef3e6;color:#5a6e4e}' +
+      '#gf-ov .gf-dock-btns{display:flex;gap:8px;margin-top:8px}' +
+      '#gf-ov .gf-dock-btns button{flex:1;padding:12px;border-radius:999px;background:linear-gradient(180deg,#57b84c,#3d9440);color:#fff;font-weight:900}' +
+      '#gf-ov .gf-dock-btns button:disabled{opacity:.45}' +
+      '#gf-ov .gf-dock .gf-seeds{display:flex;overflow-x:auto;margin-top:8px}#gf-ov .gf-dock .gf-seed{flex:0 0 96px;padding:8px 4px}' +
       '#gf-ov .gf-viewtoggle{display:flex;gap:6px;margin:0 0 10px;padding:5px;border-radius:999px;background:rgba(90,120,70,.16)}' +
       '#gf-ov .gf-viewtoggle button{flex:1;padding:9px 0;border-radius:999px;font-weight:900;color:#5a6e4e}' +
       '#gf-ov .gf-viewtoggle button.on{background:#fff;color:#2f6b28;box-shadow:0 4px 12px rgba(60,90,40,.2)}' +
@@ -485,12 +484,9 @@
     return h + '</div>';
   }
   function seedPickerHtml(farm) {
-    if (!sel) return '';
-    var season = seasonAt(now());
-    var list = CROPS.filter(function (c) { return c.tier !== 'mutant' && (sel.where === 'gh' || c.season === season); });
-    var h = '<div class="gf-sheet"><h4>🌱 ' + (sel.where === 'gh' ? '온실' : '밭') + '에 심을 씨앗을 골라요</h4><div class="gf-seeds">';
-    var any = false;
-    list.forEach(function (c) {
+    var season = seasonAt(now()), gh = selectedPlot.where === 'gh', any = false;
+    var h = '<div class="gf-seeds">';
+    CROPS.filter(function (c) { return c.tier !== 'mutant' && (gh || c.season === season); }).forEach(function (c) {
       var n = farm.inventory.seeds[c.id] || 0;
       if (n > 0) any = true;
       h += '<button class="gf-seed' + (c.tier === 'rare' ? ' rare' : '') + '" data-a="plant:' + c.id + '"' + (n > 0 ? '' : ' disabled') + '>' +
@@ -498,13 +494,27 @@
         '<small>' + c.growMin + '분 · ❄' + c.sell + '</small><span class="cnt">씨앗 ' + n + '</span></button>';
     });
     h += '</div>';
-    if (!any) h += '<p class="gf-note">씨앗이 없어요. 아래 🛒 상점에서 사거나, 🎣 낚시로 씨앗을 주워 오세요.</p>';
-    return h + '</div>';
+    if (!any) h += '<p class="gf-note">씨앗이 없어요. 🛒 상점에서 사거나, 🎣 낚시로 주워 오세요.</p>';
+    return h;
+  }
+  function actionHtml(farm, t) {
+    var p = selectedPlot && selectedPlot.where === view ? plotsOf(farm, view)[selectedPlot.idx] : null;
+    if (!p) return '<p class="gf-note">밭 칸을 누르면 여기에서 심기·물주기·비료주기·수확을 할 수 있어요.</p>';
+    var close = '<button data-a="deselect" aria-label="선택 해제">✕</button></div>';
+    var title = (view === 'gh' ? '온실 ' : '밭 ') + (selectedPlot.idx + 1) + '번 칸';
+    if (p.state !== 'growing') return '<div class="gf-dock-head"><b>🌱 ' + title + ' · 심을 씨앗 선택</b>' + close + seedPickerHtml(farm);
+    var c = crop(p.cropId) || { name: p.cropId, emoji: '🌱' }, ready = t >= p.readyAt;
+    var h = '<div class="gf-dock-head">' + cropIconHtml(c) + '<b>' + title + ' · ' + esc(c.name) + '<br>' +
+      (ready ? '다 자랐어요!' : '<span data-timer="' + p.readyAt + '">' + fmtLeft(p.readyAt - t) + '</span>') + '</b>' + close;
+    return h + '<div class="gf-dock-btns">' + (ready
+      ? '<button data-a="act:harvest">🧺 수확하기</button>'
+      : '<button data-a="act:water"' + (p.lastWateredAt > p.plantedAt ? ' disabled' : '') + '>💧 물주기</button>' +
+        '<button data-a="act:fert"' + (p.fert || farm.inventory.fert <= 0 ? ' disabled' : '') + '>🐟 비료주기 ×' + farm.inventory.fert + '</button>') + '</div>';
   }
   /* ───────── 픽셀 농장 장면 (캔버스) ─────────
      스타듀밸리식 탑다운 장면: 잔디·집·연못·울타리·밭 타일 위를 가온이가 걸어다녀요.
      그림은 전부 코드로 그리는 오리지널 픽셀 아트예요(외부 이미지 없음). */
-  var view = 'field', tool = 'seed', plotMenu = null;
+  var view = 'field', tool = 'seed';
   var SW = 432, SH = 528;
   var char = { x: 330, y: 150, tx: 330, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0, actKind: '', pop: null };
   var particles = [], floats = [], rafId = 0, sceneFarm = null, sceneSnap = null;
@@ -593,6 +603,11 @@
     ctx.textAlign = 'left';
   }
   var CROP_ROW = { strawberry: 0, watermelon: 1, pumpkin: 2, tangerine: 3 };
+  function drawSelection(ctx) {
+    if (!selectedPlot || selectedPlot.where !== view) return;
+    var q = plotPos(selectedPlot.idx);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(q.x - 1, q.y - 1, q.w + 2, q.h + 2, 9); ctx.stroke();
+  }
   function drawAssetScene(ctx, t, bg) {
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.drawImage(bg.img, 0, 0, SW, SH);
@@ -623,7 +638,7 @@
         ctx.fillStyle = 'rgba(140,200,250,.8)';
         for (var k = 0; k < 5; k++) ctx.fillRect(q.x + 6 + srand(idx * 9 + k) * (q.w - 12), q.y + 5 + srand(idx * 7 + k) * (q.h - 10), 2.4, 3.4);
       }
-      var sway = Math.sin(t / 520 + idx * 1.7) * 1.6;
+      var sway = Math.sin(t / 520 + idx * 1.7) * 1.6; // 이모지·도형 대체 그림 전용
       if (c.tier === 'mutant') {
         var gl = ctx.createRadialGradient(cx, q.y + q.h / 2, 2, cx, q.y + q.h / 2, 34);
         gl.addColorStop(0, 'rgba(255,217,77,.75)'); gl.addColorStop(1, 'rgba(255,217,77,0)');
@@ -631,14 +646,13 @@
       }
       var cIdx = CROPS.indexOf(c), seasonSheet = loadAsset('crops_' + c.season + '.png', true);
       var sprite = seasonSheet.ok && cIdx >= 0
-        ? { img: seasonSheet.img, col: stage, row: cIdx % 6, rows: 6 }
+        ? { img: seasonSheet.img, row: cIdx % 6, rows: 6 }
         : sheet.ok && CROP_ROW[p.cropId] != null
-          ? { img: sheet.img, col: stage, row: CROP_ROW[p.cropId], rows: 4 } : null;
+          ? { img: sheet.img, row: CROP_ROW[p.cropId], rows: 4 } : null;
       if (sprite) {
-        var bb = spriteBox(sprite.img, sprite.col, sprite.row, sprite.rows);
-        var dw = q.w * (0.85 + stage * 0.033), dh = dw * bb.h / bb.w;   // 타일 폭의 85~95%
-        if (dh > q.h * 1.5) { dh = q.h * 1.5; dw = dh * bb.w / bb.h; }
-        ctx.drawImage(sprite.img, bb.x, bb.y, bb.w, bb.h, cx - dw / 2 + sway, q.y + q.h - dh + 4, dw, dh);
+        var sw = sprite.img.width / 4, sh = sprite.img.height / sprite.rows;
+        var scale = Math.min(q.w / sw, q.h / sh), dw = sw * scale, dh = sh * scale;
+        ctx.drawImage(sprite.img, stage * sw, sprite.row * sh, sw, sh, cx - dw / 2, q.y + (q.h - dh) / 2, dw, dh);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
           var ang = (li / (3 + stage * 2)) * Math.PI - Math.PI;
@@ -654,18 +668,12 @@
           ctx.textAlign = 'left';
         }
       }
-      ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
-      if (ready) {
-        var bob = Math.sin(t / 230 + idx) * 2.5, bw = 58;
-        ctx.fillStyle = '#f5a623'; ctx.beginPath(); ctx.roundRect(cx - bw / 2, q.y - 24 + bob, bw, 19, 9.5); ctx.fill();
-        ctx.fillStyle = '#5b3a00'; ctx.fillText('✨ 수확!', cx, q.y - 10.5 + bob);
-        if (Math.random() < 0.07) spawn(cx, q.y + 16, 'spark', 1);
-      } else {
-        var label = fmtLeft(p.readyAt - t).replace(' 남음', '');
-        var tw = ctx.measureText(label).width + 12;
-        ctx.fillStyle = 'rgba(24,34,20,.62)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, q.y - 22, tw, 16, 8); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.fillText(label, cx, q.y - 10.5);
-      }
+      ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center';
+      var label = ready ? '✨ 수확!' : fmtLeft(p.readyAt - t).replace(' 남음', '');
+      var tw = ctx.measureText(label).width + 10;
+      ctx.fillStyle = ready ? '#f5a623' : 'rgba(24,34,20,.62)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, q.y - 12, tw, 11, 5.5); ctx.fill();
+      ctx.fillStyle = ready ? '#5b3a00' : '#fff'; ctx.fillText(label, cx, q.y - 3.5);
+      if (ready && Math.random() < 0.07) spawn(cx, q.y + 16, 'spark', 1);
       ctx.textAlign = 'left';
     });
     if (view === 'field' && plots.length < 9) { // 아직 안 넓힌 배경 칸은 잠금 표시
@@ -686,6 +694,7 @@
       ctx.fillStyle = '#fff'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('🏡 온실', 249, 247); ctx.textAlign = 'left';
     }
+    drawSelection(ctx);
     drawCharSprite(ctx, t);
     particles = particles.filter(function (pt) { return pt.life > 0; });
     particles.forEach(function (pt) {
@@ -751,25 +760,6 @@
         ctx.fillText(char.pop.emoji, char.x, popY + 9 * popScale); ctx.textAlign = 'left';
       }
     }
-  }
-  // 칸의 투명 여백을 뺀 실제 그림 영역(캐시)
-  function spriteBox(img, col, row, rows) {
-    var key = col + ',' + row + ',' + rows;
-    img._bb = img._bb || {};
-    if (img._bb[key]) return img._bb[key];
-    var sw = img.width / 4, sh = img.height / rows, x0 = col * sw, y0 = row * sh;
-    var box = { x: x0 + sw * 0.02, y: y0 + sh * 0.02, w: sw * 0.96, h: sh * 0.96 };
-    try {
-      var cv = document.createElement('canvas'), W = Math.ceil(sw), H = Math.ceil(sh);
-      cv.width = W; cv.height = H;
-      var cx = cv.getContext('2d'); cx.drawImage(img, x0, y0, sw, sh, 0, 0, W, H);
-      var a = cx.getImageData(0, 0, W, H).data, mnX = W, mnY = H, mxX = -1, mxY = -1;
-      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 40) {
-        if (x < mnX) mnX = x; if (x > mxX) mxX = x; if (y < mnY) mnY = y; if (y > mxY) mxY = y;
-      }
-      if (mxX >= mnX && mxY >= mnY) box = { x: x0 + mnX, y: y0 + mnY, w: mxX - mnX + 1, h: mxY - mnY + 1 };
-    } catch (e) { /* 기본 영역 사용 */ }
-    return (img._bb[key] = box);
   }
   function srand(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function drawScene(ctx, t) {
@@ -983,6 +973,7 @@
       circ(fx3, fy3, 3, ['#f7a8c4', '#ffd94d', '#ffffff', '#c4a8f7'][i % 4]);
       circ(fx3, fy3, 1.4, '#fff3b0');
     }
+    drawSelection(ctx);
     drawBear(ctx, t);
     particles = particles.filter(function (pt) { return pt.life > 0; });
     particles.forEach(function (pt) {
@@ -1040,7 +1031,7 @@
     circ(-16, 3 + (moving ? -step * 0.45 : 0), 7, '#ffffff');                                  // 왼팔
     var swing = Date.now() - char.actT < 440 ? Math.sin((Date.now() - char.actT) / 440 * Math.PI) * 15 : 0;
     circ(16, 3 + swing * 0.45, 7, '#ffffff');                                                  // 오른팔
-    if (swing > 2) { ctx.font = '18px sans-serif'; ctx.fillText(tool === 'water' ? '💧' : tool === 'fert' ? '🐟' : tool === 'harvest' ? '🧺' : '🌱', x + 17 * dir - 9, y + 18 + swing); }
+    if (swing > 2) { ctx.font = '18px sans-serif'; ctx.fillText(char.actKind === 'water' ? '💧' : char.actKind === 'fert' ? '🐟' : char.actKind === 'harvest' ? '🧺' : '🌱', x + 17 * dir - 9, y + 18 + swing); }
     circ(-13, -24, 7.5, '#ffffff'); circ(13, -24, 7.5, '#ffffff');                             // 귀
     circ(-13, -24, 3.8, '#f2c4ce'); circ(13, -24, 3.8, '#f2c4ce');
     circ(0, -13, 17, '#ffffff');                                                               // 머리
@@ -1090,19 +1081,11 @@
     for (var i = 0; i < plots.length; i++) {
       var q = plotPos(i);
       if (mx < q.x || mx > q.x + q.w || my < q.y || my > q.y + q.h) continue;
-      var p = plots[i], cx = q.x + q.w / 2, cy = q.y + q.h + 16, idx = i, where = view;
-      if (p.state !== 'growing') {
-        plotMenu = null;
-        sel = { where: where, idx: idx };
-        walkThen(cx, cy, null); render();
-        return;
-      }
-      sel = null;
-      plotMenu = { where: where, idx: idx };
-      walkThen(cx, cy, null); render();
+      selectedPlot = { where: view, idx: i };
+      walkThen(q.x + q.w / 2, q.y + q.h + 16, null); render();
       return;
     }
-    if (plotMenu || sel) { plotMenu = null; sel = null; render(); }
+    if (selectedPlot) { selectedPlot = null; render(); }
     var asset = bgRec(t).ok;
     if (asset && view === 'field' && plots.length < 9) { // 잠긴 배경 칸 클릭 안내
       for (var li = plots.length; li < 9; li++) {
@@ -1117,13 +1100,13 @@
     }
     if (asset && mx > 28 && mx < 128 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
-        if (farm.field.greenhouse.unlocked) { view = 'gh'; sel = null; render(); }
+        if (farm.field.greenhouse.unlocked) { view = 'gh'; selectedPlot = null; render(); }
         else floatText(86, 196, '🏡 온실은 Lv.5에 지을 수 있어요', '#fff');
       });
       return;
     }
     if (asset && mx > 378 && my > 62 && my < 132) { // 양조 오크통
-      walkThen(392, 140, function () { tab = 'brew'; sel = null; render(); });
+      walkThen(392, 140, function () { tab = 'brew'; selectedPlot = null; render(); });
       return;
     }
     if (Math.hypot(mx - (asset ? 74 : 62), my - (asset ? 497 : 452)) < 58) { // 연못 부두
@@ -1138,7 +1121,6 @@
     walkThen(Math.max(24, Math.min(SW - 24, mx)), Math.max(120, Math.min(SH - 30, my)), null);
   }
   function fieldHtml(s, farm, t) {
-    var tools = [['seed', '🌱', '씨앗'], ['water', '💧', '물뿌리개'], ['fert', '🐟', '비료 ×' + farm.inventory.fert], ['harvest', '🧺', '수확']];
     var h = '<div class="gf-viewtoggle">' +
       '<button data-a="view:field"' + (view === 'field' ? ' class="on"' : '') + '>🌾 밭</button>' +
       '<button data-a="view:gh"' + (view === 'gh' ? ' class="on"' : '') + '>🏡 온실' + (farm.field.greenhouse.unlocked ? '' : ' 🔒') + '</button></div>';
@@ -1147,27 +1129,12 @@
         '<p class="gf-note">온실에서는 계절 상관없이 아무 작물이나 심을 수 있어요.</p>';
       return h;
     }
-    if (plotMenu && plotMenu.where === view) {
-      var mp = plotsOf(farm, view)[plotMenu.idx];
-      if (mp && mp.state === 'growing') {
-        var mc = crop(mp.cropId) || { name: mp.cropId, emoji: '🌱' }, mReady = t >= mp.readyAt;
-        h += '<div class="gf-plotmenu">' + cropIconHtml(mc) + '<b>' + esc(mc.name) + (mReady ? ' · 다 자랐어요!' : ' · ' + fmtLeft(mp.readyAt - t)) + '</b>' +
-          (mReady
-            ? '<button data-a="menuharvest">🧺 수확하기</button>'
-            : '<button data-a="menuwater"' + (mp.lastWateredAt > mp.plantedAt ? ' disabled' : '') + '>💧 물주기</button>' +
-              '<button data-a="menufert"' + (mp.fert || farm.inventory.fert <= 0 ? ' disabled' : '') + '>🐟 비료주기 ×' + farm.inventory.fert + '</button>') +
-          '<button class="x" data-a="menuclose">✕</button></div>';
-      }
-    }
     h += '<div class="gf-stage"><canvas id="gf-canvas" width="' + (SW * 2) + '" height="' + (SH * 2) + '" aria-label="가온이 농장 장면. 밭 타일을 눌러 심고 수확해요"></canvas></div>' +
-      '<div class="gf-tools">' + tools.map(function (x) {
-        return '<button data-a="tool:' + x[0] + '"' + (tool === x[0] ? ' class="on"' : '') + '><i>' + x[1] + '</i>' + x[2] + '</button>';
-      }).join('') + '</div>' +
-      '<p class="gf-note">빈 밭을 누르면 씨앗을 골라요. 자라는 작물을 누르면 물주기·비료주기, 다 자란 작물을 누르면 수확하기 버튼이 떠요. 연못·집도 눌러 보세요.</p>';
+      '<p class="gf-note">연못·집도 눌러 보세요.</p>';
     var next = null;
     EXPAND.forEach(function (e) { if (!next && farm.field.plots.length < e.plots) next = e; });
     if (next && view === 'field') h += '<button class="gf-wide sub" data-a="expand">🌾 밭 넓히기 ' + farm.field.plots.length + '→' + next.plots + '칸 · ❄ ' + next.snow + ' · Lv.' + next.lv + '</button>';
-    return h + seedPickerHtml(farm);
+    return h;
   }
   function shopHtml(s, farm) {
     var season = seasonAt(now());
@@ -1271,16 +1238,31 @@
       '<div class="gf-scene-top"><div><div class="gf-title">🌾 가온이 농장</div><div class="gf-sub">' + seasonName(season) + ' · 수확 ' + (farm.stats.harvested || 0) + '회' + (farm.stats.mutants ? ' · ✨ 변이 ' + farm.stats.mutants + '회' : '') + '</div></div>' +
       '<button class="gf-x" data-a="close" aria-label="닫기">✕</button></div>' +
       '<div class="gf-res"><span>❄ 눈꽃 ' + s.snow + '</span><span>🐟 비료 ' + farm.inventory.fert + '</span><span>🎣 Lv.' + s.level + '</span></div></div>';
+    var dock = tab === 'field' && !(view === 'gh' && !farm.field.greenhouse.unlocked);
+    var oldScroll = body.querySelector('.gf-scroll'), oldSeeds = body.querySelector('.gf-dock .gf-seeds');
+    var top = oldScroll && body.getAttribute('data-tab') === tab ? oldScroll.scrollTop : 0, left = oldSeeds ? oldSeeds.scrollLeft : 0;
+    body.setAttribute('data-tab', tab);
     h += '<div class="gf-scroll">';
-    if (msg) h += '<div class="gf-toast">' + esc(msg) + '</div>';
+    if (msg && !dock) h += '<div class="gf-toast">' + esc(msg) + '</div>';
     if (tab === 'field') h += fieldHtml(s, farm, t);
     else if (tab === 'shop') h += shopHtml(s, farm);
     else if (tab === 'brew') h += brewHtml(s, farm, t);
     else h += dexHtml(farm);
-    h += '</div><nav class="gf-nav">' + tabs.map(function (x) {
+    h += '</div>';
+    if (dock) h += '<div class="gf-dock">' + (msg ? '<div class="gf-toast">' + esc(msg) + '</div>' : '') + actionHtml(farm, t) + '</div>';
+    h += '<nav class="gf-nav">' + tabs.map(function (x) {
       return '<button data-a="tab:' + x[0] + '"' + (tab === x[0] ? ' class="on"' : '') + '><i>' + x[1] + '</i>' + x[2] + '</button>';
     }).join('') + '</nav>';
     body.innerHTML = h;
+    body.querySelector('.gf-scroll').scrollTop = top;
+    var cv = dock && body.querySelector('#gf-canvas');
+    if (cv) { // 하단 패널이 밭을 가리지 않게
+      var sc = body.querySelector('.gf-scroll'), r = cv.getBoundingClientRect(), last = plotPos(Math.max(9, plotsOf(farm, view).length) - 1);
+      var hidden = r.top + (last.y + last.h + 8) / SH * r.height - sc.getBoundingClientRect().bottom;
+      if (hidden > 0) sc.scrollTop += hidden;
+    }
+    var seeds = body.querySelector('.gf-dock .gf-seeds');
+    if (seeds) seeds.scrollLeft = left;
     if (tab === 'field') startScene(s, farm); else cancelAnimationFrame(rafId);
   }
   function onClick(e) {
@@ -1288,23 +1270,21 @@
     if (!el) return;
     var a = el.getAttribute('data-a'), p = a.split(':');
     if (p[0] === 'close') close();
-    else if (p[0] === 'menuclose') { plotMenu = null; render(); }
-    else if ((p[0] === 'menuwater' || p[0] === 'menufert' || p[0] === 'menuharvest') && plotMenu) {
-      var mw = plotMenu.where, mi = plotMenu.idx, mq = plotPos(mi), kind = p[0];
-      plotMenu = null;
+    else if (p[0] === 'deselect') { selectedPlot = null; render(); }
+    else if (p[0] === 'act' && selectedPlot) {
+      var mw = selectedPlot.where, mi = selectedPlot.idx, mq = plotPos(mi), kind = p[1];
       walkThen(mq.x + mq.w / 2, mq.y + mq.h + 16, function () {
-        if (kind === 'menuwater') { spawn(mq.x + mq.w / 2, mq.y + 20, 'water', 16); water(mw, mi); }
-        else if (kind === 'menufert') { spawn(mq.x + mq.w / 2, mq.y + 30, 'dirt', 12); fertilize(mw, mi); }
+        if (kind === 'water') { spawn(mq.x + mq.w / 2, mq.y + 20, 'water', 16); water(mw, mi); }
+        else if (kind === 'fert') { spawn(mq.x + mq.w / 2, mq.y + 30, 'dirt', 12); fertilize(mw, mi); }
         else { spawn(mq.x + mq.w / 2, mq.y + 34, 'spark', 14); harvest(mw, mi); }
       });
-      render();
     }
-    else if (p[0] === 'tab') { tab = p[1]; sel = null; plotMenu = null; msg = ''; render(); }
+    else if (p[0] === 'tab') { tab = p[1]; selectedPlot = null; msg = ''; render(); }
     else if (p[0] === 'dexseason') { dexSeason = p[1]; render(); }
-    else if (p[0] === 'sel') { sel = { where: p[1], idx: +p[2] }; render(); }
+    else if (p[0] === 'sel') { selectedPlot = { where: p[1], idx: +p[2] }; render(); }
     else if (p[0] === 'tool') { tool = p[1]; render(); }
-    else if (p[0] === 'view') { view = p[1]; sel = null; plotMenu = null; render(); }
-    else if (p[0] === 'plant' && sel) { var ps = sel, pq = plotPos(ps.idx), pc = p[1]; walkThen(pq.x + pq.w / 2, pq.y + pq.h + 16, function () { spawn(pq.x + pq.w / 2, pq.y + 34, 'dirt', 10); sel = ps; plant(ps.where, ps.idx, pc); }); }
+    else if (p[0] === 'view') { view = p[1]; selectedPlot = null; render(); }
+    else if (p[0] === 'plant' && selectedPlot) { var ps = selectedPlot, pq = plotPos(ps.idx), pc = p[1]; walkThen(pq.x + pq.w / 2, pq.y + pq.h + 16, function () { spawn(pq.x + pq.w / 2, pq.y + 34, 'dirt', 10); plant(ps.where, ps.idx, pc); }); }
     else if (p[0] === 'water') water(p[1], +p[2]);
     else if (p[0] === 'fert') fertilize(p[1], +p[2]);
     else if (p[0] === 'harvest') harvest(p[1], +p[2]);
@@ -1334,7 +1314,7 @@
       document.addEventListener('keydown', onKey, true);
       body = ov.querySelector('#gf-body');
     }
-    msg = ''; sel = null;
+    msg = ''; selectedPlot = null;
     render();
     clearInterval(tick); cancelAnimationFrame(rafId);
     tick = setInterval(function () {
