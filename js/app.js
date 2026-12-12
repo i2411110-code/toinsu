@@ -4000,7 +4000,7 @@ window.openCrmAddressSearch = function() {
     }).open();
     if (window.daum && daum.Postcode) return load();
     const s = document.createElement('script');
-    s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+    s.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
     s.onload = load;
     s.onerror = () => alert('주소 검색을 불러오지 못했어요. 직접 적어 주세요.');
     document.head.appendChild(s);
