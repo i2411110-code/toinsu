@@ -1000,7 +1000,16 @@ const PORTAL_TAB_TITLES = {
     'page-gongsil': '공시실',
     'page-news': '오늘의 뉴스'
 };
-const _portalTabs = new Map(); // pageId -> { container, tabEl }
+// 하위 화면은 부모 탭 안에서 진행 (새 탭/창이 뜨지 않음)
+const PORTAL_TAB_GROUPS = {
+    'page-claim-select': 'page-claim-main',
+    'page-claim-form': 'page-claim-main'
+};
+function resolvePortalTabId(pageId) {
+    return PORTAL_TAB_GROUPS[pageId] || pageId;
+}
+const _portalTabs = new Map(); // tabId -> { container, currentPage }
+const _portalHtmlCache = new Map(); // pageId -> html
 let _portalActiveTab = null;
 
 function renderPortalTabs() {
@@ -1008,7 +1017,8 @@ function renderPortalTabs() {
     if (!bar) return;
     bar.classList.toggle('show', _portalTabs.size >= 1);
     bar.innerHTML = '';
-    _portalTabs.forEach((tab, pageId) => {
+    _portalTabs.forEach((tab, tabId) => {
+        const pageId = tabId;
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'portal-tab' + (pageId === _portalActiveTab ? ' active' : '');
@@ -1027,7 +1037,7 @@ function renderPortalTabs() {
             });
             el.appendChild(close);
         }
-        el.addEventListener('click', () => window.loadComponent(pageId));
+        el.addEventListener('click', () => window.loadComponent(tab.currentPage || pageId));
         el.addEventListener('dragstart', (e) => {
             el.classList.add('dragging');
             e.dataTransfer.effectAllowed = 'move';
@@ -1039,7 +1049,7 @@ function renderPortalTabs() {
             const outside = e.clientX <= 0 || e.clientY <= 0 ||
                 e.clientX >= window.innerWidth || e.clientY >= window.innerHeight;
             if (outside && pageId !== 'main-dashboard') {
-                window.open(window.location.pathname + '?page=' + encodeURIComponent(pageId), '_blank');
+                window.open(window.location.pathname + '?page=' + encodeURIComponent(tab.currentPage || pageId), '_blank');
                 closePortalTab(pageId);
             }
         });
@@ -1048,13 +1058,14 @@ function renderPortalTabs() {
     });
 }
 
-function activatePortalTab(pageId) {
-    _portalActiveTab = pageId;
+function activatePortalTab(tabId) {
+    _portalActiveTab = tabId;
     _portalTabs.forEach((tab, id) => {
-        tab.container.style.display = id === pageId ? '' : 'none';
+        tab.container.style.display = id === tabId ? '' : 'none';
     });
-    window.__currentPage = pageId;
-    document.body.classList.toggle('in-sub-page', pageId !== 'main-dashboard');
+    const tab = _portalTabs.get(tabId);
+    window.__currentPage = tab ? (tab.currentPage || tabId) : tabId;
+    document.body.classList.toggle('in-sub-page', tabId !== 'main-dashboard');
     renderPortalTabs();
 }
 
@@ -1108,10 +1119,12 @@ if (!allowedUsers.includes(currentUserEmail) && !allowedUsers.includes(currentUs
     }
 
     const root = document.getElementById('app-root');
+    const tabId = resolvePortalTabId(pageId);
+    const existingTab = _portalTabs.get(tabId);
 
-    // 이미 열린 탭이면 그대로 전환 (입력 상태 유지)
-    if (_portalTabs.has(pageId)) {
-        activatePortalTab(pageId);
+    // 같은 화면이 이미 열려 있으면 그대로 전환 (입력 상태 유지)
+    if (existingTab && existingTab.currentPage === pageId) {
+        activatePortalTab(tabId);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         refreshPortalTab(pageId);
         if (typeof extraAction === 'function') extraAction();
@@ -1119,18 +1132,28 @@ if (!allowedUsers.includes(currentUserEmail) && !allowedUsers.includes(currentUs
     }
 
     let url = `components/${pageId}.html`;
-    const container = document.createElement('div');
-    container.className = 'portal-tab-page';
-    container.dataset.pageId = pageId;
+    const container = existingTab ? existingTab.container : document.createElement('div');
+    if (!existingTab) {
+        container.className = 'portal-tab-page';
+        container.dataset.pageId = tabId;
+    }
 
     try {
-        const response = await fetch(url, { cache: 'no-cache' });
-        if (!response.ok) throw new Error('파일을 찾을 수 없습니다.');
-        const html = await response.text();
+        let html = _portalHtmlCache.get(pageId);
+        if (!html) {
+            const response = await fetch(url, { cache: 'no-cache' });
+            if (!response.ok) throw new Error('파일을 찾을 수 없습니다.');
+            html = await response.text();
+            _portalHtmlCache.set(pageId, html);
+        }
         container.innerHTML = html;
-        root.appendChild(container);
-        _portalTabs.set(pageId, { container });
-        activatePortalTab(pageId);
+        if (!existingTab) {
+            root.appendChild(container);
+            _portalTabs.set(tabId, { container, currentPage: pageId });
+        } else {
+            existingTab.currentPage = pageId;
+        }
+        activatePortalTab(tabId);
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         // 심평원 진료내역 분석 초기화
@@ -1269,8 +1292,10 @@ if (pageId === 'page-hira-medical-analysis') {
         }
     } catch (error) {
         console.error("로딩 실패:", error);
-        container.remove();
-        _portalTabs.delete(pageId);
+        if (!existingTab) {
+            container.remove();
+            _portalTabs.delete(tabId);
+        }
         container.innerHTML = '';
         const errBox = document.createElement('div');
         errBox.style.cssText = 'padding:50px; text-align:center;';
