@@ -966,8 +966,15 @@
   function cMark() { var m = cMeta(); if (!m.uid) return; m.dirty = true; cSetMeta(m); cQueue(); }
   function cApply(d) {
     try { localStorage.setItem('gaonPet:backup', cPack()); } catch (e) {}   // 덮어쓰기 전 이 PC 기록 보관
-    var coins = G.coins;
+    var coins = G.coins, localFarm = G.farm;
     G = Object.assign(freshG(), d.g || {});
+    if (localFarm && d.g) {   // 클라우드 기록이 옛날 것이어도 농장 진행(특히 도감)은 잃지 않게 합침
+      var fScore = function (f) { return f ? Object.keys((f.inventory && f.inventory.dex) || {}).length * 100 + ((f.stats && f.stats.harvested) || 0) : -1; };
+      var keepFarm = fScore(localFarm) > fScore(G.farm) ? localFarm : G.farm;
+      keepFarm.inventory = keepFarm.inventory || {};
+      keepFarm.inventory.dex = Object.assign({}, (localFarm.inventory && localFarm.inventory.dex) || {}, (G.farm && G.farm.inventory && G.farm.inventory.dex) || {});
+      G.farm = keepFarm;
+    }
     if (WAL && WAL.subscribe) G.coins = coins;   // 코인은 서버 지갑 값 유지
     try { localStorage.setItem(GKEY, JSON.stringify(G)); localStorage.setItem(MKEY, JSON.stringify(d.mini || {})); } catch (e) {}
     hudUpdate(); if (panel && panel.style.display === 'block') renderPanel();
