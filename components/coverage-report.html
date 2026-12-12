@@ -1941,7 +1941,7 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
     $('cr-pn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); savePlan(); } });
     $('cr-logo-btn').onclick = () => $('cr-logo').click();
     $('cr-logo-rm').onclick = () => { S.logo = ''; persistLogo(''); dirty(); renderOpt(); renderView(); };
-    $('cr-home').onclick = () => { if (typeof window.switchToMainView === 'function') window.switchToMainView(); };
+    const _crHome = $('cr-home'); if (_crHome) _crHome.onclick = () => { if (typeof window.switchToMainView === 'function') window.switchToMainView(); };
     $('cr-prev').onclick = () => goPg(curPg() - 1);
     $('cr-next').onclick = () => goPg(curPg() + 1);
     $('cr-al').onclick = () => goPg(curPg() - 1);
