@@ -72,7 +72,7 @@
   ];
   var MUTANT_OF = { spring: 'rainbow_berry', summer: 'star_melon', autumn: 'gold_pumpkin', winter: 'aurora_tangerine' };
   var EXPAND = [{ plots: 9, snow: 20, lv: 2 }]; // 배경 3x3이라 최대 9칸
-  var GREENHOUSE = { snow: 50, lv: 5, plots: 4 };   // 온실: 계절 무시
+  var GREENHOUSE = { snow: 50, lv: 5, plots: 9 };   // 온실: 계절 무시
   var BREW_SLOT2 = { snow: 30, lv: 4 };
   var WATER_CUT = 0.2, FERT_CUT = 0.3;              // 물주기/비료: 남은 시간 단축 비율
   var MUT_P = { normal: 0.03, rare: 0.10 };         // 변이 확률(비료면 2배)
@@ -118,6 +118,7 @@
     if (!f || typeof f !== 'object' || !f.field || !Array.isArray(f.field.plots)) return freshFarm();
     f.field.greenhouse = f.field.greenhouse || { unlocked: false, plots: [] };
     if (!Array.isArray(f.field.greenhouse.plots)) f.field.greenhouse.plots = [];
+    if (f.field.greenhouse.unlocked) while (f.field.greenhouse.plots.length < 9) f.field.greenhouse.plots.push({ state: 'empty' });
     f.brewery = f.brewery || { slots: [{ state: 'idle' }] };
     if (!Array.isArray(f.brewery.slots) || !f.brewery.slots.length) f.brewery.slots = [{ state: 'idle' }];
     f.inventory = f.inventory || {};
@@ -532,8 +533,8 @@
   };
   function plotPos(i) {
     if (view === 'gh') {
-      if (bgRec(now()).ok) return { x: 150 + (i % 2) * 150, y: 255 + Math.floor(i / 2) * 58, w: 110, h: 46 };
-      return { x: 150 + (i % 2) * 150, y: 200 + Math.floor(i / 2) * 92, w: 110, h: 76 };
+      if (bgRec(now()).ok) return { x: 105 + (i % 3) * 113, y: 248 + Math.floor(i / 3) * 94, w: 69, h: 66 };
+      return { x: 105 + (i % 3) * 113, y: 200 + Math.floor(i / 3) * 92, w: 100, h: 76 };
     }
     if (bgRec(now()).ok) return { x: 262 + (i % 3) * 57, y: 272 + Math.floor(i / 3) * 58, w: 54, h: 43 };
     return { x: 180 + (i % 3) * 86, y: 168 + Math.floor(i / 3) * 84, w: 78, h: 76 };
@@ -579,8 +580,8 @@
   }
   function floatText(x, y, txt, color) { floats.push({ x: x, y: y, txt: txt, color: color || '#fff', life: 70 }); }
   function loadAsset(name, keyWhite) {
-    if (assetImgs[name]) return assetImgs[name];
-    var rec = { img: null, ok: false, state: 'pending' };
+    if (assetImgs[name]) { var r0 = assetImgs[name]; if (r0.state === 'pending' && Date.now() - r0.t0 > 4000) r0.state = 'fail'; return r0; }
+    var rec = { img: null, ok: false, state: 'pending', t0: Date.now() };
     assetImgs[name] = rec;
     var im = new Image();
     im.onload = function () {
@@ -606,9 +607,9 @@
     return rec;
   }
   function preloadAssets() {
-    bgRec(now());
+    bgRec(now()); loadAsset('bg_greenhouse.png', false);
     ['gaon_char.png', 'gaon_action.png', 'harvest_24.png', 'crops_4x4.png',
-     'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png', 'gaon_fish.png', 'bg_greenhouse.png', 'brew_sheet.png', 'farm_fx.png']
+     'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png', 'gaon_fish.png', 'brew_sheet.png', 'farm_fx.png']
       .forEach(function (n) { loadAsset(n, true); });
   }
   function spawn(x, y, kind, n) {
@@ -1139,18 +1140,18 @@
         return;
       }
     }
-    if (asset && mx > 33 && mx < 152 && my > 82 && my < 212) { // 온실
+    if (asset && view === 'field' && mx > 33 && mx < 152 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
         if (farm.field.greenhouse.unlocked) { view = 'gh'; selectedPlot = null; render(); }
         else floatText(86, 196, '🏡 온실은 Lv.5에 지을 수 있어요', '#fff');
       });
       return;
     }
-    if (asset && mx > 448 && my > 62 && my < 132) { // 양조 오크통
+    if (asset && view === 'field' && mx > 448 && my > 62 && my < 132) { // 양조 오크통
       walkThen(465, 140, function () { tab = 'brew'; selectedPlot = null; render(); });
       return;
     }
-    if (Math.hypot(mx - (asset ? 120 : 62), my - (asset ? 455 : 452)) < 95) { // 연못 부두 → 낚시
+    if (view === 'field' && Math.hypot(mx - (asset ? 120 : 62), my - (asset ? 455 : 452)) < 95) { // 연못 부두 → 낚시
       walkThen(asset ? 188 : 112, asset ? 468 : 452, function () {
         char.actKind = 'fish'; char.actT = Date.now(); char.dir = -1;
         spawn(asset ? 120 : 62, asset ? 462 : 440, 'water', 14);
