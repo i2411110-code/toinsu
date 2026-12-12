@@ -1,27 +1,47 @@
 <!-- 상단 히어로 -->
-<div class="toss-hero" style="background: linear-gradient(135deg, #1D4ED8 0%, #3182F6 100%); margin-bottom: 20px; padding: 20px; color: white;">
-    <div class="toss-hero-tag">가온 원</div>
-    <p class="toss-hero-sub" id="current-date"></p>
-    <h1 class="toss-hero-title">안녕하세요 👋<br><span id="main-user-name">설계사님</span></h1>
-    <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
-        <div class="hero-banner-btn" onclick="window.navigateTo('page-insure', 'nonlife')">
-            <img src="아이콘/main.png" class="hero-banner-img" alt="보험사 전산">
-            <div style="font-size:13px; font-weight:800; color:white;">보험사 전산</div>
-            <div style="font-size:11px; color:rgba(255,255,255,0.7); margin-top:2px;">손해·생명보험 시스템</div>
+<div class="gaon-hero">
+    <div class="gaon-hero-text">
+        <span class="gaon-hero-pill">가온 원 · 통합 전산 포털</span>
+        <h1 class="gaon-hero-title">안녕하세요, <span id="main-user-name">설계사님</span> 👋</h1>
+        <p class="gaon-hero-sub">오늘도 안전하고 빠른 업무를 지원합니다.</p>
+        <p class="gaon-hero-date" id="current-date"></p>
+    </div>
+    <div class="gaon-hero-cards">
+        <div class="gaon-hero-card" onclick="window.navigateTo('page-insure', 'nonlife')">
+            <div class="gaon-hero-card-text">
+                <div class="gaon-hero-card-title">보험사 전산</div>
+                <div class="gaon-hero-card-desc">손해·생명보험 시스템</div>
+                <div class="gaon-hero-card-link">손해·생명 바로가기 →</div>
+            </div>
+            <img src="icons/hero-laptop.png" class="gaon-hero-card-img" onerror="this.style.display='none'" alt="보험사 전산">
         </div>
-        <div class="hero-banner-btn" onclick="window.navigateTo('page-private')">
-            <img src="아이콘/main2.png" class="hero-banner-img" alt="전산 관리실">
-            <div style="font-size:13px; font-weight:800; color:white;">전산 관리실</div>
-            <div style="font-size:11px; color:rgba(255,255,255,0.7); margin-top:2px;">AI · 고객 관리</div>
+        <div class="gaon-hero-card" onclick="window.navigateTo('page-private')">
+            <div class="gaon-hero-card-text">
+                <div class="gaon-hero-card-title">전산 관리실</div>
+                <div class="gaon-hero-card-desc">AI · 고객 관리 센터</div>
+                <div class="gaon-hero-card-live">● AI 엔진 정상 작동 중</div>
+            </div>
+            <img src="icons/hero-robot.png" class="gaon-hero-card-img robot" onerror="this.style.display='none'" alt="전산 관리실">
         </div>
     </div>
 </div>
 
+<!-- 통계 띠 -->
+<div class="gaon-stats">
+    <div class="gaon-stat"><span class="gaon-stat-dot" style="background:#F04452"></span>금일 청구 <b id="stat-claim-today">-</b></div>
+    <div class="gaon-stat"><span class="gaon-stat-dot" style="background:#F59E0B"></span>미처리 <b id="stat-claim-pending">-</b></div>
+    <div class="gaon-stat"><span class="gaon-stat-dot" style="background:#3182F6"></span>보장분석 완료 <b id="stat-coverage-done">-</b></div>
+    <div class="gaon-stat"><span class="gaon-stat-dot" style="background:#8B95A1"></span>상담 대기 <b id="stat-consult-wait">-</b></div>
+</div>
+
 <!-- ===== PC 전용 업무 메뉴 (사용자 커스텀) ===== -->
-<div class="pc-only" style="background:white; border-radius:20px; padding:22px 20px; border:1px solid #F2F4F6; margin-bottom:16px;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
-        <div style="font-size:17px; font-weight:800; color:#191F28;">업무 메뉴</div>
+<div class="pc-only gaon-menu-card">
+    <div class="gaon-menu-head">
+        <span class="gaon-menu-title">업무 메뉴</span>
+        <span class="gaon-menu-badge" id="wm-fav-count">즐겨찾기</span>
+        <span style="flex:1"></span>
         <button class="wm-edit-btn" onclick="WorkMenu.openEditor()"><i class="bi bi-sliders"></i> 메뉴 편집</button>
+        <input id="wm-search" class="gaon-menu-search" type="text" placeholder="검색" oninput="WorkMenu.search(this.value)">
     </div>
     <div id="work-menu-grid" class="wm-grid"></div>
 </div>
@@ -47,51 +67,65 @@
 </script>
 
 <style>
-/* 메인 대시보드용 toss 스타일 */
-.toss-menu-item {
-    background: white; border-radius: 18px; padding: 20px 8px;
-    text-align:center; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; gap:10px;
-    border: 1px solid #F2F4F6; transition: all 0.15s;
+/* ===== 메인 히어로 (다크 네이비) ===== */
+.gaon-hero {
+    background: linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%);
+    border-radius: 24px; padding: 34px 38px; margin-bottom: 16px; color: white;
+    display: flex; gap: 34px; align-items: center; flex-wrap: wrap;
 }
-.toss-menu-item:hover { background:#F9FAFB; transform: translateY(-2px); }
-.toss-menu-icon {
-    width:46px; height:46px; border-radius:14px;
-    display:flex; align-items:center; justify-content:center; font-size:20px;
+.gaon-hero-text { flex: 1 1 320px; min-width: 260px; }
+.gaon-hero-pill {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+    padding: 5px 14px; border-radius: 999px;
 }
-.toss-menu-item span { font-size:13px; font-weight:700; color:#191F28; }
-.toss-hero {
-    border-radius: 24px; padding: 28px 24px 32px;
-    color: white; position: relative; margin-bottom: 16px;
+.gaon-hero-title { font-size: 32px; font-weight: 900; letter-spacing: -.5px; margin: 18px 0 8px; line-height: 1.3; }
+.gaon-hero-sub { font-size: 15px; color: rgba(255,255,255,.75); margin: 0; }
+.gaon-hero-date { font-size: 12.5px; color: rgba(255,255,255,.5); margin: 14px 0 0; }
+.gaon-hero-cards { display: flex; gap: 16px; flex: 1 1 480px; min-width: 300px; }
+.gaon-hero-card {
+    flex: 1; display: flex; align-items: center; gap: 8px; cursor: pointer;
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22);
+    border-radius: 20px; padding: 22px 20px; transition: all .15s; overflow: hidden;
 }
-.toss-hero-tag { font-size:14px; font-weight:700; opacity:0.85; margin-bottom:4px; }
-.toss-hero-sub { font-size:13px; opacity:0.7; margin-bottom:16px; }
-.toss-hero-title { font-size:26px; font-weight:800; line-height:1.4; letter-spacing:-0.5px; }
+.gaon-hero-card:hover { background: rgba(255,255,255,.17); transform: translateY(-2px); }
+.gaon-hero-card-text { flex: 1; min-width: 0; }
+.gaon-hero-card-title { font-size: 19px; font-weight: 800; }
+.gaon-hero-card-desc { font-size: 13px; color: rgba(255,255,255,.75); margin-top: 5px; }
+.gaon-hero-card-link { font-size: 12.5px; color: rgba(255,255,255,.6); margin-top: 26px; }
+.gaon-hero-card-live { font-size: 12.5px; color: #7EE2A8; margin-top: 26px; }
+.gaon-hero-card-img { width: 128px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+.gaon-hero-card-img.robot { width: 92px; }
 
-.hero-banner-btn {
-    background: rgba(255,255,255,0.15);
-    border-radius: 14px;
-    padding: 16px 18px;
-    cursor: pointer;
-    flex: 1;
-    min-width: 140px;
-    transition: background 0.15s;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+/* ===== 통계 띠 ===== */
+.gaon-stats {
+    background: white; border: 1px solid #EEF1F5; border-radius: 18px;
+    margin-bottom: 16px; padding: 18px 8px; display: flex; flex-wrap: wrap;
 }
-.hero-banner-btn:hover { background: rgba(255,255,255,0.25); }
-.hero-banner-img {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s;
+.gaon-stat {
+    flex: 1 1 150px; text-align: center; font-size: 14.5px; font-weight: 700; color: #333D4B;
+    padding: 4px 6px;
 }
-.hero-banner-btn:hover .hero-banner-img {
-    transform: scale(1.35) translateY(-8px);
-    filter: drop-shadow(0px 10px 15px rgba(0,0,0,0.2));
+.gaon-stat + .gaon-stat { border-left: 1px solid #EEF1F5; }
+.gaon-stat-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.gaon-stat b { color: #191F28; }
+
+/* ===== 업무 메뉴 카드 영역 ===== */
+.gaon-menu-card {
+    background: white; border-radius: 24px; padding: 26px 28px;
+    border: 1px solid #EEF1F5; margin-bottom: 16px;
 }
+.gaon-menu-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.gaon-menu-title { font-size: 20px; font-weight: 900; color: #191F28; }
+.gaon-menu-badge {
+    font-size: 12px; font-weight: 800; color: #3182F6; background: #EAF2FE;
+    padding: 4px 11px; border-radius: 999px;
+}
+.gaon-menu-search {
+    border: 1px solid #E5EAF1; border-radius: 11px; padding: 8px 13px;
+    font-size: 13px; width: 150px; outline: none; color: #191F28; background: white;
+}
+.gaon-menu-search:focus { border-color: #3182F6; }
 
 /* ===== 모바일 퀵메뉴 스타일 ===== */
 .mobile-quickmenu {
@@ -155,26 +189,15 @@
     .pc-only { display: none !important; }
     .mobile-only { display: block !important; }
 
-    .toss-hero {
-        padding: 18px 16px 22px !important;
-        margin-bottom: 12px !important;
-    }
-    .toss-hero-title {
-        font-size: 20px !important;
-    }
-    .hero-banner-btn {
-        min-width: 0 !important;
-        padding: 12px 14px !important;
-        flex: 1 !important;
-    }
-    .hero-banner-img {
-        width: 36px !important;
-        height: 36px !important;
-    }
-
-    .toss-hero + div + div + div {
-        border-radius: 16px;
-    }
+    .gaon-hero { padding: 24px 20px; gap: 20px; border-radius: 20px; }
+    .gaon-hero-title { font-size: 24px; }
+    .gaon-hero-cards { flex-direction: column; }
+    .gaon-hero-card { padding: 18px; }
+    .gaon-hero-card-img { width: 96px; }
+    .gaon-hero-card-img.robot { width: 72px; }
+    .gaon-hero-card-link, .gaon-hero-card-live { margin-top: 14px; }
+    .gaon-stat { flex: 1 1 42%; padding: 8px 4px; }
+    .gaon-stat:nth-child(3) { border-left: none; }
 }
 </style>
 

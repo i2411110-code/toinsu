@@ -1,25 +1,25 @@
 (function () {
     const MENU_REGISTRY = [
         // ── 청구 ──
-        { id:'claim-main',   group:'청구', label:'청구의 모든것', icon:'bi-send-fill',       bg:'#FFF0F0', color:'#E11D48', type:'page', target:'page-claim-main' },
-        { id:'claim-select', group:'청구', label:'청구하기',      icon:'bi-send-fill',       bg:'#EEF2FF', color:'#4F46E5', type:'page', target:'page-claim-select' },
+        { id:'claim-main',   group:'청구', label:'청구의 모든것', icon:'bi-send-fill',       bg:'#FFF0F0', color:'#E11D48', type:'page', target:'page-claim-main', desc:'모든 청구 프로세스 조회' },
+        { id:'claim-select', group:'청구', label:'청구하기',      icon:'bi-send-fill',       bg:'#EEF2FF', color:'#4F46E5', type:'page', target:'page-claim-select', desc:'신속한 비대면/온라인 청구' },
 
         // ── 업무 ──
-        { id:'hospital',     group:'업무', label:'병원근무',      icon:'bi-hospital-fill',   bg:'#ECFDF5', color:'#059669', type:'url',  target:'https://hospitol-ten.vercel.app/' },
-        { id:'folder',       group:'업무', label:'자료폴더',      icon:'bi-folder-fill',     bg:'#FEF3C7', color:'#D97706', type:'url',  target:'https://naver.me/xNpxyjvi' },
-        { id:'recruit',      group:'업무', label:'이직 컨설팅',   icon:'bi-briefcase-fill',  bg:'#F0FDF4', color:'#16A34A', type:'page', target:'page-recruit' },
-        { id:'private',      group:'업무', label:'고객 데이터',   icon:'bi-people-fill',     bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-private' },
-        { id:'coverage',     group:'업무', label:'보장분석 리포트', icon:'bi-file-earmark-bar-graph-fill', bg:'#E6F4F5', color:'#1F6F78', type:'page', target:'coverage-report' },
-        { id:'gaon-office',  group:'업무', label:'가온 오피스',   icon:'bi-lock-fill',       bg:'#F5F3FF', color:'#7C3AED', type:'page', target:'page-가온 오피스' },
-        { id:'calendar',     group:'업무', label:'캘린더',        icon:'bi-calendar3',       bg:'#FFF7ED', color:'#EA580C', type:'page', target:'page-calendar' },
-        { id:'medical',      group:'업무', label:'심평원 분석',   icon:'bi-clipboard2-pulse', bg:'#ECFEFF', color:'#0891B2', type:'page', target:'page-hira-medical-analysis' },
-        { id:'work-tools', group:'업무', label:'업무 도구', icon:'bi-tools', bg:'#E8F3FF', color:'#3182F6', type:'tool', target:'' },
+        { id:'hospital',     group:'업무', label:'병원근무',      icon:'bi-hospital-fill',   bg:'#ECFDF5', color:'#059669', type:'url',  target:'https://hospitol-ten.vercel.app/', desc:'병원 연계 및 근무 관리' },
+        { id:'folder',       group:'업무', label:'자료폴더',      icon:'bi-folder-fill',     bg:'#FEF3C7', color:'#D97706', type:'url',  target:'https://naver.me/xNpxyjvi', desc:'업무 가이드 및 서식 모음' },
+        { id:'recruit',      group:'업무', label:'이직 컨설팅',   icon:'bi-briefcase-fill',  bg:'#F0FDF4', color:'#16A34A', type:'page', target:'page-recruit', desc:'경력 관리 및 전문 컨설팅' },
+        { id:'private',      group:'업무', label:'고객 데이터',   icon:'bi-people-fill',     bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-private', desc:'고객 관리 및 보장 정보' },
+        { id:'coverage',     group:'업무', label:'보장분석 리포트', icon:'bi-file-earmark-bar-graph-fill', bg:'#E6F4F5', color:'#1F6F78', type:'page', target:'coverage-report', desc:'AI 기반 보장분석 리포트' },
+        { id:'gaon-office',  group:'업무', label:'가온 오피스',   icon:'bi-lock-fill',       bg:'#F5F3FF', color:'#7C3AED', type:'page', target:'page-가온 오피스', desc:'업무 협업 및 공지사항' },
+        { id:'calendar',     group:'업무', label:'캘린더',        icon:'bi-calendar3',       bg:'#FFF7ED', color:'#EA580C', type:'page', target:'page-calendar', desc:'일정 및 상담 스케줄 관리' },
+        { id:'medical',      group:'업무', label:'심평원 분석',   icon:'bi-clipboard2-pulse', bg:'#ECFEFF', color:'#0891B2', type:'page', target:'page-hira-medical-analysis', desc:'심평원 진료 정보 분석' },
+        { id:'work-tools', group:'업무', label:'업무 도구', icon:'bi-tools', bg:'#E8F3FF', color:'#3182F6', type:'tool', target:'', desc:'자주 쓰는 업무 도구 모음' },
 
         // ── 계산·조회 ──
-        { id:'terms',        group:'계산·조회', label:'약관조회',    icon:'bi-search-heart',    bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-terms' },
-        { id:'precedent',    group:'계산·조회', label:'보험판례',    icon:'bi-bank2',           bg:'#F0FDF4', color:'#16A34A', type:'url',  target:'https://www.koicd.kr/brd/precedentList.do?sort=ddes' },
-        { id:'silbi',        group:'계산·조회', label:'실비계산기',  icon:'bi-calculator-fill', bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-silbi' },
-        { id:'calculator',   group:'계산·조회', label:'재무 계산기', icon:'bi-calculator-fill', bg:'#E0F2FE', color:'#0284C7', type:'page', target:'page-calculator' },
+        { id:'terms',        group:'계산·조회', label:'약관조회',    icon:'bi-search-heart',    bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-terms', desc:'보험 약관 빠른 조회' },
+        { id:'precedent',    group:'계산·조회', label:'보험판례',    icon:'bi-bank2',           bg:'#F0FDF4', color:'#16A34A', type:'url',  target:'https://www.koicd.kr/brd/precedentList.do?sort=ddes', desc:'보험 판례 검색' },
+        { id:'silbi',        group:'계산·조회', label:'실비계산기',  icon:'bi-calculator-fill', bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-silbi', desc:'실손보험금 간편 계산' },
+        { id:'calculator',   group:'계산·조회', label:'재무 계산기', icon:'bi-calculator-fill', bg:'#E0F2FE', color:'#0284C7', type:'page', target:'page-calculator', desc:'재무 설계 계산 도구' },
     ];
 
     // 사용자 구분 키 (호출 시점에 계산)
@@ -67,7 +67,15 @@
             const st = document.createElement('style');
             st.id = 'wm-style';
             st.textContent = `
-.wm-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+.wm-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; }
+.wm-card { display:flex; align-items:center; gap:14px; border:1px solid #EEF1F5; border-radius:18px; padding:20px; cursor:pointer; background:white; transition:all .15s; }
+.wm-card:hover { border-color:#D6E4F8; box-shadow:0 8px 22px rgba(49,130,246,.10); transform:translateY(-2px); }
+.wm-card-ico { width:52px; height:52px; flex:0 0 52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:21px; }
+.wm-card-text { flex:1; min-width:0; }
+.wm-card-name { font-size:16px; font-weight:800; color:#191F28; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wm-card-desc { font-size:12.5px; color:#8B95A1; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wm-card-go { font-size:12px; font-weight:700; color:#B0B8C1; white-space:nowrap; }
+.wm-card:hover .wm-card-go { color:#3182F6; }
 .wm-empty { grid-column:1/-1; text-align:center; color:#8B95A1; font-size:13px; padding:24px 0; }
 .wm-edit-btn { border:1px solid #E5E8EB; background:#F9FAFB; color:#4E5968; border-radius:10px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; }
 .wm-edit-btn:hover { background:#EFF6FF; color:#3182F6; border-color:#BFDBFE; }
@@ -116,19 +124,35 @@
         }
     };
 
+    let query = '';
+    const search = (q) => { query = (q || '').trim(); render(); };
+
     const render = () => {
         ensureUI();
         const { hidden } = load();
         const items = ordered().filter(m => !hidden.includes(m.id));
         const empty = '<div class="wm-empty">표시할 메뉴가 없어요. [메뉴 편집]에서 추가해 보세요.</div>';
 
+        const fav = document.getElementById('wm-fav-count');
+        if (fav) fav.textContent = '즐겨찾기 ' + items.length;
+        const searchInput = document.getElementById('wm-search');
+        if (searchInput && searchInput.value !== query) searchInput.value = query;
+
+        const pcItems = query
+            ? items.filter(m => (m.label + ' ' + (m.desc || '')).includes(query))
+            : items;
         const pc = document.getElementById('work-menu-grid');
         if (pc) {
-            pc.innerHTML = items.length ? items.map(m => `
-                <div class="toss-menu-item" onclick="WorkMenu.go('${m.id}')">
-                    <div class="toss-menu-icon" style="background:${m.bg}; color:${m.color};"><i class="bi ${m.icon}"></i></div>
-                    <span>${m.label}</span>
-                </div>`).join('') : empty;
+            pc.innerHTML = pcItems.length ? pcItems.map(m => `
+                <div class="wm-card" onclick="WorkMenu.go('${m.id}')">
+                    <div class="wm-card-ico" style="background:${m.bg}; color:${m.color};"><i class="bi ${m.icon}"></i></div>
+                    <div class="wm-card-text">
+                        <div class="wm-card-name">${m.label}</div>
+                        <div class="wm-card-desc">${m.desc || ''}</div>
+                    </div>
+                    <span class="wm-card-go">바로가기 →</span>
+                </div>`).join('')
+                : (query ? '<div class="wm-empty">검색 결과가 없어요.</div>' : empty);
         }
 
         const mo = document.getElementById('mobile-menu-grid');
@@ -191,7 +215,7 @@
         if (modal) modal.classList.remove('open');
     };
 
-    window.WorkMenu = { render, go, toggle, move, reset, openEditor, closeEditor, registry: MENU_REGISTRY };
+    window.WorkMenu = { render, go, toggle, move, reset, openEditor, closeEditor, search, registry: MENU_REGISTRY };
     window.renderWorkMenu = render;
 
     // 대시보드가 innerHTML로 (다시) 그려질 때마다 자동으로 메뉴를 채움
