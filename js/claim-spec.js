@@ -118,9 +118,12 @@
     const put = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') T[k] = String(v).trim(); };
     const sign = (k, pad) => { if (hasSign(pad)) S[k] = pad; };
 
-    // 공통
-    put('insuredName', fd.insuredName); put('job', fd.job); put('bankName', fd.bankName);
-    put('account', fd.account); put('accountHolder', fd.accountHolder); put('content', fd.content);
+    // 공통 (기지급 계좌: 금융기관명에 '기지급계좌' 기입, 계좌번호·예금주는 비움)
+    const isPrepaid = fd.accountType === '기지급';
+    put('insuredName', fd.insuredName); put('job', fd.job);
+    put('bankName', isPrepaid ? '기지급계좌' : fd.bankName);
+    if (!isPrepaid) { put('account', fd.account); put('accountHolder', fd.accountHolder); }
+    put('content', fd.content);
     put('hospitalName', fd.hospitalName);
     put('treatYear2', ty ? ty.slice(2, 4) : ''); put('treatMonth', tm); put('treatDay', td);
     put('writeYear2', yy); put('writeMonth', mm); put('writeDay', dd);
@@ -210,7 +213,7 @@
       let hj = '';
       if (!fd.accountHolder || fd.accountHolder === fd.insuredName) hj = j;
       else if (usesBen && fd.accountHolder === fd.contractorName) hj = cj;
-      put('holderJumin1', hj.slice(0, 6)); put('holderJumin2', hj.slice(6));
+      if (!isPrepaid) { put('holderJumin1', hj.slice(0, 6)); put('holderJumin2', hj.slice(6)); }
       put('holderJumin', hj.length === 13 ? hj.slice(0, 6) + '-' + hj.slice(6) : hj);   // 한 칸짜리 양식 (NH손보)
       if (hj && hj === j) put('holderRelation', '본인');                                // 예금주↔피보험자 관계 칸 (NH손보)
       if (hj && hj === j) put('holderJob', fd.job);            // 예금주 하시는일 (예금주=피보험자일 때만)
@@ -254,7 +257,7 @@
       ['contractorJumin', 'policyholderJumin'].forEach(k => { put(k + '1', pj.slice(0, 6)); put(k + '2', pj.slice(6)); });
 
       // 양식마다 이름이 다른 칸
-      put('accountDigits', fd.account);                        // 메리츠, 롯데 (하이픈은 render 가 제거)
+      if (!isPrepaid) put('accountDigits', fd.account);        // 메리츠, 롯데 (하이픈은 render 가 제거)
       put('agreeDateSlash', yyyy + '/' + mm + '/' + dd);       // 롯데
       put('p4.writeYear', yyyy); put('p4.writeMonth', mm); put('p4.writeDay', dd);   // 메리츠, 흥국
       put('placeHospital', fd.accidentPlace && fd.hospitalName ? fd.accidentPlace + ' (' + fd.hospitalName + ')' : (fd.accidentPlace || fd.hospitalName));  // iM, 신한

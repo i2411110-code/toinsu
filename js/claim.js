@@ -978,9 +978,13 @@ window.generateHyundai5PagePDF = async function(mode) {
     if (p1.signerName) pages[0].drawText(effectiveName, { x: p1.signerName.x, y: p1.signerName.y, ...txtOpt });
     if (!legacySignaturesDrawn && mainSig && p1.sign) pages[0].drawImage(mainSig, { x: p1.sign.x, y: p1.sign.y, width: p1.sign.width, height: p1.sign.height });
 
-    if (fd.bankName && p1.bankName)     pages[0].drawText(fd.bankName, { x: p1.bankName.x, y: p1.bankName.y, ...txtOpt });
-    if (fd.account && p1.account)       pages[0].drawText(fd.account,  { x: p1.account.x,  y: p1.account.y,  ...txtOpt });
-    if (fd.accountHolder && p1.accountHolder) pages[0].drawText(fd.accountHolder, { x: p1.accountHolder.x, y: p1.accountHolder.y, ...txtOpt });
+    if (fd.accountType === '기지급') {
+        if (p1.bankName) pages[0].drawText('기지급계좌', { x: p1.bankName.x, y: p1.bankName.y, ...txtOpt });
+    } else {
+        if (fd.bankName && p1.bankName)     pages[0].drawText(fd.bankName, { x: p1.bankName.x, y: p1.bankName.y, ...txtOpt });
+        if (fd.account && p1.account)       pages[0].drawText(fd.account,  { x: p1.account.x,  y: p1.account.y,  ...txtOpt });
+        if (fd.accountHolder && p1.accountHolder) pages[0].drawText(fd.accountHolder, { x: p1.accountHolder.x, y: p1.accountHolder.y, ...txtOpt });
+    }
 
     // 대리인 고유 칸 기입
     if (usesBenType && p1.contractor) {
@@ -1300,9 +1304,13 @@ window.generateGenericPDF = async function(fileKey, companyName, mode) {
     }
 
     // 금융 정보 기입
-    if (coords.bankName && fd.bankName)       page.drawText(fd.bankName, { x: coords.bankName.x, y: coords.bankName.y, ...txtOpt });
-    if (coords.account && fd.account)         page.drawText(fd.account, { x: coords.account.x, y: coords.account.y, ...txtOpt });
-    if (coords.accountHolder && fd.accountHolder) page.drawText(fd.accountHolder, { x: coords.accountHolder.x, y: coords.accountHolder.y, ...txtOpt });
+    if (fd.accountType === '기지급') {
+        if (coords.bankName) page.drawText('기지급계좌', { x: coords.bankName.x, y: coords.bankName.y, ...txtOpt });
+    } else {
+        if (coords.bankName && fd.bankName)       page.drawText(fd.bankName, { x: coords.bankName.x, y: coords.bankName.y, ...txtOpt });
+        if (coords.account && fd.account)         page.drawText(fd.account, { x: coords.account.x, y: coords.account.y, ...txtOpt });
+        if (coords.accountHolder && fd.accountHolder) page.drawText(fd.accountHolder, { x: coords.accountHolder.x, y: coords.accountHolder.y, ...txtOpt });
+    }
 
     // 계좌유형 한글-영어 파이프라인 매핑 완벽 해결
     if (coords.accountType) {
