@@ -1453,7 +1453,7 @@ window.runAiTextParser = async function() {
     if (people.length === 1) {
         const p = people[0];
         const set = (id, v) => { if (v) document.getElementById(id).value = v; };
-        set('c_name', p.name); set('c_idnum', p.idnum); set('c_phone', p.phone);
+        set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum); set('c_phone', p.phone);
         set('c_address', p.address); set('c_job', p.job); set('c_drive', p.drive);
         set('c_medical', p.medical);
         alert("✨ 붙여넣기 완료: 항목에 맞춰 채웠어요. 확인 후 저장해주세요.");
@@ -1551,6 +1551,42 @@ window.parseKakaoCustomers = function(rawText) {
     return people.filter(p => p.name);
 }
 
+window.syncCrmIdnum = function() {
+    const front = (document.getElementById('c_idnum_front')?.value || '').replace(/\D/g, '');
+    const back = (document.getElementById('c_idnum_back')?.value || '').replace(/\D/g, '');
+    const hidden = document.getElementById('c_idnum');
+    if (hidden) hidden.value = front && back ? front + '-' + back : front + back;
+    window.renderCrmAgeInfo();
+};
+
+window.fillCrmIdnumSplit = function(idnum) {
+    const d = String(idnum || '').replace(/\D/g, '');
+    const front = document.getElementById('c_idnum_front');
+    const back = document.getElementById('c_idnum_back');
+    if (front) front.value = d.slice(0, 6);
+    if (back) back.value = d.slice(6, 13);
+    window.renderCrmAgeInfo();
+};
+
+window.renderCrmAgeInfo = function() {
+    const el = document.getElementById('crm-age-info');
+    if (!el) return;
+    const birth = crmBirthFromIdnum(document.getElementById('c_idnum')?.value);
+    if (!birth) { el.textContent = ''; return; }
+    const today = crmDateOnly(new Date());
+    let age = today.getFullYear() - birth.getFullYear();
+    const hadBirthday = today >= new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+    if (!hadBirthday) age--;
+    // 보험나이: 생일+6개월 기준으로 오름
+    let sang = crmAddMonths(new Date(today.getFullYear(), birth.getMonth(), birth.getDate()), 6);
+    if (sang <= today) sang = crmAddMonths(sang, 12);
+    const insAge = age + (today >= crmAddMonths(new Date(today.getFullYear() - (hadBirthday ? 0 : 1), birth.getMonth(), birth.getDate()), 6) ? 1 : 0);
+    const dday = Math.round((sang - today) / 86400000);
+    el.textContent = '💡 만 ' + age + '세 · 보험나이 ' + insAge + '세 | 차기 상령일: '
+        + sang.getFullYear() + '-' + String(sang.getMonth() + 1).padStart(2, '0') + '-' + String(sang.getDate()).padStart(2, '0')
+        + ' (D-' + dday + ')';
+};
+
 window.submitCrmData = async function() {
     const name = document.getElementById('c_name').value.trim();
     if(!name) { alert("식별 데이터인 '성함'은 필수 필드입니다."); return; }
@@ -1600,7 +1636,8 @@ window.submitCrmData = async function() {
 }
 
 window.resetCrmInputForm = function() {
-    const ids = ['c_name','c_relation','c_phone','c_idnum','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea','c_contract_date','c_insurer','c_family','c_folder','c_cs_item','c_bojang_file','c_hira_file'];
+    const ids = ['c_name','c_relation','c_phone','c_idnum','c_idnum_front','c_idnum_back','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea','c_contract_date','c_insurer','c_family','c_folder','c_cs_item','c_bojang_file','c_hira_file'];
+    const ageEl = document.getElementById('crm-age-info'); if (ageEl) ageEl.textContent = '';
     ['c_bojang_current','c_hira_current'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
     ids.forEach(id => document.getElementById(id).value = "");
     document.getElementById('c_contract').value = "완료";
@@ -1747,6 +1784,7 @@ window.triggerDirectEdit = function(name) {
     document.getElementById('c_document').value = d.document || '출력만';
     document.getElementById('c_phone').value    = d.phone || '';
     document.getElementById('c_idnum').value    = d.idnum || '';
+    window.fillCrmIdnumSplit(d.idnum);
     document.getElementById('c_address').value  = d.address || '';
     document.getElementById('c_job').value      = d.job || '';
     document.getElementById('c_drive').value    = d.drive || '';
@@ -2068,6 +2106,7 @@ window.switchPrivateDataTab = function(tab) {
     const TAB_MAP = {
         'input': 'office-sub-input-view',
         'list':  'office-sub-list-view',
+        'calendar': 'office-sub-calendar-view',
     };
     Object.values(TAB_MAP).forEach(id => {
         const el = document.getElementById(id);
@@ -2084,7 +2123,7 @@ window.switchPrivateDataTab = function(tab) {
     }
     const activeBtn = document.getElementById('btn-tab-' + tab);
     if (activeBtn) activeBtn.classList.add('active');
-    if (tab === 'list') window.renderCombinedCrmList && window.renderCombinedCrmList();
+    if (tab === 'list' || tab === 'calendar') window.renderCombinedCrmList && window.renderCombinedCrmList();
 };
 
 // ── 공용 라우터: HTML onclick="window.switchPrivateTab(...)" 을 모두 처리 ──
@@ -2093,7 +2132,7 @@ window.switchPrivateTab = function(target) {
     if (['db', 'chk', 'rpt', 'cal', 'cca'].includes(target)) {
         window.switchGaonOfficeTab(target);
     // 개인공간 탭 키 (input/list)
-    } else if (['input', 'list'].includes(target)) {
+    } else if (['input', 'list', 'calendar'].includes(target)) {
         window.switchPrivateDataTab(target);
     }
 };
