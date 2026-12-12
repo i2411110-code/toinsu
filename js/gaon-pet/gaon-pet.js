@@ -1152,9 +1152,11 @@
   function fxSplash(x, y, big) { fxRing(x, y, big ? 34 : 22, 1000); if (big) setTimeout(function () { fxRing(x, y, 22, 900); }, 130); fxDrops(x, y - 4, big ? 9 : 5, big ? 46 : 28, big ? 34 : 22); }
   function fxPuff(x, y) { fxFly('gf-puff', x, y, 2, 16, 4, 1400); }
   function catchFx(f, d) {
-    if (f.junk) { fxDrops(56, 214, 6, 44, 30); return; }
-    fxSplash(56, 216, true);
-    var e = fxMake('gf-emo', 56, 200); e.textContent = f.e;
+    fxSplash(56, 216, !f.junk);
+    var e = fxMake('gf-emo', 56, 200);
+    if (typeof fishIcon === 'function' && fishSheetOk) { e.innerHTML = fishIcon(f); e.style.width = '52px'; e.style.height = '52px'; e.style.margin = '-26px 0 0 -26px'; }
+    else e.textContent = f.e;
+    if (f.junk) { e.style.setProperty('--dx', fxPx(40)); e.style.setProperty('--dy', fxPx(-30)); fxAdd(e, 1200); return; }
     e.style.setProperty('--dx', fxPx(96)); e.style.setProperty('--dy', fxPx(-78));
     fxAdd(e, 1400);
     d = d || 1;
