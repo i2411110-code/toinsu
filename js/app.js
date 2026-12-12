@@ -1444,39 +1444,136 @@ function formatIdNumber(raw) {
     return raw;
 }
 
-window.runAiTextParser = function() {
+window.runAiTextParser = async function() {
     const rawText = document.getElementById('ai-raw-textarea').value;
-    if(!rawText.trim()) { alert("분석할 텍스트 스크립트가 공백 상태입니다."); return; }
+    if (!rawText.trim()) { alert("붙여넣은 내용이 비어 있어요."); return; }
+    const people = window.parseKakaoCustomers(rawText);
+    if (!people.length) { alert("고객 정보를 찾지 못했어요. 이름·주민번호·연락처가 포함됐는지 확인해주세요."); return; }
 
-    const nameMatch    = rawText.match(/(?:성명|성함|이름)\s*[:：]?\s*([가-힣]{2,5})/);
-    const idnumMatch   = rawText.match(/(?:주민\s*(?:등록)?\s*번호)\s*[:：]?\s*([0-9][0-9\s-]{10,15}[0-9])/);
-    const phoneMatch   = rawText.match(/(?:휴대폰\s*번호|전화\s*번호|핸드폰|연락처)\s*[:：]?\s*([0-9][0-9\s-]{7,13}[0-9])/);
-    const addressMatch = rawText.match(/(?:주소)\s*[:：]?\s*([^\n]+)/);
-    const jobMatch     = rawText.match(/직업\s*(?:\(\s*회사명\s*\))?\s*[:：]?\s*([^\n]+)/);
-    const driveMatch   = rawText.match(/(?:운전\s*여부)\s*[:：]?\s*([^\n]+)/);
+    if (people.length === 1) {
+        const p = people[0];
+        const set = (id, v) => { if (v) document.getElementById(id).value = v; };
+        set('c_name', p.name); set('c_idnum', p.idnum); set('c_phone', p.phone);
+        set('c_address', p.address); set('c_job', p.job); set('c_drive', p.drive);
+        set('c_medical', p.medical);
+        alert("✨ 붙여넣기 완료: 항목에 맞춰 채웠어요. 확인 후 저장해주세요.");
+        return;
+    }
 
-    let medicalContent = "";
-    const medicalRegex = /(?:5년간의\s*병원치료내용|병력사항|치료내용|병력고지)\s*([\s\S]*?)(?=\n\s*\d+\.|\n\s*운전\s*여부|$)/i;
-    const medicalMatch = rawText.match(medicalRegex);
-    if(medicalMatch) medicalContent = medicalMatch[1].replace(/^[:：\s-]+/, '').trim();
+    if (!confirm(people.length + "명의 고객을 찾았어요. 전부 고객 데이터에 저장할까요?\n" + people.map(p => p.name).join(', '))) return;
+    people.forEach(p => {
+        const prev = window.globalClientRegistry[p.name] || {};
+        window.globalClientRegistry[p.name] = {
+            ...prev,
+            savedAt: Date.now(),
+            contract: prev.contract || '진행중',
+            document: prev.document || '출력만',
+            phone: p.phone || prev.phone || '',
+            idnum: p.idnum || prev.idnum || '',
+            address: p.address || prev.address || '',
+            job: p.job || prev.job || '',
+            drive: p.drive || prev.drive || '',
+            medical: p.medical || prev.medical || ''
+        };
+    });
+    try {
+        await syncRegistryToDatabase();
+        alert(people.length + "명 저장 완료!");
+        document.getElementById('ai-raw-textarea').value = '';
+        window.switchOfficeSubTab('list');
+    } catch (e) {
+        console.error(e);
+        alert("저장에 실패했습니다. 다시 시도해주세요.");
+    }
+}
 
-    if(nameMatch)    document.getElementById('c_name').value    = nameMatch[1].trim();
-    if(idnumMatch)   document.getElementById('c_idnum').value   = formatIdNumber(idnumMatch[1]);
-    if(phoneMatch)   document.getElementById('c_phone').value   = formatPhoneNumber(phoneMatch[1]);
-    if(addressMatch) document.getElementById('c_address').value = addressMatch[1].trim();
-    if(jobMatch)     document.getElementById('c_job').value     = jobMatch[1].trim();
-    if(driveMatch)   document.getElementById('c_drive').value   = driveMatch[1].trim();
-    if(medicalContent) document.getElementById('c_medical').value = medicalContent;
+// 카톡 자유 양식에서 고객 정보 추출 (여러 명 가능)
+window.parseKakaoCustomers = function(rawText) {
+    const RRN = /(\d{6})\s*-?\s*([1-8]\d{6})/g;
+    const PHONE = /(01[016789])\s*-?\s*(\d{3,4})\s*-?\s*(\d{4})/g;
+    const lines = rawText.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const people = [];
+    let cur = null;
 
-    alert("✨ AI 변환 완료: 항목에 맞춰 입력 완료되었습니다.");
+    const labeled = (text, labels) => {
+        const m = text.match(new RegExp('(?:' + labels + ')\\s*[:：]?\\s*([^\\n]+)'));
+        return m ? m[1].trim() : '';
+    };
+
+    lines.forEach(line => {
+        const rrn = [...line.matchAll(RRN)][0];
+        const phone = [...line.matchAll(PHONE)][0];
+        const nameLabel = labeled(line, '성명|성함|이름');
+        const namePlain = line.match(/^([가-힣]{2,5})(?=[\s,]|$)/);
+        const LABEL_WORDS = ['연락처', '주민번호', '주소', '직업', '운전', '성명', '성함', '이름', '전화번호', '휴대폰', '핸드폰', '계약일', '보험사'];
+        let name = (nameLabel.match(/[가-힣]{2,5}/) || namePlain || [])[0] || '';
+        if (LABEL_WORDS.includes(name)) name = '';
+
+        // 새 사람 시작 조건: 이름이 있고 (현재 사람이 없거나, 이미 주민번호/연락처를 가진 사람 뒤에 새 이름 등장)
+        if (name && (!cur || (cur.name !== name && (cur.idnum || cur.phone)))) {
+            cur = { name };
+            people.push(cur);
+        }
+        if (!cur && (rrn || phone)) { cur = { name: name || '' }; people.push(cur); }
+        if (!cur) return;
+        if (name && !cur.name) cur.name = name;
+        if (rrn && !cur.idnum) cur.idnum = rrn[1] + '-' + rrn[2];
+        if (phone && !cur.phone) cur.phone = phone[1] + '-' + phone[2] + '-' + phone[3];
+
+        const addr = labeled(line, '주소');
+        if (addr && !cur.address) cur.address = addr;
+        else if (!cur.address && /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)/.test(line)
+                 && /(구|군|시|동|읍|면|로|길)/.test(line) && !rrn && !phone) {
+            cur.address = line.replace(/^[가-힣]{2,5}[\s,]*/, '').trim();
+        }
+        const job = labeled(line, '직업(?:\\(회사명\\))?');
+        if (job && !cur.job) cur.job = job;
+        const drive = labeled(line, '운전\\s*여부');
+        if (drive && !cur.drive) cur.drive = drive;
+    });
+
+    // 한 줄 양식: "홍길동 주민번호 010-... 주소" 처럼 한 줄에 다 있는 경우 주소 보정
+    people.forEach(p => {
+        if (!p.address) {
+            const line = lines.find(l => l.includes(p.name) && /(구|군|동|로|길)/.test(l));
+            if (line) {
+                p.address = line.replace(p.name, '')
+                    .replace(/\d{6}\s*-?\s*[1-8]\d{6}/, '')
+                    .replace(/01[016789]\s*-?\s*\d{3,4}\s*-?\s*\d{4}/, '')
+                    .replace(/^[\s,·-]+|[\s,·-]+$/g, '').trim();
+            }
+        }
+    });
+
+    const medical = rawText.match(/(?:5년간의\s*병원치료내용|병력사항|치료내용|병력고지)\s*([\s\S]*?)(?=\n\s*\d+\.|\n\s*운전\s*여부|$)/i);
+    if (medical && people.length === 1) people[0].medical = medical[1].replace(/^[:：\s-]+/, '').trim();
+
+    return people.filter(p => p.name);
 }
 
 window.submitCrmData = async function() {
     const name = document.getElementById('c_name').value.trim();
     if(!name) { alert("식별 데이터인 '성함'은 필수 필드입니다."); return; }
 
+    const prev = window.globalClientRegistry[name] || {};
+    let bojangFile = prev.bojangFile || null;
+    let hiraFile = prev.hiraFile || null;
+    try {
+        const bf = document.getElementById('c_bojang_file')?.files?.[0];
+        const hf = document.getElementById('c_hira_file')?.files?.[0];
+        if (bf) bojangFile = await window.readCrmAttachment(bf);
+        if (hf) hiraFile = await window.readCrmAttachment(hf);
+    } catch (e) { alert(e.message); return; }
+
     window.globalClientRegistry[name] = {
+        ...prev,
         savedAt: Date.now(),
+        contractDate: document.getElementById('c_contract_date')?.value || '',
+        insurer: document.getElementById('c_insurer')?.value || '',
+        family: document.getElementById('c_family')?.value || '',
+        folder: document.getElementById('c_folder')?.value || '',
+        csItem: document.getElementById('c_cs_item')?.value || '',
+        bojangFile, hiraFile,
         relation: document.getElementById('c_relation').value,
         contract: document.getElementById('c_contract').value,
         document: document.getElementById('c_document').value,
@@ -1503,13 +1600,15 @@ window.submitCrmData = async function() {
 }
 
 window.resetCrmInputForm = function() {
-    const ids = ['c_name','c_relation','c_phone','c_idnum','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea'];
+    const ids = ['c_name','c_relation','c_phone','c_idnum','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea','c_contract_date','c_insurer','c_family','c_folder','c_cs_item','c_bojang_file','c_hira_file'];
+    ['c_bojang_current','c_hira_current'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
     ids.forEach(id => document.getElementById(id).value = "");
     document.getElementById('c_contract').value = "완료";
     document.getElementById('c_document').value = "출력만";
 }
 
 window.renderCombinedCrmList = function() {
+    if (typeof window.renderCrmCare === 'function') window.renderCrmCare();
     const tbody = document.getElementById('combined-crm-tbody');
     if (!tbody) return;
     tbody.innerHTML = '';
@@ -1543,7 +1642,7 @@ window.renderCombinedCrmList = function() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="font-weight:700; color:#0F172A;">${name}</td>
+            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;">📊</span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;">🏥</span>' : ''}</td>
             <td onclick="event.stopPropagation()">
                 <select style="${contractStyle}" onchange="window.quickUpdateCrm('${name}','contract',this.value)">
                     <option value="완료" ${d.contract === '완료' ? 'selected' : ''}>완료</option>
@@ -1612,6 +1711,8 @@ ${d.medical || ''}
 ${d.progress || ''}`;
     const btnContainer = document.getElementById('modal-action-btn-layout');
     btnContainer.innerHTML = `
+        ${d.bojangFile ? `<button class="btn-action" style="flex:1; background:#10B981;" onclick="window.viewCrmAttachment('${name}','bojangFile')">📊 보장분석표</button>` : ''}
+        ${d.hiraFile ? `<button class="btn-action" style="flex:1; background:#0E7490;" onclick="window.viewCrmAttachment('${name}','hiraFile')">🏥 심평원</button>` : ''}
         <button class="btn-action" style="flex:1; background:var(--main-blue);" onclick="window.triggerDirectEdit('${name}')">수정실 전환</button>
         <button class="btn-action" style="flex:1; background:#EF4444;" onclick="window.removeCustomerRecord()">명부 삭제</button>
     `;
@@ -1653,6 +1754,13 @@ window.triggerDirectEdit = function(name) {
     document.getElementById('c_account').value  = d.account || '';
     document.getElementById('c_medical').value  = d.medical || '';
     document.getElementById('c_progress').value = d.progress || '';
+    const setIf = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setIf('c_contract_date', d.contractDate); setIf('c_insurer', d.insurer);
+    setIf('c_family', d.family); setIf('c_folder', d.folder); setIf('c_cs_item', d.csItem);
+    const bc = document.getElementById('c_bojang_current');
+    if (bc) bc.textContent = d.bojangFile ? '현재 첨부: ' + d.bojangFile.name : '';
+    const hc = document.getElementById('c_hira_current');
+    if (hc) hc.textContent = d.hiraFile ? '현재 첨부: ' + d.hiraFile.name : '';
 }
 
 window.removeCustomerRecord = async function() {
@@ -3388,3 +3496,309 @@ window.copyCustomerPhone = function(btn, phone) {
         prompt('번호를 복사하세요', phone);
     }
 };
+
+// ==========================================
+// [CRM 확장] 챙길 고객 · 달력 · 첨부 · 엑셀
+// ==========================================
+
+function crmBirthFromIdnum(idnum) {
+    const d = String(idnum || '').replace(/\D/g, '');
+    if (d.length < 7) return null;
+    const yy = +d.slice(0, 2), mm = +d.slice(2, 4), dd = +d.slice(4, 6), g = +d[6];
+    const century = (g === 3 || g === 4 || g === 7 || g === 8) ? 2000 : 1900;
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+    return new Date(century + yy, mm - 1, dd);
+}
+
+function crmDateOnly(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function crmAddMonths(d, n) { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; }
+function crmAddDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+// 고객별 챙길 일정 목록 [{type, date}]
+window.crmCareEvents = function(name, d) {
+    const events = [];
+    const birth = crmBirthFromIdnum(d.idnum);
+    const today = crmDateOnly(new Date());
+    if (birth) {
+        // 생일: 올해/내년 중 다가오는 날
+        let b = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+        if (b < today) b = new Date(today.getFullYear() + 1, birth.getMonth(), birth.getDate());
+        events.push({ type: 'birthday', name, date: b });
+        // 상령일: 생일 + 6개월 (보험나이 오르는 날), 다가오는 날
+        let s = crmAddMonths(new Date(today.getFullYear(), birth.getMonth(), birth.getDate()), 6);
+        if (s < today) s = crmAddMonths(s, 12);
+        events.push({ type: 'sangryeong', name, date: s });
+    }
+    if (d.contractDate) {
+        const c = crmDateOnly(new Date(d.contractDate + 'T00:00:00'));
+        if (!isNaN(c)) {
+            events.push({ type: 'myeonchaek', name, date: crmAddDays(c, 90) });        // 면책 종료: 계약일+90일
+            events.push({ type: 'gamaek', name, date: crmAddMonths(c, 12) });          // 감액 종료: 계약일+1년
+            events.push({ type: 'contract1', name, date: crmAddMonths(c, 12) });       // 계약 1년
+            events.push({ type: 'contract2', name, date: crmAddMonths(c, 24) });       // 계약 2년
+        }
+    }
+    return events;
+};
+
+const CRM_CARE_TYPES = [
+    { key: 'birthday', label: '🎂 생일', color: '#F97316' },
+    { key: 'sangryeong', label: '📈 상령일', color: '#DC2626' },
+    { key: 'gamaek', label: '⚖ 감액 종료', color: '#7C3AED' },
+    { key: 'myeonchaek', label: '🛡 면책 종료', color: '#0E7490' },
+    { key: 'contract1', label: '📄 계약 1년', color: '#16A34A' },
+    { key: 'contract2', label: '📄 계약 2년', color: '#2563EB' }
+];
+
+window._crmCareRange = 'month';
+window._crmCalCursor = null;   // {y, m}
+window._crmCalSelected = null; // 'YYYY-MM-DD'
+
+window.setCrmCareRange = function(range) {
+    window._crmCareRange = range;
+    window.renderCrmCare();
+};
+
+window.moveCrmCalendar = function(dir) {
+    const now = new Date();
+    if (dir === 0 || !window._crmCalCursor) {
+        window._crmCalCursor = { y: now.getFullYear(), m: now.getMonth() };
+    } else {
+        const d = new Date(window._crmCalCursor.y, window._crmCalCursor.m + dir, 1);
+        window._crmCalCursor = { y: d.getFullYear(), m: d.getMonth() };
+    }
+    window.renderCrmCare();
+};
+
+window.selectCrmCalDay = function(ymd) {
+    window._crmCalSelected = ymd;
+    window.renderCrmCare();
+};
+
+function crmYmd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+window.renderCrmCare = function() {
+    const cardsEl = document.getElementById('crm-care-cards');
+    if (!cardsEl) return;
+    const today = crmDateOnly(new Date());
+    const range = window._crmCareRange || 'month';
+    let from = today, to;
+    if (range === 'today') to = today;
+    else if (range === '7') to = crmAddDays(today, 7);
+    else if (range === '30') to = crmAddDays(today, 30);
+    else { from = new Date(today.getFullYear(), today.getMonth(), 1); to = new Date(today.getFullYear(), today.getMonth() + 1, 0); }
+
+    const label = document.getElementById('crm-care-range-label');
+    if (label) label.textContent = (from.getMonth() + 1) + '/' + from.getDate() + ' ~ ' + (to.getMonth() + 1) + '/' + to.getDate();
+    document.querySelectorAll('.crm-care-range').forEach(b => {
+        const on = b.dataset.range === range;
+        b.style.background = on ? '#2563EB' : '#fff';
+        b.style.color = on ? '#fff' : '#334155';
+        b.style.borderColor = on ? '#2563EB' : '#CBD5E1';
+    });
+
+    const all = [];
+    Object.entries(window.globalClientRegistry || {}).forEach(([name, d]) => {
+        window.crmCareEvents(name, d).forEach(ev => all.push(ev));
+    });
+
+    cardsEl.innerHTML = CRM_CARE_TYPES.map(t => {
+        const list = all.filter(ev => ev.type === t.key && ev.date >= from && ev.date <= to)
+                        .sort((a, b) => a.date - b.date);
+        const body = list.length
+            ? list.map(ev => `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.name}')">${ev.name} <span style="color:#94A3B8;">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span></div>`).join('')
+            : '<div style="color:#94A3B8;">없음</div>';
+        return `<div style="border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
+            <div style="background:${t.color};color:#fff;font-weight:800;font-size:12.5px;padding:7px 10px;display:flex;justify-content:space-between;">${t.label}<span>${list.length}</span></div>
+            <div style="padding:9px 10px;font-size:12.5px;line-height:1.9;">${body}</div></div>`;
+    }).join('');
+
+    // 달력
+    const calEl = document.getElementById('crm-calendar');
+    if (!calEl) return;
+    if (!window._crmCalCursor) window._crmCalCursor = { y: today.getFullYear(), m: today.getMonth() };
+    const { y, m } = window._crmCalCursor;
+    const title = document.getElementById('crm-cal-title');
+    if (title) title.textContent = '📅 ' + y + '년 ' + (m + 1) + '월 달력';
+    const first = new Date(y, m, 1);
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    const byDay = {};
+    all.forEach(ev => {
+        if (ev.date.getFullYear() === y && ev.date.getMonth() === m) {
+            (byDay[ev.date.getDate()] = byDay[ev.date.getDate()] || []).push(ev);
+        }
+    });
+    let html = ['일', '월', '화', '수', '목', '금', '토'].map((w, i) =>
+        `<div style="text-align:center;font-size:11.5px;font-weight:800;color:${i === 0 ? '#DC2626' : i === 6 ? '#2563EB' : '#64748B'};padding:4px 0;">${w}</div>`).join('');
+    for (let i = 0; i < first.getDay(); i++) html += '<div></div>';
+    for (let day = 1; day <= lastDay; day++) {
+        const date = new Date(y, m, day);
+        const ymd = crmYmd(date);
+        const evs = byDay[day] || [];
+        const dots = [...new Set(evs.map(ev => CRM_CARE_TYPES.find(t => t.key === ev.type)?.color || '#94A3B8'))]
+            .map(c => `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${c};margin:0 1px;"></span>`).join('');
+        const isToday = ymd === crmYmd(today);
+        const isSel = ymd === window._crmCalSelected;
+        html += `<div onclick="window.selectCrmCalDay('${ymd}')" style="min-height:44px;border:${isToday ? '2px solid #F97316' : isSel ? '2px solid #2563EB' : '1px solid #E2E8F0'};border-radius:9px;padding:4px 6px;cursor:pointer;font-size:12px;font-weight:${isToday ? '800' : '600'};">
+            ${day}<div>${dots}</div></div>`;
+    }
+    calEl.innerHTML = html;
+
+    // 선택한 날 목록
+    const sel = window._crmCalSelected || crmYmd(today);
+    const selDate = new Date(sel + 'T00:00:00');
+    const dayTitle = document.getElementById('crm-cal-day-title');
+    const dayList = document.getElementById('crm-cal-day-list');
+    const dayEvents = all.filter(ev => crmYmd(ev.date) === sel);
+    if (dayTitle) dayTitle.textContent = (selDate.getMonth() + 1) + '월 ' + selDate.getDate() + '일 (' + '일월화수목금토'[selDate.getDay()] + ') ' + dayEvents.length + '건';
+    if (dayList) {
+        dayList.innerHTML = dayEvents.length
+            ? dayEvents.map(ev => {
+                const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
+                return `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.name}')"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.name}</b></div>`;
+              }).join('')
+            : '이 날은 챙길 일이 없어요.<br>달력에서 날짜를 누르면 그날 목록이 여기 나와요.';
+    }
+};
+
+// 첨부 파일 읽기 (이미지 압축, PDF 400KB 제한)
+window.readCrmAttachment = function(file) {
+    return new Promise((resolve, reject) => {
+        if (file.type === 'application/pdf') {
+            if (file.size > 400 * 1024) return reject(new Error('PDF는 400KB 이하만 첨부할 수 있어요. (' + file.name + ')'));
+            const r = new FileReader();
+            r.onload = () => resolve({ name: file.name, dataUrl: r.result });
+            r.onerror = () => reject(new Error('파일을 읽지 못했어요.'));
+            r.readAsDataURL(file);
+            return;
+        }
+        if (file.type.startsWith('image/')) {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const max = 1400;
+                const scale = Math.min(1, max / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.82) });
+            };
+            img.onerror = () => reject(new Error('이미지를 읽지 못했어요.'));
+            img.src = url;
+            return;
+        }
+        reject(new Error('이미지 또는 PDF 파일만 첨부할 수 있어요.'));
+    });
+};
+
+window.viewCrmAttachment = function(name, field) {
+    const d = window.globalClientRegistry[name];
+    const f = d && d[field];
+    if (!f) return;
+    const w = window.open('', '_blank');
+    if (!w) { alert('팝업이 차단됐어요. 팝업 허용 후 다시 눌러주세요.'); return; }
+    if (f.dataUrl.startsWith('data:application/pdf')) {
+        w.document.write('<title>' + f.name + '</title><iframe src="' + f.dataUrl + '" style="border:0;width:100%;height:100vh;"></iframe>');
+    } else {
+        w.document.write('<title>' + f.name + '</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="' + f.dataUrl + '" style="max-width:100%;"></body>');
+    }
+    w.document.close();
+};
+
+// 엑셀 (SheetJS 지연 로드)
+window.loadSheetJs = function() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.onload = () => resolve(window.XLSX);
+        s.onerror = () => reject(new Error('엑셀 모듈을 불러오지 못했어요. 인터넷 연결을 확인해주세요.'));
+        document.head.appendChild(s);
+    });
+};
+
+const CRM_EXCEL_HEADERS = ['계약', '이름', '주민번호', '생년월일', '연락처', '주소', '직업(메모체크)', '계약일', '보험사', '가족지정', '폴더', 'CS물품'];
+
+window.exportCrmExcel = async function() {
+    try {
+        const XLSX = await window.loadSheetJs();
+        const rows = [CRM_EXCEL_HEADERS];
+        Object.entries(window.globalClientRegistry || {}).forEach(([name, d]) => {
+            const birth = crmBirthFromIdnum(d.idnum);
+            rows.push([
+                d.contract || '-', name, d.idnum || '',
+                birth ? birth.getFullYear() + '년 ' + (birth.getMonth() + 1) + '월 ' + birth.getDate() + '일' : '',
+                d.phone || '', d.address || '', d.job || '', d.contractDate || '',
+                d.insurer || '', d.family || '', d.folder || '', d.csItem || ''
+            ]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = CRM_EXCEL_HEADERS.map(() => ({ wch: 16 }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '고객관리');
+        const today = new Date();
+        const stamp = today.getFullYear() + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
+        XLSX.writeFile(wb, stamp + '.xlsx');
+    } catch (e) { alert(e.message); }
+};
+
+window.importCrmExcel = async function(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+        const XLSX = await window.loadSheetJs();
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        if (rows.length < 2) { alert('가져올 고객이 없어요.'); return; }
+        const header = rows[0].map(h => String(h).trim());
+        const col = label => header.indexOf(label);
+        const idx = {
+            contract: col('계약'), name: col('이름'), idnum: col('주민번호'),
+            phone: col('연락처'), address: col('주소'), job: col('직업(메모체크)'),
+            contractDate: col('계약일'), insurer: col('보험사'), family: col('가족지정'),
+            folder: col('폴더'), csItem: col('CS물품')
+        };
+        if (idx.name < 0) { alert('양식이 달라요. 첫 줄에 이름 칸이 있어야 해요.'); return; }
+        const get = (row, i) => i >= 0 ? String(row[i] ?? '').trim() : '';
+        let count = 0;
+        rows.slice(1).forEach(row => {
+            const name = get(row, idx.name);
+            if (!name) return;
+            const prev = window.globalClientRegistry[name] || {};
+            let contractDate = get(row, idx.contractDate);
+            const dm = contractDate.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+            if (dm) contractDate = dm[1] + '-' + dm[2].padStart(2, '0') + '-' + dm[3].padStart(2, '0');
+            window.globalClientRegistry[name] = {
+                ...prev,
+                savedAt: Date.now(),
+                contract: ['완료', '진행중'].includes(get(row, idx.contract)) ? get(row, idx.contract) : (prev.contract || '진행중'),
+                document: prev.document || '출력만',
+                idnum: get(row, idx.idnum) || prev.idnum || '',
+                phone: get(row, idx.phone) || prev.phone || '',
+                address: get(row, idx.address) || prev.address || '',
+                job: get(row, idx.job) || prev.job || '',
+                contractDate: contractDate || prev.contractDate || '',
+                insurer: get(row, idx.insurer) || prev.insurer || '',
+                family: get(row, idx.family) || prev.family || '',
+                folder: get(row, idx.folder) || prev.folder || '',
+                csItem: get(row, idx.csItem) || prev.csItem || ''
+            };
+            count++;
+        });
+        if (!count) { alert('가져올 고객이 없어요.'); return; }
+        await syncRegistryToDatabase();
+        window.renderCombinedCrmList();
+        alert(count + '명의 고객을 가져왔어요.');
+    } catch (e) {
+        console.error(e);
+        alert('엑셀 가져오기에 실패했어요. 양식을 확인해주세요.');
+    }
+};
+

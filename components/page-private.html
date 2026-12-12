@@ -53,7 +53,7 @@
                 </button>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-                상담이나 카톡방에서 전달받은 고객 정보를 그대로 입력하세요.
+                💬 카톡 붙여넣기 — 붙여넣으면 바로 채워져요. 👥 여러 사람도 한 번에 가능해요. 고객이 보낸 카톡을 그대로 붙여넣으세요 (Ctrl+V). 예) 홍길동 주민번호 010-1234-5678 서울 송파구 …
             </p>
             <textarea id="ai-raw-textarea" class="form-control"
                 style="height:120px; background:white; margin-bottom:10px; font-size:13px;"
@@ -102,6 +102,27 @@
             </div>
         </div>
 
+        <div class="office-grid">
+            <div class="office-box">
+                <h4><i class="bi bi-file-earmark-text-fill" style="color:#2563EB;"></i> 계약 정보</h4>
+                <div class="crm-input-grid">
+                    <div class="form-group"><label>계약일</label><input id="c_contract_date" type="date" class="form-control"></div>
+                    <div class="form-group"><label>보험사</label><input id="c_insurer" class="form-control"></div>
+                    <div class="form-group"><label>가족지정</label><input id="c_family" class="form-control"></div>
+                    <div class="form-group"><label>폴더</label><input id="c_folder" class="form-control"></div>
+                    <div class="form-group"><label>CS물품</label><input id="c_cs_item" class="form-control"></div>
+                </div>
+            </div>
+            <div class="office-box">
+                <h4><i class="bi bi-paperclip" style="color:#10B981;"></i> 보장분석표 · 심평원 첨부</h4>
+                <div class="crm-input-grid">
+                    <div class="form-group"><label>보장분석표 (이미지/PDF)</label><input id="c_bojang_file" type="file" accept="image/*,.pdf" class="form-control"><small id="c_bojang_current" style="color:#64748B;"></small></div>
+                    <div class="form-group"><label>심평원 자료 (이미지/PDF)</label><input id="c_hira_file" type="file" accept="image/*,.pdf" class="form-control"><small id="c_hira_current" style="color:#64748B;"></small></div>
+                </div>
+                <small style="color:#94A3B8;">이미지는 자동 압축돼요. PDF는 400KB 이하만 첨부할 수 있어요.</small>
+            </div>
+        </div>
+
         <div class="office-box" style="margin-bottom:20px;">
             <h4><i class="bi bi-journal-text" style="color:#7C3AED;"></i> 진행 상황 및 실시간 메모</h4>
             <textarea id="c_progress" class="form-control" rows="3" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea>
@@ -113,7 +134,41 @@
          탭 2: 고객 데이터 리스트
     ══════════════════════════════════════ -->
     <div id="office-sub-list-view" style="display:none;">
+        <div class="office-box" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <h4 style="margin:0;"><i class="bi bi-clipboard-check" style="color:#2563EB;"></i> 챙길 고객 <span id="crm-care-range-label" style="font-size:12px;color:#64748B;font-weight:600;"></span></h4>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="crm-care-range" data-range="today" onclick="window.setCrmCareRange('today')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">오늘</button>
+                    <button class="crm-care-range" data-range="7" onclick="window.setCrmCareRange('7')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">7일 안</button>
+                    <button class="crm-care-range" data-range="30" onclick="window.setCrmCareRange('30')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">30일 안</button>
+                    <button class="crm-care-range" data-range="month" onclick="window.setCrmCareRange('month')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">이번 달</button>
+                </div>
+            </div>
+            <div id="crm-care-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;"></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;" class="crm-cal-wrap">
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <b id="crm-cal-title" style="font-size:14px;"></b>
+                        <div style="display:flex;gap:6px;">
+                            <button onclick="window.moveCrmCalendar(-1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">‹ 이전 달</button>
+                            <button onclick="window.moveCrmCalendar(0)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">이번 달</button>
+                            <button onclick="window.moveCrmCalendar(1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">다음 달 ›</button>
+                        </div>
+                    </div>
+                    <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;"></div>
+                    <div style="font-size:11px;color:#64748B;margin-top:8px;">● 생일 ● 상령일 ● 감액 ● 면책 ● 계약 1년 ● 계약 2년</div>
+                </div>
+                <div>
+                    <b id="crm-cal-day-title" style="font-size:14px;"></b>
+                    <div id="crm-cal-day-list" style="margin-top:10px;font-size:13px;line-height:1.9;color:#475569;"></div>
+                </div>
+            </div>
+        </div>
         <div class="office-box">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;" onclick="window.exportCrmExcel()">📥 엑셀 내보내기</button>
+                <label class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;">📤 엑셀 가져오기<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="window.importCrmExcel(event)"></label>
+            </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <select id="f_contract" class="form-control" style="width:110px; padding:8px;" onchange="window.renderCombinedCrmList()">
