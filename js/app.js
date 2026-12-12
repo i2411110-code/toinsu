@@ -815,6 +815,24 @@ window.closeMypageModal = function() {
     window.__profilePromptMode = false;
 };
 
+// 푸터 약관 보기 (전역 모달 재사용)
+window.openFooterTerms = function(kind) {
+    const modal = document.getElementById('portal-global-modal');
+    const title = document.getElementById('modal-title-area');
+    const content = document.getElementById('portal-modal-content-area');
+    const btns = document.getElementById('modal-action-btn-layout');
+    if (!modal || !title || !content) return;
+    title.textContent = kind === 'privacy' ? '개인정보처리방침' : '서비스 이용약관';
+    content.textContent = kind === 'privacy' ? PRIVACY_TERMS_TEXT : TERMS_TEXT;
+    content.style.whiteSpace = 'pre-wrap';
+    content.style.maxHeight = '60vh';
+    content.style.overflowY = 'auto';
+    content.style.fontSize = '13px';
+    content.style.lineHeight = '1.7';
+    if (btns) btns.innerHTML = '<button class="btn-action" style="background:#64748B;" onclick="window.closePortalModal()">닫기</button>';
+    modal.style.display = 'flex';
+};
+
 window.toggleMypageTerms = function() {
     const box = document.getElementById('mypage-terms-fulltext');
     if (!box) return;
