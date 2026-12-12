@@ -390,7 +390,7 @@
       '@keyframes gfSheet{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
       '#gf-ov .gf-sheet h4{margin:0 0 10px;font-size:15px;font-weight:900}' +
       '#gf-ov .gf-seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
-      '#gf-ov .gf-seed{padding:12px 4px 10px;border-radius:16px;background:#f4f8ee;text-align:center;box-shadow:inset 0 0 0 2px #e2eed2}' +
+      '#gf-ov .gf-seed{color:#22301c;padding:12px 4px 10px;border-radius:16px;background:#f4f8ee;text-align:center;box-shadow:inset 0 0 0 2px #e2eed2}' +
       '#gf-ov .gf-seed .e{display:block;font-size:32px}#gf-ov .gf-seed b{display:block;font-size:12.5px;margin-top:2px}' +
       '#gf-ov .gf-seed small{display:block;font-size:10.5px;opacity:.6;font-weight:700}' +
       '#gf-ov .gf-seed .cnt{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#57b84c;color:#fff;font-size:11px;font-weight:900}' +
@@ -426,8 +426,8 @@
       '#gf-ov .gf-nav button{flex:1;padding:7px 0 5px;border-radius:16px;font-size:11px;font-weight:900;color:#7a8a6e;display:flex;flex-direction:column;align-items:center;gap:1px}' +
       '#gf-ov .gf-nav button i{font-style:normal;font-size:21px;line-height:1.15}' +
       '#gf-ov .gf-nav button.on{background:#eaf5df;color:#2f6b28}' +
-      '#gf-ov .gf-dexwrap{background:#fff;border-radius:20px;padding:6px;box-shadow:0 8px 20px rgba(80,110,60,.12)}' +
-      '@media(prefers-color-scheme:dark){#gf-ov .gf-card{background:#1d2618;color:#e8f2dd}#gf-ov .gf-sheet,#gf-ov .gf-scard,#gf-ov .gf-item,#gf-ov .gf-dexwrap{background:#2a3622}#gf-ov .gf-seed{background:#22301c;box-shadow:inset 0 0 0 2px #3a4d2e}#gf-ov .gf-seed.rare{background:#1e2c3a}#gf-ov .gf-item .e{background:#22301c}#gf-ov .gf-nav{background:rgba(29,38,24,.94)}#gf-ov .gf-dock{background:#2a3622}#gf-ov .gf-nav button{color:#9db38e}#gf-ov .gf-nav button.on{background:#33482a;color:#cdeeb8}#gf-ov .gf-wide.sub{background:linear-gradient(180deg,#33482a,#2a3d22);color:#cdeeb8}}' +
+      '#gf-ov .gf-dexwrap{color:#22301c;background:#fff;border-radius:20px;padding:6px;box-shadow:0 8px 20px rgba(80,110,60,.12)}' +
+      '@media(prefers-color-scheme:dark){#gf-ov .gf-card{background:#1d2618;color:#e8f2dd}#gf-ov .gf-sheet,#gf-ov .gf-scard,#gf-ov .gf-item,#gf-ov .gf-dexwrap{background:#2a3622}#gf-ov .gf-seed{background:#22301c;box-shadow:inset 0 0 0 2px #3a4d2e}#gf-ov .gf-seed.rare{background:#1e2c3a}#gf-ov .gf-item .e{background:#22301c}#gf-ov .gf-nav{background:rgba(29,38,24,.94)}#gf-ov .gf-dock{background:#2a3622;color:#e8f2dd}#gf-ov .gf-seed,#gf-ov .gf-dexwrap,#gf-ov .gf-item,#gf-ov .gf-scard{color:#e8f2dd}#gf-ov .gf-note{color:#b9d3a4}#gf-ov .gf-nav button{color:#9db38e}#gf-ov .gf-nav button.on{background:#33482a;color:#cdeeb8}#gf-ov .gf-wide.sub{background:linear-gradient(180deg,#33482a,#2a3d22);color:#cdeeb8}}' +
       '#gf-ov .gf-stage{border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(60,90,40,.3),inset 0 0 0 3px rgba(255,255,255,.5)}' +
       '#gf-ov #gf-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}' +
       '#gf-ov .gf-dock{flex:0 0 auto;padding:10px 12px;background:#fff;color:#22301c;border-top:2px solid #cfe3bd;box-shadow:0 -8px 20px rgba(60,90,40,.16)}' +
@@ -563,10 +563,23 @@
           var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
           var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
           var d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data;
-          for (var i = 0; i < a.length; i += 4) {
-            var m = Math.min(a[i], a[i + 1], a[i + 2]);
-            if (m > 242) a[i + 3] = 0;
-            else if (m > 228) a[i + 3] = Math.round(255 * (242 - m) / 14);
+          if (name === 'gaon_char.png' || name === 'gaon_action.png') {
+            var W = cv.width, H = cv.height, seen = new Uint8Array(W * H), stack = [];
+            var isBg = function (x, y) { var i = (y * W + x) * 4; return Math.min(a[i], a[i + 1], a[i + 2]) > 235; };
+            for (var bx = 0; bx < W; bx++) { stack.push(bx, 0, bx, H - 1); }
+            for (var by = 0; by < H; by++) { stack.push(0, by, W - 1, by); }
+            while (stack.length) {
+              var y = stack.pop(), x = stack.pop();
+              if (x < 0 || y < 0 || x >= W || y >= H || seen[y * W + x] || !isBg(x, y)) continue;
+              seen[y * W + x] = 1; a[(y * W + x) * 4 + 3] = 0;
+              stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+            }
+          } else {
+            for (var i = 0; i < a.length; i += 4) {
+              var m = Math.min(a[i], a[i + 1], a[i + 2]);
+              if (m > 242) a[i + 3] = 0;
+              else if (m > 228) a[i + 3] = Math.round(255 * (242 - m) / 14);
+            }
           }
           cx.putImageData(d, 0, 0); rec.img = cv;
         } catch (e) { /* 원본 그대로 사용 */ }
