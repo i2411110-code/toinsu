@@ -96,7 +96,7 @@
                             <input id="c_drive" type="hidden"><input id="c_body" type="hidden"><input id="c_account" type="hidden">
                             <input id="c_contract_date" type="hidden"><input id="c_insurer" type="hidden">
                         </div>
-                        <div class="office-box" style="margin-top:14px;">
+                        <div class="office-box" id="crm-contract-section" style="margin-top:14px;">
                             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                                 <h4 style="margin:0; color:#191F28;">[계약고객] 가입 상품 세부 정보</h4>
                                 <button type="button" onclick="window.addCrmContractRow()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;cursor:pointer;">+ 계약 추가</button>
@@ -106,6 +106,23 @@
                             </div>
                             <div id="crm-contract-rows"></div>
                             <div id="crm-contract-empty" style="font-size:12.5px;color:#94A3B8;padding:10px 2px;">계약이 없으면 비워두세요. 계약을 넣으면 면책·감액 종료일이 자동 계산돼요.</div>
+                        </div>
+                        <div class="office-box" style="margin-top:14px;">
+                            <h4 style="margin:0 0 12px; color:#191F28;">실비 정보</h4>
+                            <div class="crm-form-grid4">
+                                <div class="form-group"><label>실비 보험사</label><input id="c_silbi_insurer" class="form-control" placeholder="예: 삼성생명"></div>
+                                <div class="form-group"><label>실비 가입일자</label><input id="c_silbi_date" type="date" class="form-control"></div>
+                                <div class="form-group"><label>실비 세대</label>
+                                    <div class="crm-chips" data-target="c_silbi_gen">
+                                        <button type="button" class="crm-chip" data-value="1세대" onclick="window.pickCrmChip(this)">1세대</button>
+                                        <button type="button" class="crm-chip" data-value="2세대" onclick="window.pickCrmChip(this)">2세대</button>
+                                        <button type="button" class="crm-chip" data-value="3세대" onclick="window.pickCrmChip(this)">3세대</button>
+                                        <button type="button" class="crm-chip" data-value="4세대" onclick="window.pickCrmChip(this)">4세대</button>
+                                    </div>
+                                    <input id="c_silbi_gen" type="hidden">
+                                </div>
+                                <div class="form-group"><label>실비 월보험료(원)</label><input id="c_silbi_premium" class="form-control" inputmode="numeric"></div>
+                            </div>
                         </div>
                         <button class="btn-action" style="width:100%; background:#2563EB; color:#fff; font-weight:800; padding:15px; margin-top:14px; border-radius:11px; font-size:15px;" onclick="window.submitCrmData()">고객 등록 완료</button>
                     </div>

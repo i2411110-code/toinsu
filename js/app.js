@@ -1651,6 +1651,12 @@ window.submitCrmData = async function() {
     window.globalClientRegistry[name] = {
         ...prev,
         savedAt: Date.now(),
+        silbi: {
+            insurer: document.getElementById('c_silbi_insurer')?.value || '',
+            joinDate: document.getElementById('c_silbi_date')?.value || '',
+            generation: document.getElementById('c_silbi_gen')?.value || '',
+            premium: document.getElementById('c_silbi_premium')?.value || ''
+        },
         customerType: document.getElementById('c_customer_type')?.value || '',
         meeting: document.getElementById('c_meeting')?.value || '',
         contracts: window.collectCrmContracts(),
@@ -1783,9 +1789,13 @@ window.triggerPopupDetailView = function(name) {
     const d = window.globalClientRegistry[name];
     currentModalTargetName = name;
     document.getElementById('modal-title-area').innerText = `👤 ${name} 고객 상세 명부`;
+    const contractLines = (d.contracts || []).map((c, i) =>
+        `  ${i + 1}. ${c.insurer || ''} ${c.product || ''} / 가입 ${c.joinDate || '-'} / 월 ${c.premium || '-'}원 / 면책 ${c.myeonchaek || '-'} / 감액 ${c.gamaek || '-'} / ${c.renewal || ''}`
+    ).join('\n');
+    const sb = d.silbi || {};
     document.getElementById('portal-modal-content-area').innerText =
 `성함: ${name}
-관계: ${d.relation || ''}
+고객 구분: ${d.customerType || ''}
 계약여부: ${d.contract || ''}
 증권구분: ${d.document || ''}
 전화번호: ${d.phone || ''}
@@ -1793,8 +1803,11 @@ window.triggerPopupDetailView = function(name) {
 주소: ${d.address || ''}
 직업군: ${d.job || ''}
 운전 여부: ${d.drive || ''}
-키/몸무게: ${d.body || ''}
-실비/지정계좌: ${d.account || ''}
+가족 설정: ${d.family || ''}
+미팅일정: ${d.meeting || ''}
+가입 상품:
+${contractLines || '  없음'}
+실비 정보: ${sb.insurer || ''} ${sb.generation || ''} / 가입 ${sb.joinDate || '-'} / 월 ${sb.premium || '-'}원
 병력고지 요약내역:
 ${d.medical || ''}
 ---------------------------------
@@ -1850,6 +1863,11 @@ window.triggerDirectEdit = function(name) {
     setIf('c_contract_date', d.contractDate); setIf('c_insurer', d.insurer);
     window.syncCrmChips();
     const ct = document.getElementById('c_customer_type'); if (ct) ct.value = d.customerType || '';
+    const sb = d.silbi || {};
+    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setV('c_silbi_insurer', sb.insurer); setV('c_silbi_date', sb.joinDate);
+    setV('c_silbi_gen', sb.generation); setV('c_silbi_premium', sb.premium);
+    window.syncCrmChips();
     const cm = document.getElementById('c_meeting'); if (cm) cm.value = d.meeting || '';
     window.renderCrmTypeChips();
     window.fillCrmContracts(d.contracts && d.contracts.length ? d.contracts
@@ -3951,6 +3969,14 @@ window.pickCrmChip = function(btn) {
     btn.textContent = '✓ ' + btn.textContent;
     const target = document.getElementById(wrap.dataset.target);
     if (target) target.value = btn.dataset.value;
+    window.syncCrmContractSection();
+};
+
+window.syncCrmContractSection = function() {
+    const section = document.getElementById('crm-contract-section');
+    if (!section) return;
+    const val = document.getElementById('c_contract')?.value;
+    section.style.display = val === '완료' ? '' : 'none';
 };
 
 window.syncCrmChips = function() {
@@ -3963,6 +3989,7 @@ window.syncCrmChips = function() {
             c.textContent = (on ? '✓ ' : '') + c.textContent.replace(/^✓\s*/, '');
         });
     });
+    window.syncCrmContractSection();
 };
 
 // 고객 구분 칩 (여러 개 선택)
