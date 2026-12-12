@@ -2539,7 +2539,7 @@
     css.textContent =
       '#ga-hud{position:fixed;left:0;bottom:0;z-index:' + (z + 2) + ';display:none;grid-template-columns:1fr 1fr;gap:6px;width:200px;padding:8px;border-radius:16px;background:rgba(255,255,255,.97);box-shadow:0 8px 26px rgba(20,45,75,.28);font:700 12px/1 Pretendard,-apple-system,sans-serif}' +
       '#ga-hud.on{display:grid;animation:gaMenu .16s ease-out}#ga-hud.hold{display:none!important}@keyframes gaMenu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
-      '#ga-hud button{position:relative;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
+      '#ga-hud{pointer-events:auto}#ga-hud button{position:relative;pointer-events:auto;touch-action:manipulation;border:0;border-radius:10px;padding:11px 4px;background:rgba(49,130,246,.1);color:#245b91;font:inherit;cursor:pointer;white-space:nowrap}' +
       '#ga-hud button:hover{background:rgba(49,130,246,.2)}#ga-hud .go{background:#245b91;color:#fff}#ga-hud .go:hover{background:#1d4c7a}' +
       '#ga-hud .pk{grid-column:1/-1}' +
       '#ga-hud:not(.vk) > :not(.gms):not(.gfly){display:none!important}' +
@@ -2658,7 +2658,7 @@
     hud = document.createElement('div'); hud.id = 'ga-hud';
     hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="rest">😴 휴식 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
     hudView();
-    hud.addEventListener('click', function (e) {
+    function hudAction(e) {
       if (tapGuard(e)) return;
       if (e.target.closest('.gms')) { modeFly(!hud.querySelector('.gfly').classList.contains('open')); return; }
       var mb = e.target.closest('[data-m]');
@@ -2671,6 +2671,13 @@
       if (b.dataset.p === 'fish') return playFishing();
       if (b.dataset.p === 'peek') return peek();
       if (panel.style.display === 'block' && tab === b.dataset.p) closePanel(); else openPanel(b.dataset.p);
+    }
+    hud.addEventListener('click', hudAction);
+    hud.addEventListener('pointerup', function (e) {   // 모바일: click 이 씹히는 환경에서도 바로 실행
+      if (e.pointerType === 'mouse') return;
+      if (!e.target.closest || !e.target.closest('[data-p],[data-m],[data-g],.gms')) return;
+      e.preventDefault();
+      hudAction(e);
     });
     document.body.appendChild(hud);
     document.addEventListener('keydown', menuKey, true);
