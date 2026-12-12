@@ -977,11 +977,21 @@
         (function () {
             var btn = document.getElementById('float-plus-btn');
             if (!btn) return;
-            btn.addEventListener('click', function (e) {
+            var lastToggle = 0;
+            function togglePlus(e) {
+                e.preventDefault();
                 e.stopPropagation();
-                btn.closest('.pwa-menu-wrapper').classList.toggle('open');
-                btn.classList.toggle('open');
-            });
+                var now = Date.now();
+                if (now - lastToggle < 350) return;
+                lastToggle = now;
+                var w = btn.closest('.pwa-menu-wrapper');
+                var willOpen = !w.classList.contains('open');
+                w.classList.toggle('open', willOpen);
+                btn.classList.toggle('open', willOpen);
+                if (!willOpen && document.activeElement) document.activeElement.blur();
+            }
+            btn.addEventListener('touchend', togglePlus, { passive: false });
+            btn.addEventListener('click', togglePlus);
             document.addEventListener('click', function (e) {
                 var w = btn.closest('.pwa-menu-wrapper');
                 if (w && !w.contains(e.target)) { w.classList.remove('open'); btn.classList.remove('open'); }
