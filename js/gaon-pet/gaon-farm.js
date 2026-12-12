@@ -842,6 +842,7 @@
       if (char.moving && !useAction && !useFish) { ctx.translate(char.x, char.y + 24); ctx.rotate(Math.sin(t / 130) * 0.045); ctx.translate(-char.x, -(char.y + 24)); }
       if (char.dir < 0 && (useWalk || frame !== 3) && !useAction && !useFish) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
       if (useFish) ctx.drawImage(rec.img, frame * iw, ih * 0.18, iw, ih * 0.64, char.x - 36, char.y - 52, 72, 72);
+      else if (useWalk) ctx.drawImage(rec.img, frame * iw, 0, iw, ih, char.x - 24, char.y - 40 - bob, 48, 64);
       else ctx.drawImage(rec.img, frame * iw, ih * (useAction ? 0.36 : 0.335), iw, ih * (useAction ? 0.3 : 0.335),
         char.x - 24, char.y - 40 - bob, 48, 64);
       ctx.restore();
