@@ -1890,7 +1890,7 @@
     ].map(function (r) { return '<div class="ga-st"><span class="e">' + r[0] + '</span><b>' + r[1] + '</b><span>' + r[2] + '</span></div>'; }).join('');
     var recs = FISH.filter(function (f) { return !f.junk && G.rec && G.rec[f.id]; })
       .sort(function (a, b) { return G.rec[b.id] / b.l[1] - G.rec[a.id] / a.l[1]; }).slice(0, 6)
-      .map(function (f) { return '<div class="ga-st"><span class="e">' + f.e + '</span><b>' + f.n + '</b><span>' + cmText(G.rec[f.id]) + '</span></div>'; }).join('');
+      .map(function (f) { return '<div class="ga-st"><span class="e" style="width:34px;height:34px;flex:none">' + fishIcon(f) + '</span><b>' + f.n + '</b><span>' + cmText(G.rec[f.id]) + '</span></div>'; }).join('');
     return '<div class="ga-me"><div class="ga-mt"><b>Lv.' + I.lv + '</b><span>' + esc2(I.title) + '</span></div><div class="ga-bar xp"><i style="width:' + I.pct.toFixed(1) + '%"></i></div>' +
       '<small>' + (I.need ? '다음 레벨까지 ' + (I.need - I.cur) + ' XP (' + I.cur + ' / ' + I.need + ')' : '최고 레벨이에요! 🎉') + '</small></div>' +
       '<h4>능력치 · 레벨 + 낚싯대(' + esc2(rodName(rodN())) + ')</h4><div class="ga-stats">' + rows + '</div>' + lvTable +
@@ -2068,12 +2068,21 @@
     panelMsg = '♻ 잡동사니 ' + k * JUNK_N + '개 → ' + ico('worm') + ' 지렁이 ×' + k * JUNK_WORM + ' 교환!';
     say('잡동사니로 미끼를 만들었어요!');
   }
+  var fishSheetOk = false;
+  (function () { var im = new Image(); im.onload = function () { fishSheetOk = true; if (panel && panel.style.display === 'block') renderPanel(); };
+    im.src = 'js/gaon-pet/gaon-assets/fish_100.png'; })();
+  function fishIcon(f) {
+    var i = FISH.indexOf(f);
+    if (!fishSheetOk || i < 0) return f.e;
+    return '<i style="display:block;width:100%;height:100%;background-image:url(js/gaon-pet/gaon-assets/fish_100.png);background-size:1000% 1000%;background-position:' +
+      ((i % 10) / 9 * 100) + '% ' + (Math.floor(i / 10) / 9 * 100) + '%"></i>';
+  }
   function dexHtml() {
     var lastR = '', n = seenCount(), h = '<p class="ga-sub">📖 도감 <b>' + n + ' / ' + FISH.length + '</b>' + (G.title ? ' · 칭호 <b>' + esc(G.title) + '</b>' : '') + '</p><div class="ga-dex">';
     h += sortedFish().map(function (f) {
       var got = G.seen[f.id] || G.fish[f.id] || G.cooked[f.id], hd = '';
       if (f.r !== lastR) { lastR = f.r; hd = '<h5 class="ga-dh">' + f.r + '</h5>'; }
-      if (got) return hd + '<div class="ga-dx"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + (bigDone(f) ? ' 📏' : '') + '</em></div>';
+      if (got) return hd + '<div class="ga-dx"><span class="e" style="width:44px;height:44px">' + fishIcon(f) + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (G.cnt[f.id] ? '×' + G.cnt[f.id] : '') + (G.rec && G.rec[f.id] && !f.junk ? ' · ' + cmText(G.rec[f.id]) : '') + (bigDone(f) ? ' 📏' : '') + '</em></div>';
       return hd + '<div class="ga-dx off"><span class="e">❔</span><b>???</b><i data-r="' + f.r + '">' + f.r + '</i><em>' + (f.lim ? esc(f.lim.t) : (f.lv > 1 ? 'Lv.' + f.lv + '부터' : '')) + '</em></div>';
     }).join('') + '</div><h4>도감 보상</h4>';
     h += MILES.map(function (m) {
@@ -2304,7 +2313,7 @@
       if (!got.length) h += '<p class="ga-empty">' + (seen.length ? '가진 물고기가 없어요.<br>🎣 다시 낚시하러 가요!' : '아직 잡은 물고기가 없어요.<br>🎣 낚시하고 찌가 움직이면 바로 눌러요!') + '</p>';
       else h += '<div class="ga-grid">' + got.map(function (f) {
         var raw = G.fish[f.id] || 0, ck = G.cooked[f.id] || 0, on = selFish === f.id, eatable = !f.junk;
-        return '<div class="ga-fish' + (on ? ' sel' : '') + '" data-act="sel:' + f.id + '"><span class="e">' + f.e + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i>' +
+        return '<div class="ga-fish' + (on ? ' sel' : '') + '" data-act="sel:' + f.id + '"><span class="e" style="width:46px;height:46px">' + fishIcon(f) + '</span><b>' + f.n + '</b><i data-r="' + f.r + '">' + f.r + '</i>' +
           '<em>' + (raw ? '생선 ×' + raw : '') + (raw && ck ? ' · ' : '') + (ck ? '🔥구이 ×' + ck : '') + '</em>' + (G.fresh[f.id] ? '<u>NEW</u>' : '') +
           (on ? (eatable
             ? '<div class="ga-acts"><button data-act="grill:' + f.id + '"' + (raw ? '' : ' disabled') + '>🔥 굽기</button><button data-act="eat:' + f.id + '">😋 먹기</button></div><div class="ga-acts"><button data-act="sell:' + f.id + '"' + (raw ? '' : ' disabled') + '>' + ico('snow') + ' 팔기 +' + f.p + '</button></div>'
