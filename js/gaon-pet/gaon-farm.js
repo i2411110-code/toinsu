@@ -666,7 +666,7 @@
   function preloadAssets() {
     bgRec(now()); loadAsset('bg_greenhouse.png', false);
     ['gaon_char.png', 'gaon_action.png', 'harvest_24.png', 'crops_4x4.png',
-     'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png', 'gaon_fish.png', 'brew_sheet.png', 'farm_fx.png']
+     'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png', 'gaon_fish.png', 'gaon_walk.png', 'brew_sheet.png', 'farm_fx.png']
       .forEach(function (n) { loadAsset(n, true); });
   }
   function spawn(x, y, kind, n) {
@@ -747,7 +747,7 @@
       if (sprite) {
         var sw = sprite.img.width / 4, sh = sprite.img.height / sprite.rows;
         var box = spriteBox(sprite.img, stage * sw, sprite.row * sh, sw, sh);
-        var scale = Math.min(q.w * (view === 'gh' ? 1.3 : 0.98) / box.w, q.h * (view === 'gh' ? 1.55 : 1.18) / box.h), dw = box.w * scale, dh = box.h * scale;
+        var scale = Math.min(q.w * (view === 'gh' ? 1.02 : 0.98) / box.w, q.h * (view === 'gh' ? 1.12 : 1.18) / box.h), dw = box.w * scale, dh = box.h * scale;
         ctx.drawImage(sprite.img, box.x, box.y, box.w, box.h, cx - dw / 2, q.y + q.h - dh - 1, dw, dh);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
@@ -823,7 +823,9 @@
     var fishSheet = loadAsset('gaon_fish.png', true);
     var useFish = fishSheet.ok && char.actKind === 'fish' && elapsed < 1750;
     var useAction = action.ok && ((char.actKind === 'plant' && elapsed < 950) || (char.actKind === 'harvest' && elapsed < 1700) || (char.actKind === 'fish' && elapsed >= 1750 && elapsed < 2350));
-    var rec = useFish ? fishSheet : useAction ? action : loadAsset('gaon_char.png', true);
+    var walkSheet = loadAsset('gaon_walk.png', true);
+    var useWalk = walkSheet.ok && char.moving && !useAction && !useFish && !(char.actKind === 'water' && elapsed < 600);
+    var rec = useFish ? fishSheet : useAction ? action : useWalk ? walkSheet : loadAsset('gaon_char.png', true);
     if (!rec.ok) { drawBear(ctx, t);
     drawFx(ctx); }
     else {
@@ -831,13 +833,14 @@
         ? (elapsed < 350 ? 0 : elapsed < 700 ? 1 : elapsed < 1050 ? 2 : 3)
         : useAction
         ? (char.actKind === 'plant' ? (Math.floor(elapsed / 240) % 2) : char.actKind === 'fish' ? 3 : (elapsed < 420 ? 2 : 3))
-        : (char.actKind === 'water' && elapsed < 600 ? 3 : char.moving ? (Math.floor(t / 180) % 2 ? 1 : 2) : 0);
+        : (char.actKind === 'water' && elapsed < 600 ? 3 : useWalk ? Math.floor(t / 150) % 4 : char.moving ? 2 : 0);
       var iw = rec.img.width / 4, ih = rec.img.height;
-      var bob = char.moving && !useAction ? Math.abs(Math.sin(t / 105)) * 3.5 : Math.sin(t / 720) * 1.1;
+      var bob = char.moving && !useAction ? Math.abs(Math.sin(t / 130)) * 2.2 : Math.sin(t / 720) * 1.1;
       ctx.fillStyle = 'rgba(0,0,0,.24)';
       ctx.beginPath(); ctx.ellipse(char.x, char.y + 24, 17, 5, 0, 0, 7); ctx.fill();
       ctx.save();
-      if (char.dir < 0 && frame !== 3 && !useAction && !useFish) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
+      if (char.moving && !useAction && !useFish) { ctx.translate(char.x, char.y + 24); ctx.rotate(Math.sin(t / 130) * 0.045); ctx.translate(-char.x, -(char.y + 24)); }
+      if (char.dir < 0 && (useWalk || frame !== 3) && !useAction && !useFish) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
       if (useFish) ctx.drawImage(rec.img, frame * iw, ih * 0.18, iw, ih * 0.64, char.x - 36, char.y - 52, 72, 72);
       else ctx.drawImage(rec.img, frame * iw, ih * (useAction ? 0.36 : 0.335), iw, ih * (useAction ? 0.3 : 0.335),
         char.x - 24, char.y - 40 - bob, 48, 64);
