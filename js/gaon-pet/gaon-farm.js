@@ -538,6 +538,91 @@
     if (bgRec(now()).ok) return { x: 262 + (i % 3) * 57, y: 272 + Math.floor(i / 3) * 58, w: 54, h: 43 };
     return { x: 180 + (i % 3) * 86, y: 168 + Math.floor(i / 3) * 84, w: 78, h: 76 };
   }
+  var ASSET = 'js/gaon-pet/gaon-assets/', assetImgs = {}, fxAnims = [];
+  function bgRec(t) { var n = view === 'gh' ? 'bg_greenhouse.png' : 'bg_' + seasonAt(t) + '.png';
+    if (assetImgs[n] && assetImgs[n].state === 'fail' && !assetImgs[n].retried) { assetImgs[n].retried = true; delete assetImgs[n]; }
+    return loadAsset(n, false); }
+  var BREW_ICON = { berry_jam: [0, 1], tomato_soup: [2, 1], corn_tea: [1, 2], pumpkin_pie: [2, 3], tangerine_cheong: [3, 2], apple_cider: [1, 1] };
+  function brewIconHtml(r) {
+    var rec = loadAsset('brew_sheet.png', true), cell = r ? BREW_ICON[r.id] : [0, 0];
+    if (rec.ok && cell) return '<span class="e gf-brewicon" style="background-image:url(' + rec.img.src + ');background-size:400% 400%;background-position:' + (cell[0] * 100 / 3) + '% ' + (cell[1] * 100 / 3) + '%"></span>';
+    return '<span class="e">' + (r ? r.emoji : '🫙') + '</span>';
+  }
+  function drawFx(ctx) {
+    var rec = loadAsset('farm_fx.png', true), t = Date.now();
+    fxAnims = fxAnims.filter(function (a) { return t - a.t0 < 560; });
+    if (!rec.ok) return;
+    fxAnims.forEach(function (a) {
+      var f = Math.min(3, Math.floor((t - a.t0) / 140)), cw = rec.img.width / 4, ch = rec.img.height / 4;
+      ctx.drawImage(rec.img, f * cw, a.row * ch, cw, ch, a.x - 36, a.y - 58, 72, 72);
+    });
+  }
+  function cropIconHtml(c) {
+    return '<span class="e gf-cropicon">' + cropSpriteHtml(c, '') + '</span>';
+  }
+  function cropSpriteHtml(c, cls) {
+    var i = CROPS.indexOf(c), rec = loadAsset('harvest_24.png', true);
+    if (!rec.ok || i < 0) return c.emoji;
+    return '<i class="' + cls + '" style="background-image:url(' + ASSET + 'harvest_24.png);background-position:' +
+      ((i % 4) / 3 * 100) + '% ' + (Math.floor(i / 4) / 5 * 100) + '%"></i>';
+  }
+  function drawLoadingScene(ctx, t) {
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    var g = ctx.createLinearGradient(0, 0, 0, SH);
+    g.addColorStop(0, '#a8dcf7'); g.addColorStop(0.55, '#cdeeb8'); g.addColorStop(1, '#8fce6e');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH);
+    ctx.font = '54px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🌾', SW / 2, SH / 2 - 14 + Math.sin(t / 320) * 5);
+    ctx.font = '900 16px sans-serif'; ctx.fillStyle = '#2f6b28';
+    ctx.fillText('농장 불러오는 중' + '.'.repeat(1 + Math.floor(t / 420) % 3), SW / 2, SH / 2 + 30);
+    ctx.textAlign = 'left';
+  }
+  function floatText(x, y, txt, color) { floats.push({ x: x, y: y, txt: txt, color: color || '#fff', life: 70 }); }
+  function loadAsset(name, keyWhite) {
+    if (assetImgs[name]) return assetImgs[name];
+    var rec = { img: null, ok: false, state: 'pending' };
+    assetImgs[name] = rec;
+    var im = new Image();
+    im.onload = function () {
+      rec.img = im;
+      if (keyWhite) {
+        try {
+          var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+          var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+          var d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data;
+          for (var i = 0; i < a.length; i += 4) {
+            var m = Math.min(a[i], a[i + 1], a[i + 2]);
+            if (m > 242) a[i + 3] = 0;
+            else if (m > 228) a[i + 3] = Math.round(255 * (242 - m) / 14);
+          }
+          cx.putImageData(d, 0, 0); rec.img = cv;
+        } catch (e) { /* 원본 그대로 사용 */ }
+      }
+      rec.ok = true; rec.state = 'ok';
+      if (name === 'harvest_24.png' && ov) render();
+    };
+    im.onerror = function () { rec.ok = false; rec.state = 'fail'; };
+    im.src = ASSET + name;
+    return rec;
+  }
+  function preloadAssets() {
+    bgRec(now());
+    ['gaon_char.png', 'gaon_action.png', 'harvest_24.png', 'crops_4x4.png',
+     'crops_spring.png', 'crops_summer.png', 'crops_autumn.png', 'crops_winter.png', 'gaon_fish.png', 'bg_greenhouse.png', 'brew_sheet.png', 'farm_fx.png']
+      .forEach(function (n) { loadAsset(n, true); });
+  }
+  function spawn(x, y, kind, n) {
+    if ((n || 10) > 3) fxAnims.push({ x: x, y: y, row: kind === 'water' ? 0 : kind === 'heart' ? 2 : kind === 'dirt' ? 3 : 1, t0: Date.now() });
+    for (var i = 0; i < (n || 10); i++) particles.push({
+      x: x + (Math.random() - 0.5) * 50, y: y - 6, vx: (Math.random() - 0.5) * 1.6,
+      vy: kind === 'water' ? 1.6 + Math.random() : -1 - Math.random() * 1.6,
+      life: 34 + Math.random() * 22, kind: kind
+    });
+  }
+  function walkThen(x, y, fn) {
+    char.tx = x; char.ty = y; char.onArrive = fn || null;
+    if (Math.abs(char.x - x) < 6 && Math.abs(char.y - y) < 6) { char.onArrive = null; if (fn) { char.actT = Date.now(); fn(); } }
+  }
   function drawSelection(ctx) {
     if (!selectedPlot || selectedPlot.where !== view) return;
     var q = plotPos(selectedPlot.idx);
