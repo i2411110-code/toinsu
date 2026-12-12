@@ -300,10 +300,8 @@ body {
 .footer-link { text-decoration: none; color: #64748B; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
 .footer-link:hover { color: var(--main-blue); }
 @media (max-width: 768px) {
-    .footer-bar { padding: 10px 16px; gap: 8px; }
-    .footer-copy { display: none; }
-    .footer-right { gap: 13px; }
-    .footer-link { font-size: 11.5px; }
+    .footer-bar { display: none; }
+    #user-display-email-mobile { display: none !important; }
 }
 
 .floating-contact-wrap { position: fixed; bottom: 75px; right: 25px; display: flex; flex-direction: row; align-items: center; gap: 10px; z-index: 9999; }
