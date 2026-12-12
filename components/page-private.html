@@ -59,19 +59,19 @@
                             <div class="form-group"><label>키/몸무게</label><input id="c_body" class="form-control"></div>
                             <div class="form-group"><label>실비/계좌지정</label><input id="c_account" class="form-control"></div>
                         </div>
-                        <div id="crm-age-info" style="font-size:12.5px; color:#EA580C; font-weight:700; margin-top:10px;"></div>
+                        <div id="crm-age-info" style="font-size:12.5px; color:#2563EB; font-weight:700; margin-top:10px;"></div>
                         <div class="crm-form-grid" style="margin-top:12px;">
-                            <div class="form-group"><label>📊 보장분석 파일</label><input id="c_bojang_file" type="file" accept="image/*,.pdf" class="form-control"><small id="c_bojang_current" style="color:#64748B;"></small></div>
-                            <div class="form-group"><label>🏥 심평원 파일</label><input id="c_hira_file" type="file" accept="image/*,.pdf" class="form-control"><small id="c_hira_current" style="color:#64748B;"></small></div>
+                            <div class="form-group"><label class="crm-drop" for="c_bojang_file"><span class="crm-drop-icon">📊</span><b>보장분석 파일 끌어다 놓거나 클릭해서 선택</b><small id="c_bojang_current">이미지 또는 PDF</small></label><input id="c_bojang_file" type="file" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('c_bojang_current').textContent=this.files[0]?this.files[0].name:'이미지 또는 PDF'"></div>
+                            <div class="form-group"><label class="crm-drop" for="c_hira_file"><span class="crm-drop-icon">🏥</span><b>심평원 파일 끌어다 놓거나 클릭해서 선택</b><small id="c_hira_current">이미지 또는 PDF</small></label><input id="c_hira_file" type="file" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('c_hira_current').textContent=this.files[0]?this.files[0].name:'이미지 또는 PDF'"></div>
                             <div class="form-group crm-span3"><label>5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
                             <div class="form-group crm-span3"><label>진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
                         </div>
                     </div>
 
                     <!-- 카톡 붙여넣기 -->
-                    <div class="office-box" style="margin:0; background:#FFF7ED; border:1.5px dashed #FDBA74;">
-                        <h4 style="margin:0 0 6px; color:#9A3412;">💬 카톡 붙여넣기</h4>
-                        <p style="font-size:12px; color:#7C4A21; margin:0 0 10px; line-height:1.6;">
+                    <div class="office-box" style="margin:0; background:#EAF2FE; border:1.5px dashed #93B8F8;">
+                        <h4 style="margin:0 0 6px; color:#2563EB;">💬 카톡 붙여넣기</h4>
+                        <p style="font-size:12px; color:#4E5968; margin:0 0 10px; line-height:1.6;">
                             붙여넣으면 바로 채워져요.<br>
                             👥 여러 사람도 한 번에 가능해요.<br>
                             고객이 보낸 카톡을 그대로 붙여넣으세요 (Ctrl+V)
@@ -85,7 +85,7 @@
                 <div class="office-box" style="margin-top:14px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                         <h4 style="margin:0; color:#0B2D6B;">[계약고객] 가입 상품 세부 정보</h4>
-                        <button type="button" onclick="window.addCrmContractRow()" style="border:0;background:#F97316;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;cursor:pointer;">+ 계약 추가</button>
+                        <button type="button" onclick="window.addCrmContractRow()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;cursor:pointer;">+ 계약 추가</button>
                     </div>
                     <div class="crm-contract-head">
                         <span>보험사</span><span>상품명</span><span>가입일자</span><span>월보험료(원)</span><span>면책</span><span>감액</span><span>갱신</span><span></span>
@@ -93,7 +93,7 @@
                     <div id="crm-contract-rows"></div>
                     <div id="crm-contract-empty" style="font-size:12.5px;color:#94A3B8;padding:10px 2px;">계약이 없으면 비워두세요. 계약을 넣으면 면책·감액 종료일이 자동 계산돼요.</div>
                 </div>
-                <button class="btn-action" style="width:100%; background:#F97316; color:#fff; font-weight:800; padding:15px; margin-top:14px; border-radius:11px; font-size:15px;" onclick="window.submitCrmData()">고객 등록 완료</button>
+                <button class="btn-action" style="width:100%; background:#2563EB; color:#fff; font-weight:800; padding:15px; margin-top:14px; border-radius:11px; font-size:15px;" onclick="window.submitCrmData()">고객 등록 완료</button>
             </div>
 
             <!-- ══ 고객 관리 ══ -->
@@ -176,24 +176,32 @@
 
 <style>
 .crm-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:0; align-items:stretch; width:100vw; margin-left:calc(50% - 50vw); }
-.crm-side { background:linear-gradient(180deg,#0B2D6B,#071C46); padding:18px 10px; display:grid; gap:6px; align-content:start; min-height:calc(100vh - 150px); }
-.crm-side-title { color:#fff; font-weight:900; font-size:17px; padding:2px 10px 16px; }
-.crm-side-title span { color:#F97316; }
-.crm-side-badge { float:right; background:rgba(255,255,255,.18); border-radius:999px; padding:1px 9px; font-size:11px; font-weight:800; }
-.crm-main { padding:0 16px 20px; min-width:0; }
+.crm-side { background:#fff; border-right:1px solid #E5E8EB; padding:18px 10px; display:grid; gap:4px; align-content:start; min-height:calc(100vh - 150px); }
+.crm-side-title { color:#191F28; font-weight:900; font-size:17px; padding:2px 10px 16px; }
+.crm-side-title span { color:#2563EB; }
+.crm-side-badge { float:right; background:#F2F4F6; color:#4E5968; border-radius:999px; padding:1px 9px; font-size:11px; font-weight:800; }
+.crm-main { padding:16px; min-width:0; background:#F2F4F6; }
+.crm-main .office-box { background:#fff; border:1px solid #E5E8EB; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.crm-main .form-control { padding:7px 10px !important; font-size:13px !important; border-radius:9px !important; height:auto !important; min-height:0 !important; }
+.crm-main textarea.form-control { padding:8px 10px !important; }
+.crm-drop { display:grid; justify-items:center; gap:2px; text-align:center; border:1.5px dashed #93B8F8; background:#F5F9FF; border-radius:14px; padding:14px 10px; cursor:pointer; }
+.crm-drop:hover { background:#EAF2FE; }
+.crm-drop-icon { font-size:22px; }
+.crm-drop b { color:#2563EB; font-size:12.5px; }
+.crm-drop small { color:#8B95A1; font-size:11.5px; }
 .crm-contract-head, .crm-contract-row { display:grid; grid-template-columns:1.1fr 1.2fr 1fr .9fr .7fr .7fr .8fr 32px; gap:6px; align-items:center; }
 .crm-contract-head { font-size:11.5px; font-weight:800; color:#64748B; text-align:center; margin-top:12px; }
 .crm-contract-row { margin-top:6px; }
 .crm-contract-row input, .crm-contract-row select { border:1px solid #E2E8F0; border-radius:8px; padding:9px 8px; font-size:12.5px; min-width:0; width:100%; box-sizing:border-box; font-family:inherit; }
 .crm-contract-row button { border:1px solid #E2E8F0; background:#fff; border-radius:8px; height:36px; cursor:pointer; }
-.crm-side-btn { border:0; background:transparent; color:#DCE8FF; font-weight:700; font-size:13px; border-radius:9px; padding:11px 12px; text-align:left; cursor:pointer; font-family:inherit; }
-.crm-side-btn:hover { background:rgba(255,255,255,.12); }
-.crm-side-btn.active { background:#F97316; color:#fff; }
+.crm-side-btn { border:0; background:transparent; color:#4E5968; font-weight:700; font-size:13px; border-radius:10px; padding:11px 12px; text-align:left; cursor:pointer; font-family:inherit; }
+.crm-side-btn:hover { background:#F2F4F6; }
+.crm-side-btn.active { background:#EAF2FE; color:#2563EB; font-weight:800; }
 .crm-input-wrap { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr); gap:14px; align-items:start; }
-.crm-form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 12px; }
+.crm-form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px 12px; }
 .crm-span3 { grid-column:1 / -1; }
 .crm-form-grid .form-group { margin:0; }
-.crm-form-grid label { font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px; }
+.crm-form-grid label { font-size:12px; font-weight:700; color:#4E5968; display:block; margin-bottom:3px; }
 .crm-span2 { grid-column:1 / -1; }
 .crm-cal-wrap { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; }
 @media (max-width: 900px) {
