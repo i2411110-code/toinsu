@@ -41,6 +41,17 @@
 .cc-actions { display: flex; gap: 8px; margin-top: 14px; }
 .cc-call { flex: 1; text-align: center; background: #2563EB; color: white; font-size: 13px; font-weight: 800; padding: 10px; border-radius: 10px; text-decoration: none; }
 .cc-copy { flex: 1; text-align: center; background: #F2F4F6; color: #4E5968; font-size: 13px; font-weight: 700; font-family: inherit; padding: 10px; border-radius: 10px; border: none; cursor: pointer; }
+.cc-logo { width: 46px; height: 46px; border-radius: 12px; object-fit: contain; background: #F8FAFC; border: 1px solid #EEF1F5; flex-shrink: 0; }
+.cc-logo-fallback { width: 46px; height: 46px; border-radius: 12px; background: #EAF2FE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; flex-shrink: 0; }
+.cc-card-title { flex: 1; min-width: 0; }
+.cc-addr { font-size: 11.5px; color: #94A3B8; margin-top: 2px; }
+.cc-rows { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+.cc-row { display: flex; justify-content: space-between; align-items: center; }
+.cc-row-label { color: #8B95A1; font-weight: 600; }
+.cc-row-num { color: #191F28; font-weight: 700; text-decoration: none; }
+.cc-row-strong { color: #123B8F; font-weight: 900; font-size: 14.5px; }
+.cc-fax { background: none; border: none; font-family: inherit; font-size: 13px; font-weight: 700; color: #191F28; cursor: pointer; padding: 0; }
+.cc-row-none { color: #94A3B8; font-weight: 600; }
 .cc-empty { grid-column: 1 / -1; text-align: center; color: #B0B8C1; font-size: 14px; padding: 48px 0; background: white; border: 1px solid #EEF1F5; border-radius: 16px; }
 @media (max-width: 640px) {
     .cc-hero { padding: 22px 20px; }
