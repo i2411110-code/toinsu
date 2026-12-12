@@ -76,6 +76,21 @@
                             <div id="crm-more-meeting" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">미팅일정</label><input id="c_meeting" class="form-control" placeholder="예: 12/20 오후 2시 카페"></div>
                             <div id="crm-more-medical" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
                             <div id="crm-more-memo" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px;">
+                                <div class="form-group" style="margin:0;"><label style="font-size:12px;font-weight:700;color:#4E5968;display:block;margin-bottom:3px;">증권 상태</label>
+                                    <div class="crm-chips" data-target="c_document">
+                                        <button type="button" class="crm-chip on" data-value="출력만" onclick="window.pickCrmChip(this)">✓ 출력만</button>
+                                        <button type="button" class="crm-chip" data-value="전달 완료" onclick="window.pickCrmChip(this)">전달 완료</button>
+                                        <button type="button" class="crm-chip" data-value="출력 X" onclick="window.pickCrmChip(this)">출력 X</button>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin:0;"><label style="font-size:12px;font-weight:700;color:#4E5968;display:block;margin-bottom:3px;">운전 여부</label>
+                                    <div class="crm-chips" data-target="c_drive">
+                                        <button type="button" class="crm-chip" data-value="운전" onclick="window.pickCrmChip(this)">운전</button>
+                                        <button type="button" class="crm-chip" data-value="비운전" onclick="window.pickCrmChip(this)">비운전</button>
+                                    </div>
+                                </div>
+                            </div>
                             <input id="c_relation" type="hidden"><input id="c_document" type="hidden" value="출력만">
                             <input id="c_folder" type="hidden"><input id="c_cs_item" type="hidden">
                             <input id="c_drive" type="hidden"><input id="c_body" type="hidden"><input id="c_account" type="hidden">
