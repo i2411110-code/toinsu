@@ -164,6 +164,7 @@
     var t = now();
     plotsOf(farm, where)[idx] = { state: 'growing', cropId: cropId, plantedAt: t, readyAt: t + c.growMin * 60000, lastWateredAt: 0, fert: false };
     farm.stats.planted++;
+    char.actKind = 'plant'; char.actT = Date.now();
     commit(farm);
     msg = c.emoji + ' ' + c.name + ' 심었어요! ' + c.growMin + '분 뒤 수확해요.';
     sel = null; render();
@@ -174,6 +175,7 @@
     if (p.lastWateredAt > p.plantedAt) { msg = '이미 물을 줬어요 💧'; return render(); }
     p.readyAt = t + Math.round((p.readyAt - t) * (1 - WATER_CUT));
     p.lastWateredAt = t;
+    char.actKind = 'water'; char.actT = Date.now();
     commit(farm); msg = '💧 물 줬어요. 남은 시간이 줄었어요.'; render();
   }
   function fertilize(where, idx) {
@@ -182,6 +184,7 @@
     if (p.fert) { msg = '이미 비료를 줬어요 🐟'; return render(); }
     if (farm.inventory.fert <= 0) { msg = '생선 비료가 없어요. 잡은 물고기를 비료로 바꿔 보세요.'; return render(); }
     farm.inventory.fert--;
+    char.actKind = 'fert'; char.actT = Date.now();
     p.fert = true;
     p.readyAt = t + Math.round((p.readyAt - t) * (1 - FERT_CUT));
     commit(farm); msg = '🐟 생선 비료! 빨리 자라고 변이 확률도 2배예요.'; render();
@@ -198,6 +201,8 @@
     farm.inventory.dex[got.id] = true;
     farm.stats.harvested++;
     if (mut) farm.stats.mutants++;
+    char.actKind = 'harvest'; char.actT = Date.now();
+    char.pop = { id: got.id, emoji: got.emoji, until: Date.now() + 1700 };
     commit(farm);
     b.gainXp(got.xp);
     msg = (mut ? '✨ 변이! ' : '🧺 수확! ') + got.emoji + ' ' + got.name + ' ×' + qty + ' · +' + got.xp + ' XP';
@@ -440,6 +445,8 @@
       '#gf-ov .gf-dexcard.mutant{box-shadow:0 8px 20px rgba(200,120,40,.28),inset 0 0 0 2px #f5a623}' +
       '#gf-ov .gf-dexcard.off{opacity:.55;box-shadow:inset 0 0 0 2px rgba(128,128,128,.25)}' +
       '#gf-ov .gf-dexcard .e{display:block;font-size:38px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.18))}' +
+      '#gf-ov .gf-dexcard .e{position:relative;height:52px;line-height:52px}' +
+      '#gf-ov .gf-dexicon{position:absolute;inset:0;background-size:400% 600%;background-repeat:no-repeat}' +
       '#gf-ov .gf-dexcard.off .e{filter:grayscale(1);opacity:.5}' +
       '#gf-ov .gf-dexcard b{display:block;font-size:13.5px;margin-top:3px}#gf-ov .gf-dexcard small{display:block;font-size:10.5px;opacity:.62;font-weight:700;margin-top:2px}' +
       '@media(prefers-reduced-motion:reduce){#gf-ov *{animation-duration:.01s!important;animation-iteration-count:1!important}}';
@@ -491,7 +498,7 @@
      그림은 전부 코드로 그리는 오리지널 픽셀 아트예요(외부 이미지 없음). */
   var view = 'field', tool = 'seed';
   var SW = 432, SH = 528;
-  var char = { x: 330, y: 150, tx: 330, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0 };
+  var char = { x: 330, y: 150, tx: 330, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0, actKind: '', pop: null };
   var particles = [], floats = [], rafId = 0, sceneFarm = null, sceneSnap = null;
   var CROP_COLOR = { carrot: '#f28c28', strawberry: '#e83a4e', cabbage: '#7ac74f', pea: '#58b368', sakura_radish: '#f7a8c4', rainbow_berry: '#b46ae8',
     tomato: '#e83a2e', corn: '#ffd94d', watermelon: '#3d9440', sunflower: '#ffc61a', pineapple: '#e8b93a', star_melon: '#ffe066',
@@ -557,7 +564,19 @@
     var sheet = loadAsset('crops_4x4.png', true);
     plots.forEach(function (p, idx) {
       var q = plotPos(idx), cx = q.x + q.w / 2;
-      if (p.state !== 'growing') return;
+      if (idx >= 9) { // 배경 9칸 밖 확장 칸(10~12)은 흙 타일을 직접 그림
+        ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.roundRect(q.x - 2, q.y + 3, q.w + 4, q.h, 8); ctx.fill();
+        var soil = ctx.createLinearGradient(0, q.y, 0, q.y + q.h);
+        soil.addColorStop(0, '#8a5a34'); soil.addColorStop(1, '#6e4525');
+        ctx.fillStyle = soil; ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 8); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.18)';
+        for (var fr = 0; fr < 3; fr++) ctx.fillRect(q.x + 5, q.y + 8 + fr * 11, q.w - 10, 4);
+        ctx.strokeStyle = '#a9743f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(q.x, q.y, q.w, q.h, 8); ctx.stroke();
+      }
+      if (p.state !== 'growing') { // 빈 칸은 심을 수 있게 + 표시
+        ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('+', cx, q.y + q.h / 2 + 7); ctx.textAlign = 'left'; return;
+      }
       var c = crop(p.cropId) || { emoji: '🌱', tier: 'normal' };
       var pct = Math.min(1, Math.max(0, (t - p.plantedAt) / Math.max(1, p.readyAt - p.plantedAt)));
       var ready = t >= p.readyAt;
@@ -574,7 +593,12 @@
         gl.addColorStop(0, 'rgba(255,217,77,.75)'); gl.addColorStop(1, 'rgba(255,217,77,0)');
         ctx.fillStyle = gl; ctx.fillRect(cx - 36, q.y - 20, 72, 72);
       }
-      if (sheet.ok && CROP_ROW[p.cropId] != null) {
+      var cIdx = CROPS.indexOf(c), seasonSheet = loadAsset('crops_' + c.season + '.png', true);
+      if (seasonSheet.ok && cIdx >= 0) {
+        var sw2 = seasonSheet.img.width / 4, sh2 = seasonSheet.img.height / 6;
+        ctx.drawImage(seasonSheet.img, stage * sw2, (cIdx % 6) * sh2, sw2, sh2,
+          cx - size / 2 + sway, q.y + q.h - size + 4, size, size);
+      } else if (sheet.ok && CROP_ROW[p.cropId] != null) {
         var iw = sheet.img.width / 4, ih = sheet.img.height / 4;
         ctx.drawImage(sheet.img, stage * iw, CROP_ROW[p.cropId] * ih, iw, ih,
           cx - size / 2 + sway, q.y + q.h - size + 4, size, size);
@@ -607,6 +631,24 @@
       }
       ctx.textAlign = 'left';
     });
+    if (view === 'field' && plots.length < 9) { // 아직 안 넓힌 배경 칸은 잠금 표시
+      for (var li = plots.length; li < 9; li++) {
+        var lq = plotPos(li);
+        ctx.fillStyle = 'rgba(20,26,20,.38)'; ctx.beginPath(); ctx.roundRect(lq.x, lq.y, lq.w, lq.h, 8); ctx.fill();
+        ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🔒', lq.x + lq.w / 2, lq.y + lq.h / 2 + 6); ctx.textAlign = 'left';
+      }
+    }
+    if (view === 'gh') { // 온실 칸 위에 유리 지붕 느낌 오버레이
+      ctx.fillStyle = 'rgba(180,230,255,.20)'; ctx.beginPath(); ctx.roundRect(212, 258, 168, 118, 12); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(212, 258, 168, 118, 12); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      for (var gi = 1; gi < 3; gi++) { ctx.beginPath(); ctx.moveTo(212 + gi * 56, 258); ctx.lineTo(212 + gi * 56, 376); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(212, 317); ctx.lineTo(380, 317); ctx.stroke();
+      ctx.fillStyle = 'rgba(30,42,26,.74)'; ctx.beginPath(); ctx.roundRect(212, 232, 74, 22, 11); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🏡 온실', 249, 247); ctx.textAlign = 'left';
+    }
     drawCharSprite(ctx, t);
     particles = particles.filter(function (pt) { return pt.life > 0; });
     particles.forEach(function (pt) {
@@ -633,21 +675,43 @@
     ctx.fillStyle = '#fff'; ctx.fillText(clock, SW - cw + 2, 28.5);
   }
   function drawCharSprite(ctx, t) {
-    var rec = loadAsset('gaon_char.png', true);
-    if (!rec.ok) { drawBear(ctx, t); return; }
-    var acting = Date.now() - char.actT < 500;
-    var frame = acting && tool === 'water' ? 3 : char.moving ? (Math.floor(t / 180) % 2 ? 1 : 2) : 0;
-    var iw = rec.img.width / 4, ih = rec.img.height;
-    var bob = char.moving ? Math.abs(Math.sin(t / 105)) * 3.5 : Math.sin(t / 720) * 1.1;
-    ctx.fillStyle = 'rgba(0,0,0,.24)';
-    ctx.beginPath(); ctx.ellipse(char.x, char.y + 24, 17, 5, 0, 0, 7); ctx.fill();
-    ctx.save();
-    if (char.dir < 0 && frame !== 3) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
-    ctx.drawImage(rec.img, frame * iw, ih * 0.335, iw, ih * 0.335, char.x - 24, char.y - 40 - bob, 48, 64);
-    ctx.restore();
-    if (acting && tool !== 'water') {
-      ctx.font = '17px sans-serif';
-      ctx.fillText(tool === 'fert' ? '🐟' : tool === 'harvest' ? '🧺' : '🌱', char.x + 18 * char.dir - 8, char.y - 6);
+    var elapsed = Date.now() - char.actT;
+    var action = loadAsset('gaon_action.png', true);
+    var useAction = action.ok && ((char.actKind === 'plant' && elapsed < 950) || (char.actKind === 'harvest' && elapsed < 1700));
+    var rec = useAction ? action : loadAsset('gaon_char.png', true);
+    if (!rec.ok) { drawBear(ctx, t); }
+    else {
+      var frame = useAction
+        ? (char.actKind === 'plant' ? (Math.floor(elapsed / 240) % 2) : (elapsed < 420 ? 2 : 3))
+        : (char.actKind === 'water' && elapsed < 600 ? 3 : char.moving ? (Math.floor(t / 180) % 2 ? 1 : 2) : 0);
+      var iw = rec.img.width / 4, ih = rec.img.height;
+      var bob = char.moving && !useAction ? Math.abs(Math.sin(t / 105)) * 3.5 : Math.sin(t / 720) * 1.1;
+      ctx.fillStyle = 'rgba(0,0,0,.24)';
+      ctx.beginPath(); ctx.ellipse(char.x, char.y + 24, 17, 5, 0, 0, 7); ctx.fill();
+      ctx.save();
+      if (char.dir < 0 && frame !== 3 && !useAction) { ctx.translate(char.x * 2, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(rec.img, frame * iw, ih * (useAction ? 0.36 : 0.335), iw, ih * (useAction ? 0.3 : 0.335),
+        char.x - 24, char.y - 40 - bob, 48, 64);
+      ctx.restore();
+      if (!useAction && elapsed < 500 && char.actKind === 'fert') {
+        ctx.font = '17px sans-serif';
+        ctx.fillText('🐟', char.x + 18 * char.dir - 8, char.y - 6);
+      }
+    }
+    if (char.pop && Date.now() < char.pop.until) {
+      var left = char.pop.until - Date.now(), popY = char.y - 62 - Math.sin(Math.min(1, (1700 - left) / 420) * Math.PI) * 9;
+      var popScale = left > 1450 ? 0.6 + (1700 - left) / 250 * 0.4 : 1;
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.beginPath(); ctx.arc(char.x, popY, 21 * popScale, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 2.5; ctx.stroke();
+      var hv = loadAsset('harvest_24.png', true), hIdx = CROPS.findIndex(function (x) { return x.id === char.pop.id; });
+      if (hv.ok && hIdx >= 0) {
+        var hw = hv.img.width / 4, hh = hv.img.height / 6, ps = 38 * popScale;
+        ctx.drawImage(hv.img, (hIdx % 4) * hw, Math.floor(hIdx / 4) * hh, hw, hh, char.x - ps / 2, popY - ps / 2, ps, ps);
+      } else {
+        ctx.font = Math.round(26 * popScale) + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(char.pop.emoji, char.x, popY + 9 * popScale); ctx.textAlign = 'left';
+      }
     }
   }
   function srand(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -986,6 +1050,17 @@
       return;
     }
     var asset = bgRec(t).ok;
+    if (asset && view === 'field' && plots.length < 9) { // 잠긴 배경 칸 클릭 안내
+      for (var li = plots.length; li < 9; li++) {
+        var lq = plotPos(li);
+        if (mx < lq.x || mx > lq.x + lq.w || my < lq.y || my > lq.y + lq.h) continue;
+        var nx = null;
+        EXPAND.forEach(function (e) { if (!nx && plots.length < e.plots) nx = e; });
+        walkThen(lq.x + lq.w / 2, lq.y + lq.h + 16, null);
+        if (nx) floatText(lq.x + lq.w / 2, lq.y - 6, '🔒 밭 넓히기 ❄' + nx.snow + ' · Lv.' + nx.lv, '#fff');
+        return;
+      }
+    }
     if (asset && mx > 28 && mx < 128 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
         if (farm.field.greenhouse.unlocked) { view = 'gh'; sel = null; render(); }
@@ -1111,8 +1186,11 @@
     var TIER = { normal: '일반', rare: '희귀', mutant: '변이' };
     CROPS.filter(function (c) { return c.season === dexSeason; }).forEach(function (c) {
       var got = !!dex[c.id];
+      var dIdx = CROPS.indexOf(c);
+      var icon = got ? '<i class="gf-dexicon" style="background-image:url(' + ASSET + 'harvest_24.png);background-position:' +
+        ((dIdx % 4) / 3 * 100) + '% ' + (Math.floor(dIdx / 4) / 5 * 100) + '%"></i>' : '';
       h += '<div class="gf-dexcard ' + c.tier + (got ? '' : ' off') + '">' +
-        '<span class="e">' + (got ? c.emoji : '❔') + '</span><b>' + (got ? esc(c.name) : '???') + '</b>' +
+        '<span class="e">' + (got ? c.emoji : '❔') + icon + '</span><b>' + (got ? esc(c.name) : '???') + '</b>' +
         '<small>' + (got ? TIER[c.tier] + ' · 팔면 ❄' + c.sell : TIER[c.tier] === '변이' ? '수확 때 변이로 등장' : '아직 못 만났어요') + '</small></div>';
     });
     return h + '</div><p class="gf-note">변이 작물은 씨앗이 없어요. 수확할 때 낮은 확률로 나오고, 생선 비료를 주면 확률이 2배예요.</p>';
