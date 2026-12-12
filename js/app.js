@@ -1651,6 +1651,8 @@ window.submitCrmData = async function() {
     window.globalClientRegistry[name] = {
         ...prev,
         savedAt: Date.now(),
+        customerType: document.getElementById('c_customer_type')?.value || '',
+        meeting: document.getElementById('c_meeting')?.value || '',
         contracts: window.collectCrmContracts(),
         contractDate: (window.collectCrmContracts()[0] || {}).joinDate || document.getElementById('c_contract_date')?.value || '',
         insurer: (window.collectCrmContracts()[0] || {}).insurer || document.getElementById('c_insurer')?.value || '',
@@ -1687,6 +1689,9 @@ window.resetCrmInputForm = function() {
     const ids = ['c_name','c_relation','c_phone','c_idnum','c_idnum_front','c_idnum_back','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea','c_contract_date','c_insurer','c_family','c_folder','c_cs_item','c_bojang_file','c_hira_file'];
     const ageEl = document.getElementById('crm-age-info'); if (ageEl) ageEl.textContent = '';
     window.fillCrmContracts([]);
+    const cc = document.getElementById('c_contract'); if (cc) cc.value = '완료';
+    const cd = document.getElementById('c_document'); if (cd) cd.value = '출력만';
+    window.syncCrmChips();
     ['c_bojang_current','c_hira_current'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
     ids.forEach(id => document.getElementById(id).value = "");
     document.getElementById('c_contract').value = "완료";
@@ -1843,6 +1848,10 @@ window.triggerDirectEdit = function(name) {
     document.getElementById('c_progress').value = d.progress || '';
     const setIf = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
     setIf('c_contract_date', d.contractDate); setIf('c_insurer', d.insurer);
+    window.syncCrmChips();
+    const ct = document.getElementById('c_customer_type'); if (ct) ct.value = d.customerType || '';
+    const cm = document.getElementById('c_meeting'); if (cm) cm.value = d.meeting || '';
+    window.renderCrmTypeChips();
     window.fillCrmContracts(d.contracts && d.contracts.length ? d.contracts
         : (d.contractDate || d.insurer) ? [{ insurer: d.insurer || '', joinDate: d.contractDate || '' }] : []);
     setIf('c_family', d.family); setIf('c_folder', d.folder); setIf('c_cs_item', d.csItem);
@@ -3701,6 +3710,7 @@ window.renderCrmCare = function() {
     });
 
     const all = [];
+    if (document.getElementById('crm-type-chips') && !document.getElementById('crm-type-chips').children.length) window.renderCrmTypeChips();
     const countList = document.getElementById('crm-count-list');
     if (countList) countList.textContent = Object.keys(window.globalClientRegistry || {}).length;
     Object.entries(window.globalClientRegistry || {}).forEach(([name, d]) => {
@@ -3928,3 +3938,70 @@ document.addEventListener('input', function(e) {
         }
     }, 600);
 });
+
+// 체크 칩 선택 (계약 여부/증권 상태/운전 여부)
+window.pickCrmChip = function(btn) {
+    const wrap = btn.closest('.crm-chips');
+    if (!wrap) return;
+    wrap.querySelectorAll('.crm-chip').forEach(c => {
+        c.classList.remove('on');
+        c.textContent = c.textContent.replace(/^✓\s*/, '');
+    });
+    btn.classList.add('on');
+    btn.textContent = '✓ ' + btn.textContent;
+    const target = document.getElementById(wrap.dataset.target);
+    if (target) target.value = btn.dataset.value;
+};
+
+window.syncCrmChips = function() {
+    document.querySelectorAll('.crm-chips').forEach(wrap => {
+        const target = document.getElementById(wrap.dataset.target);
+        const val = target ? target.value : '';
+        wrap.querySelectorAll('.crm-chip').forEach(c => {
+            const on = c.dataset.value === val;
+            c.classList.toggle('on', on);
+            c.textContent = (on ? '✓ ' : '') + c.textContent.replace(/^✓\s*/, '');
+        });
+    });
+};
+
+// 고객 구분 칩 (여러 개 선택)
+window._crmTypes = JSON.parse(localStorage.getItem('gaonCrmTypes') || '["디비","지인","소개"]');
+window.renderCrmTypeChips = function(selected) {
+    const wrap = document.getElementById('crm-type-chips');
+    if (!wrap) return;
+    const sel = selected || (document.getElementById('c_customer_type')?.value || '').split(',').filter(Boolean);
+    wrap.innerHTML = window._crmTypes.map(t =>
+        '<button type="button" class="crm-chip' + (sel.includes(t) ? ' on' : '') + '" data-value="' + t + '" onclick="window.toggleCrmTypeChip(this)">' + (sel.includes(t) ? '✓ ' : '') + t + '</button>'
+    ).join('');
+};
+window.toggleCrmTypeChip = function(btn) {
+    const hidden = document.getElementById('c_customer_type');
+    let sel = (hidden.value || '').split(',').filter(Boolean);
+    const v = btn.dataset.value;
+    sel = sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v];
+    hidden.value = sel.join(',');
+    window.renderCrmTypeChips(sel);
+};
+window.addCrmTypeChip = function() {
+    const name = prompt('추가할 고객 구분을 입력하세요');
+    if (!name || !name.trim()) return;
+    if (!window._crmTypes.includes(name.trim())) {
+        window._crmTypes.push(name.trim());
+        localStorage.setItem('gaonCrmTypes', JSON.stringify(window._crmTypes));
+    }
+    window.renderCrmTypeChips();
+};
+window.openCrmAddressSearch = function() {
+    const load = () => new daum.Postcode({
+        oncomplete: function(data) {
+            document.getElementById('c_address').value = data.roadAddress || data.jibunAddress || '';
+        }
+    }).open();
+    if (window.daum && daum.Postcode) return load();
+    const s = document.createElement('script');
+    s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+    s.onload = load;
+    s.onerror = () => alert('주소 검색을 불러오지 못했어요. 직접 적어 주세요.');
+    document.head.appendChild(s);
+};
