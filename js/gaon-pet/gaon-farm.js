@@ -502,6 +502,7 @@
   }
   function actionHtml(farm, t) {
     var p = selectedPlot && selectedPlot.where === view ? plotsOf(farm, view)[selectedPlot.idx] : null;
+    if (fishReady) return '<div class="gf-dock-btns"><button data-a="fishgo">🎣 낚시하기</button><button data-a="fishcancel">취소</button></div>';
     if (!p) return '<p class="gf-note">밭 칸을 누르면 여기에서 심기·물주기·비료주기·수확을 할 수 있어요.</p>';
     var close = '<button data-a="deselect" aria-label="선택 해제">✕</button></div>';
     var title = (view === 'gh' ? '온실 ' : '밭 ') + (selectedPlot.idx + 1) + '번 칸';
@@ -517,7 +518,7 @@
   /* ───────── 픽셀 농장 장면 (캔버스) ─────────
      스타듀밸리식 탑다운 장면: 잔디·집·연못·울타리·밭 타일 위를 가온이가 걸어다녀요.
      그림은 전부 코드로 그리는 오리지널 픽셀 아트예요(외부 이미지 없음). */
-  var view = 'field', tool = 'seed';
+  var view = 'field', tool = 'seed', fishReady = false;
   var SW = 512, SH = 528;
   var char = { x: 400, y: 150, tx: 400, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0, actKind: '', pop: null };
   var particles = [], floats = [], rafId = 0, sceneFarm = null, sceneSnap = null;
@@ -590,11 +591,18 @@
         try {
           var cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
           var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
-          var d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data;
-          for (var i = 0; i < a.length; i += 4) {
-            var m = Math.min(a[i], a[i + 1], a[i + 2]);
-            if (m > 242) a[i + 3] = 0;
-            else if (m > 228) a[i + 3] = Math.round(255 * (242 - m) / 14);
+          var d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data, W = cv.width, H = cv.height;
+          var seen = new Uint8Array(W * H), stack = [];
+          for (var x0 = 0; x0 < W; x0++) { stack.push(x0, x0 + (H - 1) * W); }
+          for (var y0 = 0; y0 < H; y0++) { stack.push(y0 * W, W - 1 + y0 * W); }
+          while (stack.length) {
+            var idx = stack.pop(); if (seen[idx]) continue;
+            var o = idx * 4, m = Math.min(a[o], a[o + 1], a[o + 2]);
+            if (m <= 235) continue;
+            seen[idx] = 1; a[o + 3] = 0;
+            var px = idx % W, py = (idx / W) | 0;
+            if (px > 0) stack.push(idx - 1); if (px < W - 1) stack.push(idx + 1);
+            if (py > 0) stack.push(idx - W); if (py < H - 1) stack.push(idx + W);
           }
           cx.putImageData(d, 0, 0); rec.img = cv;
         } catch (e) { /* 원본 그대로 사용 */ }
@@ -628,6 +636,22 @@
     if (!selectedPlot || selectedPlot.where !== view) return;
     var q = plotPos(selectedPlot.idx);
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(q.x - 1, q.y - 1, q.w + 2, q.h + 2, 9); ctx.stroke();
+  }
+  var boxCache = {};
+  function spriteBox(img, sx, sy, sw, sh) {
+    var key = (img.src || 'cv') + '|' + sx + '|' + sy + '|' + sw + '|' + sh;
+    if (boxCache[key]) return boxCache[key];
+    var box = { x: sx, y: sy, w: sw, h: sh };
+    try {
+      var cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
+      var cx2 = cv.getContext('2d'); cx2.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      var d = cx2.getImageData(0, 0, sw, sh).data, minX = sw, minY = sh, maxX = -1, maxY = -1;
+      for (var yy = 0; yy < sh; yy++) for (var xx = 0; xx < sw; xx++) {
+        if (d[(yy * sw + xx) * 4 + 3] > 12) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; if (yy > maxY) maxY = yy; }
+      }
+      if (maxX >= 0) box = { x: sx + minX, y: sy + minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    } catch (e) {}
+    boxCache[key] = box; return box;
   }
   function drawAssetScene(ctx, t, bg) {
     ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -673,8 +697,9 @@
           ? { img: sheet.img, row: CROP_ROW[p.cropId], rows: 4 } : null;
       if (sprite) {
         var sw = sprite.img.width / 4, sh = sprite.img.height / sprite.rows;
-        var scale = Math.min(q.w / sw, q.h / sh) * (view === 'gh' ? 0.9 : 1), dw = sw * scale, dh = sh * scale;
-        ctx.drawImage(sprite.img, stage * sw, sprite.row * sh, sw, sh, cx - dw / 2, q.y + q.h - dh - 2, dw, dh);
+        var box = spriteBox(sprite.img, stage * sw, sprite.row * sh, sw, sh);
+        var scale = Math.min(q.w * 0.98 / box.w, q.h * 1.18 / box.h), dw = box.w * scale, dh = box.h * scale;
+        ctx.drawImage(sprite.img, box.x, box.y, box.w, box.h, cx - dw / 2, q.y + q.h - dh - 1, dw, dh);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
           var ang = (li / (3 + stage * 2)) * Math.PI - Math.PI;
@@ -1152,6 +1177,11 @@
       return;
     }
     if (view === 'field' && Math.hypot(mx - (asset ? 120 : 62), my - (asset ? 455 : 452)) < 95) { // 연못 부두 → 낚시
+      fishReady = true; selectedPlot = null;
+      walkThen(asset ? 188 : 112, asset ? 468 : 452, function () { render(); });
+      return;
+    }
+    if (false) {
       walkThen(asset ? 188 : 112, asset ? 468 : 452, function () {
         char.actKind = 'fish'; char.actT = Date.now(); char.dir = -1;
         spawn(asset ? 120 : 62, asset ? 462 : 440, 'water', 14);
@@ -1340,6 +1370,13 @@
     else if (p[0] === 'baitw') cropToBait(p[1], 'worm');
     else if (p[0] === 'baits') cropToBait(p[1], 'shrimp');
     else if (p[0] === 'fertFish') fishToFert(p[1]);
+    else if (p[0] === 'fishcancel') { fishReady = false; render(); }
+    else if (p[0] === 'fishgo') {
+      fishReady = false; char.actKind = 'fish'; char.actT = Date.now(); char.dir = -1;
+      spawn(120, 462, 'water', 14); floatText(char.x, char.y - 58, '🎣 낚시 시작!', '#dff2ff'); render();
+      setTimeout(function () { spawn(120, 462, 'water', 16); floatText(char.x, char.y - 66, '🐟 잡았다!', '#dff2ff'); render(); }, 1800);
+      setTimeout(function () { close(); if (w.GaonPet && w.GaonPet.playFishing) w.GaonPet.playFishing(); }, 2400);
+    }
     else if (p[0] === 'expand') expand();
     else if (p[0] === 'greenhouse') unlockGreenhouse();
     else if (p[0] === 'brewslot') addBrewSlot();
