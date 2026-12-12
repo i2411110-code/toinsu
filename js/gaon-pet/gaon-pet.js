@@ -1501,14 +1501,21 @@
     fightEl.innerHTML = '<div class="gf-card">' + html + '</div>';
     var btn = fightEl.querySelector('.gf-btn');
     var fTouch = 0;
-    function fDown(e) { if (e.type === 'touchstart') fTouch = performance.now(); else if (performance.now() - fTouch < 700) return;
+    var fLastDown = 0;
+    function fDown(e) { var nowMs = performance.now();
+      if (e.type === 'touchstart') fTouch = nowMs; else if (nowMs - fTouch < 700) return;
+      if (nowMs - fLastDown < 80) return; fLastDown = nowMs;
       e.preventDefault(); try { if (e.pointerId != null) btn.setPointerCapture(e.pointerId); } catch (x) {} fightPress(true); }
     function fUp(e) { if (e && e.type === 'touchend') fTouch = performance.now(); fightPress(false); }
     btn.addEventListener('pointerdown', fDown);
+    btn.addEventListener('mousedown', fDown);
     btn.addEventListener('touchstart', fDown, { passive: false });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { btn.addEventListener(n, fUp); });
+    ['pointerup', 'pointercancel', 'lostpointercapture', 'mouseup'].forEach(function (n) { btn.addEventListener(n, fUp); });
     btn.addEventListener('touchend', fUp, { passive: false });
     btn.addEventListener('touchcancel', fUp, { passive: false });
+    fightEl.addEventListener('pointerdown', function (e) {   // 버튼 위 장식 요소가 가로채도 동작
+      if (e.target.closest && e.target.closest('.gf-btn') && e.target !== btn) fDown(e);
+    }, true);
     [['.gf-l', -1], ['.gf-r', 1]].forEach(function (a) { var b = fightEl.querySelector(a[0]); if (!b) return;
       var st = function (e) { e.preventDefault(); fightSteer(a[1]); };
       b.addEventListener('pointerdown', st); b.addEventListener('touchstart', st, { passive: false }); });
@@ -2605,7 +2612,7 @@
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
-      '#ga-fight{position:fixed;inset:0;pointer-events:auto;touch-action:none;z-index:' + (z + 60) + ';display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.5);backdrop-filter:blur(3px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
+      '#ga-fight{position:fixed;inset:0;pointer-events:auto;touch-action:none;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.5);backdrop-filter:blur(3px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
       '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
       '#ga-fight *{box-sizing:border-box}#ga-fight button{pointer-events:auto;font-family:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}' +
       '#ga-fight .gf-card{position:relative;display:flex;flex-direction:column;width:min(360px,94vw);height:min(640px,90vh);height:min(640px,90dvh);overflow:hidden;border-radius:28px;background:linear-gradient(#35c3e8,#1272b8 38%,#083a72 72%,#041b38);box-shadow:0 30px 80px rgba(0,0,0,.55)}' +
@@ -2633,7 +2640,7 @@
       '#ga-fight .gf-pad{display:flex;align-items:center;justify-content:center;gap:18px}' +
       '#ga-fight .gf-reel{--ten:0;position:relative;width:112px;height:112px;flex:none;border-radius:50%;padding:9px}' +
       '#ga-fight.fighting .gf-reel::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0 calc(var(--ten)*2.7deg),rgba(255,255,255,.32) 0 270deg,transparent 0),conic-gradient(from 225deg,#4fd8ff,#3ee08f 25%,#3ee08f 48%,#ffd23f 56%,#ff3d5e 72%,transparent 75%);-webkit-mask:radial-gradient(closest-side,transparent 79%,#000 80%);mask:radial-gradient(closest-side,transparent 79%,#000 80%)}' +
-      '#ga-fight .gf-btn{display:grid;place-content:center;justify-items:center;gap:2px;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#6fd0ff,#2477f2 55%,#1747b8);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4);font-size:17px;font-weight:900;transition:transform .1s}' +
+      '#ga-fight .gf-btn{position:relative;z-index:5;display:grid;place-content:center;justify-items:center;gap:2px;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#6fd0ff,#2477f2 55%,#1747b8);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4);font-size:17px;font-weight:900;transition:transform .1s}' +
       '#ga-fight .gf-btn svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}#ga-fight .gf-btn .k{fill:#ffd23f;stroke:none}' +
       '#ga-fight .gf-btn.down{transform:scale(.94)}#ga-fight .gf-btn.down svg{animation:gfSpin .5s linear infinite}@keyframes gfSpin{to{transform:rotate(360deg)}}' +
       '#ga-fight.hooking .gf-btn{background:radial-gradient(circle at 35% 28%,#ff9db0,#ff3d6e 55%,#c3124a);animation:gfPulse .3s ease-in-out infinite alternate}@keyframes gfPulse{to{transform:scale(1.07)}}' +
