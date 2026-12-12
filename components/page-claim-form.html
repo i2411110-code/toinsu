@@ -3,7 +3,7 @@
     <img src="dummy" onerror="window.initClaimCanvas(); this.style.display='none';" style="display:none;">
 
     <!-- 상단 헤더 -->
-    <div class="toss-hero" style="background:#3182F6;">
+    <div class="toss-hero" style="background:linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%);">
         <button class="toss-home-btn" onclick="window.navigateTo('page-claim-main')">
             <i class="bi bi-arrow-left"></i> 청구의 모든것
         </button>
@@ -12,7 +12,7 @@
         <h1 class="toss-hero-title" style="font-size:22px;">청구서를<br>작성해주세요</h1>
     </div>
 
-    <div style="background: #E8F3FF; color: #3182F6; font-size: 12px; font-weight: 600; text-align: center; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 6px;">
+    <div style="background: #E8F3FF; color: #2563EB; font-size: 12px; font-weight: 600; text-align: center; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 6px;">
         <i class="bi bi-wifi"></i> 안정적인 전송을 위해 와이파이 환경에서 진행을 권장해요
     </div>
 
@@ -24,7 +24,7 @@
         
         .card { background: white; border-radius: 16px; margin: 16px 20px; padding: 24px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; margin-bottom: 20px; color: #191F28;}
-        .card-title .icon-box { background: #E8F3FF; color: #3182F6; width: 28px; height: 28px; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 14px; }
+        .card-title .icon-box { background: #E8F3FF; color: #2563EB; width: 28px; height: 28px; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 14px; }
         .card-title.pink .icon-box { background: #FFE8EF; color: #F04452; }
         .card-title.orange .icon-box { background: #FFF0E6; color: #F08244; }
         .card-title.purple .icon-box { background: #F3E8FF; color: #8B5CF6; }
@@ -33,7 +33,7 @@
         .form-label { display: block; font-size: 14px; font-weight: 600; color: #4E5968; margin-bottom: 8px; }
         .required { color: #F04452; }
         .input-base { width: 100%; border: 1px solid #E5E8EB; border-radius: 12px; padding: 14px 16px; outline: none; }
-        .input-base:focus { border-color: #3182F6; }
+        .input-base:focus { border-color: #2563EB; }
         .input-row { display: flex; gap: 10px; align-items: center; }
         
         .select-box { appearance: none; background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238B95A1' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5l6.5 6.5 6.5-6.5'/%3E%3C/svg%3E") no-repeat right 16px center; background-size: 12px; }
@@ -50,13 +50,13 @@
         .doc-list { background: #F4F6F8; padding: 16px; border-radius: 12px; }
         .doc-list ul { list-style: none; padding-left: 0; margin: 0; }
         .doc-list li { font-size: 13px; color: #4E5968; margin-bottom: 6px; padding-left: 12px; position: relative; }
-        .doc-list li::before { content: '•'; color: #3182F6; position: absolute; left: 0; }
+        .doc-list li::before { content: '•'; color: #2563EB; position: absolute; left: 0; }
         
         .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; max-width: 600px; margin: 0 auto; background: white; padding: 15px 20px; box-shadow: 0 -4px 12px rgba(0,0,0,0.03); display: flex; gap: 10px; z-index: 100; border-top: 1px solid #F2F4F6;}
         .btn-action-secondary { flex: 1; padding: 16px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid #E5E8EB; background: white; color: #4E5968; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 15px; }
-        .btn-action-primary { flex: 1.5; padding: 16px; border-radius: 12px; font-weight: 800; cursor: pointer; border: none; background: #3182F6; color: white; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 16px; }
+        .btn-action-primary { flex: 1.5; padding: 16px; border-radius: 12px; font-weight: 800; cursor: pointer; border: none; background: #2563EB; color: white; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 16px; }
 
-        .file-input-label { display: inline-flex; align-items: center; gap: 6px; background: #3182F6; color: white; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
+        .file-input-label { display: inline-flex; align-items: center; gap: 6px; background: #2563EB; color: white; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
         .file-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: white; border: 1px solid #E5E8EB; border-radius: 10px; margin-bottom: 8px; font-size: 13px; color: #4E5968; }
         .file-item .file-remove { background: none; border: none; color: #EF4444; font-size: 16px; cursor: pointer; padding: 2px 6px; }
     </style>
@@ -318,7 +318,7 @@
         <div class="card-title orange"><div class="icon-box"><i class="bi bi-paperclip"></i></div> 첨부서류 업로드</div>
 
         <div class="upload-box">
-            <i class="bi bi-cloud-arrow-up" style="font-size:28px; color:#3182F6; display:block; margin-bottom:8px;"></i>
+            <i class="bi bi-cloud-arrow-up" style="font-size:28px; color:#2563EB; display:block; margin-bottom:8px;"></i>
             <div style="font-size:13px; color:#8B95A1; margin-bottom:12px;">
                 진단서, 진료비 영수증, 처방전 등을 업로드해 주세요
             </div>
@@ -345,13 +345,13 @@
 
     <div style="position:sticky; bottom:75px; background:white; padding:15px 20px; border-top:1px solid #F2F4F6; z-index:100; box-shadow: 0 -4px 12px rgba(0,0,0,0.03);">
         <div style="display: flex; gap: 10px;">
-            <button id="btn-save-draft" onclick="window.saveDraft()" class="btn-action" style="flex: 1; background:white; color:#3182F6; border:2px solid #3182F6; font-size:15px; padding:16px; font-weight:800; border-radius:12px;">
+            <button id="btn-save-draft" onclick="window.saveDraft()" class="btn-action" style="flex: 1; background:white; color:#2563EB; border:2px solid #2563EB; font-size:15px; padding:16px; font-weight:800; border-radius:12px;">
                 <i class="bi bi-bookmark-fill"></i> 임시저장
             </button>
-            <button onclick="window.previewClaimPDF()" class="btn-action" style="flex: 1; background:#EFF6FF; color:#3182F6; font-size:15px; padding:16px; font-weight:800; border:1px solid #3182F6; border-radius:12px;">
+            <button onclick="window.previewClaimPDF()" class="btn-action" style="flex: 1; background:#EAF2FE; color:#2563EB; font-size:15px; padding:16px; font-weight:800; border:1px solid #2563EB; border-radius:12px;">
                 <i class="bi bi-eye"></i> 미리보기
             </button>
-            <button onclick="window.downloadClaimPDF()" class="btn-action" style="flex: 1.5; background:#3182F6; color:white; font-size:15px; padding:16px; font-weight:800; border:none; border-radius:12px;">
+            <button onclick="window.downloadClaimPDF()" class="btn-action" style="flex: 1.5; background:#2563EB; color:white; font-size:15px; padding:16px; font-weight:800; border:none; border-radius:12px;">
                 <i class="bi bi-download"></i> PDF 다운로드
             </button>
         </div>

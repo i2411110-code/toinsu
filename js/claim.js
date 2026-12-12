@@ -19,7 +19,7 @@ window._syncClaimSelection = function() {
         return;
     }
     nextBtn.disabled = false;
-    nextBtn.style.background = '#3182F6';
+    nextBtn.style.background = '#2563EB';
     nextBtn.style.color = 'white';
     nextBtn.style.cursor = 'pointer';
     nextBtn.innerText = list.length === 1 ? list[0] + ' 청구 진행하기' : `${list[0]} 외 ${list.length - 1}곳 청구 진행하기 (총 ${list.length}곳)`;
@@ -46,8 +46,8 @@ window.switchClaimTab = function(clickedBtn, targetGridId) {
     });
     clickedBtn.classList.add('active');
     clickedBtn.style.background = 'white';
-    clickedBtn.style.color = '#3182F6';
-    clickedBtn.style.border = '1px solid #3182F6';
+    clickedBtn.style.color = '#2563EB';
+    clickedBtn.style.border = '1px solid #2563EB';
     clickedBtn.style.boxShadow = '0 2px 4px rgba(0,0,0,0.05)';
     document.querySelectorAll('.ins-grid-container').forEach(grid => {
         grid.style.display = 'none';
@@ -85,7 +85,7 @@ window.selectClaimCompany = function(cardElement, companyName) {
         cardElement.style.border = '1px solid #E5E8EB';
     } else {
         list.push(companyName);
-        cardElement.style.border = '2px solid #3182F6';
+        cardElement.style.border = '2px solid #2563EB';
     }
     cardElement.style.background = 'white';
     window._syncClaimSelection();
@@ -363,7 +363,7 @@ window._renderClaimFileList = function() {
         return `
             <div class="file-item">
                 <span style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-                    <i class="bi ${icon}" style="color:#3182F6; flex-shrink:0;"></i>
+                    <i class="bi ${icon}" style="color:#2563EB; flex-shrink:0;"></i>
                     <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${f.name}</span>
                 </span>
                 <button type="button" class="file-remove" onclick="window.removeClaimFile(${idx})">

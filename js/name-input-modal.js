@@ -85,7 +85,7 @@ function injectStyles() {
       color: #191F28;
     }
     .nim-input:focus {
-      border-color: #3182F6;
+      border-color: #2563EB;
     }
     .nim-error {
       font-size: 13px;
@@ -97,7 +97,7 @@ function injectStyles() {
       width: 100%;
       margin-top: 16px;
       padding: 14px 0;
-      background: #3182F6;
+      background: #2563EB;
       color: #fff;
       font-size: 16px;
       font-weight: 600;

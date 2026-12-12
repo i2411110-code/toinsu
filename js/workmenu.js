@@ -8,17 +8,17 @@
         { id:'hospital',     group:'업무', label:'병원근무',      icon:'bi-hospital-fill',   bg:'#ECFDF5', color:'#059669', type:'url',  target:'https://hospitol-ten.vercel.app/', desc:'병원 연계 및 근무 관리' },
         { id:'folder',       group:'업무', label:'자료폴더',      icon:'bi-folder-fill',     bg:'#FEF3C7', color:'#D97706', type:'url',  target:'https://naver.me/xNpxyjvi', desc:'업무 가이드 및 서식 모음' },
         { id:'recruit',      group:'업무', label:'이직 컨설팅',   icon:'bi-briefcase-fill',  bg:'#F0FDF4', color:'#16A34A', type:'page', target:'page-recruit', desc:'경력 관리 및 전문 컨설팅' },
-        { id:'private',      group:'업무', label:'고객 데이터',   icon:'bi-people-fill',     bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-private', desc:'고객 관리 및 보장 정보' },
+        { id:'private',      group:'업무', label:'고객 데이터',   icon:'bi-people-fill',     bg:'#EAF2FE', color:'#2563EB', type:'page', target:'page-private', desc:'고객 관리 및 보장 정보' },
         { id:'coverage',     group:'업무', label:'보장분석 리포트', icon:'bi-file-earmark-bar-graph-fill', bg:'#E6F4F5', color:'#1F6F78', type:'page', target:'coverage-report', desc:'AI 기반 보장분석 리포트' },
         { id:'gaon-office',  group:'업무', label:'가온 오피스',   icon:'bi-lock-fill',       bg:'#F5F3FF', color:'#7C3AED', type:'page', target:'page-가온 오피스', desc:'업무 협업 및 공지사항' },
         { id:'calendar',     group:'업무', label:'캘린더',        icon:'bi-calendar3',       bg:'#FFF7ED', color:'#EA580C', type:'page', target:'page-calendar', desc:'일정 및 상담 스케줄 관리' },
         { id:'medical',      group:'업무', label:'심평원 분석',   icon:'bi-clipboard2-pulse', bg:'#ECFEFF', color:'#0891B2', type:'page', target:'page-hira-medical-analysis', desc:'심평원 진료 정보 분석' },
-        { id:'work-tools', group:'업무', label:'업무 도구', icon:'bi-tools', bg:'#E8F3FF', color:'#3182F6', type:'tool', target:'', desc:'자주 쓰는 업무 도구 모음' },
+        { id:'work-tools', group:'업무', label:'업무 도구', icon:'bi-tools', bg:'#E8F3FF', color:'#2563EB', type:'tool', target:'', desc:'자주 쓰는 업무 도구 모음' },
 
         // ── 계산·조회 ──
-        { id:'terms',        group:'계산·조회', label:'약관조회',    icon:'bi-search-heart',    bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-terms', desc:'보험 약관 빠른 조회' },
+        { id:'terms',        group:'계산·조회', label:'약관조회',    icon:'bi-search-heart',    bg:'#EAF2FE', color:'#2563EB', type:'page', target:'page-terms', desc:'보험 약관 빠른 조회' },
         { id:'precedent',    group:'계산·조회', label:'보험판례',    icon:'bi-bank2',           bg:'#F0FDF4', color:'#16A34A', type:'url',  target:'https://www.koicd.kr/brd/precedentList.do?sort=ddes', desc:'보험 판례 검색' },
-        { id:'silbi',        group:'계산·조회', label:'실비계산기',  icon:'bi-calculator-fill', bg:'#EFF6FF', color:'#2563EB', type:'page', target:'page-silbi', desc:'실손보험금 간편 계산' },
+        { id:'silbi',        group:'계산·조회', label:'실비계산기',  icon:'bi-calculator-fill', bg:'#EAF2FE', color:'#2563EB', type:'page', target:'page-silbi', desc:'실손보험금 간편 계산' },
         { id:'calculator',   group:'계산·조회', label:'재무 계산기', icon:'bi-calculator-fill', bg:'#E0F2FE', color:'#0284C7', type:'page', target:'page-calculator', desc:'재무 설계 계산 도구' },
     ];
 
@@ -69,16 +69,16 @@
             st.textContent = `
 .wm-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; }
 .wm-card { display:flex; align-items:center; gap:14px; border:1px solid #EEF1F5; border-radius:18px; padding:20px; cursor:pointer; background:white; transition:all .15s; }
-.wm-card:hover { border-color:#D6E4F8; box-shadow:0 8px 22px rgba(49,130,246,.10); transform:translateY(-2px); }
+.wm-card:hover { border-color:#D6E4F8; box-shadow:0 8px 22px rgba(37,99,235,.10); transform:translateY(-2px); }
 .wm-card-ico { width:52px; height:52px; flex:0 0 52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:21px; }
 .wm-card-text { flex:1; min-width:0; }
 .wm-card-name { font-size:16px; font-weight:800; color:#191F28; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wm-card-desc { font-size:12.5px; color:#8B95A1; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wm-card-go { font-size:12px; font-weight:700; color:#B0B8C1; white-space:nowrap; }
-.wm-card:hover .wm-card-go { color:#3182F6; }
+.wm-card:hover .wm-card-go { color:#2563EB; }
 .wm-empty { grid-column:1/-1; text-align:center; color:#8B95A1; font-size:13px; padding:24px 0; }
 .wm-edit-btn { border:1px solid #E5E8EB; background:#F9FAFB; color:#4E5968; border-radius:10px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; }
-.wm-edit-btn:hover { background:#EFF6FF; color:#3182F6; border-color:#BFDBFE; }
+.wm-edit-btn:hover { background:#EAF2FE; color:#2563EB; border-color:#BFDBFE; }
 .wm-modal { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9999; display:none; align-items:center; justify-content:center; padding:20px; }
 .wm-modal.open { display:flex; }
 .wm-modal-box { background:white; border-radius:20px; padding:22px; width:100%; max-width:460px; max-height:85vh; display:flex; flex-direction:column; }
@@ -86,13 +86,13 @@
 .wm-editor-list { overflow-y:auto; flex:1; }
 .wm-group-label { font-size:11px; font-weight:800; color:#8B95A1; margin:14px 0 6px; }
 .wm-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid #F2F4F6; border-radius:12px; margin-bottom:6px; }
-.wm-row input[type=checkbox] { width:18px; height:18px; accent-color:#3182F6; cursor:pointer; }
+.wm-row input[type=checkbox] { width:18px; height:18px; accent-color:#2563EB; cursor:pointer; }
 .wm-row .wm-ico { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:14px; }
 .wm-row .wm-name { flex:1; font-size:13px; font-weight:700; color:#191F28; }
 .wm-row .wm-arrow { border:none; background:#F2F4F6; border-radius:8px; width:28px; height:28px; cursor:pointer; color:#4E5968; }
 .wm-row .wm-arrow:hover { background:#E5E8EB; }
 .wm-btn-main, .wm-btn-sub { flex:1; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; }
-.wm-btn-main { background:#3182F6; color:white; }
+.wm-btn-main { background:#2563EB; color:white; }
 .wm-btn-sub { background:#F2F4F6; color:#4E5968; }`;
             document.head.appendChild(st);
         }

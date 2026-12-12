@@ -55,7 +55,7 @@ const NewsWidget = (() => {
     }
 
     const loaderTarget = document.getElementById('news-live-feed-target-container');
-    if(loaderTarget) loaderTarget.innerHTML = `<div style="text-align:center;padding:40px 0;color:#3182F6;"><i class="bi bi-arrow-clockwise-spin"></i> 로딩 중...</div>`;
+    if(loaderTarget) loaderTarget.innerHTML = `<div style="text-align:center;padding:40px 0;color:#2563EB;"><i class="bi bi-arrow-clockwise-spin"></i> 로딩 중...</div>`;
 
     // 병렬 데이터 패치 가동
     const [newsItems, fxItems, mktItems] = await Promise.all([

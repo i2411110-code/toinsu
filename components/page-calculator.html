@@ -10,7 +10,7 @@
     </div>
 
     <div style="display: flex; background: white; padding: 4px; border-radius: 12px; margin: 0 4px 16px; border: 1px solid #F2F4F6;">
-        <button id="tab-calc-1" onclick="window.switchCalcTab('calc-1')" style="flex: 1; padding: 12px 4px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; background: #EFF6FF; color: #2563EB; transition: all 0.2s;">화폐가치</button>
+        <button id="tab-calc-1" onclick="window.switchCalcTab('calc-1')" style="flex: 1; padding: 12px 4px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; background: #EAF2FE; color: #2563EB; transition: all 0.2s;">화폐가치</button>
         <button id="tab-calc-2" onclick="window.switchCalcTab('calc-2')" style="flex: 1; padding: 12px 4px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; background: transparent; color: #8B95A1; transition: all 0.2s;">예금·적금</button>
         <button id="tab-calc-3" onclick="window.switchCalcTab('calc-3')" style="flex: 1; padding: 12px 4px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; background: transparent; color: #8B95A1; transition: all 0.2s;">연금</button>
         <button id="tab-calc-4" onclick="window.switchCalcTab('calc-4')" style="flex: 1; padding: 12px 4px; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; background: transparent; color: #8B95A1; transition: all 0.2s;">적금 vs 보험</button>
@@ -40,7 +40,7 @@
                     <label>기간 (년)</label>
                     <input type="number" id="fv_years" class="form-control" placeholder="예: 10" oninput="window.calcFutureValue()">
                 </div>
-                <div id="fv_result_box" class="result-box" style="display:none; background:#EFF6FF; border-color:#3182F6;">
+                <div id="fv_result_box" class="result-box" style="display:none; background:#EAF2FE; border-color:#2563EB;">
                     <p style="font-size:13px; color:#1e3a8a; font-weight:700;">미래의 체감 가치 금액</p>
                     <h3 id="fv_result_val" style="font-size:26px; font-weight:900; color:#2563EB; margin-top:4px;">0만원</h3>
                     <p style="font-size:12px; color:#64748B; margin-top:8px;">* 물가상승으로 현재 <span id="fv_result_desc1">0</span>만원의 가치가 <span id="fv_result_desc2">0</span>년 후엔 이만큼 필요합니다.</p>
@@ -62,7 +62,7 @@
                     <label>기간 (년)</label>
                     <input type="number" id="pv_years" class="form-control" placeholder="예: 10" oninput="window.calcPresentValue()">
                 </div>
-                <div id="pv_result_box" class="result-box" style="display:none; background:#EFF6FF; border-color:#3182F6;">
+                <div id="pv_result_box" class="result-box" style="display:none; background:#EAF2FE; border-color:#2563EB;">
                     <p style="font-size:13px; color:#1e3a8a; font-weight:700;">현재 기준 실질 가치</p>
                     <h3 id="pv_result_val" style="font-size:26px; font-weight:900; color:#2563EB; margin-top:4px;">0만원</h3>
                     <p style="font-size:12px; color:#64748B; margin-top:8px;">* <span id="pv_result_desc2">0</span>년 후 <span id="pv_result_desc1">0</span>만원의 현재 구매력입니다.</p>
@@ -80,7 +80,7 @@
                     <label>환율 (원/달러)</label>
                     <input type="number" id="dv_rate" class="form-control" placeholder="예: 1380" value="1380" oninput="window.calcDollarValue()">
                 </div>
-                <div id="dv_result_box" class="result-box" style="display:none; background:#EFF6FF; border-color:#3182F6;">
+                <div id="dv_result_box" class="result-box" style="display:none; background:#EAF2FE; border-color:#2563EB;">
                     <p style="font-size:13px; color:#1e3a8a; font-weight:700;">달러 환산 금액</p>
                     <h3 id="dv_result_val" style="font-size:26px; font-weight:900; color:#2563EB; margin-top:4px;">$0</h3>
                     <p style="font-size:12px; color:#64748B; margin-top:8px;">* 적용 환율: <span id="dv_result_rate">0</span>원/달러 기준</p>
@@ -385,7 +385,7 @@ window.rtIncomeLimit = 5500;
 // ==========================================
 window.switchCalcTab = function(tabId) {
     const colors = {'calc-1':'#2563EB','calc-2':'#16A34A','calc-3':'#D97706','calc-4':'#7C3AED'};
-    const bgs    = {'calc-1':'#EFF6FF','calc-2':'#F0FDF4','calc-3':'#FEF3C7','calc-4':'#F5F3FF'};
+    const bgs    = {'calc-1':'#EAF2FE','calc-2':'#F0FDF4','calc-3':'#FEF3C7','calc-4':'#F5F3FF'};
     document.querySelectorAll('[id^="tab-calc-"]').forEach(btn => {
         btn.style.background = 'transparent';
         btn.style.color = '#8B95A1';
@@ -563,7 +563,7 @@ window.svSwitchTax = function(idx) {
 
 function svUpdateTaxBtns() {
     const activeColor  = svMode === 'savings' ? '#16A34A' : '#2563EB';
-    const activeBg     = svMode === 'savings' ? '#F0FDF4' : '#EFF6FF';
+    const activeBg     = svMode === 'savings' ? '#F0FDF4' : '#EAF2FE';
     const activeBorder = svMode === 'savings' ? '#16A34A' : '#2563EB';
     [0,1,2].forEach(i => {
         const btn = document.getElementById('sv-tax-' + i);
@@ -641,7 +641,7 @@ window.calcSavings = function() {
 
     const accentColor = svMode === 'savings' ? '#16A34A' : '#2563EB';
     const baseColor   = svMode === 'savings' ? '#86EFAC' : '#93C5FD'; 
-    const resultBg    = svMode === 'savings' ? '#F0FDF4' : '#EFF6FF';
+    const resultBg    = svMode === 'savings' ? '#F0FDF4' : '#EAF2FE';
     const resultBdr   = svMode === 'savings' ? '#16A34A' : '#2563EB';
     
     const box = document.getElementById('sv_result_box');

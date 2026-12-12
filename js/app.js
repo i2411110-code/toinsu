@@ -2591,7 +2591,7 @@ window.openNoticeListModal = async function() {
         body.innerHTML = _noticeList.map(n => `
             <div class="notice-list-item" onclick="window.openNoticeDetail('${n.id}')">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-                    <span style="background:#EFF6FF; color:#3182F6; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">공지</span>
+                    <span style="background:#EAF2FE; color:#2563EB; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;">공지</span>
                     ${n.published ? '<span style="background:#F0FDF4; color:#16A34A; font-size:10px; font-weight:800; padding:3px 8px; border-radius:6px;"><i class="bi bi-megaphone-fill"></i> 슬라이드</span>' : ''}
                     <span style="font-size:11px; color:#B0B8C1; margin-left:auto;">${fmtDate(n.createdAt)}</span>
                 </div>
@@ -2652,10 +2652,10 @@ window.setPublish = function(val) {
     const yes = document.getElementById('publish-btn-yes');
     const no  = document.getElementById('publish-btn-no');
     if (val) {
-        yes.style.borderColor='#3182F6'; yes.style.background='#EFF6FF'; yes.style.color='#3182F6';
+        yes.style.borderColor='#2563EB'; yes.style.background='#EAF2FE'; yes.style.color='#2563EB';
         no.style.borderColor='#E5E8EB';  no.style.background='white';    no.style.color='#8B95A1';
     } else {
-        no.style.borderColor='#3182F6';  no.style.background='#EFF6FF';  no.style.color='#3182F6';
+        no.style.borderColor='#2563EB';  no.style.background='#EAF2FE';  no.style.color='#2563EB';
         yes.style.borderColor='#E5E8EB'; yes.style.background='white';   yes.style.color='#8B95A1';
     }
 };

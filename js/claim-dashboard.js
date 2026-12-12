@@ -158,9 +158,9 @@ function _renderRecentClaims(records) {
              onmouseover="this.style.background='#F8FAFC'"
              onmouseout="this.style.background='transparent'">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:40px; height:40px; border-radius:50%; background:#EFF6FF;
+                <div style="width:40px; height:40px; border-radius:50%; background:#EAF2FE;
                             display:flex; align-items:center; justify-content:center;
-                            font-size:18px; color:#3182F6; flex-shrink:0;">
+                            font-size:18px; color:#2563EB; flex-shrink:0;">
                     <i class="bi bi-file-earmark-medical"></i>
                 </div>
                 <div>
@@ -367,7 +367,7 @@ function _renderFilteredList(filterStatus, filtered) {
 // <!-- 임시저장 버튼 (page-claim-form.html에 추가) -->
 // <button id="btn-save-draft" onclick="window.saveDraft()"
 //         style="width:100%; margin-bottom:10px; padding:14px; background:white;
-//                color:#3182F6; border:2px solid #3182F6; border-radius:12px;
+//                color:#2563EB; border:2px solid #2563EB; border-radius:12px;
 //                font-size:15px; font-weight:800; cursor:pointer;">
 //   <i class="bi bi-bookmark-fill"></i> 임시저장
 // </button>

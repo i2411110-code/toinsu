@@ -12,7 +12,7 @@ const CDN = {
 };
 const CSS = `
 .wt-ov{position:fixed;inset:0;z-index:9999;background:rgba(25,31,40,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Pretendard,-apple-system,'Malgun Gothic',sans-serif}
-.wt-ov *{box-sizing:border-box}.wt-ov :focus-visible{outline:2px solid #3182F6;outline-offset:2px}
+.wt-ov *{box-sizing:border-box}.wt-ov :focus-visible{outline:2px solid #2563EB;outline-offset:2px}
 .wt-box{background:#fff;border-radius:20px;width:min(960px,100%);height:min(720px,100%);display:flex;flex-direction:column;overflow:hidden;color:#191F28}
 .wt-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #E5E8EB;font-size:18px;font-weight:700}
 .wt-x{border:0;background:#F2F4F6;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer;color:#4E5968}
@@ -20,11 +20,11 @@ const CSS = `
 .wt-nav{width:220px;flex:none;overflow:auto;padding:8px 12px 16px;border-right:1px solid #E5E8EB;background:#F9FAFB}
 .wt-nav h4{margin:16px 8px 6px;font-size:12px;color:#8B95A1;font-weight:600}
 .wt-tab{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;font:inherit;font-size:14px;color:#333D4B;cursor:pointer}
-.wt-tab:hover{background:#F2F4F6}.wt-tab[aria-current=true]{background:#E8F3FF;color:#3182F6;font-weight:700}
+.wt-tab:hover{background:#F2F4F6}.wt-tab[aria-current=true]{background:#E8F3FF;color:#2563EB;font-weight:700}
 .wt-main{flex:1;min-width:0;overflow:auto;padding:24px}
 .wt-main h2{margin:0 0 4px;font-size:20px}.wt-sub{margin:0 0 18px;color:#8B95A1;font-size:14px}
 .wt-drop{border:2px dashed #CBD0D6;border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:#fff}
-.wt-drop.on,.wt-drop:hover{border-color:#3182F6;background:#F2F8FF}
+.wt-drop.on,.wt-drop:hover{border-color:#2563EB;background:#F2F8FF}
 .wt-drop b{display:block;font-size:15px;margin-bottom:4px}.wt-drop span{font-size:13px;color:#8B95A1}.wt-hid{display:none}
 .wt-list{list-style:none;margin:12px 0;padding:0}
 .wt-list li{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #E5E8EB;border-radius:10px;margin-bottom:6px;font-size:14px}
@@ -32,12 +32,12 @@ const CSS = `
 .wt-ic{border:0;background:#F2F4F6;border-radius:8px;width:30px;height:30px;cursor:pointer;color:#4E5968}
 .wt-f{display:block;margin:14px 0 0}.wt-f>span{display:block;font-size:13px;color:#4E5968;margin-bottom:6px;font-weight:600}
 .wt-in{width:100%;max-width:420px;padding:11px 12px;border:1px solid #D1D6DB;border-radius:10px;font:inherit;font-size:14px;background:#fff}
-.wt-btn{margin:18px 8px 0 0;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-size:15px;font-weight:700;background:#3182F6;color:#fff;cursor:pointer}
+.wt-btn{margin:18px 8px 0 0;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-size:15px;font-weight:700;background:#2563EB;color:#fff;cursor:pointer}
 .wt-btn.sub{background:#F2F4F6;color:#4E5968}.wt-btn:disabled{opacity:.5;cursor:default}
 .wt-note{min-height:22px;margin:12px 0 0;font-size:14px;color:#4E5968}.wt-note.bad{color:#F04452}
 .wt-cv{display:block;max-width:100%;margin:12px 0 0;border:1px solid #E5E8EB;border-radius:10px;cursor:crosshair;touch-action:none}
 .wt-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.wt-chip{padding:8px 12px;border-radius:999px;background:#E8F3FF;color:#3182F6;font-size:13px;font-weight:600;text-decoration:none}
+.wt-chip{padding:8px 12px;border-radius:999px;background:#E8F3FF;color:#2563EB;font-size:13px;font-weight:600;text-decoration:none}
 .wt-qr{display:block;width:100%;max-width:240px;margin-top:14px;border:1px solid #E5E8EB;border-radius:10px}
 @media(max-width:700px){.wt-ov{padding:0}.wt-box{border-radius:0;height:100%}.wt-bd{flex-direction:column}
 .wt-nav{width:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid #E5E8EB}
@@ -166,7 +166,7 @@ function region(p, first) {
     c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
     if (mode !== 'crop') rects.forEach(r => fx(x, r));
     if (guide) {
-      x.strokeStyle = '#3182F6'; x.lineWidth = Math.max(2, img.width / 300); x.setLineDash([10, 6]);
+      x.strokeStyle = '#2563EB'; x.lineWidth = Math.max(2, img.width / 300); x.setLineDash([10, 6]);
       (mode === 'crop' ? rects : []).concat(drag ? [drag] : []).forEach(r => x.strokeRect(r.x, r.y, r.w, r.h));
     }
   };
