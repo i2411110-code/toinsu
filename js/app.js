@@ -962,40 +962,81 @@ window.executeWithdraw = async function() {
 
 
 // ==========================================
-// [신규 추가] 30분 자동 로그아웃 및 연장 시스템
-// ==========================================
-let sessionWarningTimer = null;
-let sessionLogoutTimer = null;
+// [자동 로그아웃] 30분 무활동 시 로그아웃 + 상단 남은 시간 표시 + 활동 시 리셋
+const SESSION_LIMIT_MS = 30 * 60 * 1000;
+const SESSION_WARN_MS = 5 * 60 * 1000;
+let sessionDeadline = 0;
+let sessionTickTimer = null;
+let sessionWarned = false;
+let sessionLastReset = 0;
 
-// 테스트를 위해 시간 짧게 설정되어 있다면 아래처럼 원상복구 하세요 (25분 / 30분)
-const WARNING_TIME = 25 * 60 * 1000; 
-const LOGOUT_TIME = 30 * 60 * 1000;  
-
-window.startSessionTimer = function() {
-    window.clearSessionTimer(); // 기존 타이머 리셋
-    
-    // 25분 뒤에 경고 모달 띄우기
-    sessionWarningTimer = setTimeout(() => {
+function renderSessionChip() {
+    const remain = Math.max(0, sessionDeadline - Date.now());
+    const mm = String(Math.floor(remain / 60000)).padStart(2, '0');
+    const ss = String(Math.floor((remain % 60000) / 1000)).padStart(2, '0');
+    const danger = remain <= SESSION_WARN_MS;
+    [['session-timer-chip', 'session-timer-text'], ['session-timer-chip-mobile', 'session-timer-text-mobile']].forEach(([chipId, textId]) => {
+        const chip = document.getElementById(chipId);
+        const text = document.getElementById(textId);
+        if (!chip || !text) return;
+        chip.style.display = 'inline-flex';
+        text.textContent = mm + ':' + ss;
+        chip.style.borderColor = danger ? '#FECACA' : '#BFDBFE';
+        chip.style.background = danger ? '#FEF2F2' : '#EFF6FF';
+        chip.style.color = danger ? '#DC2626' : '#2563EB';
+        const btn = chip.querySelector('button');
+        if (btn) btn.style.background = danger ? '#DC2626' : '#2563EB';
+    });
+    if (danger && !sessionWarned) {
+        sessionWarned = true;
         const modal = document.getElementById('session-extend-modal');
         if (modal) modal.style.display = 'flex';
-    }, WARNING_TIME);
-
-    // 30분 뒤에 강제 로그아웃
-    sessionLogoutTimer = setTimeout(() => {
+    }
+    if (remain <= 0) {
+        window.clearSessionTimer();
         alert("보안을 위해 자동 로그아웃 되었습니다.");
         signOut(auth).then(() => { location.reload(); });
-    }, LOGOUT_TIME);
+    }
+}
+
+function resetSessionDeadline() {
+    sessionDeadline = Date.now() + SESSION_LIMIT_MS;
+    sessionWarned = false;
+    sessionLastReset = Date.now();
+    renderSessionChip();
+}
+
+window.startSessionTimer = function() {
+    window.clearSessionTimer();
+    resetSessionDeadline();
+    sessionTickTimer = setInterval(renderSessionChip, 1000);
+    // 사용 중(클릭·키 입력·스크롤·터치)이면 남은 시간 리셋
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => {
+        document.addEventListener(ev, window._sessionActivity, { passive: true });
+    });
+};
+
+window._sessionActivity = function() {
+    if (!sessionTickTimer) return;
+    if (Date.now() - sessionLastReset < 5000) return;   // 5초에 한 번만 리셋
+    const modal = document.getElementById('session-extend-modal');
+    if (modal && modal.style.display === 'flex') modal.style.display = 'none';
+    resetSessionDeadline();
 };
 
 window.clearSessionTimer = function() {
-    clearTimeout(sessionWarningTimer);
-    clearTimeout(sessionLogoutTimer);
+    if (sessionTickTimer) clearInterval(sessionTickTimer);
+    sessionTickTimer = null;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => {
+        document.removeEventListener(ev, window._sessionActivity);
+    });
 };
 
 window.extendSession = function() {
     const modal = document.getElementById('session-extend-modal');
     if (modal) modal.style.display = 'none';
-    window.startSessionTimer(); // 타이머를 다시 처음부터 세팅
+    if (sessionTickTimer) resetSessionDeadline();
+    else window.startSessionTimer();
 };
 
 window.executeRegistrySync = syncRegistryToDatabase;

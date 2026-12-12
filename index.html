@@ -587,6 +587,7 @@
 
             <div class="nav-right">
                 <div class="user-badge user-pill"><i class="bi bi-person-badge-fill"></i> <span id="user-display-email">인증 확인 중...</span></div>
+                <span id="session-timer-chip" style="display:none;align-items:center;gap:7px;font-size:12.5px;font-weight:800;border:1px solid #BFDBFE;background:#EFF6FF;color:#2563EB;border-radius:999px;padding:5px 5px 5px 11px;white-space:nowrap">⏱ <span id="session-timer-text">30:00</span><button type="button" onclick="window.extendSession()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;cursor:pointer">연장</button></span>
                 <button class="logout-btn mypage-btn-blue" onclick="window.openMypageModal()"><i class="bi bi-person-circle"></i> 마이페이지</button>
                 <button class="logout-btn" onclick="window.handleLogout()"><i class="bi bi-box-arrow-right"></i> 로그아웃</button>
             </div>
@@ -697,6 +698,7 @@
                 <button onclick="window.openMypageModal()" style="padding:5px 9px; font-size:11px; background:#EAF2FE; color:#2563EB; border:none; border-radius:8px;">
                     <i class="bi bi-person-circle"></i>
                 </button>
+                <span id="session-timer-chip-mobile" style="display:none;align-items:center;gap:5px;font-size:11px;font-weight:800;border:1px solid #BFDBFE;background:#EFF6FF;color:#2563EB;border-radius:999px;padding:4px 4px 4px 8px;white-space:nowrap">⏱ <span id="session-timer-text-mobile">30:00</span><button type="button" onclick="window.extendSession()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:11px;border-radius:999px;padding:3px 8px;cursor:pointer">연장</button></span>
                 <button class="logout-btn" style="padding:5px 10px; font-size:11px;" onclick="window.handleLogout()">
                     <i class="bi bi-box-arrow-right"></i>
                 </button>
