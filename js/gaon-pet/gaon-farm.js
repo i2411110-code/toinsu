@@ -1308,7 +1308,9 @@
     if (anchor) anchor.insertAdjacentElement('afterend', b); else hud.appendChild(b);
   }
   preloadAssets();
-  setInterval(inject, 1500);
+  setInterval(inject, 800);
+  document.addEventListener('contextmenu', function () { setTimeout(inject, 30); setTimeout(inject, 300); }, true);
+  document.addEventListener('click', function () { setTimeout(inject, 30); }, true);
   if (document.body) {
     new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
     inject();
