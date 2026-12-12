@@ -1500,11 +1500,24 @@
     fightEl.setAttribute('role', 'dialog'); fightEl.setAttribute('aria-label', label);
     fightEl.innerHTML = '<div class="gf-card">' + html + '</div>';
     var btn = fightEl.querySelector('.gf-btn');
-    btn.addEventListener('pointerdown', function (e) { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} fightPress(true); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { btn.addEventListener(n, function () { fightPress(false); }); });
-    [['.gf-l', -1], ['.gf-r', 1]].forEach(function (a) { var b = fightEl.querySelector(a[0]); if (b) b.addEventListener('pointerdown', function (e) { e.preventDefault(); fightSteer(a[1]); }); });
-    var sk = fightEl.querySelector('.gf-skill'); if (sk) sk.addEventListener('pointerdown', function (e) { e.preventDefault(); fightSkill(); });
-    fightEl.querySelector('.gf-quit').addEventListener('click', fightQuit);
+    var fTouch = 0;
+    function fDown(e) { if (e.type === 'touchstart') fTouch = performance.now(); else if (performance.now() - fTouch < 700) return;
+      e.preventDefault(); try { if (e.pointerId != null) btn.setPointerCapture(e.pointerId); } catch (x) {} fightPress(true); }
+    function fUp(e) { if (e && e.type === 'touchend') fTouch = performance.now(); fightPress(false); }
+    btn.addEventListener('pointerdown', fDown);
+    btn.addEventListener('touchstart', fDown, { passive: false });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { btn.addEventListener(n, fUp); });
+    btn.addEventListener('touchend', fUp, { passive: false });
+    btn.addEventListener('touchcancel', fUp, { passive: false });
+    [['.gf-l', -1], ['.gf-r', 1]].forEach(function (a) { var b = fightEl.querySelector(a[0]); if (!b) return;
+      var st = function (e) { e.preventDefault(); fightSteer(a[1]); };
+      b.addEventListener('pointerdown', st); b.addEventListener('touchstart', st, { passive: false }); });
+    var sk = fightEl.querySelector('.gf-skill');
+    if (sk) { var skf = function (e) { e.preventDefault(); fightSkill(); };
+      sk.addEventListener('pointerdown', skf); sk.addEventListener('touchstart', skf, { passive: false }); }
+    var qt = fightEl.querySelector('.gf-quit');
+    qt.addEventListener('click', fightQuit);
+    qt.addEventListener('touchend', function (e) { e.preventDefault(); fightQuit(); }, { passive: false });
     fightEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });                 // 감기 버튼 꾹 누를 때 뜨는 롱프레스 메뉴 차단
     fightEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false }); // 스크롤·당겨서 새로고침 방지
     fightEl.addEventListener('gesturestart', function (e) { e.preventDefault(); });                 // iOS 핀치 줌 방지
@@ -2592,9 +2605,9 @@
       '#ga-panel .ga-sub{margin:4px 0 8px;opacity:.75}#ga-panel .ga-empty{margin:10px 0 0;opacity:.6;text-align:center}' +
       '#ga-panel .ga-msg{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(49,130,246,.14);font-weight:700}' +
       '@media(prefers-color-scheme:dark){#ga-panel{background:#202027;color:#f2f4f6}#ga-hud{background:rgba(32,32,39,.97);color:#f2f4f6}#ga-hud button{background:rgba(142,189,255,.14);color:#8ebdff}#ga-hud .go{background:#3182f6;color:#fff}}' +
-      '#ga-fight{position:fixed;inset:0;z-index:' + (z + 6) + ';display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.5);backdrop-filter:blur(3px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
+      '#ga-fight{position:fixed;inset:0;pointer-events:auto;touch-action:none;z-index:' + (z + 60) + ';display:flex;align-items:center;justify-content:center;background:rgba(2,10,24,.5);backdrop-filter:blur(3px);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-weight:600;font-size:13px;line-height:1.4;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;animation:gfIn .2s ease-out}' +
       '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
-      '#ga-fight *{box-sizing:border-box}#ga-fight button{font-family:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}' +
+      '#ga-fight *{box-sizing:border-box}#ga-fight button{pointer-events:auto;font-family:inherit;color:#fff;border:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}' +
       '#ga-fight .gf-card{position:relative;display:flex;flex-direction:column;width:min(360px,94vw);height:min(640px,90vh);height:min(640px,90dvh);overflow:hidden;border-radius:28px;background:linear-gradient(#35c3e8,#1272b8 38%,#083a72 72%,#041b38);box-shadow:0 30px 80px rgba(0,0,0,.55)}' +
       '@media(max-width:480px){#ga-fight .gf-card{border-radius:22px;width:92vw}}' +
       '#ga-fight .gf-top{position:relative;z-index:2;display:grid;gap:8px;padding:14px 16px 0}#ga-fight .gf-head{display:flex;justify-content:space-between;align-items:center}' +
@@ -2689,6 +2702,8 @@
     pullBtn = document.createElement('button'); pullBtn.type = 'button'; pullBtn.className = 'ga-pull';
     pullBtn.setAttribute('aria-label', '낚싯대 당기기'); pullBtn.innerHTML = '<span>눌러!</span>';
     pullBtn.addEventListener('click', onPull);
+    pullBtn.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { e.preventDefault(); onPull(); } });
+    pullBtn.addEventListener('touchstart', function (e) { e.preventDefault(); onPull(); }, { passive: false });
     root.appendChild(pullBtn);
     touchSetup();
     hudUpdate();
