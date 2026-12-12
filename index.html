@@ -406,6 +406,22 @@
             .nav-tool-item:hover { background: #F1F5F9; color: #2563EB; }
             .nav-tool-item i { font-size: 17px; color: #2563EB; }
             @media (max-width: 768px) { .nav-dd-grid { grid-template-columns: repeat(2, 1fr); } }
+            /* 반 화면 등 중간 폭: 상단 글씨 세로 깨짐 방지 */
+            .nav-right, .nav-left, .nav-menu { flex-wrap: nowrap; }
+            .nav-right .user-pill, .nav-right .logout-btn, .access-pill, .counter-combined, .nav-menu-btn { white-space: nowrap; }
+            .nav-right { gap: 8px; }
+            @media (max-width: 1280px) {
+                .nav-left { gap: 12px; }
+                .nav-menu-btn { padding: 8px 7px; font-size: 13.5px; }
+                .nav-right .user-pill { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+            }
+            @media (max-width: 1080px) {
+                .nav-menu { display: none; }
+            }
+            @media (max-width: 860px) {
+                .access-pill, .counter-combined { display: none !important; }
+                .nav-right .user-pill { display: none; }
+            }
             @media print { #gaon-pet { display: none !important; } }
 
         </style>
