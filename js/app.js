@@ -3620,7 +3620,7 @@ function crmYmd(d) {
 
 window.renderCrmCare = function() {
     const cardsEl = document.getElementById('crm-care-cards');
-    if (!cardsEl) return;
+    if (!cardsEl && !document.getElementById('crm-calendar')) return;
     const today = crmDateOnly(new Date());
     const range = window._crmCareRange || 'month';
     let from = today, to;
@@ -3643,7 +3643,7 @@ window.renderCrmCare = function() {
         window.crmCareEvents(name, d).forEach(ev => all.push(ev));
     });
 
-    cardsEl.innerHTML = CRM_CARE_TYPES.map(t => {
+    if (cardsEl) cardsEl.innerHTML = CRM_CARE_TYPES.map(t => {
         const list = all.filter(ev => ev.type === t.key && ev.date >= from && ev.date <= to)
                         .sort((a, b) => a.date - b.date);
         const body = list.length
@@ -3841,3 +3841,23 @@ window.importCrmExcel = async function(event) {
     }
 };
 
+// 카톡 붙여넣기: 입력/붙여넣기 즉시 자동 분류 (1명은 칸 채우기, 여러 명은 확인 후 저장)
+let _kakaoAutoTimer = null;
+document.addEventListener('input', function(e) {
+    if (!e.target || e.target.id !== 'ai-raw-textarea') return;
+    clearTimeout(_kakaoAutoTimer);
+    _kakaoAutoTimer = setTimeout(function() {
+        const text = e.target.value;
+        if (!text.trim()) return;
+        const people = window.parseKakaoCustomers(text);
+        if (people.length === 1) {
+            const p = people[0];
+            const set = (id, v) => { if (v) document.getElementById(id).value = v; };
+            set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum);
+            set('c_phone', p.phone); set('c_address', p.address);
+            set('c_job', p.job); set('c_drive', p.drive); set('c_medical', p.medical);
+        } else if (people.length > 1) {
+            window.runAiTextParser();
+        }
+    }, 600);
+});

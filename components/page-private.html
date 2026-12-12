@@ -18,7 +18,7 @@
         <nav class="crm-side">
             <button id="btn-tab-input" class="crm-side-btn active" onclick="window.switchPrivateTab('input')">✏ 고객 정보 입력</button>
             <button id="btn-tab-list" class="crm-side-btn" onclick="window.switchPrivateTab('list')">👥 고객 관리</button>
-            <button id="btn-tab-calendar" class="crm-side-btn" onclick="window.switchPrivateTab('calendar')">📅 달력</button>
+            <button id="btn-tab-calendar" class="crm-side-btn" onclick="window.switchPrivateTab('calendar'); if (window.renderCrmCare) window.renderCrmCare();">📅 달력</button>
         </nav>
 
         <div class="crm-main">
@@ -33,7 +33,7 @@
                             <div class="form-group"><label>주민번호 앞자리(6자리)</label><input id="c_idnum_front" class="form-control" maxlength="6" inputmode="numeric" oninput="window.syncCrmIdnum()"></div>
                             <div class="form-group"><label>주민번호 뒷자리(7자리)</label><input id="c_idnum_back" class="form-control" maxlength="7" inputmode="numeric" oninput="window.syncCrmIdnum()"></div>
                             <input id="c_idnum" type="hidden">
-                            <div class="form-group crm-span2"><label>주소</label><input id="c_address" class="form-control" placeholder="주소를 직접 적어 주세요"></div>
+                            <div class="form-group" style="grid-column:span 2;"><label>주소</label><input id="c_address" class="form-control" placeholder="주소를 직접 적어 주세요"></div>
                             <div class="form-group"><label>직업</label><input id="c_job" class="form-control"></div>
                             <div class="form-group"><label>계약 여부</label>
                                 <select id="c_contract" class="form-control">
@@ -62,8 +62,8 @@
                         <div class="crm-form-grid" style="margin-top:12px;">
                             <div class="form-group"><label>📊 보장분석 파일</label><input id="c_bojang_file" type="file" accept="image/*,.pdf" class="form-control"><small id="c_bojang_current" style="color:#64748B;"></small></div>
                             <div class="form-group"><label>🏥 심평원 파일</label><input id="c_hira_file" type="file" accept="image/*,.pdf" class="form-control"><small id="c_hira_current" style="color:#64748B;"></small></div>
-                            <div class="form-group crm-span2"><label>5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
-                            <div class="form-group crm-span2"><label>진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
+                            <div class="form-group crm-span3"><label>5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
+                            <div class="form-group crm-span3"><label>진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
                         </div>
                         <button class="btn-action" style="width:100%; background:#F97316; color:#fff; font-weight:800; padding:14px; margin-top:14px; border-radius:11px;" onclick="window.submitCrmData()">고객 등록 완료</button>
                     </div>
@@ -163,13 +163,14 @@
 </div><!-- /sub-page -->
 
 <style>
-.crm-layout { display:grid; grid-template-columns:170px minmax(0,1fr); gap:14px; align-items:start; }
+.crm-layout { display:grid; grid-template-columns:148px minmax(0,1fr); gap:10px; align-items:start; margin-left:-10px; }
 .crm-side { background:#0B2D6B; border-radius:14px; padding:12px 8px; display:grid; gap:6px; position:sticky; top:12px; }
 .crm-side-btn { border:0; background:transparent; color:#DCE8FF; font-weight:700; font-size:13px; border-radius:9px; padding:11px 12px; text-align:left; cursor:pointer; font-family:inherit; }
 .crm-side-btn:hover { background:rgba(255,255,255,.12); }
 .crm-side-btn.active { background:#F97316; color:#fff; }
 .crm-input-wrap { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr); gap:14px; align-items:start; }
-.crm-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+.crm-form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 12px; }
+.crm-span3 { grid-column:1 / -1; }
 .crm-form-grid .form-group { margin:0; }
 .crm-form-grid label { font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px; }
 .crm-span2 { grid-column:1 / -1; }
@@ -181,7 +182,11 @@
     .crm-input-wrap { grid-template-columns:1fr; }
     .crm-cal-wrap { grid-template-columns:1fr; }
 }
+@media (max-width: 1100px) {
+    .crm-form-grid { grid-template-columns:1fr 1fr; }
+}
 @media (max-width: 560px) {
     .crm-form-grid { grid-template-columns:1fr; }
+    .crm-layout { margin-left:0; }
 }
 </style>
