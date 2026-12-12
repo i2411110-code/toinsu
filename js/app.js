@@ -1006,7 +1006,7 @@ let _portalActiveTab = null;
 function renderPortalTabs() {
     const bar = document.getElementById('portal-tabbar');
     if (!bar) return;
-    bar.classList.toggle('show', _portalTabs.size > 1);
+    bar.classList.toggle('show', _portalTabs.size >= 1);
     bar.innerHTML = '';
     _portalTabs.forEach((tab, pageId) => {
         const el = document.createElement('button');
