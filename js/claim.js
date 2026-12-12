@@ -204,6 +204,8 @@ window.initClaimCanvas = function() {
     if (window.currentDraftId) {
         window._restoreDraftToForm(window.currentDraftId);
     }
+
+    if (window.claimStepShow) window.claimStepShow(1);
 };
 
 // ─── 서명 그리기 ───
@@ -1396,4 +1398,102 @@ window.generateMultiPagePDF = async function(fileKey, companyName, mode) {
     }
 
     await outputPdf(pdfDoc, mode, fileName);
+};
+
+// ==========================================
+// 청구서 작성 단계별(위저드) 이동
+// ==========================================
+window._claimStep = 1;
+const CLAIM_STEP_TOTAL = 5;
+
+// 단계별 필수 항목 검사 — 비어 있으면 안내 후 false
+function _claimStepValid(step) {
+    const val = id => (document.getElementById(id)?.value || '').trim();
+    const need = (ok, msg, focusId) => {
+        if (ok) return true;
+        alert(msg);
+        const el = focusId && document.getElementById(focusId);
+        if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return false;
+    };
+    if (step === 1) {
+        if (!need(val('form-name'), '피보험자 이름을 입력해주세요.', 'form-name')) return false;
+        if (!need(val('form-jumin-front').length === 6 && val('form-jumin-back').length === 7,
+                  '피보험자 주민등록번호를 입력해주세요.', 'form-jumin-front')) return false;
+        if (!need(val('form-phone'), '피보험자 연락처를 입력해주세요.', 'form-phone')) return false;
+        if (!need(val('form-job'), '피보험자 직업을 선택해주세요.', 'form-job')) return false;
+        if (val('form-same-as-insured') === '아니오') {
+            if (!need(val('form-contractor-name'), '계약자 이름을 입력해주세요.', 'form-contractor-name')) return false;
+            if (!need(val('form-contractor-jumin-front').length === 6 && val('form-contractor-jumin-back').length === 7,
+                      '계약자 주민등록번호를 입력해주세요.', 'form-contractor-jumin-front')) return false;
+            if (!need(val('form-contractor-phone'), '계약자 연락처를 입력해주세요.', 'form-contractor-phone')) return false;
+        }
+    }
+    if (step === 2) {
+        if (!need(val('form-year').length === 4 && val('form-month') && val('form-day'),
+                  '진료(사고)일자를 입력해주세요.', 'form-year')) return false;
+        if (!need(val('form-content'), '질병/사고내용을 입력해주세요.', 'form-content')) return false;
+    }
+    if (step === 3) {
+        if (val('form-account-type') !== '기지급') {
+            if (!need(val('form-bank-name'), '은행명을 입력해주세요.', 'form-bank-name')) return false;
+            if (!need(val('form-account'), '계좌번호를 입력해주세요.', 'form-account')) return false;
+            if (!need(val('form-account-holder'), '예금주를 입력해주세요.', 'form-account-holder')) return false;
+        }
+    }
+    return true;
+}
+
+// 숨겨져 있던 서명 캔버스가 보일 때 크기를 맞추고 기존 서명을 복원
+function _claimResizeSignCanvases() {
+    ['signature-pad', 'signature-pad-contractor', 'signature-pad-beneficiary', 'signature-pad-agent'].forEach(id => {
+        const canvas = document.getElementById(id);
+        if (!canvas || !canvas.parentElement) return;
+        const w = canvas.parentElement.offsetWidth;
+        if (!w || canvas.width === w) return;
+        let saved = null;
+        try {
+            if (canvas.width && canvas.height) saved = canvas.toDataURL('image/png');
+        } catch (e) { /* 무시 */ }
+        canvas.width = w;
+        canvas.height = 200;
+        const ctx = canvas.getContext('2d');
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0F172A';
+        if (saved && saved.startsWith('data:image/png')) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0);
+            img.src = saved;
+        }
+    });
+}
+
+window.claimStepShow = function(step) {
+    window._claimStep = Math.min(CLAIM_STEP_TOTAL, Math.max(1, step));
+    document.querySelectorAll('[data-claim-step]').forEach(el => {
+        el.style.display = Number(el.dataset.claimStep) === window._claimStep ? '' : 'none';
+    });
+    document.querySelectorAll('[data-step-bar]').forEach(el => {
+        el.style.background = Number(el.dataset.stepBar) <= window._claimStep ? '#2563EB' : '#DCE3ED';
+    });
+    document.querySelectorAll('[data-step-label]').forEach(el => {
+        el.style.color = Number(el.dataset.stepLabel) === window._claimStep ? '#2563EB' : '#94A3B8';
+    });
+    const prev = document.getElementById('btn-claim-prev');
+    const next = document.getElementById('btn-claim-next');
+    const preview = document.getElementById('btn-claim-preview');
+    const download = document.getElementById('btn-claim-download');
+    const last = window._claimStep === CLAIM_STEP_TOTAL;
+    if (prev) prev.style.display = window._claimStep > 1 ? '' : 'none';
+    if (next) next.style.display = last ? 'none' : '';
+    if (preview) preview.style.display = last ? '' : 'none';
+    if (download) download.style.display = last ? '' : 'none';
+    requestAnimationFrame(_claimResizeSignCanvases);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.claimStepMove = function(dir) {
+    if (dir > 0 && !_claimStepValid(window._claimStep)) return;
+    window.claimStepShow(window._claimStep + dir);
 };

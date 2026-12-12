@@ -16,6 +16,24 @@
         <i class="bi bi-wifi"></i> 안정적인 전송을 위해 와이파이 환경에서 진행을 권장해요
     </div>
 
+    <!-- 단계 진행 표시 -->
+    <div style="padding: 18px 20px 2px;">
+        <div style="display:flex; gap:6px;">
+            <span class="claim-step-bar" data-step-bar="1" style="flex:1; height:6px; border-radius:3px; background:#2563EB;"></span>
+            <span class="claim-step-bar" data-step-bar="2" style="flex:1; height:6px; border-radius:3px; background:#DCE3ED;"></span>
+            <span class="claim-step-bar" data-step-bar="3" style="flex:1; height:6px; border-radius:3px; background:#DCE3ED;"></span>
+            <span class="claim-step-bar" data-step-bar="4" style="flex:1; height:6px; border-radius:3px; background:#DCE3ED;"></span>
+            <span class="claim-step-bar" data-step-bar="5" style="flex:1; height:6px; border-radius:3px; background:#DCE3ED;"></span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#94A3B8; font-weight:700; margin-top:8px;">
+            <span class="claim-step-label" data-step-label="1">1 피보험자</span>
+            <span class="claim-step-label" data-step-label="2">2 사고 정보</span>
+            <span class="claim-step-label" data-step-label="3">3 수령 계좌</span>
+            <span class="claim-step-label" data-step-label="4">4 서명</span>
+            <span class="claim-step-label" data-step-label="5">5 첨부·완료</span>
+        </div>
+    </div>
+
     <style>
         /* [Design System & Reset] */
         .app-container * { box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
@@ -61,7 +79,7 @@
         .file-item .file-remove { background: none; border: none; color: #EF4444; font-size: 16px; cursor: pointer; padding: 2px 6px; }
     </style>
 
-    <div class="card">
+    <div class="card" data-claim-step="1">
         <div class="card-title"><div class="icon-box"><i class="bi bi-person"></i></div> 피보험자 정보</div>
         <div class="form-group">
             <label class="form-label">이름 <span class="required">*</span></label>
@@ -109,7 +127,7 @@
         </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-claim-step="1">
         <div class="card-title"><div class="icon-box"><i class="bi bi-people"></i></div> 계약자 정보</div>
         <div class="form-group">
             <label class="form-label">계약자와 피보험자 동일여부 <span class="required">*</span></label>
@@ -156,7 +174,7 @@
         </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-claim-step="2">
         <div class="card-title pink"><div class="icon-box"><i class="bi bi-hospital"></i></div> 진료정보</div>
         <div class="form-group">
             <label class="form-label">사고 유형 <span class="required">*</span></label>
@@ -218,7 +236,7 @@
             </div>
         </div>
     </div>
-<div class="card">
+<div class="card" data-claim-step="3">
     <div class="card-title"><div class="icon-box"><i class="bi bi-bank"></i></div> 계좌정보</div>
     <div class="form-group">
         <label class="form-label">계좌 유형 <span class="required">*</span></label>
@@ -258,7 +276,7 @@
     </div>
 </div>
 
-    <div class="card">
+    <div class="card" data-claim-step="4">
         <div class="card-title"><div class="icon-box"><i class="bi bi-pen"></i></div> 서명</div>
         <div class="form-group">
             <div class="sign-header">
@@ -277,7 +295,7 @@
     </div>
 
     <!-- 수익자 별도 서명: 피보험자와 수익자가 다른 양식 대응 -->
-    <div class="card">
+    <div class="card" data-claim-step="4">
         <div class="card-title pink"><div class="icon-box"><i class="bi bi-pen"></i></div> 수익자 확인 서명</div>
         <div class="form-group">
             <div class="sign-header">
@@ -296,7 +314,7 @@
     </div>
 
     <!-- ✅ 신규: 설계사 서명 (DB손해보험 등 3단 서명 구조에서 사용) -->
-    <div class="card">
+    <div class="card" data-claim-step="4">
         <div class="card-title purple"><div class="icon-box"><i class="bi bi-briefcase"></i></div> 설계사 확인 서명</div>
         <div class="form-group">
             <div class="sign-header">
@@ -314,7 +332,7 @@
         </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-claim-step="5">
         <div class="card-title orange"><div class="icon-box"><i class="bi bi-paperclip"></i></div> 첨부서류 업로드</div>
 
         <div class="upload-box">
@@ -345,13 +363,19 @@
 
     <div style="position:sticky; bottom:75px; background:white; padding:15px 20px; border-top:1px solid #F2F4F6; z-index:100; box-shadow: 0 -4px 12px rgba(0,0,0,0.03);">
         <div style="display: flex; gap: 10px;">
+            <button id="btn-claim-prev" onclick="window.claimStepMove(-1)" class="btn-action" style="flex: 1; background:white; color:#4E5968; border:1px solid #DCE3ED; font-size:15px; padding:16px; font-weight:800; border-radius:12px; display:none;">
+                ← 이전
+            </button>
             <button id="btn-save-draft" onclick="window.saveDraft()" class="btn-action" style="flex: 1; background:white; color:#2563EB; border:2px solid #2563EB; font-size:15px; padding:16px; font-weight:800; border-radius:12px;">
                 <i class="bi bi-bookmark-fill"></i> 임시저장
             </button>
-            <button onclick="window.previewClaimPDF()" class="btn-action" style="flex: 1; background:#EAF2FE; color:#2563EB; font-size:15px; padding:16px; font-weight:800; border:1px solid #2563EB; border-radius:12px;">
+            <button id="btn-claim-next" onclick="window.claimStepMove(1)" class="btn-action" style="flex: 1.5; background:#123B8F; color:white; font-size:15px; padding:16px; font-weight:800; border:none; border-radius:12px;">
+                다음 →
+            </button>
+            <button id="btn-claim-preview" onclick="window.previewClaimPDF()" class="btn-action" style="flex: 1; background:#EFF6FF; color:#2563EB; font-size:15px; padding:16px; font-weight:800; border:1px solid #2563EB; border-radius:12px; display:none;">
                 <i class="bi bi-eye"></i> 미리보기
             </button>
-            <button onclick="window.downloadClaimPDF()" class="btn-action" style="flex: 1.5; background:#2563EB; color:white; font-size:15px; padding:16px; font-weight:800; border:none; border-radius:12px;">
+            <button id="btn-claim-download" onclick="window.downloadClaimPDF()" class="btn-action" style="flex: 1.5; background:#2563EB; color:white; font-size:15px; padding:16px; font-weight:800; border:none; border-radius:12px; display:none;">
                 <i class="bi bi-download"></i> PDF 다운로드
             </button>
         </div>
