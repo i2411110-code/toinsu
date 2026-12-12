@@ -581,21 +581,94 @@
                     <button class="nav-menu-btn" onclick="document.getElementById('notice-modal').style.display='flex'">업데이트 소식</button>
 
                     <!-- 커뮤니티 (카톡 오픈채팅) -->
-                    <a class="nav-menu-btn" href="https://open.kakao.com/o/sZoxSRGh" target="_blank" rel="noopener">커뮤니티</a>
+                    <a class="nav-menu-btn" href="https://open.kakao.com/o/sZoxSRGh" target="_blank" rel="noopener">커뮤니티 <span class="nav-badge">+2</span></a>
                 </nav>
             </div>
 
             <div class="nav-right">
                 <div class="user-badge user-pill"><i class="bi bi-person-badge-fill"></i> <span id="user-display-email">인증 확인 중...</span></div>
                 <button class="logout-btn mypage-btn-blue" onclick="window.openMypageModal()"><i class="bi bi-person-circle"></i> 마이페이지</button>
-                <button id="admin-access-log-btn" class="logout-btn mypage-btn-blue" style="display:none;" onclick="window.openTodayAccessModal()">
-    <i class="bi bi-people-fill"></i> 접속자
-</button>
-<button class="logout-btn" onclick="window.handleLogout()"><i class="bi bi-box-arrow-right"></i> 로그아웃</button>
-                <div class="counter-pill">TODAY <span id="count-today">-</span></div>
-                <div class="counter-pill">TOTAL <span id="count-total">-</span></div>
+                <button class="logout-btn" onclick="window.handleLogout()"><i class="bi bi-box-arrow-right"></i> 로그아웃</button>
             </div>
         </div>
+
+        <!-- 검색줄: 통합 검색 + 접속자(관리자) + TODAY/TOTAL -->
+        <div class="header-subbar">
+            <div class="global-search-wrap">
+                <i class="bi bi-search"></i>
+                <input type="text" id="global-search-input" placeholder="메뉴, 고객, 전산 검색..." autocomplete="off">
+                <div class="global-search-dropdown" id="global-search-dropdown"></div>
+            </div>
+            <div class="header-subbar-right">
+                <button id="admin-access-log-btn" class="access-pill" style="display:none;" onclick="window.openTodayAccessModal()"><i class="bi bi-people-fill"></i> 접속자 <span id="admin-access-count"></span></button>
+                <div class="counter-combined">TODAY <b id="count-today">-</b> <span class="counter-sep">|</span> TOTAL <b id="count-total">-</b></div>
+            </div>
+        </div>
+        <script>
+        (function () {
+            var INDEX = [
+                { label: '메인 화면', desc: '홈으로 이동', run: function () { window.switchToMainView(); } },
+                { label: '보험사 전산', desc: '보험사 전산 바로가기', run: function () { window.navTool('page-insure', 'nonlife'); } },
+                { label: '전산 관리실', desc: 'AI·고객 관리', run: function () { window.navTool('page-private'); } },
+                { label: '청구의 모든것', desc: '보험금 청구', run: function () { window.navTool('page-claim-main'); } },
+                { label: '청구 서류 안내', desc: '고객센터·약관·구비서류', run: function () { window.switchToClaimView(); } },
+                { label: '재무 계산기', desc: '재무 설계 계산', run: function () { window.navTool('page-calculator'); } },
+                { label: '실비 계산기', desc: '실손의료비 계산', run: function () { window.navTool('page-silbi'); } },
+                { label: '약관 조회', desc: '보험 약관 검색', run: function () { window.navTool('page-terms'); } },
+                { label: '심평원 분석', desc: 'HIRA 진료 분석', run: function () { window.navTool('page-hira-medical-analysis'); } },
+                { label: '보험판례', desc: '보험 판례 검색', run: function () { window.open('https://www.koicd.kr/brd/precedentList.do?sort=ddes', '_blank', 'noopener'); } },
+                { label: '이직 컨설팅', desc: '설계사 이직 상담', run: function () { window.navTool('page-recruit'); } },
+                { label: '상병코드 검색', desc: 'ICD 상병 검색', run: function () { window.openIcdModal(); } },
+                { label: '전국 병원 정보', desc: '병원 찾기', run: function () { window.openHospitalModal(); } },
+                { label: '오늘의 뉴스', desc: '보험·경제 뉴스', run: function () { window.switchToNewsView(); } },
+                { label: '자료폴더', desc: '공유 자료', run: function () { window.open('https://naver.me/xNpxyjvi', '_blank'); } },
+                { label: '캘린더', desc: '일정 관리', run: function () { window.navTool('page-calendar'); } },
+                { label: '보장분석 리포트', desc: '고객 보장 분석', run: function () { window.navTool('coverage-report'); } },
+                { label: '가온 오피스', desc: '전용 공간', run: function () { window.navTool('page-가온 오피스'); } },
+                { label: '업데이트 소식', desc: '포털 업데이트 안내', run: function () { document.getElementById('notice-modal').style.display = 'flex'; } },
+                { label: '커뮤니티', desc: '카카오톡 오픈채팅', run: function () { window.open('https://open.kakao.com/o/sZoxSRGh', '_blank', 'noopener'); } },
+                { label: '마이페이지', desc: '내 정보 관리', run: function () { window.openMypageModal(); } }
+            ];
+            var input = document.getElementById('global-search-input');
+            var dd = document.getElementById('global-search-dropdown');
+            if (!input || !dd) return;
+            var results = [];
+            function close() { dd.classList.remove('show'); }
+            function render(q) {
+                q = q.trim();
+                if (!q) { close(); return; }
+                results = INDEX.filter(function (it) {
+                    return it.label.indexOf(q) >= 0 || it.desc.indexOf(q) >= 0;
+                }).slice(0, 8);
+                if (!results.length) {
+                    dd.innerHTML = '<div class="global-search-empty">검색 결과가 없어요.</div>';
+                } else {
+                    dd.innerHTML = results.map(function (it, i) {
+                        return '<button type="button" class="global-search-item" data-idx="' + i + '"><b>' + it.label + '</b><span>' + it.desc + '</span></button>';
+                    }).join('');
+                    dd.querySelectorAll('.global-search-item').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var it = results[Number(btn.getAttribute('data-idx'))];
+                            input.value = ''; close();
+                            if (it) it.run();
+                        });
+                    });
+                }
+                dd.classList.add('show');
+            }
+            input.addEventListener('input', function () { render(input.value); });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && results.length) {
+                    var it = results[0];
+                    input.value = ''; close();
+                    it.run();
+                } else if (e.key === 'Escape') { close(); }
+            });
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.global-search-wrap')) close();
+            });
+        })();
+        </script>
 
         <!-- ================================================================
             모바일 네비게이션

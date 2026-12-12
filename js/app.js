@@ -560,6 +560,19 @@ async function proceedAfterAuth(user) {
     if (user.email === "dlsqh814@naver.com") {
         const btn = document.getElementById('admin-access-log-btn');
         if (btn) btn.style.display = 'flex';
+        // 오늘 접속자 수 표시
+        (async () => {
+            try {
+                const { collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+                const now = new Date();
+                const today = now.getFullYear() + '-'
+                    + String(now.getMonth() + 1).padStart(2, '0') + '-'
+                    + String(now.getDate()).padStart(2, '0');
+                const snap = await getDocs(collection(db, "daily_access_logs", today, "users"));
+                const el = document.getElementById('admin-access-count');
+                if (el) el.textContent = snap.size + '명';
+            } catch (e) { /* 접속자 수 조회 실패 시 숫자만 생략 */ }
+        })();
     }
 
     if (!isChild) window.checkAndShowNotice();

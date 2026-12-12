@@ -66,7 +66,7 @@ body {
 
 /* PC 전용 navbar */
 .navbar-pc {
-    padding: 15px 40px;
+    padding: 14px 34px;
     display: flex;
 }
 .navbar-mobile {
@@ -87,11 +87,36 @@ body {
 
 .nav-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; }
 .nav-logo span { color: var(--main-blue); }
-.nav-right { display: flex; align-items: center; gap: 15px; }
-.user-pill { background: #E6F0EC; color: #04432A; padding: 8px 16px; border-radius: 30px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.logout-btn { background: #F1F5F9; border: none; padding: 8px 14px; border-radius: 30px; font-size: 12px; font-weight: 700; cursor: pointer; color: #EF4444; transition: background 0.2s; }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.user-pill { background: white; color: #4E5968; border: 1px solid #E5EAF1; padding: 10px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.logout-btn { background: #FFF5F5; border: 1px solid #FBD5D8; padding: 10px 15px; border-radius: 11px; font-size: 13.5px; font-weight: 700; cursor: pointer; color: #F04452; transition: background 0.2s; }
 .logout-btn:hover { background: #FEE2E2; }
+.navbar-pc .logout-btn.mypage-btn-blue { background: white; border: 1px solid #E5EAF1; color: #4E5968; }
+.navbar-pc .logout-btn.mypage-btn-blue:hover { background: #F1F5F9; }
 .counter-pill { background: white; border: 1px solid #E2E8F0; padding: 6px 14px; border-radius: 30px; font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+/* 검색줄 (통합 검색 + 접속자 + TODAY/TOTAL) */
+.nav-badge { font-size: 11px; font-weight: 800; color: #3182F6; background: #EAF2FE; padding: 2px 7px; border-radius: 999px; vertical-align: 2px; }
+.header-subbar { display: flex; align-items: center; gap: 16px; max-width: 1440px; margin: 0 auto; padding: 20px 34px 0; box-sizing: border-box; }
+.global-search-wrap { position: relative; flex: 0 1 560px; }
+.global-search-wrap > i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #B0B8C1; font-size: 16px; pointer-events: none; }
+#global-search-input { width: 100%; box-sizing: border-box; background: white; border: 1px solid #E5EAF1; border-radius: 13px; padding: 14px 18px 14px 46px; font-size: 15px; outline: none; font-family: inherit; }
+#global-search-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+#global-search-input::placeholder { color: #B0B8C1; }
+.global-search-dropdown { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: white; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,0.14); padding: 8px; z-index: 3000; }
+.global-search-dropdown.show { display: block; }
+.global-search-item { display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; background: none; border: none; font-family: inherit; text-align: left; padding: 11px 12px; border-radius: 10px; cursor: pointer; }
+.global-search-item:hover { background: #EFF6FF; }
+.global-search-item b { font-size: 14px; color: #191F28; }
+.global-search-item span { font-size: 12px; color: #94A3B8; }
+.global-search-empty { padding: 14px 12px; font-size: 13px; color: #94A3B8; }
+.header-subbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.access-pill { align-items: center; gap: 6px; background: #E6F7EE; color: #0B7A55; border: none; border-radius: 999px; padding: 10px 17px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.access-pill:hover { background: #D3F2E1; }
+.counter-combined { background: white; border: 1px solid #E5EAF1; border-radius: 999px; padding: 10px 17px; font-size: 13.5px; font-weight: 700; color: #8B95A1; white-space: nowrap; }
+.counter-combined b { color: #191F28; }
+.counter-sep { color: #DCE3ED; margin: 0 4px; }
+@media (max-width: 768px) { .header-subbar { display: none; } }
 
 /* =========================================
    CONTAINER & LAYOUT
