@@ -206,6 +206,7 @@ window.initClaimCanvas = function() {
     }
 
     if (window.claimStepShow) window.claimStepShow(1);
+    if (window.initClaimPhoneFormat) window.initClaimPhoneFormat();
 };
 
 // ─── 서명 그리기 ───
@@ -994,6 +995,17 @@ window.generateHyundai5PagePDF = async function(mode) {
         if (!legacySignaturesDrawn && contractorSig && pc.sign) pages[0].drawImage(contractorSig, { x: pc.sign.x, y: pc.sign.y, width: pc.sign.width, height: pc.sign.height });
     }
 
+    // ── 2 ~ 5페이지 상단 피보험자 성함 · 생년월일(6자리)/성별 ──
+    const genderDigit = (jm.jumin2 || '').charAt(0);
+    const gender = ['1', '3', '5', '7'].includes(genderDigit) ? '남'
+                 : ['2', '4', '6', '8'].includes(genderDigit) ? '여' : '';
+    const birthGender = jm.jumin1 ? (gender ? `${jm.jumin1}/${gender}` : jm.jumin1) : '';
+    [C.page2, C.page3, C.page4, C.page5].forEach((pc, i) => {
+        if (!pc || !pages[i + 1]) return;
+        if (pc.headerName && fd.insuredName) pages[i + 1].drawText(fd.insuredName, { x: pc.headerName.x, y: pc.headerName.y, ...txtOpt });
+        if (pc.headerBirth && birthGender) pages[i + 1].drawText(birthGender, { x: pc.headerBirth.x, y: pc.headerBirth.y, ...txtOpt });
+    });
+
     // ── 2 ~ 4페이지 동의서 체크마크 ──
     if (C.page2?.checkmarks) C.page2.checkmarks.forEach(m => pages[1].drawText(checkMark, { x: m.x, y: m.y, ...checkOpt }));
     if (C.page3?.checkmarks) C.page3.checkmarks.forEach(m => pages[2].drawText(checkMark, { x: m.x, y: m.y, ...checkOpt }));
@@ -1496,4 +1508,26 @@ window.claimStepShow = function(step) {
 window.claimStepMove = function(dir) {
     if (dir > 0 && !_claimStepValid(window._claimStep)) return;
     window.claimStepShow(window._claimStep + dir);
+};
+
+// 연락처 입력 시 하이픈 자동 입력 (010-XXXX-XXXX)
+window.initClaimPhoneFormat = function() {
+    ['form-phone', 'form-contractor-phone', 'form-auto-insurance-contact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.phoneFormatBound) return;
+        el.dataset.phoneFormatBound = '1';
+        el.addEventListener('input', () => {
+            const digits = el.value.replace(/[^0-9]/g, '').slice(0, 11);
+            let formatted = digits;
+            if (digits.startsWith('02')) {
+                if (digits.length > 2 && digits.length <= 5) formatted = digits.slice(0, 2) + '-' + digits.slice(2);
+                else if (digits.length > 5 && digits.length <= 9) formatted = digits.slice(0, 2) + '-' + digits.slice(2, 5) + '-' + digits.slice(5);
+                else if (digits.length > 9) formatted = digits.slice(0, 2) + '-' + digits.slice(2, 6) + '-' + digits.slice(6);
+            } else {
+                if (digits.length > 3 && digits.length <= 7) formatted = digits.slice(0, 3) + '-' + digits.slice(3);
+                else if (digits.length > 7) formatted = digits.slice(0, 3) + '-' + digits.slice(3, 7) + '-' + digits.slice(7);
+            }
+            el.value = formatted;
+        });
+    });
 };

@@ -161,6 +161,8 @@ window.HYUNDAI_COORDS = {
     contractorJumin2: { x: 410, y: 566 },
     },
     page2: {
+        headerName: { x: 84, y: 743 },       // 상단 피보험자 성함
+        headerBirth: { x: 287, y: 743 },     // 상단 생년월일(6자리)/성별
         checkmarks: [
             { x: 513, y: 416 },
             { x: 513, y: 311 },
@@ -168,12 +170,16 @@ window.HYUNDAI_COORDS = {
         ],
     },
     page3: {
+        headerName: { x: 84, y: 743 },       // 상단 피보험자 성함
+        headerBirth: { x: 287, y: 743 },     // 상단 생년월일(6자리)/성별
         checkmarks: [
             { x: 513, y: 288 },
             { x: 513, y: 188 },
         ],
     },
     page4: {
+        headerName: { x: 84, y: 743 },       // 상단 피보험자 성함
+        headerBirth: { x: 287, y: 743 },     // 상단 생년월일(6자리)/성별
         checkmarks: [
             { x: 513, y: 645 },
             { x: 513, y: 226 },
@@ -181,6 +187,8 @@ window.HYUNDAI_COORDS = {
         ],
     },
     page5: {
+        headerName: { x: 84, y: 743 },       // 상단 피보험자 성함
+        headerBirth: { x: 287, y: 743 },     // 상단 생년월일(6자리)/성별
         checkmarks: [
             { x: 513, y: 564 },
             { x: 513, y: 518 },
