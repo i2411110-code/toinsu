@@ -255,7 +255,12 @@ body {
 .footer-link { text-decoration: none; color: inherit; display: flex; align-items: center; gap: 6px; margin: 0 20px; }
 .footer-link:hover { color: var(--main-blue); }
 
-.floating-contact-wrap { position: fixed; bottom: 75px; right: 25px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; }
+.floating-contact-wrap { position: fixed; bottom: 75px; right: 25px; display: flex; flex-direction: row; align-items: center; gap: 10px; z-index: 9999; }
+.float-consult-btn { display: inline-flex; align-items: center; gap: 7px; background: white; color: #191F28; font-size: 14px; font-weight: 800; padding: 14px 19px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.14); text-decoration: none; transition: all 0.2s ease; white-space: nowrap; }
+.float-consult-btn i { color: #3182F6; font-size: 16px; }
+.float-consult-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+.float-plus-btn { background: #2563EB; border: none; cursor: pointer; box-shadow: 0 10px 26px rgba(37,99,235,0.4); }
+.float-plus-btn.open { transform: rotate(45deg); }
 .float-btn { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; color: white; font-size: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); transition: all 0.2s ease; text-decoration: none; }
 .float-btn:hover { transform: scale(1.1); }
 .float-kakao { background: #FEE500; color: #181600; }
@@ -489,6 +494,10 @@ body {
         bottom: 65px;
         right: 14px;
         gap: 8px;
+    }
+    .float-consult-btn {
+        font-size: 13px;
+        padding: 12px 16px;
     }
     .float-btn {
         width: 46px;
