@@ -1655,7 +1655,10 @@ window.submitCrmData = async function() {
             insurer: document.getElementById('c_silbi_insurer')?.value || '',
             joinDate: document.getElementById('c_silbi_date')?.value || '',
             generation: document.getElementById('c_silbi_gen')?.value || '',
-            premium: document.getElementById('c_silbi_premium')?.value || ''
+            premium: document.getElementById('c_silbi_premium')?.value || '',
+            bank: document.getElementById('c_silbi_bank')?.value || '',
+            account: document.getElementById('c_silbi_account')?.value || '',
+            holder: document.getElementById('c_silbi_holder')?.value || ''
         },
         customerType: document.getElementById('c_customer_type')?.value || '',
         meeting: document.getElementById('c_meeting')?.value || '',
@@ -1807,7 +1810,7 @@ window.triggerPopupDetailView = function(name) {
 미팅일정: ${d.meeting || ''}
 가입 상품:
 ${contractLines || '  없음'}
-실비 정보: ${sb.insurer || ''} ${sb.generation || ''} / 가입 ${sb.joinDate || '-'} / 월 ${sb.premium || '-'}원
+실비 정보: ${sb.insurer || ''} ${sb.generation || ''} / 가입 ${sb.joinDate || '-'} / 월 ${sb.premium || '-'}원\n보험금 입금 계좌: ${sb.bank || ''} ${sb.account || ''} ${sb.holder || ''}
 병력고지 요약내역:
 ${d.medical || ''}
 ---------------------------------
@@ -1867,6 +1870,7 @@ window.triggerDirectEdit = function(name) {
     const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
     setV('c_silbi_insurer', sb.insurer); setV('c_silbi_date', sb.joinDate);
     setV('c_silbi_gen', sb.generation); setV('c_silbi_premium', sb.premium);
+    setV('c_silbi_bank', sb.bank); setV('c_silbi_account', sb.account); setV('c_silbi_holder', sb.holder);
     window.syncCrmChips();
     const cm = document.getElementById('c_meeting'); if (cm) cm.value = d.meeting || '';
     window.renderCrmTypeChips();

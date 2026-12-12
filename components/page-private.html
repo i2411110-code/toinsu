@@ -41,14 +41,8 @@
                                         <button type="button" onclick="window.openCrmAddressSearch()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:9px;padding:0 14px;cursor:pointer;white-space:nowrap;">🔍 주소 검색</button>
                                     </div>
                                 </div>
-                                <div class="form-group"><label>직업</label><input id="c_job" class="form-control"></div>
-                                <div class="form-group"><label>계약 여부</label>
-                                    <div class="crm-chips" data-target="c_contract">
-                                        <button type="button" class="crm-chip on" data-value="완료" onclick="window.pickCrmChip(this)">✓ 계약고객</button>
-                                        <button type="button" class="crm-chip" data-value="진행중" onclick="window.pickCrmChip(this)">진행중</button>
-                                    </div>
-                                    <input id="c_contract" type="hidden" value="완료">
-                                </div>
+                                <div class="form-group" style="grid-column:span 2;"><label>직업</label><input id="c_job" class="form-control"></div>
+                                <input id="c_contract" type="hidden" value="완료">
                                 <div class="form-group" style="grid-column:span 2;"><label>가족 설정</label><input id="c_family" class="form-control" placeholder="🔍 가족 이름 또는 전화번호로 찾기"></div>
                                 <div class="form-group" style="grid-column:span 2;"><label>보장분석 · 심평원 파일</label>
                                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -76,7 +70,13 @@
                             <div id="crm-more-meeting" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">미팅일정</label><input id="c_meeting" class="form-control" placeholder="예: 12/20 오후 2시 카페"></div>
                             <div id="crm-more-medical" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
                             <div id="crm-more-memo" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-top:12px;">
+                                <div class="form-group" style="margin:0;"><label style="font-size:12px;font-weight:700;color:#4E5968;display:block;margin-bottom:3px;">계약 여부</label>
+                                    <div class="crm-chips" data-target="c_contract">
+                                        <button type="button" class="crm-chip on" data-value="완료" onclick="window.pickCrmChip(this)">✓ 계약고객</button>
+                                        <button type="button" class="crm-chip" data-value="진행중" onclick="window.pickCrmChip(this)">진행중</button>
+                                    </div>
+                                </div>
                                 <div class="form-group" style="margin:0;"><label style="font-size:12px;font-weight:700;color:#4E5968;display:block;margin-bottom:3px;">증권 상태</label>
                                     <div class="crm-chips" data-target="c_document">
                                         <button type="button" class="crm-chip on" data-value="출력만" onclick="window.pickCrmChip(this)">✓ 출력만</button>
@@ -96,17 +96,6 @@
                             <input id="c_drive" type="hidden"><input id="c_body" type="hidden"><input id="c_account" type="hidden">
                             <input id="c_contract_date" type="hidden"><input id="c_insurer" type="hidden">
                         </div>
-                        <div class="office-box" id="crm-contract-section" style="margin-top:14px;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                                <h4 style="margin:0; color:#191F28;">[계약고객] 가입 상품 세부 정보</h4>
-                                <button type="button" onclick="window.addCrmContractRow()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;cursor:pointer;">+ 계약 추가</button>
-                            </div>
-                            <div class="crm-contract-head">
-                                <span>보험사</span><span>상품명</span><span>가입일자</span><span>월보험료(원)</span><span>면책</span><span>감액</span><span>갱신</span><span>삭제</span>
-                            </div>
-                            <div id="crm-contract-rows"></div>
-                            <div id="crm-contract-empty" style="font-size:12.5px;color:#94A3B8;padding:10px 2px;">계약이 없으면 비워두세요. 계약을 넣으면 면책·감액 종료일이 자동 계산돼요.</div>
-                        </div>
                         <div class="office-box" style="margin-top:14px;">
                             <h4 style="margin:0 0 12px; color:#191F28;">실비 정보</h4>
                             <div class="crm-form-grid4">
@@ -122,7 +111,21 @@
                                     <input id="c_silbi_gen" type="hidden">
                                 </div>
                                 <div class="form-group"><label>실비 월보험료(원)</label><input id="c_silbi_premium" class="form-control" inputmode="numeric"></div>
+                                <div class="form-group"><label>보험금 입금 은행</label><input id="c_silbi_bank" class="form-control" placeholder="예: 국민은행"></div>
+                                <div class="form-group" style="grid-column:span 2;"><label>보험금 입금 계좌번호</label><input id="c_silbi_account" class="form-control" placeholder="청구 시 보험금 받을 계좌"></div>
+                                <div class="form-group"><label>예금주</label><input id="c_silbi_holder" class="form-control"></div>
                             </div>
+                        </div>
+                        <div class="office-box" id="crm-contract-section" style="margin-top:14px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                <h4 style="margin:0; color:#191F28;">[계약고객] 가입 상품 세부 정보</h4>
+                                <button type="button" onclick="window.addCrmContractRow()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 14px;cursor:pointer;">+ 계약 추가</button>
+                            </div>
+                            <div class="crm-contract-head">
+                                <span>보험사</span><span>상품명</span><span>가입일자</span><span>월보험료(원)</span><span>면책</span><span>감액</span><span>갱신</span><span>삭제</span>
+                            </div>
+                            <div id="crm-contract-rows"></div>
+                            <div id="crm-contract-empty" style="font-size:12.5px;color:#94A3B8;padding:10px 2px;">계약이 없으면 비워두세요. 계약을 넣으면 면책·감액 종료일이 자동 계산돼요.</div>
                         </div>
                         <button class="btn-action" style="width:100%; background:#2563EB; color:#fff; font-weight:800; padding:15px; margin-top:14px; border-radius:11px; font-size:15px;" onclick="window.submitCrmData()">고객 등록 완료</button>
                     </div>
@@ -130,9 +133,8 @@
                     <div class="office-box" style="margin:0; background:#EAF2FE; border:1.5px dashed #93B8F8;">
                         <h4 style="margin:0 0 6px; color:#2563EB;">💬 카톡 붙여넣기 <span style="font-size:11.5px;font-weight:600;color:#4E5968;">붙여넣으면 바로 채워져요</span></h4>
                         <div style="display:inline-block;background:#fff;color:#2563EB;font-weight:800;font-size:12px;border-radius:999px;padding:5px 11px;margin-bottom:10px;">👥 여러 사람도 한 번에 가능해요</div>
-                        <textarea id="ai-raw-textarea" class="form-control" style="height:340px; background:white; font-size:13px; resize:vertical;"
+                        <textarea id="ai-raw-textarea" class="form-control" style="height:460px !important; background:white; font-size:13px; resize:vertical;"
                             placeholder="고객이 보낸 카톡을 여기에 그대로 붙여넣으세요 (Ctrl+V)&#10;&#10;여러 명도 한 번에 돼요"></textarea>
-                        <div style="font-size:11.5px;color:#8B95A1;margin-top:8px;">🔒 이 기기 안에서만 읽고 저장하지 않아요</div>
                         <button class="btn-action" style="width:100%; background:#fff; border:1px solid #E2E8F0; color:#4E5968; padding:10px; margin-top:10px; border-radius:11px;" onclick="document.getElementById('ai-raw-textarea').value=''">지우기</button>
                     </div>
                 </div>
