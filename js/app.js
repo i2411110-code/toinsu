@@ -3085,7 +3085,7 @@ window.loadRecruitPosts = async function() {
         }
     } catch (e) {
         console.error('이직 컨설팅 목록 로드 실패:', e);
-        listEl.innerHTML = '<div class="recruit-empty">불러오기에 실패했습니다. 잠시 후 다시 시도해주세요.</div>';
+        listEl.innerHTML = '<div class="recruit-empty">불러오기에 실패했습니다.<br><span style="font-size:12px;">' + recruitEsc(e.message || e) + '</span></div>';
     }
 };
 
