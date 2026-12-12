@@ -431,6 +431,11 @@
       '#gf-ov .gf-stage{border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(60,90,40,.3),inset 0 0 0 3px rgba(255,255,255,.5)}' +
       '#gf-ov #gf-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}' +
       '#gf-ov .gf-tools{display:flex;gap:8px;margin:10px 0 2px}' +
+      '#gf-ov .gf-plotmenu{display:flex;gap:8px;align-items:center;margin:10px 0 2px;padding:10px 12px;border-radius:18px;background:#fff;box-shadow:0 10px 24px rgba(80,110,60,.2)}' +
+      '#gf-ov .gf-plotmenu b{flex:1;font-size:13.5px}' +
+      '#gf-ov .gf-plotmenu button{padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#7ed957,#3fae4a);color:#fff;font-weight:900;box-shadow:0 6px 14px rgba(63,174,74,.35)}' +
+      '#gf-ov .gf-plotmenu button:disabled{opacity:.45;box-shadow:none}' +
+      '#gf-ov .gf-plotmenu .x{background:#eef3e6;color:#5a6e4e;box-shadow:none;padding:10px 12px}' +
       '#gf-ov .gf-tools button{flex:1;padding:9px 0 7px;border-radius:16px;background:linear-gradient(180deg,#c98a4e,#a9743f);color:#fff8ec;font-size:11px;font-weight:900;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 6px 14px rgba(120,80,40,.3);display:flex;flex-direction:column;align-items:center;gap:1px}' +
       '#gf-ov .gf-tools button i{font-style:normal;font-size:21px;line-height:1.15}' +
       '#gf-ov .gf-tools button.on{box-shadow:inset 0 0 0 3px #ffd94d,0 0 16px rgba(255,200,40,.55);transform:translateY(-3px)}' +
@@ -445,11 +450,11 @@
       '#gf-ov .gf-dexcard.mutant{box-shadow:0 8px 20px rgba(200,120,40,.28),inset 0 0 0 2px #f5a623}' +
       '#gf-ov .gf-dexcard.off{opacity:.55;box-shadow:inset 0 0 0 2px rgba(128,128,128,.25)}' +
       '#gf-ov .gf-dexcard .e{display:block;font-size:38px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.18))}' +
-      '#gf-ov .gf-dexcard .e{position:relative;height:52px;line-height:52px}' +
+      '#gf-ov .gf-dexcard .e{position:relative;display:block;width:66px;height:44px;line-height:44px;margin:0 auto}' +
       '#gf-ov .gf-dexicon{position:absolute;inset:0;background-size:400% 600%;background-repeat:no-repeat}' +
-      '#gf-ov .gf-cropicon{position:relative;display:inline-block;width:52px;height:52px;line-height:52px;text-align:center}' +
+      '#gf-ov .gf-cropicon{position:relative;display:inline-block;width:60px;height:40px;line-height:40px;text-align:center;font-size:30px}' +
       '#gf-ov .gf-cropicon i{position:absolute;inset:0;background-size:400% 600%;background-repeat:no-repeat}' +
-      '#gf-ov .gf-item .gf-cropicon{width:44px;height:44px;line-height:44px;flex:none}' +
+      '#gf-ov .gf-item .gf-cropicon{width:54px;height:36px;line-height:36px;flex:none}' +
       '#gf-ov .gf-dexcard.off .e{filter:grayscale(1);opacity:.5}' +
       '#gf-ov .gf-dexcard b{display:block;font-size:13.5px;margin-top:3px}#gf-ov .gf-dexcard small{display:block;font-size:10.5px;opacity:.62;font-weight:700;margin-top:2px}' +
       '@media(prefers-reduced-motion:reduce){#gf-ov *{animation-duration:.01s!important;animation-iteration-count:1!important}}';
@@ -499,7 +504,7 @@
   /* ───────── 픽셀 농장 장면 (캔버스) ─────────
      스타듀밸리식 탑다운 장면: 잔디·집·연못·울타리·밭 타일 위를 가온이가 걸어다녀요.
      그림은 전부 코드로 그리는 오리지널 픽셀 아트예요(외부 이미지 없음). */
-  var view = 'field', tool = 'seed';
+  var view = 'field', tool = 'seed', plotMenu = null;
   var SW = 432, SH = 528;
   var char = { x: 330, y: 150, tx: 330, ty: 150, dir: 1, moving: false, onArrive: null, actT: 0, actKind: '', pop: null };
   var particles = [], floats = [], rafId = 0, sceneFarm = null, sceneSnap = null;
@@ -1087,22 +1092,17 @@
       if (mx < q.x || mx > q.x + q.w || my < q.y || my > q.y + q.h) continue;
       var p = plots[i], cx = q.x + q.w / 2, cy = q.y + q.h + 16, idx = i, where = view;
       if (p.state !== 'growing') {
+        plotMenu = null;
         sel = { where: where, idx: idx };
         walkThen(cx, cy, null); render();
         return;
       }
-      if (t >= p.readyAt) {
-        walkThen(cx, cy, function () { spawn(cx, q.y + 34, 'spark', 14); harvest(where, idx); });
-      } else if (tool === 'water') {
-        walkThen(cx, cy, function () { spawn(cx, q.y + 20, 'water', 16); water(where, idx); });
-      } else if (tool === 'fert') {
-        walkThen(cx, cy, function () { spawn(cx, q.y + 30, 'dirt', 12); fertilize(where, idx); });
-      } else {
-        walkThen(cx, cy, null);
-        floatText(cx, q.y - 4, fmtLeft(p.readyAt - t), '#fff');
-      }
+      sel = null;
+      plotMenu = { where: where, idx: idx };
+      walkThen(cx, cy, null); render();
       return;
     }
+    if (plotMenu || sel) { plotMenu = null; sel = null; render(); }
     var asset = bgRec(t).ok;
     if (asset && view === 'field' && plots.length < 9) { // 잠긴 배경 칸 클릭 안내
       for (var li = plots.length; li < 9; li++) {
@@ -1147,11 +1147,23 @@
         '<p class="gf-note">온실에서는 계절 상관없이 아무 작물이나 심을 수 있어요.</p>';
       return h;
     }
+    if (plotMenu && plotMenu.where === view) {
+      var mp = plotsOf(farm, view)[plotMenu.idx];
+      if (mp && mp.state === 'growing') {
+        var mc = crop(mp.cropId) || { name: mp.cropId, emoji: '🌱' }, mReady = t >= mp.readyAt;
+        h += '<div class="gf-plotmenu">' + cropIconHtml(mc) + '<b>' + esc(mc.name) + (mReady ? ' · 다 자랐어요!' : ' · ' + fmtLeft(mp.readyAt - t)) + '</b>' +
+          (mReady
+            ? '<button data-a="menuharvest">🧺 수확하기</button>'
+            : '<button data-a="menuwater"' + (mp.lastWateredAt > mp.plantedAt ? ' disabled' : '') + '>💧 물주기</button>' +
+              '<button data-a="menufert"' + (mp.fert || farm.inventory.fert <= 0 ? ' disabled' : '') + '>🐟 비료주기 ×' + farm.inventory.fert + '</button>') +
+          '<button class="x" data-a="menuclose">✕</button></div>';
+      }
+    }
     h += '<div class="gf-stage"><canvas id="gf-canvas" width="' + (SW * 2) + '" height="' + (SH * 2) + '" aria-label="가온이 농장 장면. 밭 타일을 눌러 심고 수확해요"></canvas></div>' +
       '<div class="gf-tools">' + tools.map(function (x) {
         return '<button data-a="tool:' + x[0] + '"' + (tool === x[0] ? ' class="on"' : '') + '><i>' + x[1] + '</i>' + x[2] + '</button>';
       }).join('') + '</div>' +
-      '<p class="gf-note">빈 밭을 누르면 씨앗을 골라요. 자라는 작물은 도구를 골라 누르고, 다 자란 작물은 그냥 누르면 가온이가 걸어가서 수확해요. 연못·집도 눌러 보세요.</p>';
+      '<p class="gf-note">빈 밭을 누르면 씨앗을 골라요. 자라는 작물을 누르면 물주기·비료주기, 다 자란 작물을 누르면 수확하기 버튼이 떠요. 연못·집도 눌러 보세요.</p>';
     var next = null;
     EXPAND.forEach(function (e) { if (!next && farm.field.plots.length < e.plots) next = e; });
     if (next && view === 'field') h += '<button class="gf-wide sub" data-a="expand">🌾 밭 넓히기 ' + farm.field.plots.length + '→' + next.plots + '칸 · ❄ ' + next.snow + ' · Lv.' + next.lv + '</button>';
@@ -1276,11 +1288,22 @@
     if (!el) return;
     var a = el.getAttribute('data-a'), p = a.split(':');
     if (p[0] === 'close') close();
-    else if (p[0] === 'tab') { tab = p[1]; sel = null; msg = ''; render(); }
+    else if (p[0] === 'menuclose') { plotMenu = null; render(); }
+    else if ((p[0] === 'menuwater' || p[0] === 'menufert' || p[0] === 'menuharvest') && plotMenu) {
+      var mw = plotMenu.where, mi = plotMenu.idx, mq = plotPos(mi), kind = p[0];
+      plotMenu = null;
+      walkThen(mq.x + mq.w / 2, mq.y + mq.h + 16, function () {
+        if (kind === 'menuwater') { spawn(mq.x + mq.w / 2, mq.y + 20, 'water', 16); water(mw, mi); }
+        else if (kind === 'menufert') { spawn(mq.x + mq.w / 2, mq.y + 30, 'dirt', 12); fertilize(mw, mi); }
+        else { spawn(mq.x + mq.w / 2, mq.y + 34, 'spark', 14); harvest(mw, mi); }
+      });
+      render();
+    }
+    else if (p[0] === 'tab') { tab = p[1]; sel = null; plotMenu = null; msg = ''; render(); }
     else if (p[0] === 'dexseason') { dexSeason = p[1]; render(); }
     else if (p[0] === 'sel') { sel = { where: p[1], idx: +p[2] }; render(); }
     else if (p[0] === 'tool') { tool = p[1]; render(); }
-    else if (p[0] === 'view') { view = p[1]; sel = null; render(); }
+    else if (p[0] === 'view') { view = p[1]; sel = null; plotMenu = null; render(); }
     else if (p[0] === 'plant' && sel) { var ps = sel, pq = plotPos(ps.idx), pc = p[1]; walkThen(pq.x + pq.w / 2, pq.y + pq.h + 16, function () { spawn(pq.x + pq.w / 2, pq.y + 34, 'dirt', 10); sel = ps; plant(ps.where, ps.idx, pc); }); }
     else if (p[0] === 'water') water(p[1], +p[2]);
     else if (p[0] === 'fert') fertilize(p[1], +p[2]);
