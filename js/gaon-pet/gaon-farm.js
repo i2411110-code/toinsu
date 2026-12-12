@@ -533,10 +533,10 @@
   };
   function plotPos(i) {
     if (view === 'gh') {
-      if (bgRec(now()).ok) return { x: 105 + (i % 3) * 113, y: 248 + Math.floor(i / 3) * 94, w: 69, h: 66 };
+      if (bgRec(now()).ok) return { x: 142 + (i % 3) * 84, y: 265 + Math.floor(i / 3) * 72, w: 61, h: 54 };
       return { x: 105 + (i % 3) * 113, y: 200 + Math.floor(i / 3) * 92, w: 100, h: 76 };
     }
-    if (bgRec(now()).ok) return { x: 262 + (i % 3) * 57, y: 272 + Math.floor(i / 3) * 58, w: 54, h: 43 };
+    if (bgRec(now()).ok) return { x: 257 + (i % 3) * 62, y: 273 + Math.floor(i / 3) * 60, w: 44, h: 42 };
     return { x: 180 + (i % 3) * 86, y: 168 + Math.floor(i / 3) * 84, w: 78, h: 76 };
   }
   var ASSET = 'js/gaon-pet/gaon-assets/', assetImgs = {}, fxAnims = [];
