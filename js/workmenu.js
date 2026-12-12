@@ -10,7 +10,7 @@
         { id:'recruit',      group:'업무', label:'이직 컨설팅',   icon:'bi-briefcase-fill',  bg:'#F0FDF4', color:'#16A34A', type:'page', target:'page-recruit', desc:'경력 관리 및 전문 컨설팅' },
         { id:'private',      group:'업무', label:'고객 데이터',   icon:'bi-people-fill',     bg:'#EAF2FE', color:'#2563EB', type:'page', target:'page-private', desc:'고객 관리 및 보장 정보' },
         { id:'coverage',     group:'업무', label:'보장분석 리포트', icon:'bi-file-earmark-bar-graph-fill', bg:'#E6F4F5', color:'#1F6F78', type:'page', target:'coverage-report', desc:'AI 기반 보장분석 리포트' },
-        { id:'gaon-office',  group:'업무', label:'가온 오피스',   icon:'bi-lock-fill',       bg:'#F5F3FF', color:'#7C3AED', type:'page', target:'page-가온 오피스', desc:'업무 협업 및 공지사항' },
+        { id:'gaon-office',  group:'업무', label:'가온 오피스',   icon:'bi-lock-fill',       bg:'#F5F3FF', color:'#7C3AED', type:'page', target:'page-가온 오피스', desc:'토스 DB 자동화' },
         { id:'calendar',     group:'업무', label:'캘린더',        icon:'bi-calendar3',       bg:'#FFF7ED', color:'#EA580C', type:'page', target:'page-calendar', desc:'일정 및 상담 스케줄 관리' },
         { id:'medical',      group:'업무', label:'심평원 분석',   icon:'bi-clipboard2-pulse', bg:'#ECFEFF', color:'#0891B2', type:'page', target:'page-hira-medical-analysis', desc:'심평원 진료 정보 분석' },
         { id:'work-tools', group:'업무', label:'업무 도구', icon:'bi-tools', bg:'#E8F3FF', color:'#2563EB', type:'tool', target:'', desc:'자주 쓰는 업무 도구 모음' },

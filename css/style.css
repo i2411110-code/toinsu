@@ -116,7 +116,7 @@ body {
 .counter-combined { background: white; border: 1px solid #E5EAF1; border-radius: 999px; padding: 10px 17px; font-size: 13.5px; font-weight: 700; color: #8B95A1; white-space: nowrap; }
 .counter-combined b { color: #191F28; }
 .counter-sep { color: #DCE3ED; margin: 0 4px; }
-@media (max-width: 768px) { .header-subbar { display: none; } }
+
 
 /* =========================================
    CONTAINER & LAYOUT
@@ -889,31 +889,28 @@ body {
     .cca-header { text-align: center; }
 }
 
-/* ── 우측 상단 고정 뒤로가기 버튼 ── */
+/* ── 뒤로가기 버튼 (검색줄 오른쪽, TODAY/TOTAL과 같은 줄) ── */
 #floating-back-btn {
     display: none;
-    position: fixed;
-    top: calc(76px + env(safe-area-inset-top));
-    right: 18px;
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    border: 1px solid #E2E8F0;
-    background: rgba(255,255,255,0.95);
-    backdrop-filter: blur(8px);
-    color: #191F28;
-    font-size: 20px;
-    align-items: center; justify-content: center;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    align-items: center; gap: 4px;
+    background: #123B8F; color: white;
+    border: none; border-radius: 999px;
+    padding: 11px 18px 11px 13px;
+    font-size: 14px; font-weight: 800; font-family: inherit;
+    box-shadow: 0 10px 24px rgba(18,59,143,0.35);
     cursor: pointer;
-    z-index: 1002;            /* 네비게이션 위, 모달(2000+) 아래 */
     transition: transform .15s, background .15s;
 }
-#floating-back-btn:hover { background: #EAF2FE; color: #2563EB; transform: scale(1.08); }
-#floating-back-btn:active { transform: scale(0.94); }
-body.in-sub-page #floating-back-btn { display: flex; }
+#floating-back-btn:hover { background: #1D4ED8; transform: translateY(-1px); }
+#floating-back-btn:active { transform: scale(0.96); }
+body.in-sub-page #floating-back-btn { display: inline-flex; }
 
 @media (max-width: 768px) {
-    #floating-back-btn { top: calc(58px + env(safe-area-inset-top)); right: 12px; width: 40px; height: 40px; font-size: 18px; }
+    .header-subbar { display: none; padding: 10px 16px 0; }
+    body.in-sub-page .header-subbar { display: flex; }
+    .global-search-wrap, .access-pill, .counter-combined { display: none !important; }
+    .header-subbar-right { margin-left: 0; }
+    #floating-back-btn { padding: 10px 16px 10px 12px; font-size: 13.5px; }
 }
 
 /* 기존 상단 '메인화면 / 돌아가기' 버튼 숨김 */
