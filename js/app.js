@@ -3319,12 +3319,6 @@ window.renderCustomerCenter = function() {
         : '<div class="cc-empty">검색 결과가 없습니다.</div>';
 };
 
-window.copyCustomerPhone(this, '${phone}')">번호 복사</button>
-            </div>
-        </div>`).join('')
-        : '<div class="cc-empty">검색 결과가 없습니다.</div>';
-};
-
 window.copyCustomerPhone = function(btn, phone) {
     const done = () => {
         const old = btn.textContent;
