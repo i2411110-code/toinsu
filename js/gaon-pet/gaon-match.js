@@ -160,6 +160,76 @@ function onClick(e) {
   else if (a === 'lobby') { const was = S.room; leaveAll(); showLobby(); if (was) say('다음에 또 한 판!'); }
 }
 
+/* ───────── 오목 누적 승패 · 순위 · 역대 전적 ───────── */
+const pairKey = (a, b) => [a, b].sort().join('_');
+async function recordOmokResult(d, o) {
+  if (!me || !d.hostUid || !d.guestUid) return;
+  const mc = d.hostUid === me.uid ? 0 : 1;
+  const field = o.w === 2 ? 'draws' : o.w === mc ? 'wins' : 'losses';
+  try {
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'gaonPetOmokStats', me.uid), s = await tx.get(ref);
+      const cur = s.exists() ? s.data() : { name: '', wins: 0, draws: 0, losses: 0, lastRoom: '' };
+      if (cur.lastRoom === S.rid) return;
+      cur.name = (mc === 0 ? d.hostName : d.guestName) || cur.name || '익명';
+      cur[field] = (cur[field] || 0) + 1;
+      cur.lastRoom = S.rid;
+      cur.updatedAt = serverTimestamp();
+      tx.set(ref, cur);
+    });
+  } catch (e) { /* 통계 실패는 대국에 영향 없음 */ }
+  try {
+    const key = pairKey(d.hostUid, d.guestUid);
+    await runTransaction(db, async (tx) => {
+      const ref = doc(db, 'gaonPetOmokH2H', key), s = await tx.get(ref);
+      const cur = s.exists() ? s.data() : { a: [d.hostUid, d.guestUid].sort()[0], b: [d.hostUid, d.guestUid].sort()[1], aWins: 0, bWins: 0, draws: 0, lastRoom: '' };
+      if (cur.lastRoom === S.rid) return;
+      if (o.w === 2) cur.draws = (cur.draws || 0) + 1;
+      else {
+        const winnerUid = o.w === 0 ? d.hostUid : d.guestUid;
+        if (winnerUid === cur.a) cur.aWins = (cur.aWins || 0) + 1; else cur.bWins = (cur.bWins || 0) + 1;
+      }
+      cur.lastRoom = S.rid;
+      cur.updatedAt = serverTimestamp();
+      tx.set(ref, cur);
+    });
+  } catch (e) { /* 무시 */ }
+}
+async function showOmokRank() {
+  const box = body && body.querySelector('#gm-rank');
+  if (!box) return;
+  try {
+    const snap = await getDocs(query(collection(db, 'gaonPetOmokStats'), orderBy('wins', 'desc'), limit(10)));
+    const rows = [];
+    snap.forEach((s) => rows.push({ uid: s.id, ...s.data() }));
+    rows.sort((x, y) => (y.wins || 0) - (x.wins || 0) || ((y.wins || 0) / Math.max(1, (y.wins || 0) + (y.draws || 0) + (y.losses || 0))) - ((x.wins || 0) / Math.max(1, (x.wins || 0) + (x.draws || 0) + (x.losses || 0))));
+    if (!rows.length) { box.innerHTML = ''; return; }
+    const medal = ['🥇', '🥈', '🥉'];
+    box.innerHTML = '<div style="margin-top:14px"><b style="font-size:13.5px">🏆 오목 누적 순위</b>' +
+      rows.map((r, i) => {
+        const w = r.wins || 0, dr = r.draws || 0, l = r.losses || 0, total = w + dr + l;
+        const rate = total ? Math.round(w / total * 100) : 0;
+        const mine = me && r.uid === me.uid;
+        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 11px;margin-top:6px;border-radius:10px;font-size:13px;' +
+          (mine ? 'background:#EAF2FE;font-weight:800' : 'border:1px solid rgba(128,128,128,.25)') + '">' +
+          '<span>' + (medal[i] || (i + 1) + '.') + ' ' + esc(r.name || '익명') + (mine ? ' (나)' : '') + '</span>' +
+          '<span><b>' + w + '승</b> ' + dr + '무 ' + l + '패 · 승률 ' + rate + '%</span></div>';
+      }).join('') + '</div>';
+  } catch (e) { box.innerHTML = ''; }
+}
+async function showH2H() {
+  const el = body && body.querySelector('#gm-h2h'), d = S.room;
+  if (!el || !me || !d || !d.hostUid || !d.guestUid) return;
+  try {
+    const s = await getDoc(doc(db, 'gaonPetOmokH2H', pairKey(d.hostUid, d.guestUid)));
+    if (!s.exists()) { el.textContent = '상대와 첫 대결이에요'; return; }
+    const h = s.data(), mineIsA = h.a === me.uid;
+    const myW = mineIsA ? (h.aWins || 0) : (h.bWins || 0);
+    const opW = mineIsA ? (h.bWins || 0) : (h.aWins || 0);
+    el.textContent = '역대 전적 ' + myW + '승 ' + (h.draws || 0) + '무 ' + opW + '패';
+  } catch (e) { el.textContent = ''; }
+}
+
 /* ───────── 로비 ───────── */
 function showLobby(msg) {
   if (!body) return;
@@ -170,7 +240,7 @@ function showLobby(msg) {
     '<button class="gm-big sub" data-a="make">✉️ 초대 방 만들기</button>' +
     '<div class="gm-join"><input id="gm-in" maxlength="6" placeholder="초대 코드 6자리" autocomplete="off"><button data-a="join">🔑 코드로 입장</button></div>' +
     '<button class="gm-big sub" data-a="ai">🤖 AI와 대결</button><button class="gm-big sub" data-a="practice">🏋️ 연습하기</button>' +
-    '<div id="gm-resume"></div>' +
+    '<div id="gm-resume"></div><div id="gm-rank"></div>' +
     (msg ? '<div class="gm-err">' + esc(msg) + '</div>' : '') +
     '<p class="gm-note">자유 오목(5목 이상 승) · 한 수당 ' + MOVE_SEC + '초 · 코인/랭킹과는 무관한 친선전이에요<br>알까기·당구·볼링은 위 게임 이름을 눌러 대전 로비로 가요 (온라인 대전은 로그인 필요, AI·연습은 로그인 없이 돼요)</p>';
   const inp = body.querySelector('#gm-in');
@@ -178,6 +248,7 @@ function showLobby(msg) {
   inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
   drawExample();
   showResume();
+  showOmokRank();
 }
 async function showResume() {
   let rid = ''; try { rid = localStorage.getItem(RK) || ''; } catch (e) { return; }
@@ -333,6 +404,7 @@ function buildGame() {
   S.mode = 'game'; S.built = true;
   body.innerHTML = '<div class="gm-games"><span class="on">⚫ 오목</span><span data-a="alkagi">🪨 알까기</span><span data-a="pool">🎱 당구</span><span data-a="bowl">🎳 볼링</span></div>' +
     '<div class="gm-vs"><div class="gm-p" data-c="0"><i class="gm-st b"></i><b></b></div><div class="gm-timer"></div><div class="gm-p" data-c="1"><i class="gm-st w"></i><b></b></div></div>' +
+    '<div id="gm-h2h" style="text-align:center;font-size:12.5px;color:#64748B;margin:2px 0 6px"></div>' +
     '<div class="gm-msg"></div><canvas></canvas><div class="gm-row"><button data-a="resign" id="gm-rs">🏳 기권</button><button data-a="rematch" id="gm-rm" class="pri" style="display:none">🔄 다시 하기</button><button data-a="lobby" id="gm-lb" style="display:none">로비로</button></div>';
   S.cv = body.querySelector('canvas');
   const rect = S.cv.getBoundingClientRect();
@@ -342,6 +414,7 @@ function buildGame() {
   S.cv.addEventListener('pointerleave', () => { S.hover = -1; draw(); });
   S.cv.addEventListener('pointerup', onTap);
   clearInterval(S.tick); S.tick = setInterval(tick, 500);
+  showH2H();
 }
 function geo() { const m = S.size / 16, cell = (S.size - 2 * m) / (N - 1); return { m, cell }; }
 function hit(e) {
@@ -421,7 +494,7 @@ function updateGame() {
     msg.className = 'gm-msg ' + (draw ? '' : win ? 'win' : 'lose');
     msg.textContent = (draw ? '🤝 무승부' : win ? '🎉 승리!' : '😢 패배') + (WHY[o.why] || '');
     body.querySelector('#gm-rs').style.display = 'none'; body.querySelector('#gm-rm').style.display = ''; body.querySelector('#gm-lb').style.display = '';
-    if (!S.ended) { S.ended = true; clearInterval(S.tick); try { localStorage.removeItem(RK); } catch (e) { /* 무시 */ } say(draw ? '무승부! 막상막하였어요' : win ? '이겼다! 🎉' : '아쉬워요… 다음엔 이길 거예요'); }
+    if (!S.ended) { S.ended = true; recordOmokResult(d, o); clearInterval(S.tick); try { localStorage.removeItem(RK); } catch (e) { /* 무시 */ } say(draw ? '무승부! 막상막하였어요' : win ? '이겼다! 🎉' : '아쉬워요… 다음엔 이길 거예요'); }
   }
   draw();
 
