@@ -1,18 +1,5 @@
 <div class="sub-page" style="display:block;">
 
-    <!-- ── 상단 바 ── -->
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <div style="font-size:14px; font-weight:800; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-            👤 개인공간 전산실 (<span id="user-private-title" style="font-size:12px;">조회중...</span>)
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-            <button class="backupBtn" style="padding:6px 12px; border-radius:8px; border:1px solid #CBD5E1; background:white; font-size:12px; cursor:pointer;" onclick="window.exportClientDB()">내보내기</button>
-            <button class="backupBtn" style="padding:6px 12px; border-radius:8px; border:1px solid #CBD5E1; background:white; font-size:12px; cursor:pointer;" onclick="document.getElementById('importFile').click()">불러오기</button>
-            <input id="importFile" type="file" accept=".json" style="display:none" onchange="window.importClientDB(event)">
-            <button class="inline-home-btn" onclick="window.goBack()"><i class="bi bi-house-door-fill"></i> 메인</button>
-        </div>
-    </div>
-
     <div class="crm-layout">
         <!-- ── 왼쪽 메뉴 ── -->
         <nav class="crm-side">

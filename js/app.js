@@ -1051,7 +1051,7 @@ window.executeRegistrySync = syncRegistryToDatabase;
 const PORTAL_TAB_TITLES = {
     'main-dashboard': '🏠 메인',
     'page-insure': '보험사 전산',
-    'page-private': '전산 관리실',
+    'page-private': '고객관리',
     'page-claim-main': '청구의 모든것',
     'page-claim-select': '보험사 선택',
     'page-claim-form': '청구서 작성',
@@ -1249,7 +1249,7 @@ if (pageId === 'page-hira-medical-analysis') {
 
         // 페이지별 데이터 다시 불러오기
         if (pageId === 'page-private') {
-            document.getElementById('user-private-title').innerText = currentUserEmail + " 전용 제어실";
+            const _upt = document.getElementById('user-private-title'); if (_upt) _upt.innerText = currentUserEmail + " 전용 제어실";
             window.renderCombinedCrmList();
             window.renderSchedule();
         }
