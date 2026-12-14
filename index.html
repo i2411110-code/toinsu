@@ -2398,7 +2398,7 @@ html.gaon-dark #gaon-dark-toggle{background:#1E293B !important;color:#F1F5F9 !im
 </style>
 <script>
 (function(){try{if(localStorage.getItem('gaonDark')==='1')document.documentElement.classList.add('gaon-dark');}catch(e){}
-function sync(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent=document.documentElement.classList.contains('gaon-dark')?'☀️ 라이트':'🌙 다크';}
+function sync(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent='🎨 화면 꾸미기';}
 window.toggleGaonDark=function(){var on=document.documentElement.classList.toggle('gaon-dark');try{localStorage.setItem('gaonDark',on?'1':'0');}catch(e){}sync();};
 document.addEventListener('DOMContentLoaded',sync);sync();})();
 </script>
