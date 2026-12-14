@@ -743,8 +743,7 @@
       var cIdx = CROPS.indexOf(c), seasonSheet = loadAsset('crops_' + c.season + '.png', true);
       var sprite = seasonSheet.ok && cIdx >= 0
         ? { img: seasonSheet.img, row: cIdx % 6, rows: 6 }
-        : sheet.ok && CROP_ROW[p.cropId] != null
-          ? { img: sheet.img, row: CROP_ROW[p.cropId], rows: 4 } : null;
+        : null;
       if (sprite) {
         var sw = sprite.img.width / 4, sh = sprite.img.height / sprite.rows;
         var box = spriteBox(sprite.img, stage * sw, sprite.row * sh, sw, sh);
@@ -1190,10 +1189,12 @@
         var fn = char.onArrive; char.onArrive = null; char.actT = Date.now(); fn();
         if (!document.body.contains(cv)) return; // render()가 새 캔버스로 교체했으면 그쪽 루프가 이어감
       }
-      var bg = bgRec(now());
-      if (bg.ok) drawAssetScene(ctx, now(), bg);
-      else if (bg.state === 'pending') drawLoadingScene(ctx, now());
-      else drawScene(ctx, now());
+      try {
+        var bg = bgRec(now());
+        if (bg.ok) drawAssetScene(ctx, now(), bg);
+        else if (bg.state === 'pending') drawLoadingScene(ctx, now());
+        else drawScene(ctx, now());
+      } catch (e) { try { drawCharSprite(ctx, now()); } catch (e2) {} }
       rafId = requestAnimationFrame(loop);
     })();
   }
