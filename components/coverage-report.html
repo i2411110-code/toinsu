@@ -625,7 +625,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   }
   function renderEdit() {
     const ps = S.policies;
-        let h = `<tr class="fz1"><th>항목</th>${ps.map((p, i) => `<td>계약 ${i + 1} <button class="rm" type="button" data-mv="-1" data-id="${p.id}" ${i === 0 ? 'disabled' : ''} title="왼쪽으로">◀</button><button class="rm" type="button" data-mv="1" data-id="${p.id}" ${i === ps.length - 1 ? 'disabled' : ''} title="오른쪽으로">▶</button> <button class="rm" type="button" data-rm="${p.id}">삭제</button></td>`).join('')}</tr>`;
+        let h = `<tr class="fz1"><th>항목</th>${ps.map((p, i) => `<td>계약 ${i + 1} <button class="rm" type="button" data-rm="${p.id}">삭제</button></td>`).join('')}</tr>`;
     META.forEach(([k, l]) => { h += `<tr class="${k === 'insurer' ? 'fz2' : k === 'product' ? 'fz3' : ''}"><th>${l}</th>${ps.map(p => `<td><input data-p="${p.id}" data-k="${k}" value="${esc(p[k])}"></td>`).join('')}</tr>`; });
     vg().forEach(({ gi, fis }) => {
       h += `<tr class="g"><th colspan="${ps.length + 1}">${GROUPS[gi][0]}</th></tr>`;
@@ -633,6 +633,15 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
     });
     
     $('cr-edit').innerHTML = h;
+    const ord = $('cr-order');
+    if (ord) ord.innerHTML = '<b style="font-size:13px">계약 순서 변경</b>' + ps.map((p, i) => `<span draggable="true" data-drag="${i}" style="display:inline-flex;align-items:center;gap:6px;background:white;cursor:grab;border:1px solid #E2E8F0;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:700">⠿ ${i + 1}. ${esc(p.insurer || '계약 ' + (i + 1))}<button type="button" data-mv="-1" data-id="${p.id}" ${i === 0 ? 'disabled' : ''} style="border:0;background:#EAF2FE;color:#1D4ED8;border-radius:999px;padding:4px 9px;font-weight:800;cursor:pointer;${i === 0 ? 'opacity:.35;cursor:default' : ''}">◀</button><button type="button" data-mv="1" data-id="${p.id}" ${i === ps.length - 1 ? 'disabled' : ''} style="border:0;background:#EAF2FE;color:#1D4ED8;border-radius:999px;padding:4px 9px;font-weight:800;cursor:pointer;${i === ps.length - 1 ? 'opacity:.35;cursor:default' : ''}">▶</button></span>`).join('');
+    if (ord) ord.querySelectorAll('[data-drag]').forEach(el => {
+      el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', el.dataset.drag); el.style.opacity = '.4'; });
+      el.addEventListener('dragend', () => { el.style.opacity = ''; });
+      el.addEventListener('dragover', e => { e.preventDefault(); el.style.outline = '2px solid #2563EB'; });
+      el.addEventListener('dragleave', () => { el.style.outline = ''; });
+      el.addEventListener('drop', e => { e.preventDefault(); el.style.outline = ''; const from = +e.dataTransfer.getData('text/plain'), to = +el.dataset.drag; if (from === to || isNaN(from)) return; const m = S.policies.splice(from, 1)[0]; S.policies.splice(to, 0, m); S.sets[S.tab] = S.policies; dirty(); renderEdit(); renderView(); });
+    });
   }
   function renderAll() { applyColor(); syncTabs(); renderInfo(); renderOpt(); renderSel(); renderPlans(); renderEdit(); renderView(); }
 
@@ -1779,6 +1788,7 @@ ${j.lines.length ? `<div class="cr-xtbl"><table><thead><tr><th>${j.kind === 'ana
       <div class="cr-hint" id="cr-pdf-st" style="margin:8px 0 0"></div>
       <div id="cr-pdf-review"></div>
     </div>
+    <div id="cr-order" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;padding:10px 12px;background:#F8FAFC;border-radius:12px"></div>
     <div class="cr-edit"><table id="cr-edit"></table></div>
   </section>
 
