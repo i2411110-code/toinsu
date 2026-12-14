@@ -164,7 +164,7 @@
       (only ? "" : '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-hmp="all"' + (S.showAll ? " checked" : "") + '> 해당 안 되는 유형도 보기</label>') + "</div>";
     var covs = [...new Set(S.rows.map(function (r) { return r.cv; }).filter(Boolean))];
     var amts = [...new Set(S.rows.filter(function (r) { return !S.cov || r.cv === S.cov; }).map(function (r) { return r.am; }).filter(Boolean))].sort(function (a, b) { return a - b; });
-    if (!covs.length && S.rows.length) h += '<div class="msg">담보·가입금액 비교를 쓰려면 보험료 표에 담보, 가입금액 열을 넣어 다시 올려 주세요. 아래 양식에 열이 들어 있어요.</div>';
+    if (!covs.length) h += '<div class="row"><label>담보<input type="text" data-hmp="covtext" placeholder="예) 일반암 진단비" value="' + esc(S.cov) + '"></label><label>가입금액(원)<input type="number" data-hmp="amttext" placeholder="예) 30000000" value="' + esc(S.amt) + '"></label></div><div class="msg">보험료 표에 담보·가입금액 열이 있으면 이 값으로 걸러서 비교하고 복합 설계 순위가 나와요. 아래 양식에 열이 들어 있어요.</div>';
     if (covs.length) h += '<div class="row"><label>담보<select data-hmp="cov"><option value="">전체</option>' + covs.map(function (c) { return '<option value="' + esc(c) + '"' + (S.cov === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
       '<label>가입금액<select data-hmp="amt"><option value="">전체</option>' + amts.map(function (a) { return '<option value="' + a + '"' + (String(S.amt) === String(a) ? " selected" : "") + ">" + a.toLocaleString("ko-KR") + "원</option>"; }).join("") + "</select></label></div>";
     if (S.msg) h += '<div class="msg">' + esc(S.msg) + "</div>";
@@ -257,6 +257,8 @@
       else if (k === "all") { S.showAll = e.target.checked; render(); }
       else if (k === "cov") { S.cov = e.target.value; S.amt = ""; render(); }
       else if (k === "amt") { S.amt = e.target.value; render(); }
+      else if (k === "covtext") { S.cov = e.target.value.trim(); render(); }
+      else if (k === "amttext") { S.amt = e.target.value; render(); }
       else if (k.indexOf("map:") === 0 && S.raw) { S.raw.map[k.slice(4)] = e.target.value; }
       else if (k === "file" && e.target.files && e.target.files[0]) readFile(e.target.files[0]);
     });
