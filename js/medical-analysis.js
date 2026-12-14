@@ -280,7 +280,7 @@
     return new Promise((res) => {
       const ov = document.createElement("div");
       ov.className = "hma-pw-ov";
-      ov.innerHTML = '<div class="hma-pw-box"><b>' + (wrong ? "비밀번호가 맞지 않습니다" : "🔑 비밀번호가 걸린 파일입니다") + '</b><p>' + esc(name) + '</p><input type="password" autocomplete="off" placeholder="PDF 비밀번호"><div class="hma-pw-btns"><button type="button" class="hma-secondary" data-pw="cancel">건너뛰기</button><button type="button" class="hma-primary hma-pw-ok" data-pw="ok">확인</button></div></div>';
+      ov.innerHTML = '<div class="hma-pw-box"><b>' + (wrong ? "비밀번호가 맞지 않습니다" : "🔑 비밀번호가 걸린 파일입니다") + '</b><p>' + esc(name) + '</p><input type="password" autocomplete="new-password" name="hma-pdf-pw-' + Math.random().toString(36).slice(2) + '" readonly onfocus="this.removeAttribute(\'readonly\')" placeholder="PDF 비밀번호"><div class="hma-pw-btns"><button type="button" class="hma-secondary" data-pw="cancel">건너뛰기</button><button type="button" class="hma-primary hma-pw-ok" data-pw="ok">확인</button></div></div>';
       document.body.appendChild(ov);
       const inp = ov.querySelector("input");
       inp.focus();
