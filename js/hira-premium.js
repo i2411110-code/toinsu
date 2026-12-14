@@ -164,6 +164,7 @@
       (only ? "" : '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-hmp="all"' + (S.showAll ? " checked" : "") + '> 해당 안 되는 유형도 보기</label>') + "</div>";
     var covs = [...new Set(S.rows.map(function (r) { return r.cv; }).filter(Boolean))];
     var amts = [...new Set(S.rows.filter(function (r) { return !S.cov || r.cv === S.cov; }).map(function (r) { return r.am; }).filter(Boolean))].sort(function (a, b) { return a - b; });
+    if (!covs.length && S.rows.length) h += '<div class="msg">담보·가입금액 비교를 쓰려면 보험료 표에 담보, 가입금액 열을 넣어 다시 올려 주세요. 아래 양식에 열이 들어 있어요.</div>';
     if (covs.length) h += '<div class="row"><label>담보<select data-hmp="cov"><option value="">전체</option>' + covs.map(function (c) { return '<option value="' + esc(c) + '"' + (S.cov === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
       '<label>가입금액<select data-hmp="amt"><option value="">전체</option>' + amts.map(function (a) { return '<option value="' + a + '"' + (String(S.amt) === String(a) ? " selected" : "") + ">" + a.toLocaleString("ko-KR") + "원</option>"; }).join("") + "</select></label></div>";
     if (S.msg) h += '<div class="msg">' + esc(S.msg) + "</div>";

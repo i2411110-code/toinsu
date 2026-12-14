@@ -17,13 +17,13 @@
     </div>
 
     <!-- 세대 선택 -->
-    <div class="toss-card">
+    <div class="toss-card silson-pc-gen">
       <div class="toss-card-title" style="margin-bottom:16px;">세대 선택</div>
       <div class="silson-gen-grid" id="silson-gen-grid"></div>
     </div>
 
     <!-- 통원/입원 탭 -->
-    <div class="toss-card">
+    <div class="toss-card silson-pc-type">
       <div class="toss-card-title" style="margin-bottom:16px;">진료 유형</div>
       <div class="silson-type-toggle">
         <button class="silson-type-btn active" id="btn-outpatient" onclick="window.switchSilsonType('outpatient')">통원</button>
@@ -841,3 +841,14 @@
   else init();
 })();
 </script>
+<style>
+@media (min-width:1024px){
+  .silson-box{max-width:1180px;display:grid;grid-template-columns:320px 1fr;grid-template-areas:"hero hero" "gen main" "type main" ". total";align-items:start;}
+  .silson-box>.toss-hero{grid-area:hero;margin-bottom:0 !important;}
+  .silson-pc-gen{grid-area:gen;}
+  .silson-pc-type{grid-area:type;}
+  #silson-outpatient-area,#silson-inpatient-area{grid-area:main;min-width:0;}
+  #silson-total-card{grid-area:total;}
+  .silson-gen-grid{grid-template-columns:1fr 1fr !important;}
+}
+</style>
