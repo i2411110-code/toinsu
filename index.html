@@ -429,6 +429,27 @@
             @media print { #gaon-pet { display: none !important; } }
 
         </style>
+    <style id="gaon-fish-mobile-fix">
+      @media (max-width:480px){
+        #ga-fight .gf-card{width:calc(100vw - 16px)!important;height:calc(100dvh - 16px)!important;border-radius:22px!important}
+        #ga-fight .gf-top{padding:10px 12px 0!important}
+        #ga-fight .gf-title{font-size:19px!important}
+        #ga-fight .gf-gauges{padding:7px 10px 8px!important}
+        #ga-fight .gf-lab{gap:8px!important;font-size:12px!important}
+        #ga-fight .gf-lab span:first-child{flex:none!important;white-space:nowrap!important;letter-spacing:1px!important}
+        #ga-fight .gf-dist{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:right!important}
+        #ga-fight .gf-bar{height:18px!important}
+        #ga-fight .gf-dock{padding:8px 12px calc(10px + env(safe-area-inset-bottom))!important}
+        #ga-fight .gf-pad{gap:12px!important}
+        #ga-fight .gf-reel{width:96px!important;height:96px!important}
+        #ga-fight .gf-l,#ga-fight .gf-r{width:52px!important;height:52px!important}
+        #ga-result{box-sizing:border-box!important;width:min(260px,calc(100vw - 32px))!important;top:50%!important;padding:18px 14px 14px!important}
+        #ga-result .gr-st{font-size:18px!important;letter-spacing:2px!important;white-space:nowrap!important}
+        #ga-result .e{font-size:56px!important}
+        #ga-result strong{font-size:28px!important}
+        #ga-result b{font-size:16px!important;text-align:center!important}
+      }
+    </style>
     </head>
     <body>
         <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
