@@ -584,7 +584,7 @@
   };
   function plotPos(i) {
     if (view === 'gh') {
-      if (bgRec(now()).ok) return { x: 142 + (i % 3) * 83, y: 255 + Math.floor(i / 3) * 72, w: 60, h: 57 };
+      if (bgRec(now()).ok) return { x: 143 + (i % 3) * 83, y: 264 + Math.floor(i / 3) * 72, w: 59, h: 54 };
       return { x: 105 + (i % 3) * 113, y: 200 + Math.floor(i / 3) * 92, w: 100, h: 76 };
     }
     if (bgRec(now()).ok) return { x: 257 + (i % 3) * 62, y: 273 + Math.floor(i / 3) * 60, w: 44, h: 42 };
@@ -1188,7 +1188,7 @@
         if (Math.abs(dx) > 2) char.dir = dx > 0 ? 1 : -1;
       } else if (char.onArrive) {
         var fn = char.onArrive; char.onArrive = null; char.actT = Date.now(); fn();
-        return; // 액션이 render()를 부르면 새 캔버스에서 루프 재시작
+        if (!document.body.contains(cv)) return; // render()가 새 캔버스로 교체했으면 그쪽 루프가 이어감
       }
       var bg = bgRec(now());
       if (bg.ok) drawAssetScene(ctx, now(), bg);
@@ -1197,12 +1197,14 @@
       rafId = requestAnimationFrame(loop);
     })();
   }
+  function enterGreenhouse() { view = 'gh'; selectedPlot = null; fishReady = false;
+    char.x = 256; char.y = 492; char.tx = 256; char.ty = 492; char.onArrive = null; char.moving = false; render(); }
   function sceneClick(mx, my) {
     var wasFish = fishReady; fishReady = false;
     var farm = loadFarm(), plots = plotsOf(farm, view), t = now();
     for (var i = 0; i < plots.length; i++) {
       var q = plotPos(i);
-      if (mx < q.x || mx > q.x + q.w || my < q.y || my > q.y + q.h) continue;
+      if (mx < q.x - 10 || mx > q.x + q.w + 10 || my < q.y - 10 || my > q.y + q.h + 10) continue;
       selectedPlot = { where: view, idx: i };
       walkThen(q.x + q.w / 2, q.y + q.h + 16, null); render();
       return;
@@ -1222,7 +1224,7 @@
     }
     if (asset && view === 'field' && mx > 33 && mx < 152 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
-        if (farm.field.greenhouse.unlocked) { view = 'gh'; selectedPlot = null; render(); }
+        if (farm.field.greenhouse.unlocked) enterGreenhouse();
         else floatText(86, 196, '🏡 온실은 Lv.5에 지을 수 있어요', '#fff');
       });
       return;
@@ -1415,7 +1417,7 @@
     else if (p[0] === 'dexseason') { dexSeason = p[1]; render(); }
     else if (p[0] === 'sel') { selectedPlot = { where: p[1], idx: +p[2] }; render(); }
     else if (p[0] === 'tool') { tool = p[1]; render(); }
-    else if (p[0] === 'view') { view = p[1]; selectedPlot = null; render(); }
+    else if (p[0] === 'view') { if (p[1] === 'gh') enterGreenhouse(); else { view = 'field'; selectedPlot = null; render(); } }
     else if (p[0] === 'plant' && selectedPlot) { var ps = selectedPlot, pq = plotPos(ps.idx), pc = p[1]; walkThen(pq.x + pq.w / 2, pq.y + pq.h + 16, function () { spawn(pq.x + pq.w / 2, pq.y + 34, 'dirt', 10); plant(ps.where, ps.idx, pc); }); }
     else if (p[0] === 'water') water(p[1], +p[2]);
     else if (p[0] === 'fert') fertilize(p[1], +p[2]);
