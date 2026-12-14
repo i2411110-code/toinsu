@@ -6,7 +6,7 @@
   "use strict";
   var KEY = "hmaPremiumV1";
   var TYPES = ["일반 심사", "3·2·5", "3·3·5", "3·5·5", "3·10·10(5)"];
-  var S = { rows: [], src: "", at: "", birth: "", age: "", gender: "", showAll: false, ctx: null, el: null, msg: "", raw: null };
+  var S = { rows: [], src: "", at: "", birth: "", age: "", gender: "", showAll: false, cov: "", amt: "", ctx: null, el: null, msg: "", raw: null };
 
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var won = function (n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; };
@@ -51,7 +51,7 @@
     var d = lines[0].indexOf("\t") >= 0 ? "\t" : ",";
     var head = splitLine(lines[0], d).map(function (h) { return h.replace(/\s/g, ""); });
     function col(names) { for (var i = 0; i < head.length; i++) if (names.indexOf(head[i]) >= 0) return i; return -1; }
-    var ci = { co: col(["보험사", "회사"]), pr: col(["상품명", "상품"]), ty: col(["심사유형", "유형"]), ge: col(["성별"]), ag: col(["나이", "보험나이"]), pm: col(["월보험료", "보험료"]), nt: col(["비고", "특약", "보장요약"]) };
+    var ci = { co: col(["보험사", "회사"]), pr: col(["상품명", "상품"]), ty: col(["심사유형", "유형"]), ge: col(["성별"]), ag: col(["나이", "보험나이"]), pm: col(["월보험료", "보험료"]), nt: col(["비고", "특약", "보장요약"]), cv: col(["담보", "담보명", "보장"]), am: col(["가입금액", "가입금", "보장금액"]) };
     if (ci.co < 0 || ci.pr < 0 || ci.ty < 0 || ci.pm < 0) return { rows: [], err: "필수 열(보험사 · 상품명 · 심사유형 · 월보험료)을 찾지 못했습니다." };
     var rows = [], bad = 0;
     lines.slice(1).forEach(function (l) {
@@ -61,7 +61,7 @@
       rows.push({
         co: (c[ci.co] || "").trim(), pr: (c[ci.pr] || "").trim(), type: t, p: p,
         g: /남|^m/i.test(g) ? "M" : /여|^f/i.test(g) ? "F" : "",
-        age: isNaN(a) ? null : a, nt: ci.nt >= 0 ? (c[ci.nt] || "").trim() : ""
+        age: isNaN(a) ? null : a, nt: ci.nt >= 0 ? (c[ci.nt] || "").trim() : "", cv: ci.cv >= 0 ? (c[ci.cv] || "").trim() : "", am: ci.am >= 0 ? parseInt(String(c[ci.am] || "").replace(/[^\d]/g, ""), 10) || null : null
       });
     });
     return { rows: rows, bad: bad };
@@ -162,6 +162,10 @@
       '<label>보험나이<input type="number" data-hmp="age" min="0" max="120" style="width:80px" value="' + esc(S.age) + '"></label>' +
       '<label>성별<select data-hmp="gender"><option value="">선택</option><option value="M"' + (S.gender === "M" ? " selected" : "") + '>남</option><option value="F"' + (S.gender === "F" ? " selected" : "") + ">여</option></select></label>" +
       (only ? "" : '<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-hmp="all"' + (S.showAll ? " checked" : "") + '> 해당 안 되는 유형도 보기</label>') + "</div>";
+    var covs = [...new Set(S.rows.map(function (r) { return r.cv; }).filter(Boolean))];
+    var amts = [...new Set(S.rows.filter(function (r) { return !S.cov || r.cv === S.cov; }).map(function (r) { return r.am; }).filter(Boolean))].sort(function (a, b) { return a - b; });
+    if (covs.length) h += '<div class="row"><label>담보<select data-hmp="cov"><option value="">전체</option>' + covs.map(function (c) { return '<option value="' + esc(c) + '"' + (S.cov === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
+      '<label>가입금액<select data-hmp="amt"><option value="">전체</option>' + amts.map(function (a) { return '<option value="' + a + '"' + (String(S.amt) === String(a) ? " selected" : "") + ">" + a.toLocaleString("ko-KR") + "원</option>"; }).join("") + "</select></label></div>";
     if (S.msg) h += '<div class="msg">' + esc(S.msg) + "</div>";
     if (S.raw) h += mapHtml();
 
@@ -171,23 +175,39 @@
       h += "<p>생년월일(또는 보험나이)과 성별을 넣으면 비교표가 나옵니다.</p>";
     } else {
       var m = S.rows.filter(function (r) {
-        return (r.age == null || r.age === age) && (!r.g || r.g === S.gender) && (S.showAll || state[r.type] !== "no");
+        return (r.age == null || r.age === age) && (!r.g || r.g === S.gender) && (S.showAll || state[r.type] !== "no") && (!S.cov || r.cv === S.cov) && (!S.amt || String(r.am) === String(S.amt));
       });
       if (!m.length) h += "<p>이 조건(보험나이 " + age + "세 · " + (S.gender === "M" ? "남" : "여") + ")에 맞는 보험료 행이 없습니다.</p>";
       types.forEach(function (t) {
         var g = m.filter(function (r) { return r.type === t; }).sort(function (a, b) { return a.p - b.p; });
         if (!g.length) return;
-        var s = state[t] || "un", min = g[0].p;
+        var s = state[t] || "un", min = g[0].p, max = g[g.length - 1].p;
         h += '<div class="gh">' + esc(t) + ' <small>' + (s === "ok" ? "해당 진료 없음" : s === "no" ? "고지 질문에 해당 진료 있음" : "자료 부족 — 직접 확인") + "</small></div>";
         h += '<div class="wrap"><table><thead><tr><th>#</th><th>보험사 / 상품</th><th class="n">월 보험료</th><th class="n">최저 대비</th><th>비고</th></tr></thead><tbody>' +
-          g.map(function (r, i) { return '<tr class="' + (s === "no" ? "dim" : i === 0 ? "min" : "") + '"><td>' + (i + 1) + "</td><td><b>" + esc(r.co) + "</b><br>" + esc(r.pr) + '</td><td class="n"><b>' + won(r.p) + '</b></td><td class="n">' + (i ? "+" + won(r.p - min) : "최저") + "</td><td>" + esc(r.nt) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+          g.map(function (r, i) { var badge = g.length > 1 && i === 0 ? ' <span style="background:#16A34A;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">가장 쌈</span>' : g.length > 1 && i === g.length - 1 ? ' <span style="background:#DC2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800">가장 비쌈</span>' : ""; return '<tr class="' + (s === "no" ? "dim" : i === 0 ? "min" : "") + '"' + (g.length > 1 && i === g.length - 1 ? ' style="background:#FEF2F2"' : "") + '><td>' + (i + 1) + "</td><td><b>" + esc(r.co) + "</b>" + badge + "<br>" + esc(r.pr) + (r.cv ? "<br>" + esc(r.cv) + (r.am ? " " + r.am.toLocaleString("ko-KR") + "원" : "") : "") + '</td><td class="n"><b>' + won(r.p) + '</b></td><td class="n">' + (i ? "+" + won(r.p - min) : "최저") + "</td><td>" + esc(r.nt) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       });
+      var comboCovs = [...new Set(m.map(function (r) { return r.cv; }).filter(Boolean))];
+      if (comboCovs.length >= 2) {
+        var best = {};
+        m.forEach(function (r) { if (!r.cv) return; var k = r.cv + "|" + r.co; if (!best[k] || r.p < best[k].p) best[k] = r; });
+        var byCov = comboCovs.map(function (c) { return Object.values(best).filter(function (r) { return r.cv === c; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 4); });
+        var combos = [];
+        (function walk(i, pick, total) {
+          if (i === byCov.length) { combos.push({ pick: pick.slice(), total: total }); return; }
+          byCov[i].forEach(function (r) { pick.push(r); walk(i + 1, pick, total + r.p); pick.pop(); });
+        })(0, [], 0);
+        combos.sort(function (a, b) { return a.total - b.total; });
+        var seen = {}, top = [];
+        combos.forEach(function (c) { var k = c.pick.map(function (r) { return r.co; }).sort().join("+") + "|" + c.total; if (!seen[k] && top.length < 5) { seen[k] = 1; top.push(c); } });
+        if (top.length) h += '<div class="gh">복합 설계 순위 <small>담보를 나눠 가입할 때 총액이 싼 순서</small></div><div class="wrap"><table><thead><tr><th>#</th><th>조합</th><th class="n">월 총액</th></tr></thead><tbody>' +
+          top.map(function (c, i) { return "<tr" + (i === 0 ? ' class="min"' : "") + "><td>" + (i + 1) + "</td><td>" + c.pick.map(function (r) { return esc(r.co) + " " + esc(r.cv); }).join(" + ") + '</td><td class="n"><b>' + won(c.total) + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+      }
       if (m.length) h += '<div class="row"><button type="button" data-hmp="copy">비교 문구 복사</button></div>';
     }
 
     h += "<p>보험료 기준: " + (S.src ? esc(S.src) + (S.at ? " · " + esc(S.at) + " 등록" : "") : "없음") + ". 고지 판정은 참고용이며 실제 가입 가능 여부는 상품별 청약서와 보험사 심사로 확인하세요.</p>";
     h += '<details' + (S.rows.length ? "" : " open") + "><summary>보험료 표 올리기 · 바꾸기</summary>" +
-      "<p>필수 열: 보험사, 상품명, 심사유형(일반 / 3·2·5 / 3·3·5 / 3·5·5 / 3·10·10), 월보험료. 선택 열: 성별(남/여), 나이, 비고. 엑셀에서 복사해 붙여 넣거나 CSV를 올리면 됩니다. 수집기가 만든 product_insur_premiums.jsonl(또는 .csv)도 올릴 수 있습니다. 직접 보유하거나 사용 권한이 있는 자료만 올려 주세요.</p>" +
+      "<p>필수 열: 보험사, 상품명, 심사유형(일반 / 3·2·5 / 3·3·5 / 3·5·5 / 3·10·10), 월보험료. 선택 열: 성별(남/여), 나이, 담보, 가입금액, 비고. 엑셀에서 복사해 붙여 넣거나 CSV를 올리면 됩니다. 수집기가 만든 product_insur_premiums.jsonl(또는 .csv)도 올릴 수 있습니다. 직접 보유하거나 사용 권한이 있는 자료만 올려 주세요.</p>" +
       '<div class="row"><input type="file" accept=".csv,.tsv,.txt,.json,.jsonl" data-hmp="file"><button type="button" data-hmp="sample">양식 내려받기</button></div>' +
       '<textarea data-hmp="paste" placeholder="엑셀에서 헤더 줄부터 복사해 붙여 넣기"></textarea>' +
       '<div class="row"><button type="button" class="p" data-hmp="load">붙여넣은 표 적용</button>' + (S.rows.length ? '<button type="button" data-hmp="clear">저장된 표 지우기</button>' : "") + "</div></details></div>";
@@ -234,6 +254,8 @@
       else if (k === "age") { S.age = e.target.value; render(); }
       else if (k === "gender") { S.gender = e.target.value; render(); }
       else if (k === "all") { S.showAll = e.target.checked; render(); }
+      else if (k === "cov") { S.cov = e.target.value; S.amt = ""; render(); }
+      else if (k === "amt") { S.amt = e.target.value; render(); }
       else if (k.indexOf("map:") === 0 && S.raw) { S.raw.map[k.slice(4)] = e.target.value; }
       else if (k === "file" && e.target.files && e.target.files[0]) readFile(e.target.files[0]);
     });
@@ -246,7 +268,7 @@
       else if (k === "clear") { S.rows = []; S.src = ""; S.at = ""; S.msg = "저장된 표를 지웠습니다."; save(); render(); }
       else if (k === "copy") copySummary();
       else if (k === "sample") {
-        var csv = "\uFEFF보험사,상품명,심사유형,성별,나이,월보험료,비고\nOO생명,예시상품 A,3·5·5,남,45,52000,예시 행입니다\nOO생명,예시상품 A,일반 심사,남,45,38000,예시 행입니다\n";
+        var csv = "\uFEFF보험사,상품명,심사유형,성별,나이,담보,가입금액,월보험료,비고\nOO생명,예시상품 A,3·5·5,남,45,일반암 진단비,30000000,52000,예시 행입니다\nOO생명,예시상품 A,일반 심사,남,45,일반암 진단비,30000000,38000,예시 행입니다\n";
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
         a.download = "보험료_양식.csv"; document.body.appendChild(a); a.click(); a.remove();
