@@ -1353,6 +1353,7 @@
                     <div id="mypage-privacy-terms-fulltext" style="display:none; margin-top:8px; max-height:220px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:11.5px; line-height:1.6; color:#475569; white-space:pre-wrap;"></div>
 
                     <div style="margin-top:24px; padding-top:16px; border-top:1px solid #F1F5F9; text-align:center;">
+                        <button type="button" class="btn-action" style="width:100%;background:#F1F5F9;color:#334155;margin-bottom:14px;" onclick="window.handleLogout()">로그아웃</button><br>
                         <span onclick="window.openWithdrawModal()" style="font-size:12.5px; color:#94A3B8; cursor:pointer; text-decoration:underline;">회원 탈퇴</span>
                     </div>
                 </div>
@@ -2387,7 +2388,11 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <!-- ✅ 수정: </html> 밖에 있던 스크립트를 <style id="gaon-dark-css">
+        <!-- ✅ 수정: </html> 밖에 있던 스크립트를 </body> 안으로 이동 -->
+        <script src="./js/app.js" type="module"></script>
+        <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
+        <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
+    <style id="gaon-dark-css">
 html.gaon-dark body{background:#0F172A !important;color:#F1F5F9 !important;}
 html.gaon-dark .sub-page,html.gaon-dark .toss-card,html.gaon-dark .office-box,html.gaon-dark .cal-card,html.gaon-dark .todo-side-panel,html.gaon-dark #cal-fc-wrap,html.gaon-dark #cal-user-my,html.gaon-dark #cal-admin-all{background:#1E293B !important;color:#F1F5F9 !important;border-color:#334155 !important;}
 html.gaon-dark header,html.gaon-dark .header,html.gaon-dark .nav-bar,html.gaon-dark .top-bar{background:#0B1220 !important;color:#F1F5F9 !important;}
@@ -2505,8 +2510,6 @@ window.GaonPetConfig = {
     window.addEventListener('load', tryInit);
 })();
 </script>
-        <script src="./js/app.js" type="module"></script>
-        <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
-        <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
-    </body>
+
+</body>
     </html>
