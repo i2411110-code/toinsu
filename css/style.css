@@ -458,9 +458,9 @@ body {
 
 /* ============ 서브페이지 toss-hero 전역 보정 ============ */
 .toss-hero {
-    background: #2563EB;
+    background: linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%);
     border-radius: 24px;
-    padding: 28px 24px 32px;
+    padding: 28px 30px;
     color: white;
     position: relative;
     margin-bottom: 16px;
@@ -478,7 +478,7 @@ body {
 .toss-home-btn:hover { background: rgba(255,255,255,0.28); }
 .toss-hero-tag { font-size: 14px; font-weight: 700; opacity: 0.85; margin-bottom: 4px; }
 .toss-hero-sub { font-size: 13px; opacity: 0.7; margin-bottom: 22px; }
-.toss-hero-title { font-size: 24px; font-weight: 800; line-height: 1.4; letter-spacing: -0.5px; }
+.toss-hero-title { font-size: 24px; font-weight: 900; line-height: 1.4; letter-spacing: -0.5px; }
 .toss-card {
     background: white; border-radius: 20px; padding: 22px 20px;
     border: 1px solid #F2F4F6; margin-bottom: 16px;

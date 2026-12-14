@@ -2327,6 +2327,24 @@ window.floatingBack = function () {
                 if (el) el.innerHTML = gridHtml();
             });
             document.addEventListener('click', function (e) {
+                var card = e.target.closest ? e.target.closest('#grid-nonlife > div, #grid-life > div') : null;
+                if (card) {
+                    var m = (card.getAttribute('onclick') || '').match(/window\.open\('([^']+)'\)/);
+                    var tip = card.querySelector('.browser-tooltip');
+                    if (m && tip) {
+                        e.preventDefault(); e.stopPropagation();
+                        var u = m[1];
+                        if (tip.textContent.indexOf('엣지') >= 0) { location.href = 'microsoft-edge:' + u; return; }
+                        if (tip.textContent.indexOf('크롬') >= 0) {
+                            var done2 = false;
+                            function onBlur2() { done2 = true; }
+                            window.addEventListener('blur', onBlur2, { once: true });
+                            location.href = 'gaon-chrome:' + encodeURIComponent(u);
+                            setTimeout(function () { window.removeEventListener('blur', onBlur2); if (!done2) window.open(u, '_blank', 'noopener'); }, 1200);
+                            return;
+                        }
+                    }
+                }
                 var a = e.target.closest ? e.target.closest('.insurer-link[data-tag="Chrome"]') : null;
                 if (!a) return;
                 e.preventDefault();
@@ -2338,7 +2356,7 @@ window.floatingBack = function () {
                     window.removeEventListener('blur', onBlur);
                     if (!done) window.open(a.getAttribute('data-url'), '_blank', 'noopener');
                 }, 1200);
-            });
+            }, true);
 
             function closeAllNavDropdowns() {
                 document.querySelectorAll('.nav-dropdown.show').forEach(function (d) { d.classList.remove('show'); });
