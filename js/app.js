@@ -3702,6 +3702,24 @@ window.moveCrmCalendar = function(dir) {
     window.renderCrmCare();
 };
 
+window._crmCalMode = 'day';
+window.toggleCrmCalMode = function() {
+    window._crmCalMode = window._crmCalMode === 'day' ? 'month' : window._crmCalMode === 'month' ? 'year' : 'day';
+    window.renderCrmCare();
+};
+window.pickCrmCalMonth = function(m) {
+    if (!window._crmCalCursor) window._crmCalCursor = { y: new Date().getFullYear(), m: m };
+    else window._crmCalCursor.m = m;
+    window._crmCalMode = 'day';
+    window.renderCrmCare();
+};
+window.pickCrmCalYear = function(y) {
+    if (!window._crmCalCursor) window._crmCalCursor = { y: y, m: new Date().getMonth() };
+    else window._crmCalCursor.y = y;
+    window._crmCalMode = 'month';
+    window.renderCrmCare();
+};
+
 window.selectCrmCalDay = function(ymd) {
     window._crmCalSelected = ymd;
     window.renderCrmCare();
@@ -3759,7 +3777,19 @@ window.renderCrmCare = function() {
     if (!window._crmCalCursor) window._crmCalCursor = { y: today.getFullYear(), m: today.getMonth() };
     const { y, m } = window._crmCalCursor;
     const title = document.getElementById('crm-cal-title');
-    if (title) title.textContent = '📅 ' + y + '년 ' + (m + 1) + '월 달력';
+    const calMode = window._crmCalMode || 'day';
+    if (title) title.textContent = calMode === 'year' ? '📅 ' + (y - 4) + '년 ~ ' + (y + 5) + '년 ▾' : '📅 ' + y + '년 ' + (m + 1) + '월 달력 ▾';
+    if (calMode === 'month') {
+        calEl.style.gridTemplateColumns = 'repeat(4,1fr)';
+        calEl.innerHTML = Array.from({ length: 12 }, (_, i) => `<button type="button" onclick="window.pickCrmCalMonth(${i})" style="padding:18px 0;border-radius:12px;border:1px solid ${i === m ? '#2563EB' : '#E2E8F0'};background:${i === m ? '#2563EB' : '#fff'};color:${i === m ? '#fff' : '#191F28'};font-weight:800;font-size:15px;cursor:pointer;">${i + 1}월</button>`).join('');
+        return;
+    }
+    if (calMode === 'year') {
+        calEl.style.gridTemplateColumns = 'repeat(5,1fr)';
+        calEl.innerHTML = Array.from({ length: 10 }, (_, i) => y - 4 + i).map(v => `<button type="button" onclick="window.pickCrmCalYear(${v})" style="padding:18px 0;border-radius:12px;border:1px solid ${v === y ? '#2563EB' : '#E2E8F0'};background:${v === y ? '#2563EB' : '#fff'};color:${v === y ? '#fff' : '#191F28'};font-weight:800;font-size:15px;cursor:pointer;">${v}년</button>`).join('');
+        return;
+    }
+    calEl.style.gridTemplateColumns = 'repeat(7,1fr)';
     const first = new Date(y, m, 1);
     const lastDay = new Date(y, m + 1, 0).getDate();
     const byDay = {};
