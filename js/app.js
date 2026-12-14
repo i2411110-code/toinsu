@@ -3775,11 +3775,10 @@ window.renderCrmCare = function() {
         const date = new Date(y, m, day);
         const ymd = crmYmd(date);
         const evs = byDay[day] || [];
-        const dots = [...new Set(evs.map(ev => CRM_CARE_TYPES.find(t => t.key === ev.type)?.color || '#94A3B8'))]
-            .map(c => `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${c};margin:0 1px;"></span>`).join('');
+        const dots = evs.slice(0, 3).map(ev => { const t = CRM_CARE_TYPES.find(x => x.key === ev.type); return `<div style="margin-top:3px;font-size:11px;font-weight:700;background:${t.color}1A;color:${t.color};border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label.split(' ')[0]} ${ev.name}</div>`; }).join('') + (evs.length > 3 ? `<div style="font-size:11px;color:#94A3B8;margin-top:2px;">+${evs.length - 3}건 더</div>` : '');
         const isToday = ymd === crmYmd(today);
         const isSel = ymd === window._crmCalSelected;
-        html += `<div onclick="window.selectCrmCalDay('${ymd}')" style="min-height:44px;border:${isToday ? '2px solid #F97316' : isSel ? '2px solid #2563EB' : '1px solid #E2E8F0'};border-radius:9px;padding:4px 6px;cursor:pointer;font-size:12px;font-weight:${isToday ? '800' : '600'};">
+        html += `<div onclick="window.selectCrmCalDay('${ymd}')" style="min-height:88px;border:${isToday ? '2px solid #F97316' : isSel ? '2px solid #2563EB' : '1px solid #E2E8F0'};border-radius:9px;padding:4px 6px;cursor:pointer;font-size:12px;font-weight:${isToday ? '800' : '600'};">
             ${day}<div>${dots}</div></div>`;
     }
     calEl.innerHTML = html;
