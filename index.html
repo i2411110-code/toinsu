@@ -448,8 +448,18 @@
         #ga-result .e{font-size:56px!important}
         #ga-result strong{font-size:28px!important}
         #ga-result b{font-size:16px!important;text-align:center!important}
+        #ga-fight{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        #ga-fight .gf-gauges{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        #ga-fight[data-star="5"] .gf-gauges .gf-lab span:first-child{animation:none!important}
+        #ga-fight .gf-skill:not(:disabled){animation:none!important}
+        #ga-fight.hooking .gf-btn{animation:none!important}
+        #ga-fight .gf-card{transform:translateZ(0)}
+        #ga-fight .gf-dock{transform:translateZ(0)}
       }
     </style>
+    <script>
+      document.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('#ga-fight .gf-l,#ga-fight .gf-r,#ga-fight .gf-skill'))e.stopPropagation();},true);
+    </script>
     </head>
     <body>
         <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>

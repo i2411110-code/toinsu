@@ -1198,7 +1198,7 @@
     })();
   }
   function enterGreenhouse() { view = 'gh'; selectedPlot = null; fishReady = false;
-    char.x = 256; char.y = 492; char.tx = 256; char.ty = 492; char.onArrive = null; char.moving = false; render(); }
+    char.x = 256; char.y = 238; char.tx = 256; char.ty = 238; char.onArrive = null; char.moving = false; render(); }
   function sceneClick(mx, my) {
     var wasFish = fishReady; fishReady = false;
     var farm = loadFarm(), plots = plotsOf(farm, view), t = now();
@@ -1393,7 +1393,7 @@
     if (cv) { // 하단 패널이 밭을 가리지 않게
       var sc = body.querySelector('.gf-scroll'), r = cv.getBoundingClientRect(), last = plotPos(Math.max(9, plotsOf(farm, view).length) - 1);
       var hidden = r.top + (last.y + last.h + 8) / SH * r.height - sc.getBoundingClientRect().bottom;
-      if (hidden > 0) sc.scrollTop += hidden;
+      if (hidden > 0 && view === 'field') sc.scrollTop += hidden;
     }
     var seeds = body.querySelector('.gf-dock .gf-seeds');
     if (seeds) seeds.scrollLeft = left;
