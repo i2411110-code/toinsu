@@ -2272,7 +2272,7 @@ window.floatingBack = function () {
         {n:'삼성화재',       u:'https://login.samsungfire.com/nl/p/login/ui/SPGENLP00000', tag:'Edge'},
         {n:'한화손해보험',   u:'https://portal.hwgeneralins.com/3rdParty/loginFormPage_v2.jsp?NONCE=iwmKuN0CUA%2Be9S3zIn4WzShJvbqEpDaiGYgQbkuYULVCWnFwGDlI37sAMYCCoH82mUV6NkYAA14Ehyn8ITphPw%3D%3D&UURL=https%3A%2F%2Fportal.hwgeneralins.com%2Fnls3%2Ffcs', tag:'Edge'},
         {n:'현대해상',       u:'https://sp.hi.co.kr/websquare/websquare.html?w2xPath=/common/xml/Login.xml', tag:'Chrome'},
-        {n:'메리츠화재',     u:'https://sales.meritzfire.com/salesportal/Layout/MeritzSales_TPLNew.jsp', tag:'Edge'},
+        {n:'메리츠화재',     u:'https://nsso.meritzfire.com/LoginServer/loginFormPageMulti.jsp?InitechEamNoCacheNonce=Sb75QkpCkR2AnEHlRH4sdA%3D%3D', tag:'Edge'},
         {n:'롯데손해보험',   u:'https://lottero.lotteins.co.kr/ncrmwebroot/webfw/html/nawlogon.jsp', tag:'Edge'},
         {n:'KB손해보험',     u:'https://nsales.kbinsure.co.kr/eus/ch/ch_index.jsp', tag:'Chrome'},
         {n:'MG새마을금고',   u:'https://mganet.mggeneralins.com/jsp/browserGuide.jsp', tag:'Edge'},
@@ -2308,20 +2308,36 @@ window.floatingBack = function () {
 };
 
             function hrefOf(i) {
-                return i.u || ('https://www.google.com/search?q=' + encodeURIComponent(i.n + ' 설계사 전산'));
+                var u = i.u || ('https://www.google.com/search?q=' + encodeURIComponent(i.n + ' 설계사 전산'));
+                if (i.tag === 'Edge') return 'microsoft-edge:' + u;
+                if (i.tag === 'Chrome') return 'gaon-chrome:' + encodeURIComponent(u);
+                return u;
             }
             function gridHtml() {
                 return Object.keys(INSURERS).map(function (group) {
                     return '<div class="nav-dd-title">' + group + '</div><div class="nav-dd-grid">'
                         + INSURERS[group].map(function (i) {
-                            return '<a class="insurer-link" href="' + hrefOf(i) + '" target="_blank" rel="noopener">'
+                            return '<a class="insurer-link" href="' + hrefOf(i) + '" data-url="' + (i.u || '') + '" data-tag="' + (i.tag || '') + '" target="_blank" rel="noopener">'
                                 + i.n + (i.tag ? '<span class="insurer-tag">' + i.tag + '</span>' : '') + '</a>';
                         }).join('') + '</div>';
-                }).join('');
+                }).join('') + '<div style="margin-top:10px;text-align:center"><a href="helper/gaon-browser-helper.bat" download style="font-size:12px;font-weight:700;color:#2563EB">⬇ Chrome 도우미 다운로드 (한 번만 설치)</a></div>';
             }
             ['nav-insurer-grid', 'insurer-modal-grid'].forEach(function (id) {
                 var el = document.getElementById(id);
                 if (el) el.innerHTML = gridHtml();
+            });
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest ? e.target.closest('.insurer-link[data-tag="Chrome"]') : null;
+                if (!a) return;
+                e.preventDefault();
+                var done = false;
+                function onBlur() { done = true; }
+                window.addEventListener('blur', onBlur, { once: true });
+                location.href = a.href;
+                setTimeout(function () {
+                    window.removeEventListener('blur', onBlur);
+                    if (!done) window.open(a.getAttribute('data-url'), '_blank', 'noopener');
+                }, 1200);
             });
 
             function closeAllNavDropdowns() {
