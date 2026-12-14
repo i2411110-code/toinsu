@@ -749,6 +749,11 @@
         var box = spriteBox(sprite.img, stage * sw, sprite.row * sh, sw, sh);
         var scale = Math.min(q.w * (view === 'gh' ? 1.02 : 0.98) / box.w, q.h * (view === 'gh' ? 1.12 : 1.18) / box.h), dw = box.w * scale, dh = box.h * scale;
         ctx.drawImage(sprite.img, box.x, box.y, box.w, box.h, cx - dw / 2, q.y + q.h - dh - 1, dw, dh);
+      } else if (loadAsset('harvest_24.png', true).ok && cIdx >= 0) {
+        var hv = loadAsset('harvest_24.png', true), hw = hv.img.width / 4, hh = hv.img.height / 6;
+        var hbox = spriteBox(hv.img, (cIdx % 4) * hw, Math.floor(cIdx / 4) * hh, hw, hh);
+        var hscale = Math.min(q.w * 0.98 / hbox.w, q.h * 1.12 / hbox.h) * (0.45 + stage * 0.18);
+        ctx.drawImage(hv.img, hbox.x, hbox.y, hbox.w, hbox.h, cx - hbox.w * hscale / 2, q.y + q.h - hbox.h * hscale - 1, hbox.w * hscale, hbox.h * hscale);
       } else {
         for (var li = 0; li < 3 + stage * 2; li++) {
           var ang = (li / (3 + stage * 2)) * Math.PI - Math.PI;
