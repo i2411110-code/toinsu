@@ -1724,7 +1724,7 @@ export class Game {
         const monRows={bat:0,zombie:1,skeleton:2,wolf:3,golem:4,ghost:5,mage:6,slime:7,slimeling:8,bomber:9,illusionist:10,reaper:11,void_lord:12,necromancer:13,chrono_lich:14,ice_queen:15};
         for (const e of this.enemies) {
             if (this._monImg.complete && this._monImg.naturalWidth && monRows[e.id] !== undefined) {
-                const near = this.player && Math.hypot(e.x-this.player.x,e.y-this.player.y) < 70;
+                const near = this.player && Math.hypot(e.x-this.player.x,e.y-this.player.y) < 150;
                 const frame = (near?4:0) + Math.floor(performance.now()/160)%4;
                 const sw=this._monImg.width/8, sh=this._monImg.height/16, size=Math.max(44,e.size*2.4);
                 ctx.drawImage(this._monImg,frame*sw,monRows[e.id]*sh,sw,sh,e.x-size/2,e.y-size/2,size,size);
