@@ -37,11 +37,14 @@ function tick(){
 function draw(){
  el.querySelector('#gr-info').textContent=`배달 완료 ${score}건 · 도로 ${roads.size}칸`;
  ctx.clearRect(0,0,W*C,H*C);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){ctx.fillStyle=(x+y)%2?'#E8EEF5':'#EDF2F7';ctx.fillRect(x*C,y*C,C,C);}
- ctx.fillStyle='#475569';roads.forEach(k=>{const[x,y]=k.split(',').map(Number);ctx.fillRect(x*C+3,y*C+3,C-6,C-6);});
- houses.forEach(h=>{ctx.fillStyle=colors[h.c];ctx.fillRect(h.x*C+5,h.y*C+5,C-10,C-10);ctx.font='20px serif';ctx.fillText('🏠',h.x*C+8,h.y*C+27);});
- dests.forEach(d=>{ctx.fillStyle=colors[d.c];ctx.beginPath();ctx.arc(d.x*C+C/2,d.y*C+C/2,16,0,7);ctx.fill();ctx.font='18px serif';ctx.fillText('📦',d.x*C+9,d.y*C+26);});
- cars.forEach(car=>{const[x,y]=car.p[Math.min(car.i,car.p.length-1)];ctx.font='22px serif';ctx.fillText('🚗',x*C+7,y*C+28);});
+ const g=ctx.createLinearGradient(0,0,W*C,H*C);g.addColorStop(0,'#F7F3E8');g.addColorStop(1,'#EAF2E4');ctx.fillStyle=g;ctx.fillRect(0,0,W*C,H*C);
+ ctx.strokeStyle='rgba(100,116,139,.12)';for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*C,0);ctx.lineTo(x*C,H*C);ctx.stroke();}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*C);ctx.lineTo(W*C,y*C);ctx.stroke();}
+ ctx.lineCap='round';ctx.lineJoin='round';
+ roads.forEach(k=>{const[x,y]=k.split(',').map(Number);ctx.strokeStyle='#FFFFFF';ctx.lineWidth=24;ctx.beginPath();ctx.moveTo(x*C+C/2,y*C+C/2);[[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{if(roads.has((x+d[0])+','+(y+d[1]))){ctx.lineTo((x+d[0])*C+C/2,(y+d[1])*C+C/2);}});ctx.stroke();});
+ roads.forEach(k=>{const[x,y]=k.split(',').map(Number);ctx.strokeStyle='#94A3B8';ctx.lineWidth=3;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(x*C+8,y*C+C/2);ctx.lineTo(x*C+C-8,y*C+C/2);ctx.stroke();ctx.setLineDash([]);});
+ houses.forEach(h=>{ctx.fillStyle=colors[h.c];ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(h.x*C+5,h.y*C+7,C-10,C-12,9);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='white';ctx.beginPath();ctx.moveTo(h.x*C+8,h.y*C+20);ctx.lineTo(h.x*C+C/2,h.y*C+8);ctx.lineTo(h.x*C+C-8,h.y*C+20);ctx.closePath();ctx.fill();});
+ dests.forEach(d=>{ctx.fillStyle='white';ctx.shadowColor='rgba(0,0,0,.16)';ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(d.x*C+4,d.y*C+4,C-8,C-8,11);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=colors[d.c];ctx.lineWidth=4;ctx.stroke();ctx.fillStyle=colors[d.c];ctx.beginPath();ctx.arc(d.x*C+C/2,d.y*C+C/2,7,0,7);ctx.fill();});
+ cars.forEach(car=>{const[x,y]=car.p[Math.min(car.i,car.p.length-1)];ctx.fillStyle=colors[car.c];ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=6;ctx.beginPath();ctx.roundRect(x*C+7,y*C+11,C-14,16,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='white';ctx.fillRect(x*C+14,y*C+15,10,7);});
 }
 window.GaonDungeon={open};
 })();
