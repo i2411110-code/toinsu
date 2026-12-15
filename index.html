@@ -1229,7 +1229,7 @@
 
         <!-- 공지사항 모달 -->
         <div id="notice-modal" class="portal-modal" style="z-index: 10000;">
-            <div class="modal-body" style="max-width: 400px; padding: 25px;" onclick="event.stopPropagation()">
+            <div class="modal-body" style="max-width:min(920px,94vw);width:94vw;max-height:92vh;overflow-y:auto;padding:25px;" onclick="event.stopPropagation()">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom: 2px solid var(--main-blue); padding-bottom:10px;">
                     <h3 id="notice-modal-title" style="font-size:18px; font-weight:700; color:var(--text-dark); margin:0;">
                         <i class="bi bi-megaphone-fill" style="color:var(--main-blue);"></i> 가온 원 공지사항
@@ -1244,7 +1244,7 @@
             오늘도 화이팅입니다! 😊<br><br>
     &lt;💌카카오톡 문의 오른쪽 하단&gt;
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; padding:10px 15px; border-radius:8px; border:1px solid #E2E8F0;">
+                <div id="notice-modal-slider"></div><div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; padding:10px 15px; border-radius:8px; border:1px solid #E2E8F0;">
                     <label style="font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
                         <input type="checkbox" id="hide-notice-chk" style="width:16px; height:16px; cursor:pointer;">
                         하루 동안 보지 않기

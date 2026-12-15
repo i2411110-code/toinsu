@@ -415,6 +415,12 @@ window.checkAndShowNotice = async function() {
         if (titleEl) titleEl.innerHTML = '<i class="bi bi-megaphone-fill" style="color:var(--main-blue);"></i> ' +
             popup.title.replace(/</g, '&lt;');
         if (contentEl) contentEl.textContent = popup.content || '';
+        var _sl=document.getElementById('notice-modal-slider');
+        if(_sl){ var _imgs=popup.images||[]; window.__noticeSlide=0;
+          if(_imgs.length){ var _render=function(){ _sl.innerHTML='<div style="position:relative;margin-bottom:15px;"><img src="'+_imgs[window.__noticeSlide]+'" style="width:100%;max-height:62vh;object-fit:contain;border-radius:12px;background:#F8FAFC;">'+(_imgs.length>1?'<button type="button" onclick="window.__noticeSlide=(window.__noticeSlide-1+'+_imgs.length+')%'+_imgs.length+';window.__renderNoticeSlide()" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:none;border-radius:50%;background:rgba(15,23,42,.65);color:white;font-size:22px;cursor:pointer;">‹</button><button type="button" onclick="window.__noticeSlide=(window.__noticeSlide+1)%'+_imgs.length+';window.__renderNoticeSlide()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:none;border-radius:50%;background:rgba(15,23,42,.65);color:white;font-size:22px;cursor:pointer;">›</button><div style="text-align:center;font-size:13px;color:#64748B;margin-top:8px;">'+(window.__noticeSlide+1)+' / '+_imgs.length+'</div>':'')+'</div>'; };
+            window.__renderNoticeSlide=_render; _render();
+          } else _sl.innerHTML='';
+        }
         const chk = document.getElementById('hide-notice-chk');
         if (chk) chk.checked = false;
         document.getElementById('notice-modal').style.display = 'flex';
