@@ -27,7 +27,7 @@ export const WEAPONS = {
         id: 'whip',
         name: '눈꽃 채찍',
         icon: '⚔️',
-        description: 'Lashes to both sides of the hero. Evolves: full circle sweep.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 20,
         baseCooldown: 1.5,
         baseRange: 90,
@@ -41,7 +41,7 @@ export const WEAPONS = {
         id: 'magic_wand',
         name: '물고기 지팡이',
         icon: '🔮',
-        description: 'Homing bolt that seeks the closest foe. Evolves: triple volley.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 15,
         baseCooldown: 1.2,
         baseRange: 320,
@@ -57,7 +57,7 @@ export const WEAPONS = {
         id: 'knife',
         name: '얼음 칼',
         icon: '🗡️',
-        description: 'Piercing blade thrown forward. Evolves: wide 5-blade fan.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 12,
         baseCooldown: 0.4,
         baseRange: 420,
@@ -76,7 +76,7 @@ export const WEAPONS = {
         id: 'orbit',
         name: '눈꽃 궤도',
         icon: '💫',
-        description: 'Spinning shards circle the hero. Evolves: two rings spinning.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 16,
         baseCooldown: 0.4, // used as "tick" for damage re-hit window
         baseRange: 120, // orbit radius
@@ -92,7 +92,7 @@ export const WEAPONS = {
         id: 'lightning',
         name: '번개',
         icon: '⚡',
-        description: 'Smites a random foe. Lv3+ chains. Evolves: storm burst.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 35,
         baseCooldown: 3.0,
         baseRange: 420,
@@ -109,7 +109,7 @@ export const WEAPONS = {
         id: 'mine',
         name: '눈꽃 지뢰',
         icon: '💣',
-        description: 'Drops a mine that arms and detonates. Evolves: double-stack.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 45,
         baseCooldown: 2.2,
         baseRange: 100, // explosion radius
@@ -124,7 +124,7 @@ export const WEAPONS = {
         id: 'garlic',
         name: '마늘 향기',
         icon: '🧄',
-        description: 'Damaging aura around the hero.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 5,
         baseCooldown: 0.2,
         baseRange: 110,
@@ -137,7 +137,7 @@ export const WEAPONS = {
         id: 'frost_nova',
         name: '서리 폭발',
         icon: '❄️',
-        description: 'Expanding ring of ice slows foes caught in the burst. Evolves: twin-ring.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 28,
         baseCooldown: 3.2,
         baseRange: 200, // blast radius
@@ -153,7 +153,7 @@ export const WEAPONS = {
         id: 'soul_drain',
         name: '영혼 흡수',
         icon: '🩸',
-        description: 'Beam that tethers the nearest foe and heals on tick. Evolves: dual-lash.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 8,
         baseCooldown: 0.25, // tick rate
         baseRange: 260,
@@ -168,7 +168,7 @@ export const WEAPONS = {
         id: 'boomerang',
         name: '물고기 부메랑',
         icon: '🪃',
-        description: 'Flung forward, homes back to the hero. Evolves: twin arc.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 18,
         baseCooldown: 1.1,
         baseRange: 340,
@@ -191,7 +191,7 @@ export const WEAPONS = {
         id: 'retro_blaster',
         name: '눈꽃 블래스터',
         icon: '👾',
-        description: '8-bit arcade beam. Pierces forward in a tight burst. Evolves: triple beam.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         baseDamage: 14,
         baseCooldown: 0.5,
         baseRange: 480,
@@ -212,70 +212,70 @@ export const PASSIVES = {
         id: 'max_hp',
         name: '체력',
         icon: '❤️',
-        description: 'Max HP +20%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { maxHpMult: 0.2 }
     },
     RECOVERY: {
         id: 'recovery',
         name: '회복',
         icon: '💚',
-        description: 'Regen +0.5 HP/s',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { hpRegen: 0.5 }
     },
     ARMOR: {
         id: 'armor',
         name: '방어구',
         icon: '🛡️',
-        description: 'Damage taken -1',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { armor: 1 }
     },
     MOVESPEED: {
         id: 'movespeed',
         name: '신속',
         icon: '👟',
-        description: 'Move speed +10%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { speedMult: 0.1 }
     },
     MIGHT: {
         id: 'might',
         name: '힘',
         icon: '💪',
-        description: 'Damage +10%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { damageMult: 0.1 }
     },
     AREA: {
         id: 'area',
         name: '범위',
         icon: '📏',
-        description: 'Weapon range +10%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { areaMult: 0.1 }
     },
     COOLDOWN: {
         id: 'cooldown',
         name: '재사용 대기',
         icon: '⏱️',
-        description: 'Attack speed +8%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { cooldownMult: -0.08 }
     },
     MAGNET: {
         id: 'magnet',
         name: '자석',
         icon: '🧲',
-        description: 'Pickup range +25%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { magnetMult: 0.25 }
     },
     GROWTH: {
         id: 'growth',
         name: '성장',
         icon: '📈',
-        description: 'XP gain +10%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { expMult: 0.1 }
     },
     LUCK: {
         id: 'luck',
         name: '행운',
         icon: '🍀',
-        description: 'Crit chance +5%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { critChance: 0.05 }
     },
     // --- iter-14 passives -------------------------------------------------
@@ -290,21 +290,21 @@ export const PASSIVES = {
         id: 'dodge',
         name: '회피',
         icon: '💨',
-        description: 'Dodge chance +5%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { dodgeChance: 0.05 }
     },
     MAGNET_PLUS: {
         id: 'magnet_plus',
         name: '자석 강화',
         icon: '🧲',
-        description: 'Pickup range +35%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { magnetMult: 0.35 }
     },
     DAMAGE_REDUCTION: {
         id: 'damage_reduction',
         name: '방벽',
         icon: '🛡️',
-        description: 'Incoming damage -8%',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         effect: { damageReduction: 0.08 }
     }
 };
@@ -630,84 +630,84 @@ export const ACHIEVEMENTS = [
         id: 'first_blood',
         name: '첫 처치',
         icon: '🗡️',
-        description: 'Defeat your first foe.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.kills >= 1
     },
     {
         id: 'slayer_100',
         name: '100 처치',
         icon: '🎯',
-        description: 'Defeat 100 foes in a single run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.kills >= 100
     },
     {
         id: 'slayer_1000',
         name: '군단 파괴자',
         icon: '🏆',
-        description: 'Defeat 1000 foes in a single run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.kills >= 1000
     },
     {
         id: 'boss_slayer',
         name: '사신 처치',
         icon: '☠️',
-        description: 'Defeat the Reaper mid-boss.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.bossesDefeated?.reaper
     },
     {
         id: 'void_breaker',
         name: '공허 파괴자',
         icon: '🌌',
-        description: 'Defeat the Void Lord.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.bossesDefeated?.void_lord
     },
     {
         id: 'survive_5min',
         name: '5분 생존',
         icon: '⏱️',
-        description: 'Survive 5 minutes.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 300
     },
     {
         id: 'survive_10min',
         name: '10분 생존',
         icon: '🔥',
-        description: 'Survive 10 minutes.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 600
     },
     {
         id: 'survive_15min',
         name: '15분 생존',
         icon: '⌛',
-        description: 'Survive 15 minutes.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 900
     },
     {
         id: 'weapon_max',
         name: '숙련자',
         icon: '🌟',
-        description: 'Reach max level on any weapon.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.maxedWeapon
     },
     {
         id: 'untouchable',
         name: '무피격',
         icon: '🛡️',
-        description: 'Avoid damage for 60 straight seconds.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.run.longestUnhit || 0) >= 60
     },
     {
         id: 'xp_hoarder',
         name: '경험치 수집가',
         icon: '💎',
-        description: 'Collect 100 XP orbs in a run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.run.orbsCollected || 0) >= 100
     },
     {
         id: 'level_20',
         name: '행운아',
         icon: '📈',
-        description: 'Reach hero level 20.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.player?.level >= 20
     },
     // --- v2.4 additions ---------------------------------------------------
@@ -715,7 +715,7 @@ export const ACHIEVEMENTS = [
         id: 'speed_demon',
         name: '속도광',
         icon: '💨',
-        description: 'Defeat the Void Lord in under 5 minutes of real time.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) =>
             !!c.run.bossesDefeated?.void_lord && (c.run.realSecondsToVoidLord || Infinity) < 300
     },
@@ -723,35 +723,35 @@ export const ACHIEVEMENTS = [
         id: 'no_hit_boss',
         name: '완벽한 결투',
         icon: '🕊️',
-        description: 'Defeat any boss without taking damage during the fight.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.noHitBoss
     },
     {
         id: 'max_all',
         name: '전부 최대',
         icon: '👑',
-        description: 'Reach max level on every weapon slot in a single run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.run.maxedWeaponCount || 0) >= 6
     },
     {
         id: 'early_evolve',
         name: '빠른 진화',
         icon: '🔮',
-        description: 'Evolve a weapon before the 7-minute mark.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.evolvedBefore?.sevenMin
     },
     {
         id: 'triple_build',
         name: '삼중 위협',
         icon: '🎲',
-        description: 'Finish 3 distinct weapon-composition runs (lifetime).',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.game.save?.totals?.uniqueBuilds || 0) >= 3
     },
     {
         id: 'zen_5min',
         name: '평온한 산책',
         icon: '🧘',
-        description: 'Survive 5 minutes without picking up a single passive.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 300 && (c.run.passivesPicked || 0) === 0
     },
     // --- iter-20: hidden / easter-egg achievements ------------------------
@@ -762,7 +762,7 @@ export const ACHIEVEMENTS = [
         id: 'konami_code',
         name: '비밀 코드',
         icon: '🎮',
-        description: 'Found the legendary cheat. Unlocks the Retro Blaster.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         hidden: true,
         check: (c) => !!c.run.konamiCode
     },
