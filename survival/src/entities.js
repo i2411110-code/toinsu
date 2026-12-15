@@ -17,6 +17,7 @@
 
 import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
+const gaonImg=new Image();gaonImg.src='../js/gaon-pet/gaon-assets/gaon_walk.png';
 
 export class Player {
     constructor(x, y) {
@@ -231,14 +232,7 @@ export class Player {
         ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = '#44aaff';
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#cfeaff';
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 0.55, 0, Math.PI * 2);
-        ctx.fill();
+        if(gaonImg.complete&&gaonImg.naturalWidth){const f=Math.floor(performance.now()/140)%4;ctx.drawImage(gaonImg,f*(gaonImg.width/4),0,gaonImg.width/4,gaonImg.height,this.x-28,this.y-36,56,72);}
 
         // Garlic aura ring
         const garlic = this.weapons.find((w) => w.id === 'garlic');
