@@ -232,7 +232,7 @@ export class Player {
         ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        if(gaonImg.complete&&gaonImg.naturalWidth){const f=Math.floor(performance.now()/140)%4;const v=this.moveVec||{x:0,y:1};const row=Math.abs(v.x)>Math.abs(v.y)?(v.x<0?2:3):(v.y<0?1:0);ctx.drawImage(gaonImg,f*(gaonImg.width/4),row*(gaonImg.height/9),gaonImg.width/4,gaonImg.height/9,this.x-28,this.y-36,56,72);}
+        if(gaonImg.complete&&gaonImg.naturalWidth){const f=Math.floor(performance.now()/140)%4;const v=this.moveVec||{x:0,y:1};const base=Math.abs(v.x)>Math.abs(v.y)?(v.x<0?2:3):(v.y<0?1:0);const row=(performance.now()%1200<500)?base+5:base;ctx.drawImage(gaonImg,f*(gaonImg.width/4),row*(gaonImg.height/9),gaonImg.width/4,gaonImg.height/9,this.x-28,this.y-36,56,72);}
 
         // Garlic aura ring
         const garlic = this.weapons.find((w) => w.id === 'garlic');
