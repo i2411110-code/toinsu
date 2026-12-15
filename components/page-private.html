@@ -198,7 +198,7 @@
                                     <button onclick="window.moveCrmCalendar(1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">다음 달 ›</button>
                                 </div>
                             </div>
-                            <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;"></div>
+                            <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;"></div>
                             <div style="font-size:12px;color:#475569;margin-top:10px;display:flex;flex-wrap:wrap;gap:12px;font-weight:700;"><span><span style="color:#F97316">●</span> 생일</span><span><span style="color:#DC2626">●</span> 상령일</span><span><span style="color:#7C3AED">●</span> 감액</span><span><span style="color:#0E7490">●</span> 면책</span><span><span style="color:#16A34A">●</span> 계약 1년</span><span><span style="color:#2563EB">●</span> 계약 2년</span></div>
                         </div>
                         <div>
@@ -287,3 +287,10 @@
 <script>
 setTimeout(function(){ if(window.innerWidth<=900 && window.switchPrivateTab) window.switchPrivateTab('list'); },300);
 </script>
+<style>
+@media(max-width:900px){
+ #crm-calendar{min-width:0 !important;}
+ #crm-calendar > div{min-width:0 !important;min-height:64px !important;padding:4px 2px !important;overflow:hidden;}
+ #crm-calendar *{max-width:100%;box-sizing:border-box;}
+}
+</style>
