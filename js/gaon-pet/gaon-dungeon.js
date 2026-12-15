@@ -10,7 +10,7 @@ function open(){
  <p style="color:#64748B;font-size:13px">드래그해서 같은 색 집과 목적지를 도로로 연결하세요. 다시 드래그하면 지워져요.</p></div>`;
  document.body.appendChild(el);ctx=el.querySelector('#gr-c').getContext('2d');
  el.querySelector('#gr-x').onclick=()=>el.style.display='none';
- reset();bind();timer=setInterval(tick,900);
+ reset();bind();timer=setInterval(tick,1600);
 }
 function reset(){houses=[{x:2,y:3,c:0},{x:2,y:8,c:1}];dests=[{x:13,y:3,c:0,need:0},{x:13,y:8,c:1,need:0}];}
 function bind(){
@@ -29,7 +29,7 @@ function path(a,b){
 }
 function tick(){
  if(!el||el.style.display==='none')return;
- dests.forEach(d=>{d.need++;const h=houses.find(h=>h.c===d.c);const p=h&&path(h,d);if(p&&d.need>2){cars.push({p,i:0,c:d.c});d.need=0;}});
+ dests.forEach(d=>{d.need++;const h=houses.find(h=>h.c===d.c);const p=h&&path(h,d);if(p&&d.need>4){cars.push({p,i:0,c:d.c});d.need=0;}});
  cars=cars.filter(car=>{car.i++;if(car.i>=car.p.length){score++;return false;}return true;});
  if(score>0&&score%10===0&&houses.length<4){const c=houses.length;houses.push({x:2,y:1+c*3,c});dests.push({x:13,y:1+c*3,c,need:0});}
  draw();
