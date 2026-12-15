@@ -2608,7 +2608,7 @@ html.gaon-dark .wm-card-ico{background:transparent !important;color:#F1F5F9 !imp
 <script>
 (function(){
   var KEY='gaonInsurerAccountsV1', rows=[], pass='';
-  function enc(s){return btoa(unescape(encodeURIComponent(s)));}
+  function enc(s){return btoa(s);}
   function dec(s){return decodeURIComponent(escape(atob(s)));}
   async function key(p,salt){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
   async function save(){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var k=await key(pass,salt);var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(rows)));localStorage.setItem(KEY,JSON.stringify({salt:enc(String.fromCharCode.apply(null,salt)),iv:enc(String.fromCharCode.apply(null,iv)),ct:enc(String.fromCharCode.apply(null,new Uint8Array(ct)))}));render();}
