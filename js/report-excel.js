@@ -4233,7 +4233,7 @@ if (nextBud !== curBud) {
         + '<div class="rptex-job-ico">' + j.icon + '</div>'
         + '<div class="rptex-job-main"><div class="rptex-job-title">' + (j.recommended ? '<span class="rptex-job-recbadge">⭐ 추천</span>' : '') + esc(j.title) + (j.risk ? '<span class="rptex-job-tag">' + esc(j.tag || '상태별 맞춤') + '</span>' : '') + '</div>'
         + '<div class="rptex-job-desc">' + esc(j.desc) + '</div></div>'
-        + '<button class="btn-action" style="width:auto;padding:8px 14px;flex:none;background:#fff;color:#3182F6;border:1.5px solid #BAD7FB;" onclick="window.rptExPreviewImageJob(' + i + ')">👁 미리보기</button>'
+        + '<button class="btn-action" style="width:auto;padding:8px 14px;flex:none;background:#3182F6;color:#fff;" onclick="window.rptExPreviewImageJob(' + i + ')">👁 미리보기</button>'
         + '<button class="btn-action" style="width:auto;padding:8px 16px;flex:none;background:#3182F6;" id="rptex-job-btn-' + i + '" onclick="window.rptExCopyImageJob(' + i + ')"><i class="bi bi-image"></i> 이미지 복사</button>'
         + '</div>';
     }).join('');
