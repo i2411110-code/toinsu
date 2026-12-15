@@ -2732,26 +2732,6 @@ setInterval(function(){
 },1000);
 </script>
 <script>
-window.gaonRankMenu=function(title,actionText,onAction){
- var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10070;background:rgba(2,6,23,.45);display:flex;align-items:flex-end;justify-content:flex-end;padding:18px;box-sizing:border-box;';
- o.innerHTML='<div style="width:min(420px,100%);background:white;border-radius:20px;padding:20px;box-sizing:border-box;font-family:sans-serif"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">'+title+'</b><button id="grm-x" style="border:0;background:#E2E8F0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer">닫기</button></div><button id="grm-go" style="width:100%;margin:16px 0;border:0;border-radius:12px;padding:14px;background:#2563EB;color:white;font-size:17px;font-weight:900;cursor:pointer">'+actionText+'</button><h3>🏆 랭킹</h3><div style="color:#64748B">기록이 쌓이면 여기에 표시돼요.</div></div>';
- o.querySelector('#grm-x').onclick=function(){o.remove();};
- o.querySelector('#grm-go').onclick=function(){o.remove();if(onAction)onAction();};
- document.body.appendChild(o);
-};
-</script>
-<script>
-setInterval(function(){
- ['dex','inv','rank','shop'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
- var f=document.querySelector('[data-p="fish"]');
- if(f&&!f.dataset.gaonToggle){f.dataset.gaonToggle='1';f.addEventListener('click',function(e){
-   if(window.gaonRankMenu){e.preventDefault();e.stopImmediatePropagation();
-    window.gaonRankMenu('🎣 낚시','낚시하기',function(){f.dataset.gaonToggle='';f.click();});
-   }
- },true);}
-},1000);
-</script>
-<script>
 (function(){
 function panel(title,items,anchor){
  var o=document.createElement('div');o.className='gfly';o.style.display='flex';var r=anchor?anchor.getBoundingClientRect():{left:innerWidth-460,bottom:innerHeight-120};o.style.cssText='position:fixed;left:'+Math.max(8,Math.min(innerWidth-276,r.left))+'px;bottom:'+Math.max(8,innerHeight-r.bottom+8)+'px;z-index:10080;animation:gaonPop .18s ease-out;';
