@@ -174,7 +174,7 @@
         if (mo) {
             mo.innerHTML = items.length ? items.map(m => `
                 <div class="mobile-quick-item" onclick="WorkMenu.go('${m.id}')">
-                    <div class="mobile-quick-icon" style="background:${gradBg(m)}; color:white;">${iconHtml(m,22)}</div>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg>
                     <span>${m.label}</span>
                 </div>`).join('') : empty;
         }
