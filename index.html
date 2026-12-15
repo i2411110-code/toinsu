@@ -722,7 +722,7 @@
                     it.run();
                 } else if (e.key === 'Escape') { close(); }
             });
-            function openFallbackTab(u,label){var w=window.open('about:blank','_blank');if(w){try{w.document.write('<meta charset="utf-8"><title>보험사 전산 열기</title><div style="font-family:sans-serif;text-align:center;padding:60px 20px;"><h2>'+label+'로 여는 중입니다</h2><p>'+label+'가 열리지 않으면 아래 버튼을 눌러주세요.</p><p><a href="'+u+'" style="display:inline-block;padding:14px 28px;background:#2563EB;color:white;border-radius:12px;text-decoration:none;font-weight:700;">보험사 전산 바로 열기</a></p></div>');w.document.close();}catch(e){}}return w;}
+            window.openFallbackTab=function(u,label){var w=window.open('about:blank','_blank');if(w){try{w.document.write('<meta charset="utf-8"><title>보험사 전산 열기</title><div style="font-family:sans-serif;text-align:center;padding:60px 20px;"><h2>'+label+'로 여는 중입니다</h2><p>'+label+'가 열리지 않으면 아래 버튼을 눌러주세요.</p><p><a href="'+u+'" style="display:inline-block;padding:14px 28px;background:#2563EB;color:white;border-radius:12px;text-decoration:none;font-weight:700;">보험사 전산 바로 열기</a></p></div>');w.document.close();}catch(e){}}return w;}
             document.addEventListener('click', function (e) {
                 if (!e.target.closest('.global-search-wrap')) close();
             });
@@ -2342,7 +2342,7 @@ window.floatingBack = function () {
                         var u = m[1];
                         if (tip.textContent.indexOf('엣지') >= 0) { var ew=window.open('about:blank','_blank'); if(ew){try{ew.document.write('<meta charset="utf-8"><title>보험사 전산 열기</title><div style="font-family:sans-serif;text-align:center;padding:60px 20px;"><h2>Edge로 여는 중입니다</h2><p>Edge가 열리지 않으면 아래 버튼을 눌러주세요.</p><p><a href="'+u+'" style="display:inline-block;padding:14px 28px;background:#2563EB;color:white;border-radius:12px;text-decoration:none;font-weight:700;">보험사 전산 바로 열기</a></p></div>');ew.document.close();}catch(e){}} var edone=false; function eBlur(){edone=true;} window.addEventListener('blur',eBlur,{once:true}); location.href='microsoft-edge:'+u; setTimeout(function(){window.removeEventListener('blur',eBlur); if(!edone&&ew&&!ew.closed){try{ew.location.href=u;}catch(e){}} },2500); return; }
                         if (tip.textContent.indexOf('크롬') >= 0) {
-                            var w2 = openFallbackTab(u,'Chrome');
+                            var w2 = window.openFallbackTab(u,'Chrome');
                             var done2 = false;
                             function onBlur2() { done2 = true; }
                             window.addEventListener('blur', onBlur2, { once: true });
@@ -2355,7 +2355,7 @@ window.floatingBack = function () {
                 var a = e.target.closest ? e.target.closest('.insurer-link[data-tag="Chrome"]') : null;
                 if (!a) return;
                 e.preventDefault();
-                var w = openFallbackTab(a.getAttribute('data-url'),'Chrome');
+                var w = window.openFallbackTab(a.getAttribute('data-url'),'Chrome');
                 var done = false;
                 function onBlur() { done = true; }
                 window.addEventListener('blur', onBlur, { once: true });
