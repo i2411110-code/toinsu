@@ -1206,6 +1206,7 @@
   function enterGreenhouse() { view = 'gh'; selectedPlot = null; fishReady = false;
     char.x = 256; char.y = 238; char.tx = 256; char.ty = 238; char.onArrive = null; char.moving = false; render(); }
   function sceneClick(mx, my) {
+    if (view === 'gh' && my < 140) { view='field'; selectedPlot=null; char.x=86; char.y=218; char.tx=86; char.ty=218; render(); return; }
     var wasFish = fishReady; fishReady = false;
     var farm = loadFarm(), plots = plotsOf(farm, view), t = now();
     for (var i = 0; i < plots.length; i++) {
@@ -1228,7 +1229,6 @@
         return;
       }
     }
-    if (view === 'gh' && my < 90) { view='field'; selectedPlot=null; char.x=86; char.y=218; char.tx=86; char.ty=218; render(); return; }
     if (asset && view === 'field' && mx > 33 && mx < 152 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
         if (farm.field.greenhouse.unlocked) enterGreenhouse();
@@ -1257,7 +1257,7 @@
       return;
     }
     if (mx > (asset ? 186 : 292) && mx < (asset ? 348 : 416) && my > (asset ? 66 : 38) && my < (asset ? 196 : 152)) {
-      walkThen(asset ? 276 : 354, asset ? 206 : 176, null); return;
+      walkThen(asset ? 276 : 354, asset ? 206 : 176, function(){ if(window.GaonHouse) window.GaonHouse.open(); }); return;
     } // 집
     walkThen(Math.max(24, Math.min(SW - 24, mx)), Math.max(120, Math.min(SH - 30, my)), null);
   }
