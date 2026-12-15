@@ -1106,7 +1106,7 @@ export class Game {
         }
 
         this.player.update(dt, this);
-        const solids=[[0,0,2400,70],[0,1530,2400,70],[0,0,70,1600],[2330,0,70,1600],[600,900,80,560],[1320,1040,280,180],[700,250,420,260],[1450,300,420,260]];
+        const solids=[[0,0,2400,80],[0,1520,2400,80],[0,0,80,1600],[2320,0,80,1600],[590,900,90,560],[1310,1030,300,190],[680,230,460,300],[1430,280,460,300],[180,120,300,180],[1900,650,300,180],[100,1030,300,220],[1980,900,300,300]];
         for (const r of solids) {
             if (this.player.x>r[0]&&this.player.x<r[0]+r[2]&&this.player.y>r[1]&&this.player.y<r[1]+r[3]) {
                 const left=Math.abs(this.player.x-r[0]),right=Math.abs(this.player.x-(r[0]+r[2])),top=Math.abs(this.player.y-r[1]),bottom=Math.abs(this.player.y-(r[1]+r[3]));
@@ -1696,7 +1696,7 @@ export class Game {
             if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png?v=245'; }
             if (this._fxImg.complete && this._fxImg.naturalWidth) {
                 const frame = Math.floor(performance.now() / 120) % 4;
-                const row = Math.abs(Math.floor(p.x + p.y)) % 11;
+                const rows={whip:0,magic_wand:1,knife:2,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8,boomerang:9,retro_blaster:10};const row=rows[p.id]??1;
                 const sw = this._fxImg.width / 4, sh = this._fxImg.height / 11;
                 ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
             }
