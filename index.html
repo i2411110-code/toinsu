@@ -2740,5 +2740,16 @@ window.gaonRankMenu=function(title,actionText,onAction){
  document.body.appendChild(o);
 };
 </script>
+<script>
+setInterval(function(){
+ ['dex','inv','rank','shop'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
+ var f=document.querySelector('[data-p="fish"]');
+ if(f&&!f.dataset.gaonToggle){f.dataset.gaonToggle='1';f.addEventListener('click',function(e){
+   if(window.gaonRankMenu){e.preventDefault();e.stopImmediatePropagation();
+    window.gaonRankMenu('🎣 낚시','낚시하기',function(){f.dataset.gaonToggle='';f.click();});
+   }
+ },true);}
+},1000);
+</script>
 </body>
     </html>
