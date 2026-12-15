@@ -1693,7 +1693,7 @@ export class Game {
         }
         for (const p of this.projectiles) {
             p.render(ctx);
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png?v=245'; }
             if (this._fxImg.complete && this._fxImg.naturalWidth) {
                 const frame = Math.floor(performance.now() / 120) % 4;
                 const row = Math.abs(Math.floor(p.x + p.y)) % 11;
@@ -1750,7 +1750,7 @@ export class Game {
      * which auto-clips to the visible region without any per-frame guess.
      */
     _drawMap() {
-        if (!this._mapImg) { this._mapImg = new Image(); this._mapImg.src = '../js/gaon-pet/gaon-assets/survival_map.png'; }
+        if (!this._mapImg) { this._mapImg = new Image(); this._mapImg.src = '../js/gaon-pet/gaon-assets/survival_map.png?v=245'; }
         if (this._mapImg.complete && this._mapImg.naturalWidth) {
             const ctx = this.ctx;
             ctx.drawImage(this._mapImg, 0, 0, CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT);
