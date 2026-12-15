@@ -14,7 +14,7 @@ function open(){
 function render(){
  const b=el.querySelector('#gh-body');
  b.innerHTML=`<p>골드 ${S.gold} ${S.lv<2?'<button id="gh-up">Lv.2 확장 (300골드)</button>':''}</p>
- <div style="position:relative"><img src="js/gaon-pet/gaon-assets/house_lv${S.lv}.png" style="width:100%;border-radius:14px;background:#111827" onerror="this.style.minHeight='420px'">
+ <div style="position:relative"><img src="js/gaon-pet/gaon-assets/house_lv${S.lv}.png" style="width:100%;border-radius:14px;background:#111827" onerror="this.outerHTML='<div style=height:420px;border-radius:14px;background:linear-gradient(#92400E_0_28%,#D6A15D_28%)></div>'">
  <div id="gh-grid" style="position:absolute;inset:28% 8% 6% 8%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr)"></div></div>
  <h3>가구 상점</h3><div id="gh-shop" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
  <p style="color:#64748B;font-size:13px">가구 선택 후 실내 칸을 누르면 배치, 배치된 칸을 누르면 회수돼요.</p>`;
