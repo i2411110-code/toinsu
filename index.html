@@ -2684,5 +2684,16 @@ window.openInsurerDetail=function(name){
  window.idmTab('links');
 };
 </script>
+<script>
+setInterval(function(){
+  if(window.innerWidth>900) return;
+  var list=document.getElementById('office-sub-list-view');
+  var input=document.getElementById('office-sub-input-view')||document.querySelector('[id*="input-view"]');
+  if(list && input && input.style.display!=='none' && !window.__crmMobileDefaulted){
+    window.__crmMobileDefaulted=true;
+    if(window.switchPrivateTab) window.switchPrivateTab('list');
+  }
+},600);
+</script>
 </body>
     </html>
