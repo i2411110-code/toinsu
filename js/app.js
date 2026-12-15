@@ -3081,7 +3081,7 @@ window.openNoticeDetail = function(id) {
     _currentNoticeId = id;
 
     document.getElementById('notice-detail-title').textContent = n.title;
-    document.getElementById('notice-detail-content').textContent = n.content;
+    document.getElementById('notice-detail-content').textContent = n.content; var _im=document.getElementById('notice-detail-images'); if(_im)_im.innerHTML=(n.images||[]).map(function(src){return '<img src="'+src+'" style="width:100%;border-radius:12px;margin-bottom:12px;">';}).join('');
     document.getElementById('notice-detail-date').textContent = fmtDate(n.createdAt);
 
     const adminBtns = document.getElementById('notice-detail-admin-btns');
@@ -3146,7 +3146,16 @@ window.saveNotice = async function() {
     try {
         const { collection, doc, setDoc, addDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
         const db = await getDB();
-        const data = { title, content, published: _publishState, createdAt: editId ? (_noticeList.find(x=>x.id===editId)?.createdAt || new Date().toISOString()) : new Date().toISOString(), updatedAt: new Date().toISOString() };
+        let images = editId ? (_noticeList.find(x=>x.id===editId)?.images || []) : [];
+        const fileEl = document.getElementById('notice-edit-images');
+        if (fileEl && fileEl.files && fileEl.files.length) {
+            images = [];
+            for (const f of fileEl.files) {
+                const url = await new Promise(res => { const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); const sc = Math.min(1, 1200 / img.width); c.width = img.width * sc; c.height = img.height * sc; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.82)); }; img.src = r.result; }; r.readAsDataURL(f); });
+                images.push(url);
+            }
+        }
+        const data = { title, content, images, published: _publishState, createdAt: editId ? (_noticeList.find(x=>x.id===editId)?.createdAt || new Date().toISOString()) : new Date().toISOString(), updatedAt: new Date().toISOString() };
 
         if (editId) {
             await setDoc(doc(db, "notices", editId), data);
