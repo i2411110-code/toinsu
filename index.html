@@ -2721,7 +2721,7 @@ setInterval(function(){
 setInterval(function(){
  var f=document.querySelector('[data-p="fortune"]');
  if(f&&!document.getElementById('gaon-survival-hud')){
-  var b=document.createElement('button');b.id='gaon-survival-hud';b.textContent='⚔️ 서바이벌 ›';
+  var b=document.createElement('button');b.id='gaon-survival-hud';b.textContent='⚔️ 서바이벌';
   b.className=f.className;b.onclick=function(){
    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10060;background:#020617;';
    o.innerHTML='<button style="position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:10px;padding:10px 14px;background:#2563EB;color:white;font-weight:800;cursor:pointer">닫기</button><iframe src="survival/index.html" style="width:100%;height:100%;border:0" allow="fullscreen"></iframe>';
@@ -2729,7 +2729,7 @@ setInterval(function(){
   };
   f.after(b);
  }
-},50);
+},1000);
 </script>
 <style>@keyframes gaonPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}</style><script>
 setInterval(function(){
@@ -2743,7 +2743,7 @@ setInterval(function(){
  f.parentElement.appendChild(menu);
  ['me','inv','dex','shop','rank'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
  f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';},true);
-},50);
+},800);
 </script>
 <script>
 document.addEventListener('click',function(e){
@@ -2754,7 +2754,7 @@ document.addEventListener('click',function(e){
 setInterval(function(){
  var st=document.querySelector('.st');var menu=document.querySelector('.gfly');
  if(st&&menu&&!st.dataset.moved){st.dataset.moved='1';menu.appendChild(st);}
-},50);
+},800);
 </script>
 
 <script>
@@ -2777,31 +2777,12 @@ window.addEventListener('message',function(e){
 setInterval(function(){
  var s=document.getElementById('gaon-survival-hud');if(!s||s.dataset.sub2)return;s.dataset.sub2='1';s.textContent='⚔️ 서바이벌 ›';
  var old=s.onclick;var menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
- [['🛡️ 모험 시작',function(){old&&old();}],['🏆 랭킹',async function(){
- var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
- o.innerHTML='<div style="width:min(520px,100%);max-height:min(720px,92dvh);overflow:auto;background:#fff;border-radius:22px;padding:22px;box-sizing:border-box;box-shadow:0 24px 70px rgba(0,0,0,.35)"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px"><h2 style="margin:0;font-size:22px;color:#0f172a">🏆 서바이벌 전체 랭킹</h2><button data-close style="border:0;border-radius:10px;padding:9px 13px;background:#2563EB;color:#fff;font-weight:800;cursor:pointer">닫기</button></div><p style="margin:0 0 14px;color:#64748b;font-size:13px">가온 원 사용자 전체 최고 기록</p><div data-list style="color:#64748b">불러오는 중…</div></div>';
- o.querySelector('[data-close]').onclick=function(){o.remove();};
- o.onclick=function(e){if(e.target===o)o.remove();};
- document.body.appendChild(o);
- var list=o.querySelector('[data-list]');
- try{
-  var db=window.__firestoreDb;if(!db)throw new Error('no db');
-  var m=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
-  var q=m.query(m.collection(db,'gaonPetSurvivalRank'),m.orderBy('score','desc'),m.limit(20));
-  var snap=await m.getDocs(q);
-  if(snap.empty){list.innerHTML='<div style="padding:28px 0;text-align:center">아직 기록이 없어요.<br>모험을 시작해 첫 기록을 남겨보세요.</div>';return;}
-  var esc=function(v){return String(v??'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-  var fmt=function(sec){sec=Math.max(0,Math.floor(Number(sec)||0));return Math.floor(sec/60)+'분 '+String(sec%60).padStart(2,'0')+'초';};
-  var i=0,html='';
-  snap.forEach(function(doc){i++;var d=doc.data()||{};var medal=i===1?'🥇':i===2?'🥈':i===3?'🥉':i;html+='<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #eef2f7"><div style="width:34px;text-align:center;font-weight:900;color:#2563EB">'+medal+'</div><div style="flex:1;min-width:0"><div style="font-weight:850;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.name||'가온이')+'</div><div style="font-size:12px;color:#64748b">처치 '+esc(d.kills||0)+' · 레벨 '+esc(d.level||1)+'</div></div><div style="font-weight:900;color:#0f172a;white-space:nowrap">'+fmt(d.score)+'</div></div>';});
-  list.innerHTML=html;
- }catch(e){list.innerHTML='<div style="padding:28px 0;text-align:center;color:#dc2626">랭킹을 불러오지 못했어요.<br>로그인 상태와 Firestore 규칙 게시를 확인해주세요.</div>';}
-}]].forEach(function(it){
+ [['🛡️ 모험 시작',function(){old&&old();}],['🏆 랭킹',function(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10060;background:#020617;';o.innerHTML='<button style="position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:10px;padding:10px 14px;background:#2563EB;color:white;font-weight:800;cursor:pointer">닫기</button><iframe src="survival/index.html?rank=1" style="width:100%;height:100%;border:0"></iframe>';o.querySelector('button').onclick=function(){o.remove();};document.body.appendChild(o);}]].forEach(function(it){
   var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
  });
  s.parentElement.appendChild(menu);
  s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
-},50);
+},800);
 </script>
 </body>
     </html>
