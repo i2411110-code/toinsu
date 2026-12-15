@@ -15,7 +15,7 @@ function render(){
  b.innerHTML=`<p>골드 ${S.gold} ${S.lv<2?'<button id="gh-up" style="border:0;border-radius:10px;padding:9px 14px;background:#92400E;color:white;font-weight:800;cursor:pointer">Lv.2 확장 (300골드)</button>':''}</p>
  <div id="gh-room" style="position:relative;overflow:hidden;border-radius:14px;background:#111827;cursor:pointer">
  <img src="js/gaon-pet/gaon-assets/house_lv${S.lv}.png" style="width:100%;display:block">
- <div id="gh-char" style="position:absolute;width:54px;height:54px;transform:translate(-50%,-100%);font-size:44px;pointer-events:none">🐻‍❄️</div></div>
+ <div id="gh-char" style="position:absolute;width:54px;height:54px;transform:translate(-50%,-100%);font-size:44px;pointer-events:none"><img src="js/gaon-pet/gaon-assets/gaon_char.png" style="width:54px;height:54px;object-fit:contain"></div></div>
  <h3>가구 상점</h3><div id="gh-shop" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
  <p style="color:#64748B;font-size:13px">바닥을 누르면 가온이가 걸어가요. 가구 선택 후 바닥을 누르면 배치, 배치 가구는 드래그 이동·더블클릭 회수돼요.</p>`;
  const room=b.querySelector('#gh-room'),ch=b.querySelector('#gh-char');
