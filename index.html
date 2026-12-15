@@ -2766,7 +2766,7 @@ window.__saveSurvivalScore=async function(score,kills,level){
   var ref=m.doc(db,'gaonPetSurvivalRank',u.uid);
   var snap=await m.getDoc(ref);
   if(snap.exists()&&snap.data().score>=score)return;
-  await m.setDoc(ref,{name:(window.currentUserDisplayName||u.email||'가온이').slice(0,10),score:score,kills:kills||0,level:level||1,updatedAt:m.serverTimestamp()});
+  await m.setDoc(ref,{name:(localStorage.getItem('gaonSurvivalNick')||window.currentUserDisplayName||u.email||'가온이').slice(0,10),score:score,kills:kills||0,level:level||1,updatedAt:m.serverTimestamp()});
  }catch(e){}
 };
 window.addEventListener('message',function(e){
@@ -2778,8 +2778,8 @@ window.addEventListener('message',function(e){
 window.__openSurvivalRank=async function(){
  var o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
- o.innerHTML='<div style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:22px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🏆 서바이벌 랭킹</h2><button data-close style="border:0;border-radius:10px;padding:9px 13px;background:#2563EB;color:#fff;font-weight:800;cursor:pointer">닫기</button></div><p style="color:#64748b;font-size:13px">가온 원 사용자 전체 최고 기록</p><div data-list>불러오는 중…</div></div>';
- o.querySelector('[data-close]').onclick=function(){o.remove();};
+ o.innerHTML='<div style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:22px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🏆 서바이벌 랭킹</h2><button data-close style="border:0;border-radius:10px;padding:9px 13px;background:#2563EB;color:#fff;font-weight:800;cursor:pointer">닫기</button></div><p style="color:#64748b;font-size:13px">가온 원 사용자 전체 최고 기록</p><div style="display:flex;gap:8px;margin:10px 0"><input data-nick maxlength="10" placeholder="닉네임" style="flex:1;padding:10px;border:1px solid #dbe3ef;border-radius:10px"><button data-save-nick style="border:0;border-radius:10px;padding:10px 13px;background:#0f172a;color:#fff;font-weight:800;cursor:pointer">닉네임 저장</button></div><div data-list>불러오는 중…</div></div>';
+ o.querySelector('[data-close]').onclick=function(){o.remove();};var ni=o.querySelector('[data-nick]');ni.value=localStorage.getItem('gaonSurvivalNick')||'';o.querySelector('[data-save-nick]').onclick=function(){localStorage.setItem('gaonSurvivalNick',ni.value.trim().slice(0,10));alert('닉네임을 저장했어요. 다음 기록부터 반영돼요.');};
  o.onclick=function(e){if(e.target===o)o.remove();};
  document.body.appendChild(o);
  var list=o.querySelector('[data-list]');
