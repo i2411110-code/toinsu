@@ -2634,5 +2634,21 @@ html.gaon-dark .wm-card-ico{background:transparent !important;color:#F1F5F9 !imp
 })();
 </script>
 <style id="ia-hover">.ia-row .ia-view,.ia-row .ia-edit{display:inline-block !important;font-size:11px !important;padding:2px 7px !important;margin-left:4px !important;vertical-align:middle !important}.ia-row:hover .ia-view,.ia-row:hover .ia-edit{display:inline-block !important}</style>
+<script>
+setInterval(function(){
+  document.querySelectorAll('#grid-nonlife > div, #grid-life > div').forEach(function(card){
+    if(card.querySelector('.card-info')) return;
+    var m=(card.getAttribute('onclick')||'').match(/window\.open\('([^']+)'\)/);
+    var tip=card.querySelector('.browser-tooltip');
+    var img=card.querySelector('img[alt]:not([alt="Edge"]):not([alt="Chrome"])');
+    var name=img?img.alt:(card.textContent||'').trim().split('\n')[0];
+    var b=document.createElement('button');
+    b.type='button'; b.className='card-info'; b.textContent='ⓘ';
+    b.style.cssText='position:absolute;top:10px;right:12px;border:none;background:none;color:#2563EB;font-size:20px;font-weight:800;cursor:pointer;z-index:3;';
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();alert(name+'\n권장 브라우저: '+((tip&&tip.textContent.trim())||'상관없음')+'\n전산 주소: '+((m&&m[1])||''));};
+    card.appendChild(b);
+  });
+},800);
+</script>
 </body>
     </html>
