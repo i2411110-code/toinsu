@@ -2706,14 +2706,6 @@ setInterval(function(){
 </script>
 <script src="js/gaon-pet/gaon-dungeon.js?v=3"></script>
 <script>
-setInterval(function(){
- if(!document.getElementById('gaon-dungeon-btn')){
-  var b=document.createElement('button');b.id='gaon-dungeon-btn';b.textContent='🏰 던전';
-  b.style.cssText='position:fixed;right:16px;bottom:170px;z-index:10060;border:0;border-radius:999px;padding:11px 16px;background:#0F172A;color:white;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer;';
-  b.onclick=function(){if(window.GaonDungeon)window.GaonDungeon.open();};
-  document.body.appendChild(b);
- }
-},1000);
 </script>
 <script>
 setInterval(function(){
