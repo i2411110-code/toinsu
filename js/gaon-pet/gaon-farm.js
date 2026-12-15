@@ -386,7 +386,7 @@
       '#gf-ov,#gf-ov *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
       '#gf-ov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(10,18,32,.55);backdrop-filter:blur(3px);font:600 14px/1.45 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;animation:gfIn .18s ease-out}' +
       '@keyframes gfIn{from{opacity:0}to{opacity:1}}' +
-      '#gf-ov .gf-card{box-sizing:border-box;width:min(548px,calc(100vw - 16px));height:min(760px,calc(100vh - 16px));display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#f4f8ee;color:#22301c;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
+      '#gf-ov .gf-card{box-sizing:border-box;width:min(720px,calc(100vw - 16px));height:min(900px,calc(100dvh - 16px));display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#f4f8ee;color:#22301c;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
       '#gf-ov button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}' +
       /* 하늘 헤더 */
       '#gf-ov .gf-scene{position:relative;flex:0 0 auto;padding:14px 16px 30px;color:#fff;overflow:hidden}' +
