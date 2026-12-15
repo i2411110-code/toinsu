@@ -135,18 +135,6 @@
 
             <!-- ══ 고객 관리 ══ -->
             <div id="office-sub-list-view" style="display:none;">
-                <div class="office-box" style="margin-bottom:16px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                        <h4 style="margin:0;"><i class="bi bi-clipboard-check" style="color:#2563EB;"></i> 챙길 고객 <span id="crm-care-range-label" style="font-size:12px;color:#64748B;font-weight:600;"></span></h4>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button class="crm-care-range" data-range="today" onclick="window.setCrmCareRange('today')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">오늘</button>
-                            <button class="crm-care-range" data-range="7" onclick="window.setCrmCareRange('7')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">7일 안</button>
-                            <button class="crm-care-range" data-range="30" onclick="window.setCrmCareRange('30')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">30일 안</button>
-                            <button class="crm-care-range" data-range="month" onclick="window.setCrmCareRange('month')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">이번 달</button>
-                        </div>
-                    </div>
-                    <div id="crm-care-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;"></div>
-                </div>
                 <div class="office-box">
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                         <button class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;" onclick="window.exportCrmExcel()">📥 엑셀 내보내기</button>
@@ -186,6 +174,19 @@
 
             <!-- ══ 달력 ══ -->
             <div id="office-sub-calendar-view" style="display:none;">
+<div class="office-box" style="margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                        <h4 style="margin:0;"><i class="bi bi-clipboard-check" style="color:#2563EB;"></i> 챙길 고객 <span id="crm-care-range-label" style="font-size:12px;color:#64748B;font-weight:600;"></span></h4>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="crm-care-range" data-range="today" onclick="window.setCrmCareRange('today')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">오늘</button>
+                            <button class="crm-care-range" data-range="7" onclick="window.setCrmCareRange('7')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">7일 안</button>
+                            <button class="crm-care-range" data-range="30" onclick="window.setCrmCareRange('30')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">30일 안</button>
+                            <button class="crm-care-range" data-range="month" onclick="window.setCrmCareRange('month')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">이번 달</button>
+                        </div>
+                    </div>
+                    <div id="crm-care-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;"></div>
+                </div>
+                
                 <div class="office-box">
                     <div class="crm-cal-wrap">
                         <div>
