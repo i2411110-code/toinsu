@@ -2695,5 +2695,14 @@ setInterval(function(){
   }
 },600);
 </script>
+<script>
+setInterval(function(){
+  document.querySelectorAll('#report-app *').forEach(function(el){
+    if(el.children.length===0 && el.textContent.includes('AI 니즈환기 멘트')){
+      var box=el; for(var i=0;i<6 && box.parentElement;i++){box=box.parentElement; if(box.textContent.includes('AI 멘트 생성')){box.style.display='none';break;}}
+    }
+  });
+},800);
+</script>
 </body>
     </html>
