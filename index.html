@@ -2754,12 +2754,12 @@ setInterval(function(){
 <script>
 (function(){
 function panel(title,items,anchor){
- var o=document.createElement('div');o.className='gp-context-menu';var r=anchor?anchor.getBoundingClientRect():{left:innerWidth-460,bottom:innerHeight-120};o.style.cssText='position:fixed;left:'+Math.max(8,Math.min(innerWidth-276,r.left))+'px;bottom:'+Math.max(8,innerHeight-r.bottom+8)+'px;z-index:10080;animation:gaonPop .18s ease-out;';
+ var o=document.createElement('div');o.className='gfly';o.style.display='flex';var r=anchor?anchor.getBoundingClientRect():{left:innerWidth-460,bottom:innerHeight-120};o.style.cssText='position:fixed;left:'+Math.max(8,Math.min(innerWidth-276,r.left))+'px;bottom:'+Math.max(8,innerHeight-r.bottom+8)+'px;z-index:10080;animation:gaonPop .18s ease-out;';
  o.innerHTML='<div style="width:260px;background:#111827;color:white;border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);box-sizing:border-box;font-family:sans-serif"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">'+title+'</b><button data-x style="border:0;background:#E2E8F0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer">닫기</button></div><div data-items style="display:grid;gap:10px;margin-top:16px"></div><h3>🏆 랭킹</h3><div style="color:#64748B">기록이 쌓이면 여기에 표시돼요.</div></div>';
  o.querySelector('[data-x]').onclick=function(){o.remove();};
  var box=o.querySelector('[data-items]');
  items.forEach(function(it){var b=document.createElement('button');b.textContent=it[0];b.style.cssText='border:0;border-radius:12px;padding:14px;background:#1F2937;color:white;font-size:14px;font-weight:900;cursor:pointer';b.onclick=function(){o.remove();it[1]();};box.appendChild(b);});
- document.body.appendChild(o);
+ (anchor&&anchor.parentElement?anchor.parentElement:document.body).appendChild(o);
 }
 function clickOriginal(sel){var b=document.querySelector(sel);if(b){b.style.display='';b.click();b.style.display='none';}}
 setInterval(function(){
