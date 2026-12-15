@@ -113,7 +113,7 @@
         <div style="font-size:18px; font-weight:800; color:#191F28;">업무 메뉴 편집</div>
         <button class="wm-close" onclick="WorkMenu.closeEditor()"><i class="bi bi-x-lg"></i></button>
     </div>
-    <div style="font-size:12px; color:#8B95A1; margin-bottom:14px;">체크한 메뉴만 표시되고, 화살표로 순서를 바꿀 수 있어요.</div>
+    <div style="font-size:12px; color:#8B95A1; margin-bottom:14px;">체크한 메뉴만 표시되고, 드래그해서 순서를 바꿀 수 있어요. ⚡는 빠른 메뉴(최대 6개)예요.</div>
     <div id="wm-editor-list" class="wm-editor-list"></div>
     <div style="display:flex; gap:8px; margin-top:16px;">
         <button class="wm-btn-sub" onclick="WorkMenu.reset()">전체 메뉴로 초기화</button>
@@ -156,6 +156,13 @@
                 : (query ? '<div class="wm-empty">검색 결과가 없어요.</div>' : empty);
         }
 
+        const qg = document.getElementById('quick-menu-grid');
+        if (qg) {
+            const quickIds = (load().quick || []).slice(0,6);
+            const qItems = quickIds.map(id => MENU_REGISTRY.find(m => m.id === id)).filter(Boolean);
+            qg.innerHTML = qItems.length ? qItems.map(m => `<div onclick="WorkMenu.go('${m.id}')" style="text-align:center;cursor:pointer;"><div style="background:${m.bg};color:${m.color};border-radius:16px;padding:18px 0;font-size:22px;"><i class="bi ${m.icon}"></i></div><div style="font-size:13px;font-weight:700;margin-top:7px;">${m.label}</div></div>`).join('')
+                : '<div style="grid-column:1/-1;color:#8B95A1;font-size:13px;text-align:center;padding:14px 0;">편집에서 빠른 메뉴를 골라보세요. (최대 6개)</div>';
+        }
         const mo = document.getElementById('mobile-menu-grid');
         if (mo) {
             mo.innerHTML = items.length ? items.map(m => `
@@ -167,18 +174,18 @@
     };
 
     const renderEditor = () => {
-        const { hidden } = load();
+        const { hidden } = load(); const quick = load().quick || [];
         const items = ordered();
         let lastGroup = '';
         document.getElementById('wm-editor-list').innerHTML = items.map(m => {
             const head = m.group !== lastGroup ? `<div class="wm-group-label">${m.group}</div>` : '';
             lastGroup = m.group;
             return head + `
-            <div class="wm-row">
+            <div class="wm-row" draggable="true" data-id="${m.id}" ondragstart="WorkMenu.dragStart(event,'${m.id}')" ondragover="event.preventDefault()" ondrop="WorkMenu.dropOn(event,'${m.id}')" style="cursor:grab;">
                 <input type="checkbox" ${hidden.includes(m.id) ? '' : 'checked'} onchange="WorkMenu.toggle('${m.id}')">
                 <div class="wm-ico" style="background:${m.bg}; color:${m.color};"><i class="bi ${m.icon}"></i></div>
                 <div class="wm-name">${m.label}</div>
-                <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
+                <button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')">⚡</button><button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
                 <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',1)"><i class="bi bi-chevron-down"></i></button>
             </div>`;
         }).join('');
@@ -200,6 +207,25 @@
         save(s); render(); renderEditor();
     };
 
+    let dragId = '';
+    const dragStart = (e, id) => { dragId = id; e.dataTransfer.effectAllowed = 'move'; };
+    const dropOn = (e, targetId) => {
+        e.preventDefault();
+        if (!dragId || dragId === targetId) return;
+        const s = load();
+        const ids = ordered().map(m => m.id).filter(id => id !== dragId);
+        ids.splice(ids.indexOf(targetId), 0, dragId);
+        s.order = ids; save(s); render(); renderEditor();
+    };
+    const toggleQuick = (id) => {
+        const s = load(); s.quick = s.quick || [];
+        if (s.quick.includes(id)) s.quick = s.quick.filter(x => x !== id);
+        else {
+            if (s.quick.length >= 6) { alert('빠른 메뉴는 최대 6개까지예요.'); return; }
+            s.quick = [...s.quick, id];
+        }
+        save(s); render(); renderEditor();
+    };
     const reset = () => {
         if (!confirm('전체 메뉴 표시 상태로 초기화할까요?')) return;
         save({ hidden:[], order:[] });
@@ -216,7 +242,7 @@
         if (modal) modal.classList.remove('open');
     };
 
-    window.WorkMenu = { render, go, toggle, move, reset, openEditor, closeEditor, search, registry: MENU_REGISTRY };
+    window.WorkMenu = { render, go, toggle, move, reset, openEditor, closeEditor, search, dragStart, dropOn, toggleQuick, registry: MENU_REGISTRY };
     window.renderWorkMenu = render;
 
     // 대시보드가 innerHTML로 (다시) 그려질 때마다 자동으로 메뉴를 채움
