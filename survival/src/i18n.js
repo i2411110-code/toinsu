@@ -223,7 +223,7 @@ const STRINGS = {
         howToBody2: '拾取绿色经验球升级，每升一级可以选一个强化。',
         howToBody3: '活得够久就会出现 BOSS——每隔几分钟一只。',
         howToBody4: '随时按 P/Esc 暂停、M 静音、H 显示此说明。',
-        gotIt: '知道了',
+        gotIt: '알겠어요',
         // iter-15
         tutorialOffer: '欢迎！想先来个 5 步教学吗？',
         tryTutorial: '开始教学',

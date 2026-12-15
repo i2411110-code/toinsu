@@ -2725,7 +2725,7 @@ setInterval(function(){
   b.className=f.className;b.onclick=function(){
    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10060;background:#020617;';
    o.innerHTML='<button style="position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:10px;padding:10px 14px;background:#2563EB;color:white;font-weight:800;cursor:pointer">닫기</button><iframe src="survival/index.html" style="width:100%;height:100%;border:0" allow="fullscreen"></iframe>';
-   o.querySelector('button').onclick=function(){o.remove();};document.body.appendChild(o);
+   o.querySelector('button').onclick=function(){try{var g=o.querySelector('iframe').contentWindow.__vsGame;if(g&&g.gameTime>0)window.__saveSurvivalScore(Math.floor(g.gameTime),g.kills,g.player?g.player.level:1);}catch(e){}o.remove();};document.body.appendChild(o);
   };
   f.after(b);
  }
@@ -2755,6 +2755,23 @@ setInterval(function(){
  var st=document.querySelector('.st');var menu=document.querySelector('.gfly');
  if(st&&menu&&!st.dataset.moved){st.dataset.moved='1';menu.appendChild(st);}
 },800);
+</script>
+
+<script>
+window.__saveSurvivalScore=async function(score,kills,level){
+ try{
+  var u=window._currentUser, db=window.__firestoreDb;
+  if(!u||!db||!(score>0))return;
+  var m=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+  var ref=m.doc(db,'gaonPetSurvivalRank',u.uid);
+  var snap=await m.getDoc(ref);
+  if(snap.exists()&&snap.data().score>=score)return;
+  await m.setDoc(ref,{name:(window.currentUserDisplayName||u.email||'가온이').slice(0,10),score:score,kills:kills||0,level:level||1,updatedAt:m.serverTimestamp()});
+ }catch(e){}
+};
+window.addEventListener('message',function(e){
+ if(e.data&&e.data.type==='gaon-survival-score')window.__saveSurvivalScore(e.data.score,e.data.kills,e.data.level);
+});
 </script>
 </body>
     </html>

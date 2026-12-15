@@ -356,6 +356,27 @@ export class UI {
     }
 
     showLeaderboard(normalScores, speedrunScores, onClose) {
+        // 전체 랭킹: 부모 창의 Firestore에서 상위 20명 조회해 카드 맨 위에 표시
+        setTimeout(async () => {
+            try {
+                const db = window.parent.__firestoreDb;
+                if (!db) return;
+                const { collection, query, orderBy, limit, getDocs } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+                const snap = await getDocs(query(collection(db, 'gaonPetSurvivalRank'), orderBy('score', 'desc'), limit(20)));
+                const rows = snap.docs.map((d, i) => {
+                    const v = d.data();
+                    const mm = String(Math.floor(v.score / 60)).padStart(2, '0');
+                    const ss = String(v.score % 60).padStart(2, '0');
+                    return `<div style="display:flex;justify-content:space-between;padding:4px 8px"><span>${i + 1}. ${String(v.name || '가온이').replace(/</g, '&lt;')}</span><span>${mm}:${ss} · 처치 ${v.kills || 0} · Lv.${v.level || 1}</span></div>`;
+                }).join('');
+                const card = this.els.leaderboardScreen.querySelector('.overlay-card');
+                if (card && rows) {
+                    const box = document.createElement('div');
+                    box.innerHTML = '<h3 style="margin:8px 0 4px">전체 랭킹</h3>' + rows;
+                    card.insertBefore(box, card.children[1] || null);
+                }
+            } catch (e) { /* 규칙 미게시 시 로컬 랭킹만 표시 */ }
+        }, 0);
         const m = this.els.leaderboardScreen;
         if (!m) return;
         const renderRow = (r, i) => {

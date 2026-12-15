@@ -1005,6 +1005,7 @@ export class Game {
             this._speedrunEntry = sEntry;
         }
 
+        try { window.parent.postMessage({ type: 'gaon-survival-score', score: Math.floor(this.gameTime), kills: this.kills, level: this.player.level }, '*'); } catch (e) {}
         this.ui.showGameOver(this);
     }
 
