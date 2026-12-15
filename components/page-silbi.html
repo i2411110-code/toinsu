@@ -843,7 +843,7 @@
 </script>
 <style>
 @media (min-width:1024px){
-  .silson-wrap.toss .silson-box{max-width:1440px !important;width:100%;display:grid;grid-template-columns:300px minmax(0,1fr) 360px;grid-template-areas:"hero hero hero" "type main total" "gen main total";gap:16px;align-items:start;}
+  .silson-wrap.toss .silson-box{max-width:1440px !important;width:100%;display:grid;grid-template-columns:300px minmax(0,1fr) 360px;grid-template-rows:auto auto auto 1fr;grid-template-areas:"hero hero hero" "type main total" "gen main total" ". main total";gap:16px;align-items:start;}
   .silson-box>.toss-hero{grid-area:hero;margin-bottom:0 !important;}
   .silson-pc-gen{grid-area:gen;}
   .silson-pc-type{grid-area:type;}
