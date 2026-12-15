@@ -44,6 +44,8 @@
 <div class="gaon-menu-card" style="margin-bottom:16px;">
     <div class="gaon-menu-head"><span class="gaon-menu-title">빠른 메뉴</span><span style="flex:1"></span><button class="wm-edit-btn" onclick="WorkMenu.openEditor()"><i class="bi bi-sliders"></i> 편집</button></div>
     <div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;"></div>
+    <button type="button" class="quick-plus-mobile" onclick="WorkMenu.openEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
+    <style>@media(max-width:900px){#quick-menu-grid{display:none !important;}.quick-plus-mobile{display:block !important;}}</style>
 </div>
 
 <!-- ===== PC 전용 업무 메뉴 (사용자 커스텀) ===== -->
