@@ -7,12 +7,12 @@ function open(){
  if(el){el.style.display='flex';render();return;}
  el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.75);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
  el.innerHTML=`<div style="width:min(720px,100%);max-height:94dvh;overflow:auto;background:#FFF7ED;border-radius:20px;padding:16px;box-sizing:border-box;font-family:sans-serif">
- <div style="display:flex;justify-content:space-between"><b style="font-size:20px">🏠 가온이 집 Lv.${S.lv}</b><button id="gh-x">농장으로 나가기</button></div><div id="gh-body"></div></div>`;
+ <div style="display:flex;justify-content:space-between"><b style="font-size:20px">🏠 가온이 집 Lv.${S.lv}</b><button id="gh-x" style="border:0;border-radius:10px;padding:9px 14px;background:#92400E;color:white;font-weight:800;cursor:pointer">농장으로 나가기</button></div><div id="gh-body"></div></div>`;
  document.body.appendChild(el);el.querySelector('#gh-x').onclick=()=>{el.style.display='none';cancelAnimationFrame(raf);};render();
 }
 function render(){
  const b=el.querySelector('#gh-body');
- b.innerHTML=`<p>골드 ${S.gold} ${S.lv<2?'<button id="gh-up">Lv.2 확장 (300골드)</button>':''}</p>
+ b.innerHTML=`<p>골드 ${S.gold} ${S.lv<2?'<button id="gh-up" style="border:0;border-radius:10px;padding:9px 14px;background:#92400E;color:white;font-weight:800;cursor:pointer">Lv.2 확장 (300골드)</button>':''}</p>
  <div id="gh-room" style="position:relative;overflow:hidden;border-radius:14px;background:#111827;cursor:pointer">
  <img src="js/gaon-pet/gaon-assets/house_lv${S.lv}.png" style="width:100%;display:block">
  <div id="gh-char" style="position:absolute;width:54px;height:54px;transform:translate(-50%,-100%);font-size:44px;pointer-events:none">🐻‍❄️</div></div>
