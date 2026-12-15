@@ -843,12 +843,12 @@
 </script>
 <style>
 @media (min-width:1024px){
-  .silson-box{max-width:1180px;display:grid;grid-template-columns:320px 1fr;grid-template-areas:"hero hero" "gen main" "type main" ". total";align-items:start;}
+  .silson-box{max-width:1440px;width:100%;display:grid;grid-template-columns:300px minmax(0,1fr) 360px;grid-template-areas:"hero hero hero" "gen main total" "type main total";gap:16px;align-items:start;}
   .silson-box>.toss-hero{grid-area:hero;margin-bottom:0 !important;}
   .silson-pc-gen{grid-area:gen;}
   .silson-pc-type{grid-area:type;}
   #silson-outpatient-area,#silson-inpatient-area{grid-area:main;min-width:0;}
-  #silson-total-card{grid-area:total;}
+  #silson-total-card{grid-area:total;position:sticky;top:16px;}
   .silson-gen-grid{grid-template-columns:1fr 1fr !important;}
 }
 </style>
