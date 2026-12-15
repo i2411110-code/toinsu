@@ -2731,5 +2731,19 @@ setInterval(function(){
  }
 },1000);
 </script>
-<style>@keyframes gaonPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}</style></body>
+<style>@keyframes gaonPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}</style><script>
+setInterval(function(){
+ var f=document.querySelector('[data-p="fish"]');if(!f||f.dataset.sub)return;f.dataset.sub='1';f.textContent='🎣 낚시 ›';
+ var menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
+ [['🎣 낚시하기','fish'],['⭐ 레벨','me'],['🎒 소지품','inv'],['📖 도감','dex'],['🛒 상점','shop'],['🏆 랭킹','rank']].forEach(function(it){
+  var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];
+  b.onclick=function(){menu.style.display='none';if(it[1]==='fish'){f.dataset.go='1';f.click();}else{var t=document.querySelector('[data-p="'+it[1]+'"]');if(t){t.style.display='';t.click();t.style.display='none';}}};
+  menu.appendChild(b);
+ });
+ f.parentElement.appendChild(menu);
+ ['me','inv','dex','shop','rank'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
+ f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();menu.style.display=menu.style.display==='none'?'flex':'none';},true);
+},800);
+</script>
+</body>
     </html>
