@@ -2750,5 +2750,11 @@ document.addEventListener('click',function(e){
  if(e.target.closest('.gms'))document.querySelectorAll('.gfly').forEach(function(m){if(!m.querySelector('[data-m]'))m.style.display='none';});
 },true);
 </script>
+<script>
+setInterval(function(){
+ var st=document.querySelector('.st');var menu=document.querySelector('.gfly');
+ if(st&&menu&&!st.dataset.moved){st.dataset.moved='1';menu.appendChild(st);}
+},800);
+</script>
 </body>
     </html>
