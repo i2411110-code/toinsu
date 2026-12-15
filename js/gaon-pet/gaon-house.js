@@ -30,12 +30,5 @@ function render(){
   shop.appendChild(btn);});
  const up=b.querySelector('#gh-up');if(up)up.onclick=()=>{if(S.gold<300)return alert('골드가 부족해요.');S.gold-=300;S.lv=2;save();el.remove();el=null;open();};
 }
-setInterval(()=>{
- if(true&&!document.getElementById('gaon-house-btn')){
-  const b=document.createElement('button');b.id='gaon-house-btn';b.textContent='🏠 집';
-  b.style.cssText='position:fixed;right:16px;bottom:300px;z-index:9998;border:0;border-radius:999px;padding:11px 16px;background:#92400E;color:white;font-weight:800;cursor:pointer;';
-  b.onclick=open;document.body.appendChild(b);
- }
-},1000);
 window.GaonHouse={open};
 })();
