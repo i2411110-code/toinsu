@@ -2605,5 +2605,23 @@ html.gaon-dark .global-search-wrap i{color:#94A3B8 !important;}
 <style id="gaon-icon-fix">
 html.gaon-dark .wm-card-ico{background:transparent !important;color:#F1F5F9 !important;}
 </style>
+<script>
+(function(){
+  var KEY='gaonInsurerAccountsV1', rows=[], pass='';
+  function enc(s){return btoa(unescape(encodeURIComponent(s)));}
+  function dec(s){return decodeURIComponent(escape(atob(s)));}
+  async function key(p,salt){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+  async function save(){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var k=await key(pass,salt);var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(rows)));localStorage.setItem(KEY,JSON.stringify({salt:enc(String.fromCharCode.apply(null,salt)),iv:enc(String.fromCharCode.apply(null,iv)),ct:enc(String.fromCharCode.apply(null,new Uint8Array(ct)))}));render();}
+  function bytes(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+  window.iaUnlock=async function(){pass=document.getElementById('ia-pass').value;if(!pass){alert('열쇠 비밀번호를 입력해주세요.');return;}var raw=localStorage.getItem(KEY);if(!raw){var p2=document.getElementById('ia-pass2').value;if(pass!==p2){alert('비밀번호 확인이 일치하지 않아요.');return;}rows=[];await save();}else{try{var o=JSON.parse(raw);var k=await key(pass,bytes(o.salt));var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(o.iv)},k,bytes(o.ct));rows=JSON.parse(new TextDecoder().decode(pt));}catch(e){alert('열쇠 비밀번호가 맞지 않아요.');return;}}document.getElementById('ia-body').style.display='block';render();};
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function render(){var el=document.getElementById('ia-list');var cats=['손해보험','생명보험'];el.innerHTML=cats.map(function(cat){var items=rows.map(function(r,i){return {r:r,i:i};}).filter(function(x){return x.r.cat===cat;});if(!items.length)return '';return '<div style="font-weight:800;margin:12px 0 4px;">'+cat+'</div>'+items.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #F2F4F6;font-size:13px;"><span><b>'+esc(x.r.name)+'</b><br><small style="color:#8B95A1;">'+esc(x.r.id)+' / '+(x.r.show?esc(x.r.pw):'••••')+'</small></span><span style="white-space:nowrap;"><button type="button" onclick="window.iaToggle('+x.i+')">보기</button> <button type="button" onclick="window.iaEdit('+x.i+')">수정</button></span></div>';}).join('');}).join('')||'<div style="color:#8B95A1;font-size:13px;">아직 계정이 없어요.</div>';}
+  window.iaToggle=function(i){rows[i].show=!rows[i].show;render();};
+  window.iaEdit=function(i){var r=rows[i];var name=prompt('보험사명',r.name);if(name===null)return;var id=prompt('아이디',r.id);if(id===null)return;var pw=prompt('비밀번호',r.pw);if(pw===null)return;rows[i]={cat:r.cat,name:name,id:id,pw:pw};save();};
+  window.iaAdd=function(){var cat=confirm('손해보험이면 확인, 생명보험이면 취소를 눌러주세요.')?'손해보험':'생명보험';var name=prompt('보험사명');if(!name)return;var id=prompt('아이디')||'';var pw=prompt('비밀번호')||'';rows.push({cat:cat,name:name,id:id,pw:pw});save();};
+  window.iaImport=function(){var text=document.getElementById('ia-import').value;var cat='손해보험';var added=0;text.split(/\n/).forEach(function(line){line=line.trim();if(!line||/^-+$/.test(line))return;if(line.indexOf('손해보험')===0){cat='손해보험';return;}if(line.indexOf('생명보험')===0){cat='생명보험';return;}var m=line.match(/^(.+?)\s*:\s*([^\/]*)(?:\/\s*(.*))?$/);if(m){rows.push({cat:cat,name:m[1].trim(),id:(m[2]||'').trim(),pw:(m[3]||'').trim()});added++;}});document.getElementById('ia-import').value='';save();alert(added+'개 가져왔어요.');};
+  window.iaCopy=async function(){var out=['손해보험','--------------------------------------------'];rows.filter(function(r){return r.cat==='손해보험';}).forEach(function(r){out.push(r.name+' : '+r.id+' / '+r.pw);});out.push('','생명보험','--------------------------------------------');rows.filter(function(r){return r.cat==='생명보험';}).forEach(function(r){out.push(r.name+' : '+r.id+' / '+r.pw);});await navigator.clipboard.writeText(out.join('\n'));alert('복사했어요. 카카오톡에 붙여넣으세요.');};
+})();
+</script>
 </body>
     </html>
