@@ -2729,7 +2729,7 @@ setInterval(function(){
   };
   f.after(b);
  }
-},1000);
+},50);
 </script>
 <style>@keyframes gaonPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}</style><script>
 setInterval(function(){
@@ -2743,7 +2743,7 @@ setInterval(function(){
  f.parentElement.appendChild(menu);
  ['me','inv','dex','shop','rank'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
  f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';},true);
-},800);
+},50);
 </script>
 <script>
 document.addEventListener('click',function(e){
@@ -2754,7 +2754,7 @@ document.addEventListener('click',function(e){
 setInterval(function(){
  var st=document.querySelector('.st');var menu=document.querySelector('.gfly');
  if(st&&menu&&!st.dataset.moved){st.dataset.moved='1';menu.appendChild(st);}
-},800);
+},50);
 </script>
 
 <script>
@@ -2796,12 +2796,12 @@ setInterval(function(){
   snap.forEach(function(doc){i++;var d=doc.data()||{};var medal=i===1?'🥇':i===2?'🥈':i===3?'🥉':i;html+='<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #eef2f7"><div style="width:34px;text-align:center;font-weight:900;color:#2563EB">'+medal+'</div><div style="flex:1;min-width:0"><div style="font-weight:850;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.name||'가온이')+'</div><div style="font-size:12px;color:#64748b">처치 '+esc(d.kills||0)+' · 레벨 '+esc(d.level||1)+'</div></div><div style="font-weight:900;color:#0f172a;white-space:nowrap">'+fmt(d.score)+'</div></div>';});
   list.innerHTML=html;
  }catch(e){list.innerHTML='<div style="padding:28px 0;text-align:center;color:#dc2626">랭킹을 불러오지 못했어요.<br>로그인 상태와 Firestore 규칙 게시를 확인해주세요.</div>';}
-}]]].forEach(function(it){
+}]].forEach(function(it){
   var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
  });
  s.parentElement.appendChild(menu);
  s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
-},800);
+},50);
 </script>
 </body>
     </html>
