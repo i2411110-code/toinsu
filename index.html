@@ -2714,7 +2714,7 @@ setInterval(function(){
   f.style.display='none';
   if(!document.getElementById('gaon-dungeon-hud')){
    var b=document.createElement('button');b.id='gaon-dungeon-hud';b.textContent='🏰 던전';
-   b.onclick=function(){if(window.GaonDungeon)window.GaonDungeon.open();};
+   b.onclick=function(){var a=document.getElementById('admin-access-log-btn');if(!a||a.style.display==='none'){alert('준비중이에요.');return;}if(window.GaonDungeon)window.GaonDungeon.open();};
    f.parentNode.insertBefore(b,f.nextSibling);
   }
  }
