@@ -2765,7 +2765,7 @@ document.addEventListener('click',function(e){
 setInterval(function(){
  var s=document.getElementById('gaon-survival-hud');
  var farm=[...document.querySelectorAll('button')].find(function(b){return /농장/.test(b.textContent);});
- if(s&&farm&&s.parentElement===farm.parentElement&&!s.dataset.swapped){s.dataset.swapped='1';farm.parentElement.insertBefore(s,farm);}
+ if(s&&farm&&s.parentElement===farm.parentElement&&!s.dataset.swapped){s.dataset.swapped='1';var n=farm.nextSibling;s.parentElement.insertBefore(farm,s);s.parentElement.insertBefore(s,n);}
 },800);
 </script>
 </body>
