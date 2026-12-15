@@ -2745,5 +2745,16 @@ setInterval(function(){
  f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();menu.style.display=menu.style.display==='none'?'flex':'none';},true);
 },800);
 </script>
+<script>
+setInterval(function(){
+ var s=document.getElementById('gaon-survival-hud');if(!s||s.dataset.sub)return;s.dataset.sub='1';s.textContent='⚔️ 서바이벌 ›';
+ var old=s.onclick;var menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
+ [['🛡️ 모험 시작',function(){old&&old();}],['🏆 랭킹',function(){alert('전체 랭킹은 게임 기록이 쌓이면 표시돼요.');}]].forEach(function(it){
+  var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
+ });
+ s.parentElement.appendChild(menu);
+ s.onclick=function(e){e.preventDefault();menu.style.display=menu.style.display==='none'?'flex':'none';};
+},800);
+</script>
 </body>
     </html>
