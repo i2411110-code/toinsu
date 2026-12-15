@@ -628,84 +628,84 @@ export const WAVES = [
 export const ACHIEVEMENTS = [
     {
         id: 'first_blood',
-        name: 'First Blood',
+        name: '첫 처치',
         icon: '🗡️',
         description: 'Defeat your first foe.',
         check: (c) => c.game.kills >= 1
     },
     {
         id: 'slayer_100',
-        name: 'Centurion',
+        name: '100 처치',
         icon: '🎯',
         description: 'Defeat 100 foes in a single run.',
         check: (c) => c.game.kills >= 100
     },
     {
         id: 'slayer_1000',
-        name: 'Legion Breaker',
+        name: '군단 파괴자',
         icon: '🏆',
         description: 'Defeat 1000 foes in a single run.',
         check: (c) => c.game.kills >= 1000
     },
     {
         id: 'boss_slayer',
-        name: 'Reaper Down',
+        name: '사신 처치',
         icon: '☠️',
         description: 'Defeat the Reaper mid-boss.',
         check: (c) => !!c.run.bossesDefeated?.reaper
     },
     {
         id: 'void_breaker',
-        name: 'Void Breaker',
+        name: '공허 파괴자',
         icon: '🌌',
         description: 'Defeat the Void Lord.',
         check: (c) => !!c.run.bossesDefeated?.void_lord
     },
     {
         id: 'survive_5min',
-        name: 'Five-Minute Flame',
+        name: '5분 생존',
         icon: '⏱️',
         description: 'Survive 5 minutes.',
         check: (c) => c.game.gameTime >= 300
     },
     {
         id: 'survive_10min',
-        name: 'Ten-Minute Titan',
+        name: '10분 생존',
         icon: '🔥',
         description: 'Survive 10 minutes.',
         check: (c) => c.game.gameTime >= 600
     },
     {
         id: 'survive_15min',
-        name: 'Quarter Hour',
+        name: '15분 생존',
         icon: '⌛',
         description: 'Survive 15 minutes.',
         check: (c) => c.game.gameTime >= 900
     },
     {
         id: 'weapon_max',
-        name: 'Mastery',
+        name: '숙련자',
         icon: '🌟',
         description: 'Reach max level on any weapon.',
         check: (c) => !!c.run.maxedWeapon
     },
     {
         id: 'untouchable',
-        name: 'Untouchable',
+        name: '무피격',
         icon: '🛡️',
         description: 'Avoid damage for 60 straight seconds.',
         check: (c) => (c.run.longestUnhit || 0) >= 60
     },
     {
         id: 'xp_hoarder',
-        name: 'XP Hoarder',
+        name: '경험치 수집가',
         icon: '💎',
         description: 'Collect 100 XP orbs in a run.',
         check: (c) => (c.run.orbsCollected || 0) >= 100
     },
     {
         id: 'level_20',
-        name: 'High Roller',
+        name: '행운아',
         icon: '📈',
         description: 'Reach hero level 20.',
         check: (c) => c.game.player?.level >= 20
@@ -713,7 +713,7 @@ export const ACHIEVEMENTS = [
     // --- v2.4 additions ---------------------------------------------------
     {
         id: 'speed_demon',
-        name: 'Speed Demon',
+        name: '속도광',
         icon: '💨',
         description: 'Defeat the Void Lord in under 5 minutes of real time.',
         check: (c) =>
@@ -721,35 +721,35 @@ export const ACHIEVEMENTS = [
     },
     {
         id: 'no_hit_boss',
-        name: 'Flawless Duel',
+        name: '완벽한 결투',
         icon: '🕊️',
         description: 'Defeat any boss without taking damage during the fight.',
         check: (c) => !!c.run.noHitBoss
     },
     {
         id: 'max_all',
-        name: 'Max All',
+        name: '전부 최대',
         icon: '👑',
         description: 'Reach max level on every weapon slot in a single run.',
         check: (c) => (c.run.maxedWeaponCount || 0) >= 6
     },
     {
         id: 'early_evolve',
-        name: 'Early Evolve',
+        name: '빠른 진화',
         icon: '🔮',
         description: 'Evolve a weapon before the 7-minute mark.',
         check: (c) => !!c.run.evolvedBefore?.sevenMin
     },
     {
         id: 'triple_build',
-        name: 'Triple Threat',
+        name: '삼중 위협',
         icon: '🎲',
         description: 'Finish 3 distinct weapon-composition runs (lifetime).',
         check: (c) => (c.game.save?.totals?.uniqueBuilds || 0) >= 3
     },
     {
         id: 'zen_5min',
-        name: 'Zen Walker',
+        name: '평온한 산책',
         icon: '🧘',
         description: 'Survive 5 minutes without picking up a single passive.',
         check: (c) => c.game.gameTime >= 300 && (c.run.passivesPicked || 0) === 0
@@ -760,7 +760,7 @@ export const ACHIEVEMENTS = [
     // `hidden: true` flag is read by ui.js to gate the description preview.
     {
         id: 'konami_code',
-        name: 'Konami Code',
+        name: '비밀 코드',
         icon: '🎮',
         description: 'Found the legendary cheat. Unlocks the Retro Blaster.',
         hidden: true,
@@ -768,7 +768,7 @@ export const ACHIEVEMENTS = [
     },
     {
         id: 'speedrun_plus',
-        name: 'Speedrunner Plus',
+        name: '스피드러너',
         icon: '⚡',
         description:
             'Cleared a major boss in under 5 minutes of real time. Unlocks a sprite trail.',
