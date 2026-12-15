@@ -329,5 +329,5 @@ function show(){document.getElementById('gaon-rank-list').innerHTML=r.slice(0,5)
 window.gaonSurvivalRecord=function(score){let name=prompt('랭킹 이름','가온이');if(!name)return;r.push({name,score});r.sort((a,b)=>b.score-a.score);r=r.slice(0,10);localStorage.setItem('gaonSurvivalRank',JSON.stringify(r));show();};
 show();})();
 </script>
-</body>
+<img src="../js/gaon-pet/gaon-assets/gaon_walk.png" style="position:fixed;left:50%;top:50%;width:72px;height:72px;object-fit:cover;object-position:left center;transform:translate(-50%,-50%);pointer-events:none;z-index:50"></body>
 </html>
