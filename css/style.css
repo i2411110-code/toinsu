@@ -899,7 +899,7 @@ body {
 /* ── 브라우저식 탭 바 ── */
 .portal-tabbar {
     display: none;
-    background: #E9EEF6;
+    background: #F4F6FA;
     padding: 10px 34px 0;
     gap: 6px;
     align-items: flex-end;
@@ -910,7 +910,7 @@ body {
 .portal-tabbar.show { display: flex; }
 .portal-tab {
     display: inline-flex; align-items: center; gap: 8px;
-    background: #DCE5F2; color: #4E5968;
+    background: #E8EDF3; color: #4E5968;
     font-size: 14px; font-weight: 700; font-family: inherit;
     border: none; border-radius: 12px 12px 0 0;
     padding: 11px 16px;
