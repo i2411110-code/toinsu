@@ -2773,5 +2773,16 @@ window.addEventListener('message',function(e){
  if(e.data&&e.data.type==='gaon-survival-score')window.__saveSurvivalScore(e.data.score,e.data.kills,e.data.level);
 });
 </script>
+<script>
+setInterval(function(){
+ var s=document.getElementById('gaon-survival-hud');if(!s||s.dataset.sub2)return;s.dataset.sub2='1';s.textContent='⚔️ 서바이벌 ›';
+ var old=s.onclick;var menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
+ [['🛡️ 모험 시작',function(){old&&old();}],['🏆 랭킹',function(){old&&old();}]].forEach(function(it){
+  var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
+ });
+ s.parentElement.appendChild(menu);
+ s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
+},800);
+</script>
 </body>
     </html>
