@@ -294,3 +294,11 @@ setTimeout(function(){ if(window.innerWidth<=900 && window.switchPrivateTab) win
  #crm-calendar *{max-width:100%;box-sizing:border-box;}
 }
 </style>
+<style>
+@media(max-width:900px){
+ .sub-page,.container,#app-root{padding-left:0 !important;padding-right:0 !important;max-width:none !important;}
+ .crm-main .office-box{border-radius:0 !important;border-left:0 !important;border-right:0 !important;}
+ button[onclick*="exportCrmExcel"],label:has(input[onchange*="importCrmExcel"]){display:none !important;}
+ #f_contract,#f_doc{width:24% !important;}
+}
+</style>
