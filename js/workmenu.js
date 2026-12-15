@@ -166,8 +166,9 @@
         if (qg) {
             const quickIds = (load().quick || []).slice(0,6);
             const qItems = quickIds.map(id => MENU_REGISTRY.find(m => m.id === id)).filter(Boolean);
-            qg.innerHTML = qItems.length ? qItems.map(m => `<div onclick="WorkMenu.go('${m.id}')" style="text-align:center;cursor:pointer;"><div style="background:${gradBg(m)};color:white;border-radius:18px;padding:16px 0;box-shadow:0 8px 18px rgba(37,99,235,.22);">${iconHtml(m,26)}</div><div style="font-size:13px;font-weight:700;margin-top:7px;">${m.label}</div></div>`).join('')
-                : '<div style="grid-column:1/-1;color:#8B95A1;font-size:13px;text-align:center;padding:14px 0;">편집에서 빠른 메뉴를 골라보세요. (최대 6개)</div>';
+            const cards = qItems.map(m => `<div onclick="WorkMenu.go('${m.id}')" style="background:white;border:1px solid #E8EDF3;border-radius:14px;padding:16px;cursor:pointer;min-height:104px;box-sizing:border-box;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg><div style="font-weight:800;margin-top:12px;color:#191F28;">${m.label}</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">${m.desc||''}</div></div>`);
+            while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" style="background:white;border:1px solid #E8EDF3;border-radius:14px;padding:16px;cursor:pointer;min-height:104px;box-sizing:border-box;"><div style="font-size:22px;color:#64748B;line-height:24px;">+</div><div style="font-weight:800;margin-top:12px;color:#191F28;">메뉴 추가</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">즐겨 찾는 메뉴 등록</div></div>`);
+            qg.innerHTML = cards.join('');
         }
         const mo = document.getElementById('mobile-menu-grid');
         if (mo) {
