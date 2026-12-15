@@ -2721,7 +2721,7 @@ setInterval(function(){
 setInterval(function(){
  var f=document.querySelector('[data-p="fortune"]');
  if(f&&!document.getElementById('gaon-survival-hud')){
-  var b=document.createElement('button');b.id='gaon-survival-hud';b.textContent='⚔️ 서바이벌';
+  var b=document.createElement('button');b.id='gaon-survival-hud';b.textContent='⚔️ 서바이벌 ›';
   b.className=f.className;b.onclick=function(){
    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10060;background:#020617;';
    o.innerHTML='<button style="position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:10px;padding:10px 14px;background:#2563EB;color:white;font-weight:800;cursor:pointer">닫기</button><iframe src="survival/index.html" style="width:100%;height:100%;border:0" allow="fullscreen"></iframe>';
@@ -2772,6 +2772,37 @@ window.__saveSurvivalScore=async function(score,kills,level){
 window.addEventListener('message',function(e){
  if(e.data&&e.data.type==='gaon-survival-score')window.__saveSurvivalScore(e.data.score,e.data.kills,e.data.level);
 });
+</script>
+
+<script>
+window.__openSurvivalRank=async function(){
+ var o=document.createElement('div');
+ o.style.cssText='position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+ o.innerHTML='<div style="width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:22px;padding:22px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">🏆 서바이벌 랭킹</h2><button data-close style="border:0;border-radius:10px;padding:9px 13px;background:#2563EB;color:#fff;font-weight:800;cursor:pointer">닫기</button></div><p style="color:#64748b;font-size:13px">가온 원 사용자 전체 최고 기록</p><div data-list>불러오는 중…</div></div>';
+ o.querySelector('[data-close]').onclick=function(){o.remove();};
+ o.onclick=function(e){if(e.target===o)o.remove();};
+ document.body.appendChild(o);
+ var list=o.querySelector('[data-list]');
+ try{
+  var m=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+  var q=m.query(m.collection(window.__firestoreDb,'gaonPetSurvivalRank'),m.orderBy('score','desc'),m.limit(20));
+  var snap=await m.getDocs(q);
+  if(snap.empty){list.textContent='아직 기록이 없어요.';return;}
+  var i=0,html='';
+  snap.forEach(function(doc){i++;var d=doc.data();html+='<div style="display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eef2f7"><b style="width:32px;color:#2563EB">'+i+'</b><span style="flex:1">'+String(d.name||'가온이').replace(/</g,'&lt;')+'<br><small style="color:#64748b">처치 '+(d.kills||0)+' · 레벨 '+(d.level||1)+'</small></span><b>'+Math.floor((d.score||0)/60)+'분 '+String((d.score||0)%60).padStart(2,'0')+'초</b></div>';});
+  list.innerHTML=html;
+ }catch(e){list.textContent='랭킹을 불러오지 못했어요.';}
+};
+setInterval(function(){
+ var s=document.getElementById('gaon-survival-hud');if(!s||s.dataset.rankFinal)return;s.dataset.rankFinal='1';s.textContent='⚔️ 서바이벌 ›';
+ var old=s.onclick,menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
+ [['🛡️ 모험 시작',function(){old&&old();}],['🏆 랭킹',function(){window.__openSurvivalRank();}]].forEach(function(it){
+  var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];
+  b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
+ });
+ s.parentElement.appendChild(menu);
+ s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
+},50);
 </script>
 </body>
     </html>
