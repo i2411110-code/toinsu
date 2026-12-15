@@ -2339,7 +2339,7 @@ window.floatingBack = function () {
                     if (m && tip) {
                         e.preventDefault(); e.stopPropagation();
                         var u = m[1];
-                        if (tip.textContent.indexOf('엣지') >= 0) { var ew=window.open('about:blank','_blank'); var edone=false; function eBlur(){edone=true; if(ew)ew.close();} window.addEventListener('blur',eBlur,{once:true}); location.href='microsoft-edge:'+u; setTimeout(function(){window.removeEventListener('blur',eBlur); if(!edone&&ew)ew.location.href=u;},1200); return; }
+                        if (tip.textContent.indexOf('엣지') >= 0) { var ew=window.open('about:blank','_blank'); if(ew){try{ew.document.write('<meta charset="utf-8"><title>보험사 전산 열기</title><div style="font-family:sans-serif;text-align:center;padding:60px 20px;"><h2>Edge로 여는 중입니다</h2><p>Edge가 열리지 않으면 아래 버튼을 눌러주세요.</p><p><a href="'+u+'" style="display:inline-block;padding:14px 28px;background:#2563EB;color:white;border-radius:12px;text-decoration:none;font-weight:700;">보험사 전산 바로 열기</a></p></div>');ew.document.close();}catch(e){}} location.href='microsoft-edge:'+u; setTimeout(function(){ if(ew&&!ew.closed){try{ew.location.href=u;}catch(e){}} },2500); return; }
                         if (tip.textContent.indexOf('크롬') >= 0) {
                             var w2 = window.open('about:blank', '_blank');
                             var done2 = false;
