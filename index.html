@@ -2751,5 +2751,31 @@ setInterval(function(){
  },true);}
 },1000);
 </script>
+<script>
+(function(){
+function panel(title,items){
+ var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10080;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+ o.innerHTML='<div style="width:min(440px,100%);background:white;border-radius:20px;padding:20px;box-sizing:border-box;font-family:sans-serif"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">'+title+'</b><button data-x style="border:0;background:#E2E8F0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer">닫기</button></div><div data-items style="display:grid;gap:10px;margin-top:16px"></div><h3>🏆 랭킹</h3><div style="color:#64748B">기록이 쌓이면 여기에 표시돼요.</div></div>';
+ o.querySelector('[data-x]').onclick=function(){o.remove();};
+ var box=o.querySelector('[data-items]');
+ items.forEach(function(it){var b=document.createElement('button');b.textContent=it[0];b.style.cssText='border:0;border-radius:12px;padding:14px;background:#2563EB;color:white;font-size:16px;font-weight:900;cursor:pointer';b.onclick=function(){o.remove();it[1]();};box.appendChild(b);});
+ document.body.appendChild(o);
+}
+function clickOriginal(sel){var b=document.querySelector(sel);if(b){b.style.display='';b.click();b.style.display='none';}}
+setInterval(function(){
+ ['dex','inv','rank','shop','me'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
+ var f=document.querySelector('[data-p="fish"]');
+ if(f&&!f.dataset.toggle2){f.dataset.toggle2='1';f.textContent='🎣 낚시';
+  f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();
+   panel('🎣 낚시',[['낚시하기',function(){f.dataset.go='1';f.click();}],['레벨',function(){clickOriginal('[data-p="me"]');}],['소지품',function(){clickOriginal('[data-p="inv"]');}],['상점',function(){clickOriginal('[data-p="shop"]');}],['도감',function(){clickOriginal('[data-p="dex"]');}],['랭킹',function(){clickOriginal('[data-p="rank"]');}]]);
+  },true);}
+ var s=document.getElementById('gaon-survival-hud');
+ if(s&&!s.dataset.toggle2){s.dataset.toggle2='1';var old=s.onclick;s.onclick=function(){panel('⚔️ 서바이벌',[['입장',function(){old&&old();}]]);};}
+ document.querySelectorAll('button').forEach(function(b){
+  if(/대전/.test(b.textContent)&&!b.dataset.toggle2&&b.closest('[class*="hud"],[id*="hud"]')){b.dataset.toggle2='1';var old=b.onclick;b.onclick=function(e){e.preventDefault();panel('⚔ 대전',[['게임 선택',function(){old&&old();}]]);};}
+ });
+},800);
+})();
+</script>
 </body>
     </html>
