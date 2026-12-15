@@ -17,7 +17,7 @@
 
 import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
-const gaonImg=new Image();gaonImg.src='../js/gaon-pet/gaon-assets/gaon_walk.png';
+const gaonImg=new Image();gaonImg.src='../js/gaon-pet/gaon-assets/gaon_survival.png';
 
 export class Player {
     constructor(x, y) {
@@ -40,7 +40,7 @@ export class Player {
 
     update(dt, game) {
         // Movement ---------------------------------------------------------
-        const v = game.input.getMoveVector();
+        const v = game.input.getMoveVector(); this.moveVec=v;
         // iter-14: stage modifier (e.g. tundra applies 0.9 here for icy
         // footing). Defaults to 1 when no stage modifiers are present so
         // forest/crypt and unit tests that don't construct a full Game still
@@ -232,7 +232,7 @@ export class Player {
         ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        if(gaonImg.complete&&gaonImg.naturalWidth){const f=Math.floor(performance.now()/140)%4;ctx.drawImage(gaonImg,f*(gaonImg.width/4),0,gaonImg.width/4,gaonImg.height,this.x-28,this.y-36,56,72);}
+        if(gaonImg.complete&&gaonImg.naturalWidth){const f=Math.floor(performance.now()/140)%4;const v=this.moveVec||{x:0,y:1};const row=Math.abs(v.x)>Math.abs(v.y)?(v.x<0?2:3):(v.y<0?1:0);ctx.drawImage(gaonImg,f*(gaonImg.width/4),row*(gaonImg.height/9),gaonImg.width/4,gaonImg.height/9,this.x-28,this.y-36,56,72);}
 
         // Garlic aura ring
         const garlic = this.weapons.find((w) => w.id === 'garlic');
