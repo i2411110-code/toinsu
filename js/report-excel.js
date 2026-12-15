@@ -1673,18 +1673,6 @@ window.initRptExcelModule = function () {
 
       /* 탭 4: 추가 자료 (AI 니즈환기 멘트) */
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-4" style="display:none;">'
-      + '<div class="rptex-flow-step">'
-      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">6</span>AI 니즈환기 멘트 <span class="rptex-flow-sub">— 고객 반응 확인 후 필요할 때 전송</span></div>'
-      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">💬 고객이 선택한 항목이나 직접 짚어줄 부분을 확인한 뒤, AI 멘트를 생성해서 전송하세요.</div>'
-      + '<textarea id="rptex-msg-output" class="rptex-flow-ta" style="height:280px;"></textarea>'
-      + '<div class="rptex-flow-actions">'
-      + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#7C3AED;" id="rptex-ai-gen-btn" onclick="window.rptExGenerateAIMessage()"><i class="bi bi-stars"></i> AI 멘트 생성</button>'
-      + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-msg-output\')"><i class="bi bi-clipboard-check"></i> 복사</button>'
-      + '</div></div>'
-      + '</div>'
-
-      + '</div>'
-
       /* ── 접이식 검수 ① 보장 분석표 ── */
       + '<details class="rptex-sec">'
       + '<summary>📊 보장 분석표 <span class="rptex-sec-badge" id="rptex-sec-table-badge"></span></summary>'
@@ -1733,6 +1721,10 @@ window.initRptExcelModule = function () {
       + '<span class="rptex-flow-note">📎 고객 나이에 맞는 연령대가 자동으로 강조 표시됩니다.</span>'
       + '</div>'
       + '</div>'
+      + '</div>'
+
+      + '</div>'
+
       + '</div>'
 
       + '</div></div>';
