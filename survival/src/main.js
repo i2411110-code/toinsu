@@ -328,7 +328,7 @@ export class Game {
         this.save.settings.muted = next;
         saveSave(this.save);
         this.audio.setMuted(next);
-        this._announce(next ? 'Audio muted' : 'Audio unmuted');
+        this._announce(next ? '음소거' : '소리 켜짐');
     }
 
     /** Open the help overlay; close it if it's already open. */

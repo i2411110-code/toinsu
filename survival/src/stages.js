@@ -115,7 +115,7 @@ export const STAGES = Object.freeze({
     // ----------------------------------------------------------------------
     TUNDRA: Object.freeze({
         id: 'tundra',
-        name: 'Frozen Tundra',
+        name: '얼어붙은 툰드라',
         icon: '❄️',
         description: 'Slippery snow (-10% speed), tougher beasts (+20% HP), creeping cold.',
         background: { fill: '#2a3a4f', gridAlpha: 0.05 },

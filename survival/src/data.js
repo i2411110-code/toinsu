@@ -35,7 +35,7 @@ export const WEAPONS = {
         piercing: false,
         type: 'melee',
         evolveLevel: 5,
-        evolveName: 'Bloody Sweep'
+        evolveName: '피의 휩쓸기'
     },
     MAGIC_WAND: {
         id: 'magic_wand',
@@ -66,7 +66,7 @@ export const WEAPONS = {
         type: 'projectile',
         speed: 620,
         evolveLevel: 5,
-        evolveName: 'Blade Fan',
+        evolveName: '칼날 부채',
         // iter-14 evolution micro-tweak: the fan also gets a flat +10% crit
         // chance on top of the player's current critChance roll. Picked up
         // by Weapon._rollCrit when the weapon `isEvolved()`.
@@ -118,7 +118,7 @@ export const WEAPONS = {
         type: 'mine',
         fuse: 1.2,
         evolveLevel: 5,
-        evolveName: 'Cluster Mine'
+        evolveName: '집속 지뢰'
     },
     GARLIC: {
         id: 'garlic',
@@ -147,7 +147,7 @@ export const WEAPONS = {
         slowPct: 0.5,
         slowDuration: 1.2,
         evolveLevel: 5,
-        evolveName: 'Glacial Cascade'
+        evolveName: '빙하 폭포'
     },
     SOUL_DRAIN: {
         id: 'soul_drain',
@@ -568,7 +568,7 @@ export const WAVES = [
         to: 90,
         pool: ['zombie', 'skeleton', 'mage'],
         spawnMult: 1.15,
-        label: 'Cultists'
+        label: '광신도들'
     },
     {
         from: 90,
@@ -610,14 +610,14 @@ export const WAVES = [
         to: 600,
         pool: ['golem', 'slime', 'mage', 'ghost', 'wolf', 'illusionist'],
         spawnMult: 1.75,
-        label: 'Escalation'
+        label: '격화'
     },
     {
         from: 600,
         to: Infinity,
         pool: ['golem', 'slime', 'mage', 'ghost', 'wolf', 'skeleton', 'bomber', 'illusionist'],
         spawnMult: 2.0,
-        label: 'Endgame'
+        label: '종반전'
     }
 ];
 
