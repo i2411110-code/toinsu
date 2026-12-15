@@ -2627,6 +2627,6 @@ html.gaon-dark .wm-card-ico{background:transparent !important;color:#F1F5F9 !imp
   window.iaCopy=async function(){var out=['손해보험','--------------------------------------------'];rows.filter(function(r){return r.cat==='손해보험';}).forEach(function(r){out.push(r.name+' : '+r.id+' / '+r.pw);});out.push('','생명보험','--------------------------------------------');rows.filter(function(r){return r.cat==='생명보험';}).forEach(function(r){out.push(r.name+' : '+r.id+' / '+r.pw);});await navigator.clipboard.writeText(out.join('\n'));alert('복사했어요. 카카오톡에 붙여넣으세요.');};
 })();
 </script>
-<style id="ia-hover">.ia-row{position:relative !important}.ia-row .ia-view,.ia-row .ia-edit{display:none !important;position:absolute !important;bottom:calc(100% + 4px) !important;z-index:20 !important;box-shadow:0 8px 20px rgba(0,0,0,.18) !important}.ia-row .ia-view{right:8px !important}.ia-row .ia-edit{right:64px !important}.ia-row:hover .ia-view,.ia-row:hover .ia-edit{display:block !important}</style>
+<style id="ia-hover">.ia-row .ia-view,.ia-row .ia-edit{display:none !important;font-size:11px !important;padding:2px 7px !important;margin-left:4px !important;vertical-align:middle !important}.ia-row:hover .ia-view,.ia-row:hover .ia-edit{display:inline-block !important}</style>
 </body>
     </html>
