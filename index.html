@@ -2335,6 +2335,7 @@ window.floatingBack = function () {
             document.addEventListener('click', function (e) {
                 var info = e.target.closest ? e.target.closest('.insurer-info') : null;
                 if (info) { e.preventDefault(); e.stopPropagation(); alert(info.getAttribute('data-name') + '\n권장 브라우저: ' + (info.getAttribute('data-tag2') || '상관없음') + '\n전산 주소: ' + info.getAttribute('data-url2')); return; }
+                if (e.target.closest && e.target.closest('.card-info')) return;
                 var card = e.target.closest ? e.target.closest('#grid-nonlife > div, #grid-life > div') : null;
                 if (card) {
                     var m = (card.getAttribute('onclick') || '').match(/window\.open\('([^']+)'\)/);
