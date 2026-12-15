@@ -322,5 +322,12 @@
                 });
             }
         </script>
-    </body>
+    <div id="gaon-rank" style="position:fixed;right:12px;top:12px;z-index:99;background:rgba(11,18,32,.88);color:white;border:1px solid #2563EB;border-radius:14px;padding:12px;font:700 14px sans-serif">🏆 가온이 서바이벌 랭킹<div id="gaon-rank-list"></div></div>
+<script>
+(function(){let r=JSON.parse(localStorage.getItem('gaonSurvivalRank')||'[]');
+function show(){document.getElementById('gaon-rank-list').innerHTML=r.slice(0,5).map((v,i)=>(i+1)+'. '+v.name+' · '+v.score+'점').join('<br>')||'기록 없음';}
+window.gaonSurvivalRecord=function(score){let name=prompt('랭킹 이름','가온이');if(!name)return;r.push({name,score});r.sort((a,b)=>b.score-a.score);r=r.slice(0,10);localStorage.setItem('gaonSurvivalRank',JSON.stringify(r));show();};
+show();})();
+</script>
+</body>
 </html>
