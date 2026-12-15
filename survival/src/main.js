@@ -1106,6 +1106,14 @@ export class Game {
         }
 
         this.player.update(dt, this);
+        const solids=[[0,0,2400,70],[0,1530,2400,70],[0,0,70,1600],[2330,0,70,1600],[600,900,80,560],[1320,1040,280,180],[700,250,420,260],[1450,300,420,260]];
+        for (const r of solids) {
+            if (this.player.x>r[0]&&this.player.x<r[0]+r[2]&&this.player.y>r[1]&&this.player.y<r[1]+r[3]) {
+                const left=Math.abs(this.player.x-r[0]),right=Math.abs(this.player.x-(r[0]+r[2])),top=Math.abs(this.player.y-r[1]),bottom=Math.abs(this.player.y-(r[1]+r[3]));
+                const m=Math.min(left,right,top,bottom);
+                if(m===left)this.player.x=r[0];else if(m===right)this.player.x=r[0]+r[2];else if(m===top)this.player.y=r[1];else this.player.y=r[1]+r[3];
+            }
+        }
         if (this.player.dead) {
             this.gameOver();
             return;
@@ -1673,7 +1681,7 @@ export class Game {
         ctx.save();
         ctx.translate(-this.camera.worldX + this.camera.x, -this.camera.worldY + this.camera.y);
 
-        this._drawGrid();
+        this._drawMap();
 
         for (const o of this.expOrbs) o.render(ctx);
         for (const m of this.mines) m.render(ctx);
@@ -1732,6 +1740,15 @@ export class Game {
      * the first grid line >= camera.worldX to the last one <= worldX+vw,
      * which auto-clips to the visible region without any per-frame guess.
      */
+    _drawMap() {
+        if (!this._mapImg) { this._mapImg = new Image(); this._mapImg.src = '../js/gaon-pet/gaon-assets/survival_map.png'; }
+        if (this._mapImg.complete && this._mapImg.naturalWidth) {
+            const ctx = this.ctx;
+            ctx.drawImage(this._mapImg, 0, 0, CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT);
+            return;
+        }
+        this._drawGrid();
+    }
     _drawGrid() {
         const ctx = this.ctx;
         const alpha = (getBackgroundFor(this.stageId).gridAlpha ?? 0.04).toFixed(3);
