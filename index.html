@@ -2278,13 +2278,13 @@ window.floatingBack = function () {
         {n:'삼성화재',       u:'https://login.samsungfire.com/nl/p/login/ui/SPGENLP00000', tag:'Edge'},
         {n:'한화손해보험',   u:'https://portal.hwgeneralins.com/3rdParty/loginFormPage_v2.jsp?NONCE=iwmKuN0CUA%2Be9S3zIn4WzShJvbqEpDaiGYgQbkuYULVCWnFwGDlI37sAMYCCoH82mUV6NkYAA14Ehyn8ITphPw%3D%3D&UURL=https%3A%2F%2Fportal.hwgeneralins.com%2Fnls3%2Ffcs', tag:'Edge'},
         {n:'현대해상',       u:'https://sp.hi.co.kr/websquare/websquare.html?w2xPath=/common/xml/Login.xml', tag:'Chrome'},
-        {n:'메리츠화재',     u:'https://nsso.meritzfire.com/LoginServer/loginFormPageMulti.jsp?InitechEamNoCacheNonce=dYNnJicbmuAbbhF%2BAKWTAA%3D%3D', tag:'Edge'},
+        {n:'메리츠화재',     u:'https://sales.meritzfire.com', tag:'Edge'},
         {n:'롯데손해보험',   u:'https://lottero.lotteins.co.kr/ncrmwebroot/webfw/html/nawlogon.jsp', tag:'Edge'},
         {n:'KB손해보험',     u:'https://nsales.kbinsure.co.kr/eus/ch/ch_index.jsp', tag:'Chrome'},
-        {n:'MG새마을금고',   u:'https://mganet.mggeneralins.com/jsp/browserGuide.jsp', tag:'Edge'},
+        {n:'예별손해보험',   u:'https://mganet.mggeneralins.com/jsp/browserGuide.jsp', tag:'Edge'},
         {n:'NH농협손해',     u:'https://ss.nhfire.co.kr/smartweb_prj/index_t.jsp', tag:'Chrome'},
         {n:'하나손해보험',   u:'https://sfa.saleshana.com/wq/login', tag:'Chrome'},
-        {n:'흥국화재',       u:'https://sales.heungkukfire.co.kr/#/login', tag:'Edge'},
+        {n:'흥국화재',       u:'https://salesup.heungkukfire.co.kr/', tag:'Edge'},
         {n:'AIG손해보험',    u:'https://sso.aig.co.kr/gaLogin/gaLogin.jsp', tag:'Edge'},
         {n:'라이나손해보험', u:'https://ga.linagi.com/html/gap/GA/GAZ911M0.html', tag:'Edge'}
     ],
@@ -2309,7 +2309,7 @@ window.floatingBack = function () {
         {n:'처브라이프',     u:'https://esmart.chubblife.co.kr/index.do', tag:'Edge'},
         {n:'카디프생명',     u:'https://ga.cardif.co.kr/login/loginForm.do', tag:'Edge'},
         {n:'푸본현대생명',   u:'https://ez.fubonhyundai.com/wsOnl/index.jsp', tag:'Edge'},
-        {n:'iM라이프생명',   u:'https://fgs.dgbfnlife.com:8443/', tag:'Edge'}
+        {n:'iM라이프생명',   u:'https://fgs.imlifeins.co.kr:8443/', tag:'Edge'}
     ]
 };
 
@@ -2324,7 +2324,7 @@ window.floatingBack = function () {
                     return '<div class="nav-dd-title">' + group + '</div><div class="nav-dd-grid">'
                         + INSURERS[group].map(function (i) {
                             return '<a class="insurer-link" href="' + hrefOf(i) + '" data-url="' + (i.u || '') + '" data-tag="' + (i.tag || '') + '" target="_blank" rel="noopener">'
-                                + i.n + (i.tag ? '<span class="insurer-tag">' + i.tag + '</span>' : '') + '</a>';
+                                + i.n + (i.tag ? '<span class="insurer-tag">' + i.tag + '</span>' : '') + '<span class="insurer-info" data-name="' + i.n + '" data-tag2="' + (i.tag||'') + '" data-url2="' + (i.u||'') + '" title="정보" style="margin-left:6px;color:#2563EB;font-weight:800;cursor:pointer;">ⓘ</span></a>';
                         }).join('') + '</div>';
                 }).join('') + '<div style="margin-top:10px;text-align:center"><a href="helper/gaon-browser-helper.bat" download style="font-size:12px;font-weight:700;color:#2563EB">⬇ Chrome 도우미 다운로드 (한 번만 설치)</a></div>';
             }
@@ -2333,6 +2333,8 @@ window.floatingBack = function () {
                 if (el) el.innerHTML = gridHtml();
             });
             document.addEventListener('click', function (e) {
+                var info = e.target.closest ? e.target.closest('.insurer-info') : null;
+                if (info) { e.preventDefault(); e.stopPropagation(); alert(info.getAttribute('data-name') + '\n권장 브라우저: ' + (info.getAttribute('data-tag2') || '상관없음') + '\n전산 주소: ' + info.getAttribute('data-url2')); return; }
                 var card = e.target.closest ? e.target.closest('#grid-nonlife > div, #grid-life > div') : null;
                 if (card) {
                     var m = (card.getAttribute('onclick') || '').match(/window\.open\('([^']+)'\)/);
