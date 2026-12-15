@@ -2670,7 +2670,7 @@ window.idmTab=function(tab){
    var desc={'보험사 전산':'보험 업무 시스템 연결','보험사 홈페이지':'공식 홈페이지 접속','청구서류 안내':'보험금 청구서류 확인','고객센터 ARS 안내':'ARS 번호와 이용 안내','상품공시실':'보험 상품 및 약관 확인','간병인 지원':'간병인 지원 서비스 신청','헬스케어':'헬스케어 서비스','모바일 전산':'모바일 전산 접속'};
    body.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">'+(d.links||[]).map(function(l){return '<div style="border:1px solid #E5E8EB;border-radius:14px;padding:16px;"><div style="font-weight:800;">'+l[0]+'</div><div style="color:#64748B;font-size:13px;margin:5px 0 12px;">'+(desc[l[0]]||'바로가기')+'</div><a href="'+l[1]+'" target="_blank" rel="noopener" style="display:block;text-align:center;background:#EEF2FF;color:#1E3A8A;border-radius:9px;padding:10px;font-weight:800;text-decoration:none;">바로가기</a></div>';}).join('')+'</div>';
  } else if(tab==='center'){
-   var rows=(d.contacts||[]).concat([['팩스',d.fax],['청구 주소',((d.zip?'('+d.zip+') ':'')+(d.address||''))]]);
+   var rows=(d.contacts||[]).concat([['팩스',d.fax],['청구 주소',((d.zip?'('+d.zip+') ':'')+(d.address||'')) ]],f);
    body.innerHTML=rows.filter(function(r){return r[1];}).map(function(r){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:13px 4px;border-bottom:1px solid #F2F4F6;"><span style="color:#64748B;font-weight:700;">'+r[0]+'</span><span style="font-weight:800;text-align:right;">'+r[1]+'</span></div>';}).join('')||'<div style="color:#64748B;">정보가 없어요.</div>';
  } else {
    body.innerHTML=[['자동이체일',d.days],['납부 방식',d.payment],['가능 카드',d.cards]].filter(function(r){return r[1];}).map(function(r){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:13px 4px;border-bottom:1px solid #F2F4F6;"><span style="color:#64748B;font-weight:700;white-space:nowrap;">'+r[0]+'</span><span style="font-weight:800;text-align:right;">'+r[1]+'</span></div>';}).join('')||'<div style="color:#64748B;">정보가 없어요.</div>';
@@ -2753,8 +2753,8 @@ setInterval(function(){
 </script>
 <script>
 (function(){
-function panel(title,items){
- var o=document.createElement('div');o.style.cssText='position:fixed;right:18px;bottom:120px;z-index:10080;animation:gaonPop .18s ease-out;';
+function panel(title,items,anchor){
+ var o=document.createElement('div');o.className='gp-context-menu';var r=anchor?anchor.getBoundingClientRect():{left:innerWidth-460,bottom:innerHeight-120};o.style.cssText='position:fixed;left:'+Math.max(8,Math.min(innerWidth-456,r.left))+'px;bottom:'+Math.max(8,innerHeight-r.bottom+8)+'px;z-index:10080;animation:gaonPop .18s ease-out;';
  o.innerHTML='<div style="width:min(440px,100%);background:rgba(255,255,255,.96);border-radius:24px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);box-sizing:border-box;font-family:sans-serif"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">'+title+'</b><button data-x style="border:0;background:#E2E8F0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer">닫기</button></div><div data-items style="display:grid;gap:10px;margin-top:16px"></div><h3>🏆 랭킹</h3><div style="color:#64748B">기록이 쌓이면 여기에 표시돼요.</div></div>';
  o.querySelector('[data-x]').onclick=function(){o.remove();};
  var box=o.querySelector('[data-items]');
