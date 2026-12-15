@@ -309,3 +309,11 @@ setTimeout(function(){ if(window.innerWidth<=900 && window.switchPrivateTab) win
  div:has(> #f_contract){display:flex !important;flex-wrap:nowrap !important;width:100% !important;gap:4px !important;}
 }
 </style>
+<style>
+@media(max-width:900px){
+ div:has(> div > #f_contract){display:block !important;}
+ div:has(> #f_contract){display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:4px !important;width:100% !important;}
+ #f_contract,#f_doc,button[onclick*="sortCombinedCrm"]{width:100% !important;max-width:none !important;}
+ #f_search{width:100% !important;max-width:none !important;margin-top:6px;}
+}
+</style>
