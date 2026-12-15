@@ -915,7 +915,7 @@
 
     <!-- ===== 공지 상세 모달 ===== -->
     <div id="notice-detail-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9500; align-items:center; justify-content:center;" onclick="document.getElementById('notice-detail-modal').style.display='none'">
-        <div style="background:white; border-radius:20px; padding:24px; max-width:440px; width:92%; max-height:80vh; overflow-y:auto;" onclick="event.stopPropagation()">
+        <div style="background:white; border-radius:20px; padding:24px; max-width:min(920px,94vw); width:94vw; max-height:92vh; overflow-y:auto;" onclick="event.stopPropagation()">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #F2F4F6;">
                 <span id="notice-detail-tag" style="background:#EAF2FE; color:#2563EB; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px;">공지</span>
                 <div style="display:flex; gap:8px; align-items:center;">
