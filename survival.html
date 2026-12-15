@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가온이 서바이벌</title>
+<style>body{margin:0;background:#0F172A;color:white;font-family:sans-serif;overflow:hidden}canvas{display:block;margin:auto;background:radial-gradient(#1E3A5F,#0F172A)}#ui{position:fixed;left:12px;top:12px;font-weight:800}</style>
+<div id="ui">❄ 가온이 서바이벌 · WASD/방향키/터치 이동</div><canvas id="c" width="960" height="640"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let p={x:480,y:320,hp:100,lv:1,xp:0},e=[],b=[],k={},t=0,score=0;
+const img=new Image();img.src='../js/gaon-pet/gaon-assets/gaon_walk.png';
+addEventListener('keydown',e=>k[e.key]=1);addEventListener('keyup',e=>k[e.key]=0);
+c.onpointermove=e=>{if(e.buttons){const r=c.getBoundingClientRect();p.x=(e.clientX-r.left)*960/r.width;p.y=(e.clientY-r.top)*640/r.height;}};
+function loop(){t++;x.clearRect(0,0,960,640);
+ if(k.a||k.ArrowLeft)p.x-=4;if(k.d||k.ArrowRight)p.x+=4;if(k.w||k.ArrowUp)p.y-=4;if(k.s||k.ArrowDown)p.y+=4;
+ if(t%45==0)e.push({x:Math.random()*960,y:Math.random()<.5?-20:660,hp:3});
+ if(t%25==0&&e.length){let m=e[0];e.forEach(v=>{if(Math.hypot(v.x-p.x,v.y-p.y)<Math.hypot(m.x-p.x,m.y-p.y))m=v});let a=Math.atan2(m.y-p.y,m.x-p.x);b.push({x:p.x,y:p.y,vx:Math.cos(a)*7,vy:Math.sin(a)*7});}
+ e=e.filter(v=>{let a=Math.atan2(p.y-v.y,p.x-v.x);v.x+=Math.cos(a)*1.6;v.y+=Math.sin(a)*1.6;x.font='30px serif';x.fillText('👾',v.x-15,v.y+10);if(Math.hypot(v.x-p.x,v.y-p.y)<28)p.hp-=.08;return v.hp>0;});
+ b=b.filter(v=>{v.x+=v.vx;v.y+=v.vy;x.font='20px serif';x.fillText('❄',v.x,v.y);let hit=e.find(m=>Math.hypot(m.x-v.x,m.y-v.y)<24);if(hit){hit.hp--;if(hit.hp<=0){score++;p.xp++;if(p.xp>=5){p.lv++;p.xp=0;p.hp=Math.min(100,p.hp+20);}}return false;}return v.x>0&&v.x<960&&v.y>0&&v.y<640;});
+ if(img.complete)x.drawImage(img,(Math.floor(t/10)%4)*(img.width/4),0,img.width/4,img.height,p.x-28,p.y-36,56,72);else{x.font='44px serif';x.fillText('🐻‍❄️',p.x-22,p.y+15);}
+ x.fillStyle='white';x.font='bold 18px sans-serif';x.fillText(`Lv.${p.lv} HP ${Math.max(0,Math.ceil(p.hp))} 처치 ${score}`,16,34);
+ if(p.hp<=0){x.font='bold 42px sans-serif';x.fillText('게임 오버',390,320);return;}
+ requestAnimationFrame(loop);}loop();
+</script>
