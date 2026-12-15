@@ -1691,7 +1691,16 @@ export class Game {
             // Orbit shards live on the weapon, so render per-weapon extras here.
             for (const w of this.player.weapons) w.renderExtras?.(ctx);
         }
-        for (const p of this.projectiles) p.render(ctx);
+        for (const p of this.projectiles) {
+            p.render(ctx);
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png'; }
+            if (this._fxImg.complete && this._fxImg.naturalWidth) {
+                const frame = Math.floor(performance.now() / 120) % 4;
+                const row = Math.abs(Math.floor(p.x + p.y)) % 11;
+                const sw = this._fxImg.width / 4, sh = this._fxImg.height / 11;
+                ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
+            }
+        }
         for (const ep of this.enemyProjectiles) ep.render(ctx);
         for (const p of this.particles) p.render(ctx);
         for (const t of this.floatingTexts) t.render(ctx);
