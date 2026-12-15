@@ -273,7 +273,7 @@ export function buildShareText(entry, history) {
         .toString()
         .padStart(2, '0');
     const stageLabel =
-        entry.stage === 'crypt' ? '지하묘지' : entry.stage === 'tundra' ? 'Tundra' : '숲';
+        entry.stage === 'crypt' ? 'Crypt' : entry.stage === 'tundra' ? 'Tundra' : 'Forest';
     const result = entry.won ? '🏆 WIN' : `⏱ ${mm}:${ss}`;
     const lines = [
         `Survivor Daily ${entry.date} · ${stageLabel}`,
