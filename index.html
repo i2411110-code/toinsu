@@ -2798,7 +2798,7 @@ setInterval(function(){
  var old=s.onclick,menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
  [['🛡️ 모험 시작',function(){old&&old();}],['🏆 랭킹',function(){window.__openSurvivalRank();}]].forEach(function(it){
   var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];
-  b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
+  b.onclick=function(e){e.preventDefault();e.stopPropagation();menu.style.display='none';it[1]();};menu.appendChild(b);
  });
  s.parentElement.appendChild(menu);
  s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
