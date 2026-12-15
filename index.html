@@ -2756,5 +2756,10 @@ setInterval(function(){
  s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
 },800);
 </script>
+<script>
+document.addEventListener('click',function(e){
+ if(e.target.closest('.gms'))document.querySelectorAll('.gfly').forEach(function(m){if(!m.querySelector('[data-m]'))m.style.display='none';});
+},true);
+</script>
 </body>
     </html>
