@@ -2711,12 +2711,7 @@ setInterval(function(){
 setInterval(function(){
  var f=document.querySelector('[data-p="fortune"]');
  if(f){
-  f.style.display='none';
-  if(!document.getElementById('gaon-dungeon-hud')){
-   var b=document.createElement('button');b.id='gaon-dungeon-hud';b.textContent='🛣️ 도로 연결';
-   b.onclick=function(){var a=document.getElementById('admin-access-log-btn');if(!a||a.style.display==='none'){alert('준비중이에요.');return;}if(window.GaonDungeon)window.GaonDungeon.open();};
-   f.parentNode.insertBefore(b,f.nextSibling);
-  }
+  f.style.display='';
  }
  var old=document.getElementById('gaon-dungeon-btn'); if(old)old.remove();
 },700);
