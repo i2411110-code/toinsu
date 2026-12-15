@@ -174,13 +174,13 @@
     </div>
 </div>
 <div id="insurer-accounts" style="background:white;border-radius:20px;padding:20px;border:1px solid #F2F4F6;min-width:280px;">
-  <b style="font-size:16px;">🔐 내 보험사 계정</b>
+  <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:16px;">🔐 내 보험사 계정</b><button type="button" onclick="window.iaFold()" style="border:1px solid #E5E8EB;background:white;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer;">접기 ›</button></div><div id="ia-unlock">
   <div style="font-size:12px;color:#8B95A1;margin:6px 0 12px;">이 기기에 암호화 저장돼요. 열쇠 비밀번호를 정해주세요.</div>
   <input id="ia-pass" type="password" placeholder="열쇠 비밀번호" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E5E8EB;border-radius:12px;margin-bottom:8px;">
   <input id="ia-pass2" type="password" placeholder="열쇠 비밀번호 확인 (처음 설정할 때만)" autocomplete="new-password" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E5E8EB;border-radius:12px;margin-bottom:8px;">
   <button type="button" onclick="window.iaUnlock()" style="width:100%;padding:11px;border:0;border-radius:12px;background:#2563EB;color:white;font-weight:800;cursor:pointer;">열기 / 처음 설정</button>
   <button type="button" onclick="window.iaReset()" style="width:100%;padding:9px;border:0;background:none;color:#94A3B8;font-size:12px;cursor:pointer;margin-top:6px;">비밀번호를 잊었어요 · 재설정</button>
-  <div id="ia-body" style="display:none;margin-top:14px;">
+  </div><div id="ia-body" style="display:none;margin-top:14px;">
     <div id="ia-list"></div>
     <textarea id="ia-import" placeholder="계정 목록을 붙여넣기 (예: 메리츠 : 아이디 / 비밀번호)" style="width:100%;box-sizing:border-box;height:90px;padding:11px;border:1px solid #E5E8EB;border-radius:12px;margin-top:12px;"></textarea>
     <button type="button" onclick="window.iaImport()" style="width:100%;padding:11px;border:1px solid #E5E8EB;border-radius:12px;background:white;font-weight:800;cursor:pointer;margin-top:8px;">붙여넣기로 가져오기</button>
