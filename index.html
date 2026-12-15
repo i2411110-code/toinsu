@@ -2760,7 +2760,7 @@ setInterval(function(){
 <script>
 window.__saveSurvivalScore=async function(score,kills,level){
  try{
-  var u=window._currentUser, db=window.__firestoreDb;
+  var db=window.__firestoreDb;var am=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');var u=am.getAuth().currentUser||window._currentUser;
   if(!u||!db||!(score>0))return;
   var m=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
   var ref=m.doc(db,'gaonPetSurvivalRank',u.uid);
