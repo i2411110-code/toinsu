@@ -2733,7 +2733,7 @@ setInterval(function(){
 </script>
 <style>@keyframes gaonPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}</style><script>
 setInterval(function(){
- var f=document.querySelector('[data-p="fish"]');if(!f||f.dataset.sub)return;f.dataset.sub='1';f.textContent='🎣 낚시 ›';
+ var f=document.querySelector('[data-p="fish"]');if(!f||f.dataset.sub)return;f.dataset.sub='1';f.textContent='🎣 낚시 ›';f.classList.remove('go');
  var menu=document.createElement('div');menu.className='gfly';menu.style.display='none';
  [['🎣 낚시하기','fish'],['⭐ 레벨','me'],['🎒 소지품','inv'],['📖 도감','dex'],['🛒 상점','shop'],['🏆 랭킹','rank']].forEach(function(it){
   var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];
@@ -2742,7 +2742,7 @@ setInterval(function(){
  });
  f.parentElement.appendChild(menu);
  ['me','inv','dex','shop','rank'].forEach(function(k){var b=document.querySelector('[data-p="'+k+'"]');if(b)b.style.display='none';});
- f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();menu.style.display=menu.style.display==='none'?'flex':'none';},true);
+ f.addEventListener('click',function(e){if(f.dataset.go){delete f.dataset.go;return;}e.preventDefault();e.stopImmediatePropagation();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';},true);
 },800);
 </script>
 <script>
@@ -2753,7 +2753,7 @@ setInterval(function(){
   var b=document.createElement('button');b.type='button';b.className='md';b.textContent=it[0];b.onclick=function(){menu.style.display='none';it[1]();};menu.appendChild(b);
  });
  s.parentElement.appendChild(menu);
- s.onclick=function(e){e.preventDefault();menu.style.display=menu.style.display==='none'?'flex':'none';};
+ s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu)m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
 },800);
 </script>
 </body>
