@@ -280,6 +280,9 @@
   .portal-table th:nth-child(4),.portal-table td:nth-child(4),
   .portal-table th:nth-child(5),.portal-table td:nth-child(5),
   .portal-table th:nth-child(7),.portal-table td:nth-child(7){display:none !important;}
-  .portal-table{width:100% !important;}
+  .portal-table{width:100% !important;table-layout:fixed;} .portal-table th,.portal-table td{padding:10px 8px !important;white-space:normal !important;word-break:break-all;} .portal-table-wrap{overflow-x:hidden !important;}
 }
 </style>
+<script>
+setTimeout(function(){ if(window.innerWidth<=900 && window.switchPrivateTab) window.switchPrivateTab('list'); },300);
+</script>
