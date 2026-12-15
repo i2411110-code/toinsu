@@ -2704,7 +2704,7 @@ setInterval(function(){
   });
 },800);
 </script>
-<script src="js/gaon-pet/gaon-dungeon.js?v=4"></script>
+<script src="js/gaon-pet/gaon-dungeon.js?v=5"></script>
 <script>
 </script>
 <script>
@@ -2713,7 +2713,7 @@ setInterval(function(){
  if(f){
   f.style.display='none';
   if(!document.getElementById('gaon-dungeon-hud')){
-   var b=document.createElement('button');b.id='gaon-dungeon-hud';b.textContent='🏰 던전';
+   var b=document.createElement('button');b.id='gaon-dungeon-hud';b.textContent='🛣️ 도로 연결';
    b.onclick=function(){var a=document.getElementById('admin-access-log-btn');if(!a||a.style.display==='none'){alert('준비중이에요.');return;}if(window.GaonDungeon)window.GaonDungeon.open();};
    f.parentNode.insertBefore(b,f.nextSibling);
   }
