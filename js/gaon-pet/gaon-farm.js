@@ -1228,6 +1228,7 @@
         return;
       }
     }
+    if (view === 'gh' && my < 90) { view='field'; selectedPlot=null; char.x=86; char.y=218; char.tx=86; char.ty=218; render(); return; }
     if (asset && view === 'field' && mx > 33 && mx < 152 && my > 82 && my < 212) { // 온실
       walkThen(86, 218, function () {
         if (farm.field.greenhouse.unlocked) enterGreenhouse();
