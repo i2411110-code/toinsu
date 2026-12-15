@@ -38,8 +38,5 @@ function act(a){
  save();render();
 }
 function hurt(){S.hp-=cur.atk;}
-const btn=document.createElement('button');btn.textContent='🏰 던전';
-btn.style.cssText='position:fixed;right:16px;bottom:150px;z-index:9998;border:0;border-radius:999px;padding:11px 16px;background:#0F172A;color:white;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer;';
-btn.onclick=open;document.body.appendChild(btn);
 window.GaonDungeon={open};
 })();
