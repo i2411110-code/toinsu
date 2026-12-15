@@ -23,6 +23,12 @@
         { id:'calculator',   group:'계산·조회', label:'재무 계산기', icon:'bi-calculator-fill', bg:'#E0F2FE', color:'#0284C7', type:'page', target:'page-calculator', desc:'재무 설계 계산 도구' },
     ];
 
+
+    const ICONS = {'claim-main': '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>', 'claim-select': '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', 'hospital': '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6"/>', 'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 'recruit': '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>', 'customer-center': '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/>', 'private': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15c1.7.8 2.5 2.4 2.5 5"/>', 'coverage': '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', 'gaon-office': '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'calendar': '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'medical': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 12h2l1.5-3 2 5L16 12h1"/>', 'work-tools': '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>', 'terms': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/>', 'precedent': '<path d="M12 3v18M5 21h14M12 6l-5 0M12 6l5 0M7 6l-2.5 6a3.5 3.5 0 0 0 5 0zM17 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>', 'silbi': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>', 'calculator': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'};
+    const GRADS = {'claim-main': '#E11D48,#FB7185', 'claim-select': '#4F46E5,#818CF8', 'hospital': '#059669,#34D399', 'folder': '#D97706,#FBBF24', 'recruit': '#16A34A,#4ADE80', 'customer-center': '#2563EB,#60A5FA', 'private': '#2563EB,#7C3AED', 'coverage': '#0891B2,#22D3EE', 'gaon-office': '#7C3AED,#A78BFA', 'calendar': '#EA580C,#FB923C', 'medical': '#0891B2,#2DD4BF', 'work-tools': '#2563EB,#38BDF8', 'terms': '#2563EB,#818CF8', 'precedent': '#16A34A,#34D399', 'silbi': '#D97706,#FBBF24', 'calculator': '#0284C7,#38BDF8'};
+    const iconHtml = (m, size) => `<svg width="${size||24}" height="${size||24}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id] || ''}</svg>`;
+    const gradBg = (m) => `linear-gradient(135deg,${GRADS[m.id] || '#2563EB,#60A5FA'})`;
+
     // 사용자 구분 키 (호출 시점에 계산)
     const userKey = () => {
         let id = 'guest';
@@ -146,7 +152,7 @@
         if (pc) {
             pc.innerHTML = pcItems.length ? pcItems.map(m => `
                 <div class="wm-card" onclick="WorkMenu.go('${m.id}')">
-                    <div class="wm-card-ico" style="background:${m.bg}; color:${m.color};"><i class="bi ${m.icon}"></i></div>
+                    <div class="wm-card-ico" style="background:${gradBg(m)}; color:white; box-shadow:0 8px 18px rgba(37,99,235,.22);">${iconHtml(m,24)}</div>
                     <div class="wm-card-text">
                         <div class="wm-card-name">${m.label}</div>
                         <div class="wm-card-desc">${m.desc || ''}</div>
@@ -160,14 +166,14 @@
         if (qg) {
             const quickIds = (load().quick || []).slice(0,6);
             const qItems = quickIds.map(id => MENU_REGISTRY.find(m => m.id === id)).filter(Boolean);
-            qg.innerHTML = qItems.length ? qItems.map(m => `<div onclick="WorkMenu.go('${m.id}')" style="text-align:center;cursor:pointer;"><div style="background:${m.bg};color:${m.color};border-radius:16px;padding:18px 0;font-size:22px;"><i class="bi ${m.icon}"></i></div><div style="font-size:13px;font-weight:700;margin-top:7px;">${m.label}</div></div>`).join('')
+            qg.innerHTML = qItems.length ? qItems.map(m => `<div onclick="WorkMenu.go('${m.id}')" style="text-align:center;cursor:pointer;"><div style="background:${gradBg(m)};color:white;border-radius:18px;padding:16px 0;box-shadow:0 8px 18px rgba(37,99,235,.22);">${iconHtml(m,26)}</div><div style="font-size:13px;font-weight:700;margin-top:7px;">${m.label}</div></div>`).join('')
                 : '<div style="grid-column:1/-1;color:#8B95A1;font-size:13px;text-align:center;padding:14px 0;">편집에서 빠른 메뉴를 골라보세요. (최대 6개)</div>';
         }
         const mo = document.getElementById('mobile-menu-grid');
         if (mo) {
             mo.innerHTML = items.length ? items.map(m => `
                 <div class="mobile-quick-item" onclick="WorkMenu.go('${m.id}')">
-                    <div class="mobile-quick-icon" style="background:${m.bg}; color:${m.color};"><i class="bi ${m.icon}"></i></div>
+                    <div class="mobile-quick-icon" style="background:${gradBg(m)}; color:white;">${iconHtml(m,22)}</div>
                     <span>${m.label}</span>
                 </div>`).join('') : empty;
         }
@@ -183,7 +189,7 @@
             return head + `
             <div class="wm-row" draggable="true" data-id="${m.id}" ondragstart="WorkMenu.dragStart(event,'${m.id}')" ondragover="event.preventDefault()" ondrop="WorkMenu.dropOn(event,'${m.id}')" style="cursor:grab;">
                 <input type="checkbox" ${hidden.includes(m.id) ? '' : 'checked'} onchange="WorkMenu.toggle('${m.id}')">
-                <div class="wm-ico" style="background:${m.bg}; color:${m.color};"><i class="bi ${m.icon}"></i></div>
+                <div class="wm-ico" style="background:${gradBg(m)}; color:white;">${iconHtml(m,16)}</div>
                 <div class="wm-name">${m.label}</div>
                 <button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')">⚡</button><button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
                 <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',1)"><i class="bi bi-chevron-down"></i></button>
