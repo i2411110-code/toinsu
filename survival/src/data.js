@@ -27,7 +27,7 @@ export const WEAPONS = {
         id: 'whip',
         name: '눈꽃 채찍',
         icon: '⚔️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '양쪽을 휩쓰는 공격이에요. 진화하면 원형으로 쓸어요.',
         baseDamage: 20,
         baseCooldown: 1.5,
         baseRange: 90,
@@ -41,7 +41,7 @@ export const WEAPONS = {
         id: 'magic_wand',
         name: '물고기 지팡이',
         icon: '🔮',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '가장 가까운 적을 쫓는 눈꽃 화살이에요. 진화하면 세 발을 쏴요.',
         baseDamage: 15,
         baseCooldown: 1.2,
         baseRange: 320,
@@ -57,7 +57,7 @@ export const WEAPONS = {
         id: 'knife',
         name: '얼음 칼',
         icon: '🗡️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '앞으로 관통하는 물고기 칼날이에요. 진화하면 다섯 갈래로 퍼져요.',
         baseDamage: 12,
         baseCooldown: 0.4,
         baseRange: 420,
@@ -76,7 +76,7 @@ export const WEAPONS = {
         id: 'orbit',
         name: '눈꽃 궤도',
         icon: '💫',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '주위를 도는 얼음 조각이에요. 진화하면 두 겹으로 돌아요.',
         baseDamage: 16,
         baseCooldown: 0.4, // used as "tick" for damage re-hit window
         baseRange: 120, // orbit radius
@@ -92,7 +92,7 @@ export const WEAPONS = {
         id: 'lightning',
         name: '번개',
         icon: '⚡',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '무작위 적에게 번개를 떨어뜨려요. 진화하면 폭풍이 터져요.',
         baseDamage: 35,
         baseCooldown: 3.0,
         baseRange: 420,
@@ -109,7 +109,7 @@ export const WEAPONS = {
         id: 'mine',
         name: '눈꽃 지뢰',
         icon: '💣',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '지뢰를 놓고 폭발시켜요. 진화하면 두 개를 겹쳐요.',
         baseDamage: 45,
         baseCooldown: 2.2,
         baseRange: 100, // explosion radius
@@ -124,7 +124,7 @@ export const WEAPONS = {
         id: 'garlic',
         name: '마늘 향기',
         icon: '🧄',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '주변 적에게 계속 피해를 줘요.',
         baseDamage: 5,
         baseCooldown: 0.2,
         baseRange: 110,
@@ -137,7 +137,7 @@ export const WEAPONS = {
         id: 'frost_nova',
         name: '서리 폭발',
         icon: '❄️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '얼음 고리가 퍼지며 적을 느리게 해요. 진화하면 두 겹으로 퍼져요.',
         baseDamage: 28,
         baseCooldown: 3.2,
         baseRange: 200, // blast radius
@@ -153,7 +153,7 @@ export const WEAPONS = {
         id: 'soul_drain',
         name: '영혼 흡수',
         icon: '🩸',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '가장 가까운 적과 연결돼 피해를 주고 체력을 회복해요.',
         baseDamage: 8,
         baseCooldown: 0.25, // tick rate
         baseRange: 260,
@@ -168,7 +168,7 @@ export const WEAPONS = {
         id: 'boomerang',
         name: '물고기 부메랑',
         icon: '🪃',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '앞으로 던졌다가 돌아오는 부메랑이에요. 진화하면 두 개가 돼요.',
         baseDamage: 18,
         baseCooldown: 1.1,
         baseRange: 340,
@@ -191,7 +191,7 @@ export const WEAPONS = {
         id: 'retro_blaster',
         name: '눈꽃 블래스터',
         icon: '👾',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '앞으로 관통하는 빔이에요. 진화하면 세 갈래 빔이 돼요.',
         baseDamage: 14,
         baseCooldown: 0.5,
         baseRange: 480,
@@ -212,70 +212,70 @@ export const PASSIVES = {
         id: 'max_hp',
         name: '체력',
         icon: '❤️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '최대 체력 +20%',
         effect: { maxHpMult: 0.2 }
     },
     RECOVERY: {
         id: 'recovery',
         name: '회복',
         icon: '💚',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '초당 체력 회복 +0.5',
         effect: { hpRegen: 0.5 }
     },
     ARMOR: {
         id: 'armor',
         name: '방어구',
         icon: '🛡️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '받는 피해 -1',
         effect: { armor: 1 }
     },
     MOVESPEED: {
         id: 'movespeed',
         name: '신속',
         icon: '👟',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '이동 속도 +10%',
         effect: { speedMult: 0.1 }
     },
     MIGHT: {
         id: 'might',
         name: '힘',
         icon: '💪',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '공격력 +10%',
         effect: { damageMult: 0.1 }
     },
     AREA: {
         id: 'area',
         name: '범위',
         icon: '📏',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '무기 범위 +10%',
         effect: { areaMult: 0.1 }
     },
     COOLDOWN: {
         id: 'cooldown',
         name: '재사용 대기',
         icon: '⏱️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '공격 속도 +8%',
         effect: { cooldownMult: -0.08 }
     },
     MAGNET: {
         id: 'magnet',
         name: '자석',
         icon: '🧲',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '획득 범위 +25%',
         effect: { magnetMult: 0.25 }
     },
     GROWTH: {
         id: 'growth',
         name: '성장',
         icon: '📈',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '경험치 획득 +10%',
         effect: { expMult: 0.1 }
     },
     LUCK: {
         id: 'luck',
         name: '행운',
         icon: '🍀',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '치명타 확률 +5%',
         effect: { critChance: 0.05 }
     },
     // --- iter-14 passives -------------------------------------------------
@@ -290,21 +290,21 @@ export const PASSIVES = {
         id: 'dodge',
         name: '회피',
         icon: '💨',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '회피 확률 +5%',
         effect: { dodgeChance: 0.05 }
     },
     MAGNET_PLUS: {
         id: 'magnet_plus',
         name: '자석 강화',
         icon: '🧲',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '획득 범위 +35%',
         effect: { magnetMult: 0.35 }
     },
     DAMAGE_REDUCTION: {
         id: 'damage_reduction',
         name: '방벽',
         icon: '🛡️',
-        description: '가온이의 눈꽃·물고기 강화예요.',
+        description: '받는 피해 -8%',
         effect: { damageReduction: 0.08 }
     }
 };
