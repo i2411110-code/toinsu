@@ -1693,7 +1693,7 @@ export class Game {
             p.render(ctx);
             if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png?v=251'; }
             if (this._fxImg.complete && this._fxImg.naturalWidth) {
-                const dirs=[3,7,1,6,2,4,0,5];const frame=dirs[Math.round(((p.angle||0)+Math.PI)/(Math.PI/4))%8];
+                const dirs=[2,6,0,4,1,5,3,7];const frame=dirs[Math.round(((p.angle||0)+Math.PI)/(Math.PI/4))%8];
                 const rows={whip:0,magic_wand:1,knife:2,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8,boomerang:9,retro_blaster:10};const row=rows[p.id]??1;
                 const sw = this._fxImg.width / 8, sh = this._fxImg.height / 11;
                 ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
@@ -1729,7 +1729,7 @@ export class Game {
                 const size = e.id==='bat' ? 44 : Math.min(240, Math.max(88, e.size*4.8));
                 ctx.save();
                 if (this.player && this.player.x < e.x) { ctx.translate(e.x,0); ctx.scale(-1,1); ctx.translate(-e.x,0); }
-                ctx.drawImage(this._monImg,frame*sw,monRows[e.id]*sh,sw,sh,e.x-size/2,e.y-size/2,size,size);
+                ctx.drawImage(this._monImg,frame*sw+8,monRows[e.id]*sh+8,sw-16,sh-16,e.x-size/2,e.y-size/2,size,size);
                 ctx.restore();
                 if (e.hp < e.maxHp) { const w=Math.min(90,size*0.7); ctx.fillStyle='#222'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w,4); ctx.fillStyle='#44ff44'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w*Math.max(0,e.hp/e.maxHp),4); }
                 continue;
