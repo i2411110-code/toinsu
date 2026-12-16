@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js';
+import { Weapon } from './weapons.js?v=273';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -115,6 +115,7 @@ export class Game {
         this.enemyProjectiles = [];
         this.expOrbs = [];
         this.particles = [];
+        this._weaponFx = [];
         this.floatingTexts = [];
         this.mines = [];
 
@@ -561,6 +562,7 @@ export class Game {
         this.enemyProjectiles = [];
         this.expOrbs = [];
         this.particles = [];
+        this._weaponFx = [];
         this.floatingTexts = [];
         this.mines = [];
         this._bossesSpawned.clear();
@@ -1379,7 +1381,7 @@ export class Game {
         for (let i = this.mines.length - 1; i >= 0; i--) {
             const m = this.mines[i];
             m.update(dt, this);
-            if (m.shouldRemove) this.mines.splice(i, 1);
+            if (m.shouldRemove) { this.spawnWeaponFx(3, m.x, m.y, Math.max(200, m.radius * 2), 0.45, 2); this.mines.splice(i, 1); }
         }
     }
 
@@ -1664,6 +1666,20 @@ export class Game {
         }
     }
 
+    // Weapon-effect sheet (7 rows x 4 frames). Effects are queued at the
+    // moment/place the weapon actually fires, never on a wall-clock loop.
+    spawnWeaponFx(row, x, y, size, dur = 0.5, startFrame = 0) {
+        (this._weaponFx ||= []).push({ row, x, y, size, dur, startFrame, t0: performance.now() });
+    }
+    _effSheet() {
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=273'; }
+        return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
+    }
+    _drawEff(ctx, img, row, frame, x, y, size) {
+        const sw = img.width / 4, sh = img.height / 7;
+        ctx.drawImage(img, frame * sw, row * sh, sw, sh, x - size / 2, y - size / 2, size, size);
+    }
+
     // --- Rendering --------------------------------------------------------
     render(_dt) {
         const ctx = this.ctx;
@@ -1682,24 +1698,55 @@ export class Game {
         this._drawMap();
 
         for (const o of this.expOrbs) o.render(ctx);
-        for (const m of this.mines) m.render(ctx);
+        { const img = this._effSheet();
+          for (const m of this.mines) {
+              if (img) this._drawEff(ctx, img, 3, m.fuse < m.maxFuse * 0.5 ? 1 : 0, m.x, m.y, 84);
+              else m.render(ctx);
+          } }
         this._renderEnemies(ctx);
         if (this.player) {
             this.player.render(ctx);
             // Orbit shards live on the weapon, so render per-weapon extras here.
-            for (const w of this.player.weapons) w.renderExtras?.(ctx);
-        }
-        for (const p of this.projectiles) {
-            p.render(ctx);
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=271'; }
-            if (this._fxImg.complete && this._fxImg.naturalWidth) {
-                const dirs=[0,1,2,3,4,5,6,7];const frame=dirs[Math.round(((p.angle||0))/(Math.PI/4)+8)%8];
-                const rows={magic_wand:0,knife:1,boomerang:2,retro_blaster:3};const row=rows[p.id]??0;
-                const sw = this._fxImg.width / 8, sh = this._fxImg.height / 11;
-                ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 32, p.y - 32, 64, 64);
+            for (const w of this.player.weapons) {
+                if (w.def?.type !== 'orbit') { w.renderExtras?.(ctx); continue; }
+                const img = this._effSheet();
+                if (!img) { w.renderExtras?.(ctx); continue; }
+                const frame = Math.floor(performance.now() / 160) % 4;
+                for (const s of w._shards || []) this._drawEff(ctx, img, 1, frame, s.x, s.y, 72);
             }
         }
-        if(this.player){if(!this._effImg){this._effImg=new Image();this._effImg.src='../js/gaon-pet/gaon-assets/weapon_effects.png?v=271';}if(this._effImg.complete&&this._effImg.naturalWidth){const sw=this._effImg.width/4,sh=this._effImg.height/7,now=performance.now(),frame=Math.floor(now/140)%4;for(const w of this.player.weapons){const id=w.def?.id||w.id;const rows={whip:0,orbit:1,lightning:2,mine:3,garlic:4,frost_nova:5,soul_drain:6};const row=rows[id];if(row===undefined)continue;if(id==='orbit'){for(let i=0;i<4;i++){const a=now/500+i*Math.PI/2;ctx.drawImage(this._effImg,frame*sw,row*sh,sw,sh,this.player.x+Math.cos(a)*85-40,this.player.y+Math.sin(a)*85-40,80,80);}}else if(id==='garlic'){ctx.drawImage(this._effImg,frame*sw,row*sh,sw,sh,this.player.x-90,this.player.y-90,180,180);}else if(now%1000<560){ctx.drawImage(this._effImg,frame*sw,row*sh,sw,sh,this.player.x-80,this.player.y-80,160,160);}}}}
+        for (const p of this.projectiles) {
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=273'; }
+            const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
+            const row = rows[p.id];
+            if (row === undefined || !this._fxImg.complete || !this._fxImg.naturalWidth) { p.render(ctx); continue; }
+            // Sheet columns: right, up-right, up, up-left, left, down-left, down, down-right.
+            // Canvas angle is y-down, so negate it. Velocity (not p.angle) so the
+            // boomerang also turns around on its way back.
+            const ang = Math.atan2(p.vy ?? Math.sin(p.angle || 0), p.vx ?? Math.cos(p.angle || 0));
+            const frame = ((Math.round(-ang / (Math.PI / 4)) % 8) + 8) % 8;
+            const sw = this._fxImg.width / 8, sh = this._fxImg.height / 4;
+            ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
+        }
+        { const img = this._effSheet();
+          if (img && this.player) {
+              // Garlic aura: continuous ring around the player.
+              if (this.player.weapons.some(w => (w.def?.id || w.id) === 'garlic')) {
+                  const gw = this.player.weapons.find(w => (w.def?.id || w.id) === 'garlic');
+                  const size = Math.max(200, gw.getRange(this.player) * 2);
+                  ctx.save(); ctx.globalAlpha = 0.85;
+                  this._drawEff(ctx, img, 4, Math.floor(performance.now() / 180) % 4, this.player.x, this.player.y, size);
+                  ctx.restore();
+              }
+              // One-shot effects queued at fire time (whip/lightning/mine/frost/soul).
+              const now = performance.now();
+              this._weaponFx = (this._weaponFx || []).filter(fx => now - fx.t0 < fx.dur * 1000);
+              for (const fx of this._weaponFx) {
+                  const frames = 4 - fx.startFrame;
+                  const frame = fx.startFrame + Math.min(frames - 1, Math.floor(((now - fx.t0) / (fx.dur * 1000)) * frames));
+                  this._drawEff(ctx, img, fx.row, frame, fx.x, fx.y, fx.size);
+              }
+          } }
         for (const ep of this.enemyProjectiles) ep.render(ctx);
         for (const p of this.particles) p.render(ctx);
         for (const t of this.floatingTexts) t.render(ctx);

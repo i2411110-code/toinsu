@@ -177,6 +177,7 @@ export class Weapon {
             game.createParticles(player.x - range / 2, player.y, '#ffaa00', 5);
             game.createParticles(player.x + range / 2, player.y, '#ffaa00', 5);
         }
+        game.spawnWeaponFx?.(0, player.x, player.y, Math.max(220, range * 2), 0.45);
         game.audio.shoot();
     }
 
@@ -234,6 +235,7 @@ export class Weapon {
             if (!target) break;
             const dmg = this._rollCrit(player, game, baseDmg, target.x, target.y - 20, '#ffff66');
             target.takeDamage(dmg);
+            game.spawnWeaponFx?.(2, target.x, target.y - 55, 190, 0.5);
             game.createParticles(target.x, target.y, '#ffff66', 14);
 
             if (this.def.chain && this.level >= 3) {
@@ -261,6 +263,7 @@ export class Weapon {
                     }
                     if (!nearest) break;
                     nearest.takeDamage(dmg * 0.7);
+                    game.spawnWeaponFx?.(2, nearest.x, nearest.y - 55, 160, 0.5);
                     game.createParticles(nearest.x, nearest.y, '#ffff66', 8);
                     chained.add(nearest);
                     current = nearest;
@@ -345,6 +348,7 @@ export class Weapon {
                 }
             }
         }
+        game.spawnWeaponFx?.(5, player.x, player.y, Math.max(220, range * 2), 0.55);
         game.createParticles(player.x, player.y, '#aaeeff', 24);
         if (this.isEvolved()) {
             // Queue a follow-up pulse ~0.4s later, at 60% damage. Goes through
@@ -366,6 +370,7 @@ export class Weapon {
                     const d = Math.hypot(e.x - player.x, e.y - player.y);
                     if (d < r) e.takeDamage(d2);
                 }
+                game.spawnWeaponFx?.(5, player.x, player.y, Math.max(200, r * 2), 0.55);
                 game.createParticles(player.x, player.y, '#88ccff', 16);
             });
         }
@@ -397,6 +402,7 @@ export class Weapon {
         for (const e of targets) {
             const dmg = this._rollCrit(player, game, baseDmg, e.x, e.y - 16, '#ff66aa');
             e.takeDamage(dmg);
+            game.spawnWeaponFx?.(6, e.x, e.y, 130, 0.5);
             totalDmg += dmg;
             // Cheap "tether" visual = particle streak.
             game.createParticles((player.x + e.x) / 2, (player.y + e.y) / 2, '#ff88cc', 2);
