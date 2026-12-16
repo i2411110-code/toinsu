@@ -2722,10 +2722,11 @@ setInterval(function(){
  var f=document.querySelector('[data-p="fortune"]');
  if(f&&!document.getElementById('gaon-survival-hud')){
   var b=document.createElement('button');b.id='gaon-survival-hud';b.textContent='⚔️ 서바이벌 ›';
-  b.className=f.className;b.onclick=function(){
+  b.className=f.className;b.onclick=async function(){
    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10060;background:#020617;';
-   o.innerHTML='<button style="position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:10px;padding:10px 14px;background:#2563EB;color:white;font-weight:800;cursor:pointer">닫기</button><iframe src="survival/index.html?v=278" style="width:100%;height:100%;border:0" allow="fullscreen"></iframe>';
-   o.querySelector('button').onclick=function(){try{var g=o.querySelector('iframe').contentWindow.__vsGame;if(g&&g.gameTime>0)window.__saveSurvivalScore(Math.floor(g.gameTime),g.kills,g.player?g.player.level:1);}catch(e){}o.remove();};document.body.appendChild(o);var iv=setInterval(function(){if(!document.body.contains(o)){clearInterval(iv);return;}try{var g=o.querySelector('iframe').contentWindow.__vsGame;if(g&&g.gameTime>5)window.__saveSurvivalScore(Math.floor(g.gameTime),g.kills,g.player?g.player.level:1);}catch(e){}},5000);
+   o.innerHTML='<button style="position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:10px;padding:10px 14px;background:#2563EB;color:white;font-weight:800;cursor:pointer">닫기</button><iframe src="survival/index.html?v=279" style="width:100%;height:100%;border:0" allow="fullscreen; screen-orientation" allowfullscreen></iframe>';
+   o.querySelector('button').onclick=async function(){try{var g=o.querySelector('iframe').contentWindow.__vsGame;if(g&&g.gameTime>0)window.__saveSurvivalScore(Math.floor(g.gameTime),g.kills,g.player?g.player.level:1);}catch(e){}try{screen.orientation.unlock();}catch(e){}try{if(document.fullscreenElement)await document.exitFullscreen();}catch(e){}o.remove();};document.body.appendChild(o);
+   if(matchMedia('(pointer:coarse)').matches){try{await o.requestFullscreen({navigationUI:'hide'});}catch(e){try{await o.requestFullscreen();}catch(_){}}try{await screen.orientation.lock('landscape');}catch(e){}}var iv=setInterval(function(){if(!document.body.contains(o)){clearInterval(iv);return;}try{var g=o.querySelector('iframe').contentWindow.__vsGame;if(g&&g.gameTime>5)window.__saveSurvivalScore(Math.floor(g.gameTime),g.kills,g.player?g.player.level:1);}catch(e){}},5000);
   };
   f.after(b);
  }

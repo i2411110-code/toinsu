@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js?v=278';
+import { Weapon } from './weapons.js?v=279';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -1677,7 +1677,7 @@ export class Game {
         (this._weaponFx ||= []).push({ effect, level, x, y, size, dur, startFrame, t0: performance.now() });
     }
     _effSheet() {
-        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=278'; }
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=279'; }
         return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
     }
     _levelSheet(effect) {
@@ -1737,7 +1737,7 @@ export class Game {
                     entry.ready = img;
                 }
             };
-            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=278`;
+            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=279`;
         }
         return entry.ready;
     }
@@ -1794,7 +1794,7 @@ export class Game {
             }
         }
         for (const p of this.projectiles) {
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=278'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=279'; }
             const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
             const row = rows[p.id];
             if (row === undefined) { p.render(ctx); continue; }
@@ -1809,7 +1809,7 @@ export class Game {
             let levelImg = this._projLevelImgs[p.id];
             if (!levelImg) {
                 levelImg = new Image();
-                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=278`;
+                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=279`;
                 this._projLevelImgs[p.id] = levelImg;
             }
             if (levelImg.complete && levelImg.naturalWidth) {
@@ -1867,7 +1867,7 @@ export class Game {
      * (gradient + two arcs + fill) to a single drawImage for the common case.
      */
     _renderEnemies(ctx) {
-        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=278'; }
+        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=279'; }
         const monRows={bat:0,zombie:1,skeleton:2,wolf:3,golem:4,ghost:5,mage:6,slime:7,slimeling:8,bomber:9,illusionist:10,reaper:11,void_lord:12,necromancer:13,chrono_lich:14,ice_queen:15};
         for (const e of this.enemies) {
             if (this._monImg.complete && this._monImg.naturalWidth && monRows[e.id] !== undefined) {
