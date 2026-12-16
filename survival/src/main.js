@@ -1704,7 +1704,7 @@ export class Game {
             for (const w of this.player.weapons) {
                 const row=rows[w.def?.id||w.id]; if(row===undefined) continue;
                 const sw=this._fxImg.width/8, sh=this._fxImg.height/11;
-                ctx.drawImage(this._fxImg,3*sw,row*sh,sw,sh,this.player.x-55,this.player.y-55,110,110);
+                const seq=(row===4||row===5)?Math.floor(performance.now()/120)%8:3;const ang=performance.now()/400;const ox=row===3?Math.cos(ang)*70:0,oy=row===3?Math.sin(ang)*70:0;ctx.drawImage(this._fxImg,seq*sw,row*sh,sw,sh,this.player.x-55+ox,this.player.y-55+oy,110,110);
             }
         }
         for (const ep of this.enemyProjectiles) ep.render(ctx);
