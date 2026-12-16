@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js?v=275';
+import { Weapon } from './weapons.js?v=276';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -1381,7 +1381,7 @@ export class Game {
         for (let i = this.mines.length - 1; i >= 0; i--) {
             const m = this.mines[i];
             m.update(dt, this);
-            if (m.shouldRemove) { this.spawnWeaponFx(3, m.x, m.y, Math.max(200, m.radius * 2), 0.45, 2); this.mines.splice(i, 1); }
+            if (m.shouldRemove) { this.spawnLevelFx('mine', m.level || 1, m.x, m.y, Math.max(220, m.radius * 2.2), 0.45, 2); this.mines.splice(i, 1); }
         }
     }
 
@@ -1672,16 +1672,16 @@ export class Game {
         (this._weaponFx ||= []).push({ row, x, y, size, dur, startFrame, t0: performance.now() });
     }
     // Level sheets are 5 rows (weapon Lv.1-5) x 4 frames. The uploaded
-    // files are: 1 frost, 2 soul, 3 claw, 4 garlic, 5 lightning, 6 orbit.
+    // files are: 1 frost, 2 soul, 3 claw, 4 garlic, 5 lightning, 6 orbit, 7 mine.
     spawnLevelFx(effect, level, x, y, size, dur = 0.5, startFrame = 0) {
         (this._weaponFx ||= []).push({ effect, level, x, y, size, dur, startFrame, t0: performance.now() });
     }
     _effSheet() {
-        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=275'; }
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=276'; }
         return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
     }
     _levelSheet(effect) {
-        const files = { frost_nova: 1, soul_drain: 2, whip: 3, garlic: 4, lightning: 5, orbit: 6 };
+        const files = { frost_nova: 1, soul_drain: 2, whip: 3, garlic: 4, lightning: 5, orbit: 6, mine: 7 };
         const file = files[effect];
         if (!file) return null;
         this._levelImgs ||= {};
@@ -1737,7 +1737,7 @@ export class Game {
                     entry.ready = img;
                 }
             };
-            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=275`;
+            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=276`;
         }
         return entry.ready;
     }
@@ -1774,8 +1774,12 @@ export class Game {
         for (const o of this.expOrbs) o.render(ctx);
         { const img = this._effSheet();
           for (const m of this.mines) {
-              if (img) this._drawEff(ctx, img, 3, m.fuse < m.maxFuse * 0.5 ? 1 : 0, m.x, m.y, 84);
-              else m.render(ctx);
+              const frame = m.fuse < m.maxFuse * 0.5 ? 1 : 0;
+              // Bomb sits low in its cell, so lift the cell to centre it.
+              if (!this._drawLevelEff(ctx, 'mine', m.level || 1, frame, m.x, m.y - 34, 150)) {
+                  if (img) this._drawEff(ctx, img, 3, frame, m.x, m.y, 84);
+                  else m.render(ctx);
+              }
           } }
         this._renderEnemies(ctx);
         if (this.player) {
@@ -1790,7 +1794,7 @@ export class Game {
             }
         }
         for (const p of this.projectiles) {
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=275'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=276'; }
             const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
             const row = rows[p.id];
             if (row === undefined || !this._fxImg.complete || !this._fxImg.naturalWidth) { p.render(ctx); continue; }
@@ -1821,8 +1825,12 @@ export class Game {
               for (const fx of this._weaponFx) {
                   const frames = 4 - fx.startFrame;
                   const frame = fx.startFrame + Math.min(frames - 1, Math.floor(((now - fx.t0) / (fx.dur * 1000)) * frames));
-                  if (fx.effect) this._drawLevelEff(ctx, fx.effect, fx.level, frame, fx.x, fx.y, fx.size);
-                  else if (img) this._drawEff(ctx, img, fx.row, frame, fx.x, fx.y, fx.size);
+                  if (fx.effect) {
+                      if (!this._drawLevelEff(ctx, fx.effect, fx.level, frame, fx.x, fx.y, fx.size) && img) {
+                          const rows = { whip: 0, orbit: 1, lightning: 2, mine: 3, garlic: 4, frost_nova: 5, soul_drain: 6 };
+                          this._drawEff(ctx, img, rows[fx.effect] ?? 0, frame, fx.x, fx.y, fx.size);
+                      }
+                  } else if (img) this._drawEff(ctx, img, fx.row, frame, fx.x, fx.y, fx.size);
               }
           } }
         for (const ep of this.enemyProjectiles) ep.render(ctx);

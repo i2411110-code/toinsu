@@ -302,19 +302,21 @@ export class Weapon {
         const dmg = this.getDamage(player);
         const fuse = this.def.fuse || 1.2;
         game.mines = game.mines || [];
-        game.mines.push(new Mine(player.x, player.y, radius, dmg, fuse));
+        const mine = new Mine(player.x, player.y, radius, dmg, fuse);
+        mine.level = this.level;
+        game.mines.push(mine);
         if (this.isEvolved()) {
             // Cluster: second mine offset slightly
             const a = Math.random() * Math.PI * 2;
-            game.mines.push(
-                new Mine(
-                    player.x + Math.cos(a) * 60,
-                    player.y + Math.sin(a) * 60,
-                    radius * 0.8,
-                    dmg,
-                    fuse
-                )
+            const clusterMine = new Mine(
+                player.x + Math.cos(a) * 60,
+                player.y + Math.sin(a) * 60,
+                radius * 0.8,
+                dmg,
+                fuse
             );
+            clusterMine.level = this.level;
+            game.mines.push(clusterMine);
         }
         game.audio?.shoot?.();
     }
