@@ -1696,7 +1696,7 @@ export class Game {
                 const frame=Math.floor(performance.now()/120)%4;
                 const rows={whip:0,magic_wand:1,knife:2,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8,boomerang:9,retro_blaster:10};const row=rows[p.id]??1;
                 const sw = this._fxImg.width / 4, sh = this._fxImg.height / 11;
-                ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 36, p.y - 36, 72, 72);
+                ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 70, p.y - 70, 140, 140);
             }
         }
         for (const ep of this.enemyProjectiles) ep.render(ctx);
