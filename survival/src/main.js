@@ -1696,7 +1696,7 @@ export class Game {
                 const dirs=[2,6,0,4,1,5,3,7];const frame=dirs[Math.round(((p.angle||0)+Math.PI)/(Math.PI/4))%8];
                 const rows={whip:0,magic_wand:1,knife:2,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8,boomerang:9,retro_blaster:10};const row=rows[p.id]??1;
                 const sw = this._fxImg.width / 8, sh = this._fxImg.height / 11;
-                ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
+                ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 36, p.y - 36, 72, 72);
             }
         }
         if (this.player && this._fxImg && this._fxImg.complete) {
@@ -1704,12 +1704,12 @@ export class Game {
             const sw=this._fxImg.width/8, sh=this._fxImg.height/11, now=performance.now();
             for (const w of this.player.weapons) {
                 const id=w.def?.id||w.id, row=rows[id]; if(row===undefined) continue;
-                if(id==='whip' && now%900<450){ctx.drawImage(this._fxImg,2*sw,row*sh,sw,sh,this.player.x-150,this.player.y-55,110,110);ctx.drawImage(this._fxImg,3*sw,row*sh,sw,sh,this.player.x+40,this.player.y-55,110,110);}
+                if(id==='whip' && now%900<450){ctx.drawImage(this._fxImg,2*sw+10,row*sh+10,sw-20,sh-20,this.player.x-150,this.player.y-55,110,110);ctx.drawImage(this._fxImg,3*sw+10,row*sh+10,sw-20,sh-20,this.player.x+40,this.player.y-55,110,110);}
                 else if(id==='orbit'){const a=now/400;ctx.drawImage(this._fxImg,0,row*sh,sw,sh,this.player.x+Math.cos(a)*75-35,this.player.y+Math.sin(a)*75-35,70,70);}
                 else if(id==='garlic'){const r=150+Math.sin(now/300)*18;ctx.globalAlpha=.55;ctx.drawImage(this._fxImg,0,row*sh,sw,sh,this.player.x-r/2,this.player.y-r/2,r,r);ctx.globalAlpha=1;}
-                else if(id==='soul_drain'){ctx.strokeStyle='rgba(190,90,255,.85)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(this.player.x,this.player.y);ctx.lineTo(this.player.x+150,this.player.y);ctx.stroke();ctx.drawImage(this._fxImg,3*sw,row*sh,sw,sh,this.player.x+90,this.player.y-40,80,80);}
-                else if(id==='lightning'||id==='mine'){const seq=Math.floor(now/120)%8;const tx=this.player.x+180,ty=this.player.y;ctx.drawImage(this._fxImg,seq*sw,row*sh,sw,sh,tx-55,ty-55,110,110);}
-                else if(id==='frost_nova' && now%1200<500){ctx.drawImage(this._fxImg,3*sw,row*sh,sw,sh,this.player.x-70,this.player.y-70,140,140);}
+                else if(id==='soul_drain'){ctx.strokeStyle='rgba(190,90,255,.85)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(this.player.x,this.player.y);ctx.lineTo(this.player.x+150,this.player.y);ctx.stroke();ctx.drawImage(this._fxImg,3*sw+10,row*sh+10,sw-20,sh-20,this.player.x+90,this.player.y-40,80,80);}
+                else if(id==='lightning'||id==='mine'){const seq=Math.floor(now/120)%8;const tx=this.player.x+180,ty=this.player.y;ctx.drawImage(this._fxImg,seq*sw+10,row*sh+10,sw-20,sh-20,tx-55,ty-55,110,110);}
+                else if(id==='frost_nova' && now%1200<500){ctx.drawImage(this._fxImg,3*sw+10,row*sh+10,sw-20,sh-20,this.player.x-70,this.player.y-70,140,140);}
             }
         }
         for (const ep of this.enemyProjectiles) ep.render(ctx);
