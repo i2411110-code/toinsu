@@ -19,6 +19,21 @@ import { CONFIG } from './config.js';
 import { ENEMIES } from './data.js';
 const gaonImg=new Image();gaonImg.src='../js/gaon-pet/gaon-assets/gaon_survival.png';
 
+
+// Map obstacles matching survival_map.png (2400x1600): tree clusters, ruins,
+// rock piles (circles) and the river (polyline, bridges stay walkable).
+const MAP_CIRCLES=[[180,120,110],[520,140,90],[760,90,80],[1500,100,110],[1850,110,100],[2200,120,130],[60,500,90],[80,900,100],[60,1250,90],[2330,450,100],[2340,850,90],[820,560,150],[700,640,110],[1620,480,160],[1500,580,110],[420,1030,150],[250,1120,110],[1620,1030,150],[1850,1120,110],[500,1500,120],[900,1520,110],[1700,1500,130],[2150,1480,120],[2180,1280,150],[320,220,160],[450,660,60],[2050,640,70],[1020,1020,60]];
+const RIVER=[[0,1340],[290,1390],[600,1400],[900,1340],[1180,1290],[1500,1245],[1780,1215],[2100,1195],[2400,1185]];
+const BRIDGES=[290,1180,1780];
+function mapBlocked(x,y,r){
+  for(const [cx,cy,cr] of MAP_CIRCLES){ if(Math.hypot(x-cx,y-cy)<cr*0.72+r) return true; }
+  if(!BRIDGES.some(b=>Math.abs(x-b)<58)){
+    for(let i=0;i<RIVER.length-1;i++){ const [x1,y1]=RIVER[i],[x2,y2]=RIVER[i+1];
+      if(x>=x1&&x<=x2){ const ry=y1+(y2-y1)*(x-x1)/(x2-x1); if(Math.abs(y-ry)<36+r) return true; } }
+  }
+  return false;
+}
+
 export class Player {
     constructor(x, y) {
         this.x = x;
@@ -47,8 +62,10 @@ export class Player {
         // behave identically to v2.6.
         const stageSpeedMult = game.stageMods?.playerSpeedMult ?? 1;
         const speed = CONFIG.PLAYER_SPEED * this.getSpeedMult() * stageSpeedMult;
-        this.x += v.x * speed * dt;
-        this.y += v.y * speed * dt;
+        const nx = this.x + v.x * speed * dt;
+        if (!mapBlocked(nx, this.y, 14)) this.x = nx;
+        const ny = this.y + v.y * speed * dt;
+        if (!mapBlocked(this.x, ny, 14)) this.y = ny;
 
         // Clamp to the playable arena. iter-10 introduced a scrolling camera,
         // so the bound is now the arena (2400×1600), not the viewport. Without

@@ -1693,7 +1693,7 @@ export class Game {
         }
         for (const p of this.projectiles) {
             p.render(ctx);
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png?v=248'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png?v=251'; }
             if (this._fxImg.complete && this._fxImg.naturalWidth) {
                 const dirs=[6,1,7,3,5,0,4,2];const frame=dirs[Math.round(((p.angle||0)+Math.PI)/(Math.PI/4))%8];
                 const rows={whip:0,magic_wand:1,knife:2,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8,boomerang:9,retro_blaster:10};const row=rows[p.id]??1;
@@ -1720,14 +1720,20 @@ export class Game {
      * (gradient + two arcs + fill) to a single drawImage for the common case.
      */
     _renderEnemies(ctx) {
-        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=248'; }
+        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=251'; }
         const monRows={bat:0,zombie:1,skeleton:2,wolf:3,golem:4,ghost:5,mage:6,slime:7,slimeling:8,bomber:9,illusionist:10,reaper:11,void_lord:12,necromancer:13,chrono_lich:14,ice_queen:15};
         for (const e of this.enemies) {
             if (this._monImg.complete && this._monImg.naturalWidth && monRows[e.id] !== undefined) {
-                const near = this.player && Math.hypot(e.x-this.player.x,e.y-this.player.y) < 150;
-                const frame = (near?4:0) + Math.floor(performance.now()/160)%4;
-                const sw=this._monImg.width/8, sh=this._monImg.height/16, size=Math.max(44,e.size*2.4);
+                const dist = this.player ? Math.hypot(e.x-this.player.x,e.y-this.player.y) : 9999;
+                const attacking = dist < e.size + 78;
+                const frame = (attacking?4:0) + Math.floor(performance.now()/(attacking?110:160))%4;
+                const sw=this._monImg.width/8, sh=this._monImg.height/16;
+                const size = e.id==='bat' ? 44 : Math.min(240, Math.max(88, e.size*4.8));
+                ctx.save();
+                if (this.player && this.player.x < e.x) { ctx.translate(e.x,0); ctx.scale(-1,1); ctx.translate(-e.x,0); }
                 ctx.drawImage(this._monImg,frame*sw,monRows[e.id]*sh,sw,sh,e.x-size/2,e.y-size/2,size,size);
+                ctx.restore();
+                if (e.hp < e.maxHp) { const w=Math.min(90,size*0.7); ctx.fillStyle='#222'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w,4); ctx.fillStyle='#44ff44'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w*Math.max(0,e.hp/e.maxHp),4); }
                 continue;
             }
             if (e.boss || e.flashTimer > 0 || e.shielded) {
@@ -1759,7 +1765,7 @@ export class Game {
      * which auto-clips to the visible region without any per-frame guess.
      */
     _drawMap() {
-        if (!this._mapImg) { this._mapImg = new Image(); this._mapImg.src = '../js/gaon-pet/gaon-assets/survival_map.png?v=248'; }
+        if (!this._mapImg) { this._mapImg = new Image(); this._mapImg.src = '../js/gaon-pet/gaon-assets/survival_map.png?v=251'; }
         if (this._mapImg.complete && this._mapImg.naturalWidth) {
             const ctx = this.ctx;
             ctx.drawImage(this._mapImg, 0, 0, CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT);
