@@ -3,7 +3,7 @@
 //  ✅ 배포 시마다 CACHE_VERSION 숫자만 +1 하세요
 //     → 아이콘·매니페스트 기존 사용자 기기에서도 강제 갱신됨
 // ════════════════════════════════════════════════════
-const CACHE_VERSION = 'v262';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
+const CACHE_VERSION = 'v263';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
 const CACHE_NAME    = `gaon-portal-${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -91,7 +91,7 @@ self.addEventListener('fetch', (event) => {
 
   // 그 외 파일: 캐시 우선, 없으면 네트워크 후 캐시 저장
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    fetch(event.request).catch(()=>caches.match(event.request)).then(cached => {
       if (cached) return cached;
       return fetch(event.request).then(networkRes => {
         if (event.request.method === 'GET' && networkRes.status === 200) {
