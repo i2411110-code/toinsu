@@ -1699,6 +1699,14 @@ export class Game {
                 ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
             }
         }
+        if (this.player && this._fxImg && this._fxImg.complete) {
+            const rows={whip:0,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8};
+            for (const w of this.player.weapons) {
+                const row=rows[w.def?.id||w.id]; if(row===undefined) continue;
+                const sw=this._fxImg.width/8, sh=this._fxImg.height/11;
+                ctx.drawImage(this._fxImg,3*sw,row*sh,sw,sh,this.player.x-55,this.player.y-55,110,110);
+            }
+        }
         for (const ep of this.enemyProjectiles) ep.render(ctx);
         for (const p of this.particles) p.render(ctx);
         for (const t of this.floatingTexts) t.render(ctx);
