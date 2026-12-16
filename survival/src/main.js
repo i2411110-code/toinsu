@@ -1693,9 +1693,9 @@ export class Game {
             p.render(ctx);
             if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_fx.png?v=262'; }
             if (this._fxImg.complete && this._fxImg.naturalWidth) {
-                const dirs=[2,6,0,4,1,5,3,7];const frame=dirs[Math.round(((p.angle||0)+Math.PI)/(Math.PI/4))%8];
+                const frame=Math.floor(performance.now()/120)%4;
                 const rows={whip:0,magic_wand:1,knife:2,orbit:3,lightning:4,mine:5,garlic:6,frost_nova:7,soul_drain:8,boomerang:9,retro_blaster:10};const row=rows[p.id]??1;
-                const sw = this._fxImg.width / 8, sh = this._fxImg.height / 11;
+                const sw = this._fxImg.width / 4, sh = this._fxImg.height / 11;
                 ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 36, p.y - 36, 72, 72);
             }
         }
