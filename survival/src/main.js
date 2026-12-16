@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js?v=277';
+import { Weapon } from './weapons.js?v=278';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -1677,7 +1677,7 @@ export class Game {
         (this._weaponFx ||= []).push({ effect, level, x, y, size, dur, startFrame, t0: performance.now() });
     }
     _effSheet() {
-        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=277'; }
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=278'; }
         return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
     }
     _levelSheet(effect) {
@@ -1737,7 +1737,7 @@ export class Game {
                     entry.ready = img;
                 }
             };
-            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=277`;
+            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=278`;
         }
         return entry.ready;
     }
@@ -1794,7 +1794,7 @@ export class Game {
             }
         }
         for (const p of this.projectiles) {
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=277'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=278'; }
             const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
             const row = rows[p.id];
             if (row === undefined) { p.render(ctx); continue; }
@@ -1809,7 +1809,7 @@ export class Game {
             let levelImg = this._projLevelImgs[p.id];
             if (!levelImg) {
                 levelImg = new Image();
-                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=277`;
+                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=278`;
                 this._projLevelImgs[p.id] = levelImg;
             }
             if (levelImg.complete && levelImg.naturalWidth) {
@@ -1867,18 +1867,27 @@ export class Game {
      * (gradient + two arcs + fill) to a single drawImage for the common case.
      */
     _renderEnemies(ctx) {
-        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=262'; }
+        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=278'; }
         const monRows={bat:0,zombie:1,skeleton:2,wolf:3,golem:4,ghost:5,mage:6,slime:7,slimeling:8,bomber:9,illusionist:10,reaper:11,void_lord:12,necromancer:13,chrono_lich:14,ice_queen:15};
         for (const e of this.enemies) {
             if (this._monImg.complete && this._monImg.naturalWidth && monRows[e.id] !== undefined) {
                 const dist = this.player ? Math.hypot(e.x-this.player.x,e.y-this.player.y) : 9999;
                 const attacking = dist < e.size + 78;
                 const frame = (attacking?4:0) + Math.floor(performance.now()/(attacking?110:160))%4;
-                const sw=this._monImg.width/8, sh=this._monImg.height/16;
+                // The sheet rows are not evenly spaced: equal 256px cuts pull
+                // the next monster's head into the bottom of each cell. These
+                // boundaries sit in the transparent gaps between rows/columns
+                // of the 2048x4096 sheet.
+                const xs=[0,276,530,792,1051,1309,1566,1826,2048];
+                const ys=[0,218,477,743,974,1247,1487,1758,2027,2240,2510,2770,3015,3272,3527,3784,4040];
+                const kx=this._monImg.width/2048, ky=this._monImg.height/4096;
+                const sx=xs[frame]*kx, sy=ys[monRows[e.id]]*ky;
+                const sw=(xs[frame+1]-xs[frame])*kx, sh=(ys[monRows[e.id]+1]-ys[monRows[e.id]])*ky;
                 const size = e.id==='bat' ? 44 : Math.min(240, Math.max(88, e.size*4.8));
+                const scale=size/Math.max(sw,sh), dw=sw*scale, dh=sh*scale;
                 ctx.save();
                 if (this.player && this.player.x < e.x) { ctx.translate(e.x,0); ctx.scale(-1,1); ctx.translate(-e.x,0); }
-                ctx.drawImage(this._monImg,frame*sw,monRows[e.id]*sh,sw,sh,e.x-size/2,e.y-size/2,size,size);
+                ctx.drawImage(this._monImg,sx,sy,sw,sh,e.x-dw/2,e.y-dh/2,dw,dh);
                 ctx.restore();
                 if (e.hp < e.maxHp) { const w=Math.min(90,size*0.7); ctx.fillStyle='#222'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w,4); ctx.fillStyle='#44ff44'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w*Math.max(0,e.hp/e.maxHp),4); }
                 continue;
