@@ -323,5 +323,6 @@
         </script>
     <style>@media (pointer:coarse){.joystick{display:block!important;opacity:.9}html,body{width:100vw;height:100dvh;overflow:hidden}canvas{width:100vw!important;height:100dvh!important}}</style>
 <script>document.addEventListener('touchstart',async function(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){}},{once:true});</script>
+<script>if(new URLSearchParams(location.search).get('rank')==='1')setTimeout(function(){var b=document.getElementById('btnLeaderboard');if(b)b.click();},800);</script>
 </body>
 </html>
