@@ -321,5 +321,7 @@
                 });
             }
         </script>
-    <script>if(location.search.includes("rank=1"))setTimeout(function(){document.getElementById("btnLeaderboard")?.click();},800);</script></body>
+    <style>@media (pointer:coarse){.joystick{display:block!important;opacity:.9}html,body{width:100vw;height:100dvh;overflow:hidden}canvas{width:100vw!important;height:100dvh!important}}</style>
+<script>document.addEventListener('touchstart',async function(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape');}catch(e){}},{once:true});</script>
+</body>
 </html>
