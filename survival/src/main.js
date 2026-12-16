@@ -1696,7 +1696,7 @@ export class Game {
                 const dirs=[0,1,2,3,4,5,6,7];const frame=dirs[Math.round(((p.angle||0))/(Math.PI/4)+8)%8];
                 const rows={magic_wand:0,knife:1,boomerang:2,retro_blaster:3};const row=rows[p.id]??0;
                 const sw = this._fxImg.width / 8, sh = this._fxImg.height / 11;
-                ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 70, p.y - 70, 140, 140);
+                ctx.drawImage(this._fxImg, frame * sw+10, row * sh+10, sw-20, sh-20, p.x - 32, p.y - 32, 64, 64);
             }
         }
         if(this.player){if(!this._effImg){this._effImg=new Image();this._effImg.src='../js/gaon-pet/gaon-assets/weapon_effects.png?v=271';}if(this._effImg.complete&&this._effImg.naturalWidth){const sw=this._effImg.width/4,sh=this._effImg.height/7,now=performance.now(),frame=Math.floor(now/140)%4;for(const w of this.player.weapons){const id=w.def?.id||w.id;const rows={whip:0,orbit:1,lightning:2,mine:3,garlic:4,frost_nova:5,soul_drain:6};const row=rows[id];if(row===undefined)continue;if(id==='orbit'){for(let i=0;i<4;i++){const a=now/500+i*Math.PI/2;ctx.drawImage(this._effImg,frame*sw,row*sh,sw,sh,this.player.x+Math.cos(a)*85-40,this.player.y+Math.sin(a)*85-40,80,80);}}else if(id==='garlic'){ctx.drawImage(this._effImg,frame*sw,row*sh,sw,sh,this.player.x-90,this.player.y-90,180,180);}else if(now%1000<560){ctx.drawImage(this._effImg,frame*sw,row*sh,sw,sh,this.player.x-80,this.player.y-80,160,160);}}}}
