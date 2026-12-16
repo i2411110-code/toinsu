@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js?v=273';
+import { Weapon } from './weapons.js?v=275';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -1671,13 +1671,87 @@ export class Game {
     spawnWeaponFx(row, x, y, size, dur = 0.5, startFrame = 0) {
         (this._weaponFx ||= []).push({ row, x, y, size, dur, startFrame, t0: performance.now() });
     }
+    // Level sheets are 5 rows (weapon Lv.1-5) x 4 frames. The uploaded
+    // files are: 1 frost, 2 soul, 3 claw, 4 garlic, 5 lightning, 6 orbit.
+    spawnLevelFx(effect, level, x, y, size, dur = 0.5, startFrame = 0) {
+        (this._weaponFx ||= []).push({ effect, level, x, y, size, dur, startFrame, t0: performance.now() });
+    }
     _effSheet() {
-        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=273'; }
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=275'; }
         return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
+    }
+    _levelSheet(effect) {
+        const files = { frost_nova: 1, soul_drain: 2, whip: 3, garlic: 4, lightning: 5, orbit: 6 };
+        const file = files[effect];
+        if (!file) return null;
+        this._levelImgs ||= {};
+        let entry = this._levelImgs[effect];
+        if (!entry) {
+            const img = new Image();
+            entry = this._levelImgs[effect] = { img, ready: null };
+            img.onload = () => {
+                if (effect !== 'orbit') { entry.ready = img; return; }
+                // The orbit sheet still contains its white grid/black cells.
+                // Remove both once, leaving only the snowflake in column 1.
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth;
+                    canvas.height = img.naturalHeight;
+                    const cctx = canvas.getContext('2d');
+                    cctx.drawImage(img, 0, 0);
+                    const data = cctx.getImageData(0, 0, canvas.width, canvas.height);
+                    for (let i = 0; i < data.data.length; i += 4) {
+                        const r = data.data[i], g = data.data[i + 1], b = data.data[i + 2];
+                        // Black cells and the white/gray grid are both
+                        // near-neutral; the snowflake itself is blue.
+                        if (Math.max(r, g, b) - Math.min(r, g, b) < 28) data.data[i + 3] = 0;
+                    }
+                    cctx.putImageData(data, 0, 0);
+                    // The source grid is offset inside the image, so each
+                    // level's snowflake sits off-centre in its cell.
+                    // Re-centre column 1 row by row into a clean sheet.
+                    const clean = document.createElement('canvas');
+                    clean.width = canvas.width;
+                    clean.height = canvas.height;
+                    const cleanCtx = clean.getContext('2d');
+                    const cellW = canvas.width / 4, cellH = canvas.height / 5;
+                    for (let row = 0; row < 5; row++) {
+                        let minX = cellW, minY = cellH, maxX = -1, maxY = -1;
+                        for (let y = 0; y < cellH; y++) {
+                            for (let x = 0; x < cellW; x++) {
+                                const a = data.data[(((row * cellH + y) * canvas.width) + x) * 4 + 3];
+                                if (!a) continue;
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
+                        }
+                        if (maxX < 0) continue;
+                        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+                        cleanCtx.drawImage(canvas, 0, row * cellH, cellW, cellH,
+                            cellW / 2 - cx, row * cellH + cellH / 2 - cy, cellW, cellH);
+                    }
+                    entry.ready = clean;
+                } catch {
+                    entry.ready = img;
+                }
+            };
+            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=275`;
+        }
+        return entry.ready;
     }
     _drawEff(ctx, img, row, frame, x, y, size) {
         const sw = img.width / 4, sh = img.height / 7;
         ctx.drawImage(img, frame * sw, row * sh, sw, sh, x - size / 2, y - size / 2, size, size);
+    }
+    _drawLevelEff(ctx, effect, level, frame, x, y, size) {
+        const img = this._levelSheet(effect);
+        if (!img) return false;
+        const row = Math.max(0, Math.min(4, (level || 1) - 1));
+        const sw = img.width / 4, sh = img.height / 5;
+        ctx.drawImage(img, frame * sw, row * sh, sw, sh, x - size / 2, y - size / 2, size, size);
+        return true;
     }
 
     // --- Rendering --------------------------------------------------------
@@ -1709,14 +1783,14 @@ export class Game {
             // Orbit shards live on the weapon, so render per-weapon extras here.
             for (const w of this.player.weapons) {
                 if (w.def?.type !== 'orbit') { w.renderExtras?.(ctx); continue; }
-                const img = this._effSheet();
-                if (!img) { w.renderExtras?.(ctx); continue; }
-                const frame = Math.floor(performance.now() / 160) % 4;
-                for (const s of w._shards || []) this._drawEff(ctx, img, 1, frame, s.x, s.y, 72);
+                const size = 58 + Math.max(1, Math.min(5, w.level || 1)) * 10;
+                let drew = false;
+                for (const s of w._shards || []) drew = this._drawLevelEff(ctx, 'orbit', w.level, 0, s.x, s.y, size) || drew;
+                if (!drew) w.renderExtras?.(ctx);
             }
         }
         for (const p of this.projectiles) {
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=273'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=275'; }
             const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
             const row = rows[p.id];
             if (row === undefined || !this._fxImg.complete || !this._fxImg.naturalWidth) { p.render(ctx); continue; }
@@ -1729,13 +1803,16 @@ export class Game {
             ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
         }
         { const img = this._effSheet();
-          if (img && this.player) {
+          if (this.player) {
               // Garlic aura: continuous ring around the player.
               if (this.player.weapons.some(w => (w.def?.id || w.id) === 'garlic')) {
                   const gw = this.player.weapons.find(w => (w.def?.id || w.id) === 'garlic');
                   const size = Math.max(200, gw.getRange(this.player) * 2);
                   ctx.save(); ctx.globalAlpha = 0.85;
-                  this._drawEff(ctx, img, 4, Math.floor(performance.now() / 180) % 4, this.player.x, this.player.y, size);
+                  const frame = Math.floor(performance.now() / 180) % 4;
+                  if (!this._drawLevelEff(ctx, 'garlic', gw.level, frame, this.player.x, this.player.y, size) && img) {
+                      this._drawEff(ctx, img, 4, frame, this.player.x, this.player.y, size);
+                  }
                   ctx.restore();
               }
               // One-shot effects queued at fire time (whip/lightning/mine/frost/soul).
@@ -1744,7 +1821,8 @@ export class Game {
               for (const fx of this._weaponFx) {
                   const frames = 4 - fx.startFrame;
                   const frame = fx.startFrame + Math.min(frames - 1, Math.floor(((now - fx.t0) / (fx.dur * 1000)) * frames));
-                  this._drawEff(ctx, img, fx.row, frame, fx.x, fx.y, fx.size);
+                  if (fx.effect) this._drawLevelEff(ctx, fx.effect, fx.level, frame, fx.x, fx.y, fx.size);
+                  else if (img) this._drawEff(ctx, img, fx.row, frame, fx.x, fx.y, fx.size);
               }
           } }
         for (const ep of this.enemyProjectiles) ep.render(ctx);

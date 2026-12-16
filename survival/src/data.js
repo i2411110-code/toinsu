@@ -25,9 +25,9 @@
 export const WEAPONS = {
     WHIP: {
         id: 'whip',
-        name: 'Whip',
+        name: '할퀴기',
         icon: '⚔️',
-        description: 'Lashes to both sides of the hero. Evolves: full circle sweep.',
+        description: '양쪽을 발톱으로 할퀴는 공격이에요. 레벨이 오를수록 할퀴기 이펙트가 강해지고, 진화하면 원형으로 쓸어요.',
         baseDamage: 20,
         baseCooldown: 1.5,
         baseRange: 90,
@@ -35,13 +35,13 @@ export const WEAPONS = {
         piercing: false,
         type: 'melee',
         evolveLevel: 5,
-        evolveName: 'Bloody Sweep'
+        evolveName: '원형 할퀴기'
     },
     MAGIC_WAND: {
         id: 'magic_wand',
-        name: 'Magic Wand',
+        name: '물고기 지팡이',
         icon: '🔮',
-        description: 'Homing bolt that seeks the closest foe. Evolves: triple volley.',
+        description: '가장 가까운 적을 쫓는 눈꽃 화살이에요. 진화하면 세 발을 쏴요.',
         baseDamage: 15,
         baseCooldown: 1.2,
         baseRange: 320,
@@ -55,9 +55,9 @@ export const WEAPONS = {
     },
     KNIFE: {
         id: 'knife',
-        name: 'Knife',
+        name: '얼음 칼',
         icon: '🗡️',
-        description: 'Piercing blade thrown forward. Evolves: wide 5-blade fan.',
+        description: '앞으로 관통하는 물고기 칼날이에요. 진화하면 다섯 갈래로 퍼져요.',
         baseDamage: 12,
         baseCooldown: 0.4,
         baseRange: 420,
@@ -66,7 +66,7 @@ export const WEAPONS = {
         type: 'projectile',
         speed: 620,
         evolveLevel: 5,
-        evolveName: 'Blade Fan',
+        evolveName: '칼날 부채',
         // iter-14 evolution micro-tweak: the fan also gets a flat +10% crit
         // chance on top of the player's current critChance roll. Picked up
         // by Weapon._rollCrit when the weapon `isEvolved()`.
@@ -74,9 +74,9 @@ export const WEAPONS = {
     },
     ORBIT: {
         id: 'orbit',
-        name: 'Orbiter',
+        name: '눈꽃 궤도',
         icon: '💫',
-        description: 'Spinning shards circle the hero. Evolves: two rings spinning.',
+        description: '주위를 도는 얼음 조각이에요. 진화하면 두 겹으로 돌아요.',
         baseDamage: 16,
         baseCooldown: 0.4, // used as "tick" for damage re-hit window
         baseRange: 120, // orbit radius
@@ -90,9 +90,9 @@ export const WEAPONS = {
     },
     LIGHTNING: {
         id: 'lightning',
-        name: 'Lightning',
+        name: '번개',
         icon: '⚡',
-        description: 'Smites a random foe. Lv3+ chains. Evolves: storm burst.',
+        description: '무작위 적에게 번개를 떨어뜨려요. 진화하면 폭풍이 터져요.',
         baseDamage: 35,
         baseCooldown: 3.0,
         baseRange: 420,
@@ -107,9 +107,9 @@ export const WEAPONS = {
     },
     MINE: {
         id: 'mine',
-        name: 'Area Mine',
+        name: '눈꽃 지뢰',
         icon: '💣',
-        description: 'Drops a mine that arms and detonates. Evolves: double-stack.',
+        description: '지뢰를 놓고 폭발시켜요. 진화하면 두 개를 겹쳐요.',
         baseDamage: 45,
         baseCooldown: 2.2,
         baseRange: 100, // explosion radius
@@ -118,13 +118,13 @@ export const WEAPONS = {
         type: 'mine',
         fuse: 1.2,
         evolveLevel: 5,
-        evolveName: 'Cluster Mine'
+        evolveName: '집속 지뢰'
     },
     GARLIC: {
         id: 'garlic',
-        name: 'Garlic',
+        name: '마늘 향기',
         icon: '🧄',
-        description: 'Damaging aura around the hero.',
+        description: '주변 적에게 계속 피해를 줘요.',
         baseDamage: 5,
         baseCooldown: 0.2,
         baseRange: 110,
@@ -135,9 +135,9 @@ export const WEAPONS = {
     // --- v2.4 additions ---------------------------------------------------
     FROST_NOVA: {
         id: 'frost_nova',
-        name: 'Frost Nova',
+        name: '서리 폭발',
         icon: '❄️',
-        description: 'Expanding ring of ice slows foes caught in the burst. Evolves: twin-ring.',
+        description: '얼음 고리가 퍼지며 적을 느리게 해요. 진화하면 두 겹으로 퍼져요.',
         baseDamage: 28,
         baseCooldown: 3.2,
         baseRange: 200, // blast radius
@@ -147,13 +147,13 @@ export const WEAPONS = {
         slowPct: 0.5,
         slowDuration: 1.2,
         evolveLevel: 5,
-        evolveName: 'Glacial Cascade'
+        evolveName: '빙하 폭포'
     },
     SOUL_DRAIN: {
         id: 'soul_drain',
-        name: 'Soul Drain',
+        name: '영혼 흡수',
         icon: '🩸',
-        description: 'Beam that tethers the nearest foe and heals on tick. Evolves: dual-lash.',
+        description: '가장 가까운 적과 연결돼 피해를 주고 체력을 회복해요.',
         baseDamage: 8,
         baseCooldown: 0.25, // tick rate
         baseRange: 260,
@@ -166,9 +166,9 @@ export const WEAPONS = {
     },
     BOOMERANG: {
         id: 'boomerang',
-        name: 'Boomerang',
+        name: '물고기 부메랑',
         icon: '🪃',
-        description: 'Flung forward, homes back to the hero. Evolves: twin arc.',
+        description: '앞으로 던졌다가 돌아오는 부메랑이에요. 진화하면 두 개가 돼요.',
         baseDamage: 18,
         baseCooldown: 1.1,
         baseRange: 340,
@@ -189,9 +189,9 @@ export const WEAPONS = {
     // available as a starter once UNLOCKS.konami_code is earned.
     RETRO_BLASTER: {
         id: 'retro_blaster',
-        name: 'Retro Blaster',
+        name: '눈꽃 블래스터',
         icon: '👾',
-        description: '8-bit arcade beam. Pierces forward in a tight burst. Evolves: triple beam.',
+        description: '앞으로 관통하는 빔이에요. 진화하면 세 갈래 빔이 돼요.',
         baseDamage: 14,
         baseCooldown: 0.5,
         baseRange: 480,
@@ -210,72 +210,72 @@ export const WEAPONS = {
 export const PASSIVES = {
     MAX_HP: {
         id: 'max_hp',
-        name: 'Vitality',
+        name: '체력',
         icon: '❤️',
-        description: 'Max HP +20%',
+        description: '최대 체력 +20%',
         effect: { maxHpMult: 0.2 }
     },
     RECOVERY: {
         id: 'recovery',
-        name: 'Recovery',
+        name: '회복',
         icon: '💚',
-        description: 'Regen +0.5 HP/s',
+        description: '초당 체력 회복 +0.5',
         effect: { hpRegen: 0.5 }
     },
     ARMOR: {
         id: 'armor',
-        name: 'Armor',
+        name: '방어구',
         icon: '🛡️',
-        description: 'Damage taken -1',
+        description: '받는 피해 -1',
         effect: { armor: 1 }
     },
     MOVESPEED: {
         id: 'movespeed',
-        name: 'Swiftness',
+        name: '신속',
         icon: '👟',
-        description: 'Move speed +10%',
+        description: '이동 속도 +10%',
         effect: { speedMult: 0.1 }
     },
     MIGHT: {
         id: 'might',
-        name: 'Might',
+        name: '힘',
         icon: '💪',
-        description: 'Damage +10%',
+        description: '공격력 +10%',
         effect: { damageMult: 0.1 }
     },
     AREA: {
         id: 'area',
-        name: 'Area',
+        name: '범위',
         icon: '📏',
-        description: 'Weapon range +10%',
+        description: '무기 범위 +10%',
         effect: { areaMult: 0.1 }
     },
     COOLDOWN: {
         id: 'cooldown',
-        name: 'Cooldown',
+        name: '재사용 대기',
         icon: '⏱️',
-        description: 'Attack speed +8%',
+        description: '공격 속도 +8%',
         effect: { cooldownMult: -0.08 }
     },
     MAGNET: {
         id: 'magnet',
-        name: 'Magnet',
+        name: '자석',
         icon: '🧲',
-        description: 'Pickup range +25%',
+        description: '획득 범위 +25%',
         effect: { magnetMult: 0.25 }
     },
     GROWTH: {
         id: 'growth',
-        name: 'Growth',
+        name: '성장',
         icon: '📈',
-        description: 'XP gain +10%',
+        description: '경험치 획득 +10%',
         effect: { expMult: 0.1 }
     },
     LUCK: {
         id: 'luck',
-        name: 'Luck',
+        name: '행운',
         icon: '🍀',
-        description: 'Crit chance +5%',
+        description: '치명타 확률 +5%',
         effect: { critChance: 0.05 }
     },
     // --- iter-14 passives -------------------------------------------------
@@ -288,23 +288,23 @@ export const PASSIVES = {
     // immortal even with five stacks.
     DODGE: {
         id: 'dodge',
-        name: 'Evasion',
+        name: '회피',
         icon: '💨',
-        description: 'Dodge chance +5%',
+        description: '회피 확률 +5%',
         effect: { dodgeChance: 0.05 }
     },
     MAGNET_PLUS: {
         id: 'magnet_plus',
-        name: 'Pickup Magnet+',
+        name: '자석 강화',
         icon: '🧲',
-        description: 'Pickup range +35%',
+        description: '획득 범위 +35%',
         effect: { magnetMult: 0.35 }
     },
     DAMAGE_REDUCTION: {
         id: 'damage_reduction',
-        name: 'Bulwark',
+        name: '방벽',
         icon: '🛡️',
-        description: 'Incoming damage -8%',
+        description: '받는 피해 -8%',
         effect: { damageReduction: 0.08 }
     }
 };
@@ -321,7 +321,7 @@ export const PASSIVES = {
 export const ENEMIES = {
     BAT: {
         id: 'bat',
-        name: 'Bat',
+        name: '박쥐',
         archetype: 'chaser',
         hp: 15,
         speed: 110,
@@ -332,7 +332,7 @@ export const ENEMIES = {
     },
     ZOMBIE: {
         id: 'zombie',
-        name: 'Zombie',
+        name: '좀비',
         archetype: 'chaser',
         hp: 30,
         speed: 70,
@@ -343,7 +343,7 @@ export const ENEMIES = {
     },
     SKELETON: {
         id: 'skeleton',
-        name: 'Skeleton',
+        name: '해골',
         archetype: 'chaser',
         hp: 25,
         speed: 95,
@@ -354,7 +354,7 @@ export const ENEMIES = {
     },
     WOLF: {
         id: 'wolf',
-        name: 'Dire Wolf',
+        name: '늑대',
         archetype: 'dasher',
         dasher: true,
         dashSpeed: 320,
@@ -369,7 +369,7 @@ export const ENEMIES = {
     },
     GOLEM: {
         id: 'golem',
-        name: 'Golem',
+        name: '골렘',
         archetype: 'shielded',
         shielded: true,
         shieldHp: 60,
@@ -383,7 +383,7 @@ export const ENEMIES = {
     },
     GHOST: {
         id: 'ghost',
-        name: 'Ghost',
+        name: '유령',
         archetype: 'chaser',
         hp: 20,
         speed: 130,
@@ -396,7 +396,7 @@ export const ENEMIES = {
     // --- New archetypes --------------------------------------------------
     MAGE: {
         id: 'mage',
-        name: 'Cultist',
+        name: '광신도',
         archetype: 'ranged',
         ranged: true,
         firingRange: 360,
@@ -413,7 +413,7 @@ export const ENEMIES = {
     },
     SLIME: {
         id: 'slime',
-        name: 'Slime',
+        name: '슬라임',
         archetype: 'splitter',
         splitter: true,
         splitCount: 2,
@@ -426,7 +426,7 @@ export const ENEMIES = {
     },
     SLIMELING: {
         id: 'slimeling',
-        name: 'Slimeling',
+        name: '작은 슬라임',
         archetype: 'chaser',
         hp: 18,
         speed: 105,
@@ -438,7 +438,7 @@ export const ENEMIES = {
     // --- v2.4 additions: bomber (self-destructs) + illusionist (clone) ---
     BOMBER: {
         id: 'bomber',
-        name: 'Bomber',
+        name: '폭탄병',
         archetype: 'bomber',
         bomber: true,
         fuseRange: 80, // begins countdown when within this distance
@@ -454,7 +454,7 @@ export const ENEMIES = {
     },
     ILLUSIONIST: {
         id: 'illusionist',
-        name: 'Illusionist',
+        name: '환술사',
         archetype: 'illusionist',
         illusionist: true,
         cloneCooldown: 5.5,
@@ -478,7 +478,7 @@ ENEMIES.SLIME.splitInto = 'slimeling';
 export const BOSSES = {
     REAPER: {
         id: 'reaper',
-        name: 'The Reaper',
+        name: '사신',
         hp: 2500,
         speed: 80,
         damage: 40,
@@ -491,7 +491,7 @@ export const BOSSES = {
     },
     VOID_LORD: {
         id: 'void_lord',
-        name: 'Void Lord',
+        name: '공허 군주',
         hp: 6000,
         speed: 60,
         damage: 60,
@@ -505,7 +505,7 @@ export const BOSSES = {
     // --- v2.4 mid/late bosses --------------------------------------------
     NECROMANCER: {
         id: 'necromancer',
-        name: 'Necromancer',
+        name: '강령술사',
         hp: 4200,
         speed: 70,
         damage: 50,
@@ -518,7 +518,7 @@ export const BOSSES = {
     },
     CHRONO_LICH: {
         id: 'chrono_lich',
-        name: 'Chrono Lich',
+        name: '시간 리치',
         hp: 10000,
         speed: 55,
         damage: 75,
@@ -536,7 +536,7 @@ export const BOSSES = {
     // achievement registry can reference her by id without a special case.
     ICE_QUEEN: {
         id: 'ice_queen',
-        name: 'The Ice Queen',
+        name: '얼음 여왕',
         hp: 6200,
         speed: 55,
         damage: 60,
@@ -568,7 +568,7 @@ export const WAVES = [
         to: 90,
         pool: ['zombie', 'skeleton', 'mage'],
         spawnMult: 1.15,
-        label: 'Cultists'
+        label: '광신도들'
     },
     {
         from: 90,
@@ -610,14 +610,14 @@ export const WAVES = [
         to: 600,
         pool: ['golem', 'slime', 'mage', 'ghost', 'wolf', 'illusionist'],
         spawnMult: 1.75,
-        label: 'Escalation'
+        label: '격화'
     },
     {
         from: 600,
         to: Infinity,
         pool: ['golem', 'slime', 'mage', 'ghost', 'wolf', 'skeleton', 'bomber', 'illusionist'],
         spawnMult: 2.0,
-        label: 'Endgame'
+        label: '종반전'
     }
 ];
 
@@ -628,130 +628,130 @@ export const WAVES = [
 export const ACHIEVEMENTS = [
     {
         id: 'first_blood',
-        name: 'First Blood',
+        name: '첫 처치',
         icon: '🗡️',
-        description: 'Defeat your first foe.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.kills >= 1
     },
     {
         id: 'slayer_100',
-        name: 'Centurion',
+        name: '100 처치',
         icon: '🎯',
-        description: 'Defeat 100 foes in a single run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.kills >= 100
     },
     {
         id: 'slayer_1000',
-        name: 'Legion Breaker',
+        name: '군단 파괴자',
         icon: '🏆',
-        description: 'Defeat 1000 foes in a single run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.kills >= 1000
     },
     {
         id: 'boss_slayer',
-        name: 'Reaper Down',
+        name: '사신 처치',
         icon: '☠️',
-        description: 'Defeat the Reaper mid-boss.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.bossesDefeated?.reaper
     },
     {
         id: 'void_breaker',
-        name: 'Void Breaker',
+        name: '공허 파괴자',
         icon: '🌌',
-        description: 'Defeat the Void Lord.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.bossesDefeated?.void_lord
     },
     {
         id: 'survive_5min',
-        name: 'Five-Minute Flame',
+        name: '5분 생존',
         icon: '⏱️',
-        description: 'Survive 5 minutes.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 300
     },
     {
         id: 'survive_10min',
-        name: 'Ten-Minute Titan',
+        name: '10분 생존',
         icon: '🔥',
-        description: 'Survive 10 minutes.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 600
     },
     {
         id: 'survive_15min',
-        name: 'Quarter Hour',
+        name: '15분 생존',
         icon: '⌛',
-        description: 'Survive 15 minutes.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 900
     },
     {
         id: 'weapon_max',
-        name: 'Mastery',
+        name: '숙련자',
         icon: '🌟',
-        description: 'Reach max level on any weapon.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.maxedWeapon
     },
     {
         id: 'untouchable',
-        name: 'Untouchable',
+        name: '무피격',
         icon: '🛡️',
-        description: 'Avoid damage for 60 straight seconds.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.run.longestUnhit || 0) >= 60
     },
     {
         id: 'xp_hoarder',
-        name: 'XP Hoarder',
+        name: '경험치 수집가',
         icon: '💎',
-        description: 'Collect 100 XP orbs in a run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.run.orbsCollected || 0) >= 100
     },
     {
         id: 'level_20',
-        name: 'High Roller',
+        name: '행운아',
         icon: '📈',
-        description: 'Reach hero level 20.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.player?.level >= 20
     },
     // --- v2.4 additions ---------------------------------------------------
     {
         id: 'speed_demon',
-        name: 'Speed Demon',
+        name: '속도광',
         icon: '💨',
-        description: 'Defeat the Void Lord in under 5 minutes of real time.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) =>
             !!c.run.bossesDefeated?.void_lord && (c.run.realSecondsToVoidLord || Infinity) < 300
     },
     {
         id: 'no_hit_boss',
-        name: 'Flawless Duel',
+        name: '완벽한 결투',
         icon: '🕊️',
-        description: 'Defeat any boss without taking damage during the fight.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.noHitBoss
     },
     {
         id: 'max_all',
-        name: 'Max All',
+        name: '전부 최대',
         icon: '👑',
-        description: 'Reach max level on every weapon slot in a single run.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.run.maxedWeaponCount || 0) >= 6
     },
     {
         id: 'early_evolve',
-        name: 'Early Evolve',
+        name: '빠른 진화',
         icon: '🔮',
-        description: 'Evolve a weapon before the 7-minute mark.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => !!c.run.evolvedBefore?.sevenMin
     },
     {
         id: 'triple_build',
-        name: 'Triple Threat',
+        name: '삼중 위협',
         icon: '🎲',
-        description: 'Finish 3 distinct weapon-composition runs (lifetime).',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => (c.game.save?.totals?.uniqueBuilds || 0) >= 3
     },
     {
         id: 'zen_5min',
-        name: 'Zen Walker',
+        name: '평온한 산책',
         icon: '🧘',
-        description: 'Survive 5 minutes without picking up a single passive.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         check: (c) => c.game.gameTime >= 300 && (c.run.passivesPicked || 0) === 0
     },
     // --- iter-20: hidden / easter-egg achievements ------------------------
@@ -760,15 +760,15 @@ export const ACHIEVEMENTS = [
     // `hidden: true` flag is read by ui.js to gate the description preview.
     {
         id: 'konami_code',
-        name: 'Konami Code',
+        name: '비밀 코드',
         icon: '🎮',
-        description: 'Found the legendary cheat. Unlocks the Retro Blaster.',
+        description: '가온이의 눈꽃·물고기 강화예요.',
         hidden: true,
         check: (c) => !!c.run.konamiCode
     },
     {
         id: 'speedrun_plus',
-        name: 'Speedrunner Plus',
+        name: '스피드러너',
         icon: '⚡',
         description:
             'Cleared a major boss in under 5 minutes of real time. Unlocks a sprite trail.',
