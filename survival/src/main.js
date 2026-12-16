@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js?v=276';
+import { Weapon } from './weapons.js?v=277';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -1677,7 +1677,7 @@ export class Game {
         (this._weaponFx ||= []).push({ effect, level, x, y, size, dur, startFrame, t0: performance.now() });
     }
     _effSheet() {
-        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=276'; }
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=277'; }
         return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
     }
     _levelSheet(effect) {
@@ -1737,7 +1737,7 @@ export class Game {
                     entry.ready = img;
                 }
             };
-            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=276`;
+            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=277`;
         }
         return entry.ready;
     }
@@ -1794,17 +1794,32 @@ export class Game {
             }
         }
         for (const p of this.projectiles) {
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=276'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=277'; }
             const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
             const row = rows[p.id];
-            if (row === undefined || !this._fxImg.complete || !this._fxImg.naturalWidth) { p.render(ctx); continue; }
+            if (row === undefined) { p.render(ctx); continue; }
             // Sheet columns: right, up-right, up, up-left, left, down-left, down, down-right.
             // Canvas angle is y-down, so negate it. Velocity (not p.angle) so the
             // boomerang also turns around on its way back.
             const ang = Math.atan2(p.vy ?? Math.sin(p.angle || 0), p.vx ?? Math.cos(p.angle || 0));
             const frame = ((Math.round(-ang / (Math.PI / 4)) % 8) + 8) % 8;
-            const sw = this._fxImg.width / 8, sh = this._fxImg.height / 4;
-            ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
+            // Level sheets: 5 rows (Lv.1-5) x 8 direction columns.
+            const files = { magic_wand: 'fish', knife: 'knife', boomerang: 'boomerang', retro_blaster: 'blaster' };
+            this._projLevelImgs ??= {};
+            let levelImg = this._projLevelImgs[p.id];
+            if (!levelImg) {
+                levelImg = new Image();
+                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=277`;
+                this._projLevelImgs[p.id] = levelImg;
+            }
+            if (levelImg.complete && levelImg.naturalWidth) {
+                const level = Math.max(1, Math.min(5, p.level || 1));
+                const sw = levelImg.width / 8, sh = levelImg.height / 5, size = 88;
+                ctx.drawImage(levelImg, frame * sw, (level - 1) * sh, sw, sh, p.x - size / 2, p.y - size / 2, size, size);
+            } else if (this._fxImg.complete && this._fxImg.naturalWidth) {
+                const sw = this._fxImg.width / 8, sh = this._fxImg.height / 4;
+                ctx.drawImage(this._fxImg, frame * sw, row * sh, sw, sh, p.x - 36, p.y - 36, 72, 72);
+            } else p.render(ctx);
         }
         { const img = this._effSheet();
           if (this.player) {
