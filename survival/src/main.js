@@ -1742,7 +1742,7 @@ export class Game {
                 const size = e.id==='bat' ? 44 : Math.min(240, Math.max(88, e.size*4.8));
                 ctx.save();
                 if (this.player && this.player.x < e.x) { ctx.translate(e.x,0); ctx.scale(-1,1); ctx.translate(-e.x,0); }
-                ctx.drawImage(this._monImg,frame*sw+14,monRows[e.id]*sh+14,sw-28,sh-28,e.x-size/2,e.y-size/2,size,size);
+                ctx.drawImage(this._monImg,frame*sw,monRows[e.id]*sh,sw,sh,e.x-size/2,e.y-size/2,size,size);
                 ctx.restore();
                 if (e.hp < e.maxHp) { const w=Math.min(90,size*0.7); ctx.fillStyle='#222'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w,4); ctx.fillStyle='#44ff44'; ctx.fillRect(e.x-w/2,e.y-size/2-10,w*Math.max(0,e.hp/e.maxHp),4); }
                 continue;
