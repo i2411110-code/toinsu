@@ -4178,3 +4178,40 @@ window.openCrmAddressSearch = function() {
     s.onerror = () => alert('주소 검색을 불러오지 못했어요. 직접 적어 주세요.');
     document.head.appendChild(s);
 };
+
+
+// 실손 백과 팝업 (실비계산기 실손 사전 버튼)
+window.openSilsonBaekgwaPopup = async function() {
+    let o = document.getElementById('silson-baekgwa-popup');
+    if (!o) {
+        o = document.createElement('div');
+        o.id = 'silson-baekgwa-popup';
+        o.style.cssText = 'position:fixed;inset:0;z-index:10090;background:rgba(8,20,38,.62);display:flex;align-items:center;justify-content:center;padding:14px;';
+        o.innerHTML = '<div style="position:relative;width:100%;max-width:1240px;max-height:94dvh;overflow:auto;border-radius:22px;background:var(--gd-bg,#F4F7FB);box-shadow:0 24px 70px rgba(0,0,0,.4);">' +
+            '<button id="sbk-popup-close" aria-label="닫기" style="position:sticky;top:12px;float:right;margin:12px 12px 0 0;width:40px;height:40px;border-radius:50%;border:1.5px solid #C9D9F2;background:#fff;color:#33475F;font-size:19px;cursor:pointer;z-index:5;">✕</button>' +
+            '<div id="sbk-popup-body"></div></div>';
+        document.body.appendChild(o);
+        o.addEventListener('click', function(e) { if (e.target === o) o.style.display = 'none'; });
+        o.querySelector('#sbk-popup-close').onclick = function() { o.style.display = 'none'; };
+    }
+    o.style.display = 'flex';
+    const body = o.querySelector('#sbk-popup-body');
+    if (!body.dataset.loaded) {
+        body.innerHTML = '<p style="padding:40px;text-align:center;color:#5B6B82;">실손 백과를 불러오는 중이에요…</p>';
+        try {
+            const res = await fetch('components/page-silson-baekgwa.html', { cache: 'no-cache' });
+            if (!res.ok) throw new Error('load failed');
+            body.innerHTML = await res.text();
+            body.querySelectorAll('script').forEach(old => {
+                const sc = document.createElement('script');
+                sc.textContent = old.textContent;
+                document.body.appendChild(sc);
+                document.body.removeChild(sc);
+            });
+            body.dataset.loaded = '1';
+        } catch (e) {
+            console.error(e);
+            body.innerHTML = '<p style="padding:40px;text-align:center;color:#5B6B82;">실손 백과를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.</p>';
+        }
+    }
+};
