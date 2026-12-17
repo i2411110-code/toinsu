@@ -2544,6 +2544,22 @@ window.GaonPetConfig = {
 };
 </script>
         <script src="./js/gaon-pet/fish-100.js"></script>
+        <script>
+/* 가온이 초기 위치: 드래그로 옮긴 저장 위치가 없으면 오른쪽 구석(우하단)에서 시작.
+   defaultRight 표시가 있는 동안은 켤 때마다 현재 화면 너비 기준 우하단으로 다시 맞추고,
+   사용자가 드래그하면 gaon-pet.js가 표시 없는 위치로 덮어써 그 위치가 유지된다. */
+(function () {
+  try {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem('gaonPet:pos') || 'null'); } catch (e) {}
+    if (p && typeof p.x === 'number' && !p.defaultRight) return;
+    var size = (window.GaonPetConfig && window.GaonPetConfig.size) || 110;
+    var w = Math.round(256 * size / 220);   // gaon-pet.js 루트 너비(W) 계산과 동일
+    var x = Math.max(0, window.innerWidth - w - 12);
+    localStorage.setItem('gaonPet:pos', JSON.stringify({ x: x, defaultRight: 1 }));
+  } catch (e) {}
+})();
+</script>
         <script src="./js/gaon-pet/gaon-pet.js"></script>
         <script src="./js/gaon-pet/gaon-farm.js"></script>
         </script>
