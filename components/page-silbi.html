@@ -363,9 +363,9 @@
 .silson-wrap.toss .silson-gen-btn .gen-period { font-size:10px; color:#8B95A1; font-weight:600; }
 .silson-wrap.toss .silson-gen-btn .gen-note { font-size:10px; color:#2563EB; font-weight:700; }
 
-.silson-wrap.toss .silson-type-toggle { display:grid; grid-template-columns:1fr 1fr; background:#F2F4F6; border-radius:14px; padding:4px; gap:4px; }
-.silson-wrap.toss .silson-type-btn { border:none; border-radius:11px; padding:13px; font-size:14px; font-weight:800; cursor:pointer; background:transparent; color:#8B95A1; transition:all 0.15s; font-family:'Noto Sans KR',sans-serif; }
-.silson-wrap.toss .silson-type-btn.active { background:white; color:#2563EB; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.silson-wrap.toss .silson-type-toggle { display:grid; grid-template-columns:1fr 1fr; background:transparent; border:1.5px solid #B9CBE6; border-radius:14px; padding:4px; gap:4px; }
+.silson-wrap.toss .silson-type-btn { border:1.5px solid #C9D9F2; border-radius:11px; padding:13px; font-size:14px; font-weight:800; cursor:pointer; background:#fff; color:#4E617D; transition:all 0.15s; font-family:'Noto Sans KR',sans-serif; }
+.silson-wrap.toss .silson-type-btn.active { background:#EAF2FE; border:2px solid #2563EB; color:#2563EB; box-shadow:0 1px 6px rgba(37,99,235,0.18); }
 
 .silson-wrap.toss .silson-group { margin-bottom:14px; display:flex; flex-direction:column; gap:6px; }
 .silson-wrap.toss .silson-group:last-child { margin-bottom:0; }
@@ -391,7 +391,7 @@
 .silson-wrap.toss .silson-total { background:linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%); border-radius:20px; padding:28px 24px; color:white; text-align:center; }
 .silson-wrap.toss .silson-total-label { font-size:13px; opacity:0.85; margin-bottom:8px; font-weight:700; }
 .silson-wrap.toss .silson-total-amount { font-size:34px; font-weight:900; letter-spacing:-1px; margin-bottom:12px; }
-.silson-wrap.toss .silson-total-notice { font-size:11px; opacity:0.75; line-height:1.5; }
+.silson-wrap.toss .silson-total-notice { font-size:11px; opacity:0.75; line-height:1.5; word-break:keep-all; text-wrap:balance; max-width:540px; margin:0 auto; }
 
 /* 실손 사전 */
 .dict-gen-btn { padding:8px 14px; border:1.5px solid #E5E8EB; border-radius:20px; background:white; font-size:12px; font-weight:700; color:#4E5968; cursor:pointer; transition:all 0.15s; flex-shrink:0; }

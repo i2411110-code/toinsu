@@ -2492,6 +2492,9 @@ document.addEventListener('DOMContentLoaded',sync);sync();})();
 :root{--gaon-accent:#2563EB;}
 .btn-action:not([style*="background"]),.cal-today-btn-primary:not([style*="background"]){background:var(--gaon-accent) !important;color:#fff !important;}
 a{color:var(--gaon-accent);}
+.gd-tgl.on{background:var(--gaon-accent) !important;}
+.wm-tool-tabs button.on{box-shadow:inset 0 0 0 2px var(--gaon-accent) !important;color:var(--gaon-accent) !important;}
+input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !important;outline-color:var(--gaon-accent);}
 </style>
 <script>
 (function(){
@@ -2501,6 +2504,8 @@ a{color:var(--gaon-accent);}
     document.documentElement.classList.toggle('gaon-dark',mode==='dark');
     document.documentElement.style.setProperty('--gaon-accent',color);
     document.documentElement.style.fontSize=font+'px';
+    var _ar=document.getElementById('app-root');if(_ar){var _sc=parseInt(font,10)/16;_ar.style.zoom=(_sc&&_sc!==1)?String(_sc):'';}
+    var _tb=document.getElementById('gaon-dark-toggle');if(_tb){var _ic=mode==='dark'?'bi-sun':'bi-moon';if(_tb.dataset.icon!==_ic){_tb.dataset.icon=_ic;_tb.innerHTML='<i class="bi '+_ic+'" aria-hidden="true"></i>';}}
     document.querySelectorAll('[data-gt-mode]').forEach(function(b){var on=b.dataset.gtMode===mode;b.style.border=on?'2px solid '+color:'1px solid #1E3E6E';b.style.background=on?'#172554':'#10294E';});
     document.querySelectorAll('[data-gt-color]').forEach(function(b){b.style.outline=b.dataset.gtColor===color?'3px solid #fff':'none';b.style.outlineOffset='2px';});
     document.querySelectorAll('[data-gt-font]').forEach(function(b){var on=b.dataset.gtFont===String(font);b.style.border=on?'2px solid '+color:'1px solid #1E3E6E';b.style.background=on?'#172554':'#10294E';});
@@ -2510,7 +2515,7 @@ a{color:var(--gaon-accent);}
   window.setGaonMode=function(m){try{localStorage.setItem('gaonDark',m==='dark'?'1':'0');}catch(e){}apply();};
   window.setGaonColor=function(c){try{localStorage.setItem('gaonColor',c);}catch(e){}apply();};
   window.setGaonFont=function(f){try{localStorage.setItem('gaonFont',String(f));}catch(e){}apply();};
-  document.addEventListener('click',function(e){var p=document.getElementById('gaon-theme-panel');if(p&&p.style.display!=='none'&&!p.contains(e.target)&&e.target.id!=='gaon-dark-toggle')p.style.display='none';});
+  document.addEventListener('click',function(e){var p=document.getElementById('gaon-theme-panel');if(!p||p.style.display==='none')return;if(p.contains(e.target))return;if(e.target.closest&&e.target.closest('[data-gdgo="theme"],#gaon-dark-toggle'))return;p.style.display='none';});
   apply();
 })();
 </script>
@@ -4812,6 +4817,26 @@ html body .gd-cat .gd-drop .gd-lock{margin-left:auto !important;}
 html body .gd-cat .gd-drop::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:14px;}
 html body .nav-menu-item .nav-dropdown::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:14px;}
 html body .nav-menu-item .nav-dropdown:not(#gd-none){text-align:left !important;}
+</style>
+<style id="gaon-v342-css">
+/* v342: 화면 꾸미기 컬러 테마가 실제로 보이게 + 실비 진료 유형 테두리 + 꾸미기 패널 라이트 대응 */
+html body .gd-topbar .gd-dtabs button.on:not(#gd-none){background:var(--gaon-accent,#2563EB) !important;color:#fff !important;}
+html body .portal-tab.active:not(#gd-none){background:var(--gaon-accent,#2563EB) !important;color:#fff !important;}
+html body .silson-gen-btn.active:not(#gd-none),html body .silson-grade-btn.active:not(#gd-none){border-color:var(--gaon-accent,#2563EB) !important;color:var(--gaon-accent,#2563EB) !important;}
+/* 꾸미기 패널: 밝은 모드에서는 흰 카드 */
+html:not(.gaon-dark) body #gaon-theme-panel:not(#gd-none){background:#fff !important;color:#16283F !important;border-color:#C9D9F2 !important;}
+html:not(.gaon-dark) body #gaon-theme-panel button:not(#gd-none){background:#F4F7FB !important;color:#16283F !important;border-color:#C9D9F2 !important;}
+/* 실비 진료 유형(통원/입원): 테두리 또렷하게 */
+html body .silson-wrap.toss .silson-type-toggle:not(#gd-none){background:transparent !important;border:1.5px solid #B9CBE6 !important;border-radius:14px !important;padding:4px !important;gap:4px !important;}
+html body .silson-wrap.toss .silson-type-btn:not(#gd-none){border:1.5px solid #C9D9F2 !important;background:#fff !important;color:#4E617D !important;}
+html body .silson-wrap.toss .silson-type-btn.active:not(#gd-none){border:2px solid var(--gaon-accent,#2563EB) !important;background:#EAF2FE !important;color:var(--gaon-accent,#2563EB) !important;box-shadow:0 1px 6px rgba(37,99,235,.18) !important;}
+html.gaon-dark body .silson-wrap.toss .silson-type-toggle:not(#gd-none){border-color:#2A4E86 !important;}
+html.gaon-dark body .silson-wrap.toss .silson-type-btn:not(#gd-none){border-color:#2A4E86 !important;background:#0D2347 !important;color:#A9BEDD !important;}
+html.gaon-dark body .silson-wrap.toss .silson-type-btn.active:not(#gd-none){border-color:#60A5FA !important;background:#173763 !important;color:#fff !important;}
+/* 같은 패턴: 세대·등급 버튼 흐린 테두리도 보이게 */
+html body .silson-wrap.toss .silson-gen-btn:not(#gd-none),html body .silson-wrap.toss .silson-grade-btn:not(#gd-none){border-color:#C9D9F2 !important;}
+html.gaon-dark body .silson-wrap.toss .silson-gen-btn:not(#gd-none),html.gaon-dark body .silson-wrap.toss .silson-grade-btn:not(#gd-none){border-color:#2A4E86 !important;}
+html body .silson-wrap.toss .silson-total-notice:not(#gd-none){word-break:keep-all !important;text-wrap:balance;max-width:540px;margin:0 auto;}
 </style>
 </body>
 
