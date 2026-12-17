@@ -1294,7 +1294,7 @@ if (pageId === 'page-hira-medical-analysis') {
             const canReport = window.GaonAccess ? await window.GaonAccess.check('A') : false;
             if (canReport) {
                 window.switchPrivateTab('rpt');
-                if (window.GaonCrm && !window.GaonCrm.isUnlocked()) window.GaonCrm.gate();
+                // 고객관리 잠금 모달은 고객관리 진입 시에만 띄운다 (오피스에서는 띄우지 않음)
             } else {
                 window.switchPrivateTab('db');
             }
