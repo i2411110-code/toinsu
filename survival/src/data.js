@@ -466,6 +466,15 @@ export const ENEMIES = {
         color: '#cc88ff',
         size: 15
     }
+    ,
+    SKELETON_ARCHER: { id:'skeleton_archer', name:'해골 궁수', archetype:'ranged', ranged:true, firingRange:390, keepDistance:280, projectileSpeed:300, projectileDamage:16, fireCooldown:2.2, hp:34, speed:78, damage:10, exp:26, color:'#e8e0c8', size:15 },
+    GRAVE_GOLEM: { id:'grave_golem', name:'무덤 지킴이', archetype:'shielded', shielded:true, shieldHp:80, damageReduction:0.5, hp:170, speed:42, damage:34, exp:60, color:'#7a7f72', size:30 },
+    SNOW_WOLF: { id:'snow_wolf', name:'눈 늑대', archetype:'dasher', dasher:true, dashSpeed:360, dashInterval:3.1, dashDuration:0.55, hp:52, speed:165, damage:22, exp:26, color:'#dff4ff', size:17 },
+    ICE_GOLEM: { id:'ice_golem', name:'얼음 골렘', archetype:'shielded', shielded:true, shieldHp:90, damageReduction:0.5, hp:190, speed:44, damage:36, exp:68, color:'#7fd4ff', size:31 },
+    CRAB: { id:'crab', name:'붉은 게', archetype:'chaser', hp:58, speed:88, damage:20, exp:28, color:'#e0523d', size:20 },
+    JELLYFISH: { id:'jellyfish', name:'해파리', archetype:'ranged', ranged:true, firingRange:340, keepDistance:240, projectileSpeed:240, projectileDamage:18, fireCooldown:2.5, hp:40, speed:72, damage:12, exp:30, color:'#62d6f2', size:18 },
+    PUMPKIN_BOMBER: { id:'pumpkin_bomber', name:'호박 폭탄병', archetype:'bomber', bomber:true, fuseRange:86, fuseTime:1.25, blastRadius:132, blastDamage:46, hp:44, speed:118, damage:12, exp:34, color:'#f28c28', size:18 },
+    CROW: { id:'crow', name:'까마귀', archetype:'dasher', dasher:true, dashSpeed:380, dashInterval:2.9, dashDuration:0.5, hp:36, speed:170, damage:18, exp:26, color:'#25283d', size:15 }
 };
 
 // Splitter produces this type (lookup by id to avoid circular assignment).
@@ -552,7 +561,10 @@ export const BOSSES = {
         // path uses the source boss's spawnAt + offset).
         spawnAt: 660,
         iceQueen: true // visual flag, read by entities renderer for frost halo
-    }
+    },
+    CRYPT_LORD: { id:'crypt_lord', name:'지하 군주', hp:6800, speed:58, damage:64, exp:1400, color:'#2b3550', size:68, boss:true, ability:'summon', spawnAt:660 },
+    OCTOPUS: { id:'octopus', name:'심해 문어', hp:7200, speed:52, damage:66, exp:1500, color:'#3b3f8f', size:72, boss:true, ability:'charge', spawnAt:665 },
+    SCARECROW: { id:'scarecrow', name:'거대 허수아비', hp:7000, speed:60, damage:64, exp:1450, color:'#6b5636', size:70, boss:true, ability:'summon', spawnAt:670 }
 };
 
 // ---------------------------------------------------------------------------

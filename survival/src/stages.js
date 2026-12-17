@@ -34,7 +34,7 @@
  * 10-minute fight (see `bossOverrides`).
  */
 
-import { BOSSES, WAVES } from './data.js';
+import { BOSSES, WAVES } from './data.js?v=281';
 
 /**
  * @typedef {Object} StageDef
@@ -58,9 +58,9 @@ import { BOSSES, WAVES } from './data.js';
 export const STAGES = Object.freeze({
     FOREST: Object.freeze({
         id: 'forest',
-        name: 'Whisperwood',
+        name: '속삭임 숲',
         icon: '🌲',
-        description: 'The default forest. Balanced enemy mix, bosses on schedule.',
+        description: '기본 숲. 균형 잡힌 몬스터와 공허 군주가 나와요.',
         background: { fill: '#1a1a2e', gridAlpha: 0.04 },
         musicStyle: 'forest',
         poolOverrides: {},
@@ -69,9 +69,9 @@ export const STAGES = Object.freeze({
     }),
     CRYPT: Object.freeze({
         id: 'crypt',
-        name: 'Sunken Crypt',
+        name: '가라앉은 지하묘지',
         icon: '🪦',
-        description: 'Darker. More ranged casters. The Reaper rushes you at 4:00.',
+        description: '원거리 몬스터가 많고 사신이 4분에 와요. 최종 보스는 지하 군주예요.',
         background: { fill: '#0c0816', gridAlpha: 0.025 },
         musicStyle: 'crypt',
         // Bias spawns: more mages and illusionists, fewer melee chasers.
@@ -86,7 +86,8 @@ export const STAGES = Object.freeze({
         },
         // Add mage to every wave so the ranged-heavy promise holds in the
         // first 90 seconds where vanilla pools have no caster.
-        extraEnemies: ['mage'],
+        extraEnemies: ['mage', 'skeleton_archer', 'grave_golem'],
+        bossOverrides: { void_lord: 'crypt_lord' },
         bossOffsets: {
             // Reaper arrives 60s earlier (5:00 -> 4:00).
             reaper: -60,
@@ -115,9 +116,9 @@ export const STAGES = Object.freeze({
     // ----------------------------------------------------------------------
     TUNDRA: Object.freeze({
         id: 'tundra',
-        name: 'Frozen Tundra',
+        name: '얼어붙은 설원',
         icon: '❄️',
-        description: 'Slippery snow (-10% speed), tougher beasts (+20% HP), creeping cold.',
+        description: '이동속도 -10%, 몬스터 체력 +20%, 추위 피해. 최종 보스는 얼음 여왕이에요.',
         background: { fill: '#2a3a4f', gridAlpha: 0.05 },
         musicStyle: 'forest',
         poolOverrides: {
@@ -129,7 +130,7 @@ export const STAGES = Object.freeze({
             bat: 0.5,
             mage: 0.7
         },
-        extraEnemies: [],
+        extraEnemies: ['snow_wolf', 'ice_golem'],
         // Bosses keep their forest-default timings — the difficulty comes
         // from the always-on modifiers, not from rushing the schedule.
         bossOffsets: {},
@@ -145,6 +146,30 @@ export const STAGES = Object.freeze({
             // and tests can assert the flag exists.
             warmthSourceEnabled: false
         })
+    }),
+    FISHING: Object.freeze({
+        id: 'fishing',
+        name: '달빛 낚시터',
+        icon: '🎣',
+        description: '부두와 얕은 물에서 게·해파리와 싸워요. 최종 보스는 심해 문어예요.',
+        background: { fill: '#0a2438', gridAlpha: 0.04 },
+        musicStyle: 'forest',
+        poolOverrides: { crab: 1.7, jellyfish: 1.6, slime: 1.2, bat: 0.6, zombie: 0.6 },
+        extraEnemies: ['crab', 'jellyfish'],
+        bossOffsets: {},
+        bossOverrides: { void_lord: 'octopus' }
+    }),
+    FARM: Object.freeze({
+        id: 'farm',
+        name: '밤의 농장',
+        icon: '🌾',
+        description: '작물 밭 사이에서 호박 폭탄병과 까마귀가 몰려와요. 최종 보스는 거대 허수아비예요.',
+        background: { fill: '#14251c', gridAlpha: 0.04 },
+        musicStyle: 'forest',
+        poolOverrides: { pumpkin_bomber: 1.7, crow: 1.6, zombie: 1.1, bat: 0.7 },
+        extraEnemies: ['pumpkin_bomber', 'crow'],
+        bossOffsets: {},
+        bossOverrides: { void_lord: 'scarecrow' }
     })
 });
 
@@ -161,7 +186,7 @@ export function getStage(id) {
 
 /** Stable ordering for the stage picker UI. */
 export function listStages() {
-    return [STAGES.FOREST, STAGES.CRYPT, STAGES.TUNDRA];
+    return [STAGES.FOREST, STAGES.CRYPT, STAGES.TUNDRA, STAGES.FISHING, STAGES.FARM];
 }
 
 /**
@@ -233,7 +258,7 @@ export function getBossesFor(id) {
     // and never on their own. Currently just IceQueen (tundra-exclusive).
     // Skipping these on stages that don't override into them keeps the
     // forest/crypt boss timelines pristine.
-    const overrideOnlyIds = new Set(['ice_queen']);
+    const overrideOnlyIds = new Set(['ice_queen', 'crypt_lord', 'octopus', 'scarecrow']);
 
     const out = [];
     for (const b of Object.values(BOSSES)) {
