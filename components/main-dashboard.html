@@ -21,7 +21,7 @@
     </div>
     <div class="gd-hero-sum">
         <button type="button" onclick="window.navTool('page-calendar')"><b id="gd-sum-todo">-</b><span>오늘 일정</span></button>
-        <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-care">🔒</b><span>챙길 고객</span></button>
+        <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-care"><i class="bi bi-lock"></i></b><span>챙길 고객</span></button>
         <button type="button" onclick="window.navTool('page-claim-main')"><b id="gd-sum-claim">-</b><span>처리 중 청구</span></button>
     </div>
 </div>
@@ -198,9 +198,9 @@
 }
 
 /* ===== 공지 바 / 광고 배너 (청구의 모든것에서 이동) ===== */
-.toss-notice-bar { background:white; border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:10px; border:1px solid #EEF1F5; cursor:pointer; margin-top:16px; margin-bottom:16px; transition:border-color 0.15s; }
-.toss-notice-bar:hover { border-color:#D1D6DB; }
-.toss-notice-tag { background:#EAF2FE; color:#2563EB; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; flex-shrink:0; }
+.toss-notice-bar { background:transparent; border-radius:14px; padding:14px 16px; display:flex; align-items:center; gap:10px; border:1px solid #EEF1F5; cursor:pointer; margin-top:16px; margin-bottom:16px; transition:border-color 0.15s; }
+.toss-notice-bar:hover { border-color:transparent; }
+.toss-notice-tag { background:transparent; color:#2563EB; font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px; flex-shrink:0; }
 .toss-banner-wrap { margin-top:16px; }
 .notice-list-item { padding:16px 0; border-bottom:1px solid #F2F4F6; cursor:pointer; transition:background 0.1s; }
 .notice-list-item:last-child { border-bottom:none; }
