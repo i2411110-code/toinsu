@@ -607,7 +607,7 @@
         <button class="nav-tool-item" onclick="window.openIcdModal()"><i class="bi bi-search"></i> 상병코드 검색</button>
         <button class="nav-tool-item" onclick="window.openHospitalModal()"><i class="bi bi-hospital"></i> 전국 병원 정보</button>
         <button class="nav-tool-item" onclick="window.switchToNewsView()"><i class="bi bi-newspaper"></i> 오늘의 뉴스</button>
-        <button class="nav-tool-item" onclick="window.GaonAccess&&window.GaonAccess.openFolder()"><i class="bi bi-folder-fill"></i> 자료폴더</button>
+        <button class="nav-tool-item" onclick="window.GaonAccess?window.GaonAccess.openFolder():alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.')"><i class="bi bi-folder-fill"></i> 자료폴더</button>
         <button class="nav-tool-item" onclick="window.navTool('page-calendar')"><i class="bi bi-calendar3"></i> 캘린더</button>
         <button class="nav-tool-item" onclick="window.navTool('coverage-report')"><i class="bi bi-file-earmark-bar-graph-fill"></i> 보장분석 리포트</button>
         <button class="nav-tool-item" data-work-tools><i class="bi bi-tools"></i> 업무 도구</button>   <!-- 추가 -->
@@ -678,7 +678,7 @@
                 { label: '상병코드 검색', desc: 'ICD 상병 검색', run: function () { window.openIcdModal(); } },
                 { label: '전국 병원 정보', desc: '병원 찾기', run: function () { window.openHospitalModal(); } },
                 { label: '오늘의 뉴스', desc: '보험·경제 뉴스', run: function () { window.switchToNewsView(); } },
-                { label: '자료폴더', desc: '공유 자료', run: function () { if (window.GaonAccess) window.GaonAccess.openFolder(); } },
+                { label: '자료폴더', desc: '공유 자료', run: function () { if (window.GaonAccess) window.GaonAccess.openFolder(); else alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.'); } },
                 { label: '캘린더', desc: '일정 관리', run: function () { window.navTool('page-calendar'); } },
                 { label: '보장분석 리포트', desc: '고객 보장 분석', run: function () { window.navTool('coverage-report'); } },
                 { label: '가온 오피스', desc: '토스 DB 자동화', run: function () { window.navTool('page-가온 오피스'); } },
@@ -2395,8 +2395,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=297"></script>
-        <script src="./js/app.js" type="module"></script>
+        <script src="./js/access-crypto.js?v=298"></script>
+        <script src="./js/app.js?v=298" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">

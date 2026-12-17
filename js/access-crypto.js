@@ -1,4 +1,4 @@
-// 가온 원 승인제 + 고객관리 암호화 연동 (v297)
+// 가온 원 승인제 + 고객관리 암호화 연동 (v298: 로딩 전 설정 금지·기기 간 덮어쓰기 차단·묶음 분리 보강)
 // - 묶음 A: 자료폴더·보장분석리포트·고객관리·심평원분석 / 묶음 B: 가온오피스
 // - 고객 정보는 본인 비밀번호로 암호화(AES-GCM + PBKDF2)해 서버에는 암호문만 저장
 (function () {
@@ -187,7 +187,7 @@
 
   window.GaonAccess = {
     ADMIN_EMAIL: ADMIN_EMAIL, isAdmin: isAdmin, check: check,
-    guardPage: guardPage, openFolder: openFolder,
+    guardPage: guardPage, openFolder: openFolder, showDenied: showDenied,
     requestAccess: requestAccess, openAdminPanel: openAdminPanel,
     groupForPage: function (p) { return PAGE_GROUP[p] || null; }
   };
@@ -195,8 +195,10 @@
   // ───────────────── 고객관리 암호화 ─────────────────
   var crm = {
     email: '', enc: null, plainPending: null,
-    unlocked: false, pass: null
+    unlocked: false, pass: null,
+    loaded: false, loadFailed: false, baseCt: null
   };
+  function encCt(enc) { return enc && enc.ct ? enc.ct : null; }
   function b64(bytes) {
     var s = '';
     for (var i = 0; i < bytes.length; i += 0x8000) {
@@ -303,6 +305,27 @@
   async function gate() {
     if (!crm.email) crm.email = email();
     if (crm.unlocked) { noticeStep(); return; }
+    // 서버 데이터 로딩이 끝나기 전에는 비밀번호 설정·잠금 해제를 막는다.
+    // (로딩 전에는 암호문이 없는 줄 알고 빈 목록을 암호화해 기존 평문을 지울 수 있음)
+    if (!crm.loaded) {
+      var o0 = modal(
+        '<div style="font-size:19px;font-weight:900;color:#0F172A;">고객관리 ' + (crm.loadFailed ? '불러오기 실패' : '불러오는 중') + '</div>' +
+        '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">' +
+        (crm.loadFailed
+          ? '서버에서 고객 정보를 불러오지 못했어요. 이 상태에서는 비밀번호 설정과 저장을 할 수 없어요. 네트워크를 확인하고 다시 시도해 주세요.'
+          : '서버에서 고객 정보를 불러오는 중이에요. 잠시 후 다시 열어주세요.') + '</p>' +
+        '<button id="gc-retry" style="' + BTN_P + '">다시 불러오기</button>' +
+        '<button id="gc-cancel" style="' + BTN_S + '">닫기</button>'
+      );
+      o0.querySelector('#gc-cancel').onclick = closeModal;
+      o0.querySelector('#gc-retry').onclick = async function () {
+        if (window.__reloadUserIntegratedData) {
+          try { await window.__reloadUserIntegratedData(); } catch (e) { console.error(e); }
+        }
+        gate();
+      };
+      return;
+    }
     if (!crm.enc) {
       var local = await idbGet('enc:' + crm.email);
       if (local) crm.enc = local;
@@ -358,15 +381,37 @@
   window.GaonCrm = {
     state: crm,
     isUnlocked: function () { return crm.unlocked; },
+    isLoaded: function () { return crm.loaded; },
+    beginLoad: function (em) {
+      crm.email = em || email();
+      crm.loaded = false; crm.loadFailed = false;
+    },
+    setLoadFailed: function (em) {
+      crm.email = em || email();
+      crm.loaded = false; crm.loadFailed = true;
+    },
     setServerData: function (em, data) {
       crm.email = em || email();
       data = data || {};
       crm.enc = data.clientRegistryEnc || null;
       crm.plainPending = data.clientRegistry || null;
+      crm.baseCt = encCt(crm.enc);
+      crm.loaded = true; crm.loadFailed = false;
       if (crm.enc) idbSet('enc:' + crm.email, crm.enc);
     },
+    // 저장 직전 서버 암호문이 내가 불러온 뒤 바뀌었는지 검사 (PC·휴대폰 덮어쓰기 방지)
+    checkConflict: function (serverData) {
+      serverData = serverData || {};
+      var serverCt = encCt(serverData.clientRegistryEnc);
+      if (serverCt !== crm.baseCt) return true;
+      // 다른 기기가 먼저 마이그레이션해 평문이 사라진 경우도 충돌
+      if (!serverCt && crm.plainPending && !serverData.clientRegistry) return true;
+      return false;
+    },
+    markSaved: function (enc) { crm.baseCt = encCt(enc); },
     // syncRegistryToDatabase가 호출: 현재 레지스트리를 암호화해 반환
     encryptCurrent: async function () {
+      if (!crm.loaded) throw new Error('고객 정보를 아직 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
       if (!crm.unlocked || !crm.pass) throw new Error('고객관리 잠금 해제가 필요해요.');
       crm.enc = await encryptObj(crm.pass, window.globalClientRegistry || {});
       await idbSet('enc:' + crm.email, crm.enc);
@@ -374,6 +419,6 @@
     },
     gate: gate,
     backup: doBackup,
-    _test: { encryptObj: encryptObj, decryptObj: decryptObj }
+    _test: { encryptObj: encryptObj, decryptObj: decryptObj, state: crm }
   };
 })();

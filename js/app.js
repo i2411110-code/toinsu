@@ -267,6 +267,7 @@ window.handleKakaoLogin = function() {
 
 async function loadUserIntegratedData(email) {
     currentUserEmail = email;
+    if (window.GaonCrm) window.GaonCrm.beginLoad(email);
     window.__currentUserEmail = email;
     window.currentUserAffiliation = '';
     window.currentUserPhone = '';
@@ -286,29 +287,74 @@ window.currentUserDisplayName = data.displayName || email.split('@')[0];
             window.currentUserPhone = data.phone || '';
             window.currentUserSchedules = data.schedules || [];
             if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = data.memo || "";
+            window.__baseSchedulesJson = JSON.stringify(window.currentUserSchedules);
+            window.__baseMemo = data.memo || "";
         } else {
             window.globalClientRegistry = {};
             if (window.GaonCrm) window.GaonCrm.setServerData(email, {});
             window.currentUserSchedules = [];
             if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = "";
+            window.__baseSchedulesJson = '[]';
+            window.__baseMemo = "";
         }
     } catch (error) {
         console.error("데이터 로드 실패:", error);
+        if (window.GaonCrm) window.GaonCrm.setLoadFailed(email);
     }
 }
+window.__reloadUserIntegratedData = function () {
+    return currentUserEmail ? loadUserIntegratedData(currentUserEmail) : Promise.resolve();
+};
 
-async function syncRegistryToDatabase() {
+let _registrySyncQueue = Promise.resolve();
+function syncRegistryToDatabase() {
+    // 같은 기기의 동시 저장이 서로 충돌로 오인되지 않게 순서대로 실행
+    const run = _registrySyncQueue.then(() => _syncRegistryToDatabaseOnce());
+    _registrySyncQueue = run.catch(() => {});
+    return run;
+}
+async function _syncRegistryToDatabaseOnce() {
     if(!currentUserEmail) return;
     const docRef = doc(db, "users_portal", currentUserEmail);
-    const memoVal = document.getElementById('memo-txt') ? document.getElementById('memo-txt').value : "";
+    let memoVal = document.getElementById('memo-txt') ? document.getElementById('memo-txt').value : "";
+    let schedulesVal = window.currentUserSchedules;
+    // 저장 전 서버 상태 확인: 다른 기기(PC·휴대폰) 변경을 덮어쓰지 않기 위함
+    let serverData = null;
+    try {
+        const snap = await getDoc(docRef);
+        serverData = snap.exists() ? snap.data() : {};
+    } catch (e) {
+        console.error("저장 전 서버 확인 실패:", e);
+        throw new Error('서버 확인에 실패해 저장하지 않았어요. 네트워크를 확인하고 다시 시도해 주세요.');
+    }
+    // 고객 정보를 실제로 쓰는 경우(잠금 해제/마이그레이션 대기)에만 충돌 차단. 메모·할 일만 저장할 땐 암호문을 건드리지 않음
+    if (window.GaonCrm && (window.GaonCrm.isUnlocked() || window.GaonCrm.state.plainPending) && window.GaonCrm.checkConflict(serverData)) {
+        alert('다른 기기에서 고객 정보가 변경됐어요.\n덮어쓰지 않기 위해 저장을 중단했으니, 새로고침 후 다시 입력해주세요.');
+        throw new Error('다른 기기에서 고객 정보가 변경돼 저장을 중단했어요.');
+    }
+    // 일정·메모: 이 기기에서 안 바꿨는데 서버가 바뀌었으면 서버 값을 유지
+    const serverSchedulesJson = JSON.stringify(serverData.schedules || []);
+    if (JSON.stringify(schedulesVal || []) === (window.__baseSchedulesJson || '[]')
+        && serverSchedulesJson !== (window.__baseSchedulesJson || '[]')) {
+        schedulesVal = serverData.schedules || [];
+        window.currentUserSchedules = schedulesVal;
+    }
+    if (memoVal === (window.__baseMemo || "") && (serverData.memo || "") !== (window.__baseMemo || "")) {
+        memoVal = serverData.memo || "";
+        const memoEl = document.getElementById('memo-txt');
+        if (memoEl) memoEl.value = memoVal;
+    }
     // 고객 정보는 본인 비밀번호로 암호화한 암호문만 서버에 저장 (평문 저장 금지)
     if (window.GaonCrm && window.GaonCrm.isUnlocked()) {
         const enc = await window.GaonCrm.encryptCurrent();
         await setDoc(docRef, {
             clientRegistryEnc: enc,
-            schedules: window.currentUserSchedules,
+            schedules: schedulesVal,
             memo: memoVal
         }, { mergeFields: ['clientRegistryEnc', 'schedules', 'memo'] });
+        window.GaonCrm.markSaved(enc);
+        window.__baseSchedulesJson = JSON.stringify(schedulesVal || []);
+        window.__baseMemo = memoVal;
         // 기존 평문 필드 삭제 (마이그레이션)
         try { await updateDoc(docRef, { clientRegistry: deleteField() }); } catch (e) {}
         return;
@@ -318,9 +364,11 @@ async function syncRegistryToDatabase() {
     }
     // 잠금 상태에서는 일정·메모만 저장 (고객 정보는 건드리지 않음)
     await setDoc(docRef, {
-        schedules: window.currentUserSchedules,
+        schedules: schedulesVal,
         memo: memoVal
     }, { mergeFields: ['schedules', 'memo'] });
+    window.__baseSchedulesJson = JSON.stringify(schedulesVal || []);
+    window.__baseMemo = memoVal;
 }
 
 async function updateVisitCounter(email) {
@@ -1177,7 +1225,13 @@ window.closePortalTab = closePortalTab;
 
 window.loadComponent = async function(pageId, extraAction) {
     // 승인제: 묶음 A(자료폴더·보장분석·고객관리·심평원) / 묶음 B(가온오피스)
-    if (window.GaonAccess && window.GaonAccess.groupForPage(pageId)) {
+    const GROUPED_PAGES = ['page-private', 'coverage-report', 'page-hira-medical-analysis', 'page-가온 오피스'];
+    if (GROUPED_PAGES.includes(pageId)) {
+        // 승인 검사 파일 로딩 실패 시 검사를 건너뛰지 않고 차단
+        if (!window.GaonAccess) {
+            alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
+            return;
+        }
         const ok = await window.GaonAccess.guardPage(pageId);
         if (!ok) return;
     }
@@ -1231,10 +1285,15 @@ if (pageId === 'page-hira-medical-analysis') {
     });
 }
 
-        // 💡 2. 가온 오피스에 정상 입장했다면 곧바로 보장분석 리포트를 띄웁니다.
+        // 💡 2. 가온 오피스 입장 시 보장분석 리포트는 묶음 A 승인자만 곧바로 띄웁니다.
         if (pageId === 'page-가온 오피스') {
-            window.switchPrivateTab('rpt');
-            if (window.GaonCrm && !window.GaonCrm.isUnlocked()) window.GaonCrm.gate();
+            const canReport = window.GaonAccess ? await window.GaonAccess.check('A') : false;
+            if (canReport) {
+                window.switchPrivateTab('rpt');
+                if (window.GaonCrm && !window.GaonCrm.isUnlocked()) window.GaonCrm.gate();
+            } else {
+                window.switchPrivateTab('db');
+            }
         }
 
         // 캘린더 (전체 회원 이용 가능)
@@ -2146,6 +2205,22 @@ if (allowedUsers.includes(currentUserEmail) || allowedUsers.includes(currentUser
 
 // ── 가온 오피스 전용: 4탭 전환 (db / chk / rpt / cal) ──
 window.switchGaonOfficeTab = function(tab) {
+    // 보장분석 리포트(rpt)는 묶음 A 승인 필요 (오피스 B 승인만으로는 열리지 않음)
+    if (tab === 'rpt') {
+        if (!window.GaonAccess) {
+            alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
+            tab = 'db';
+        } else if (!window.GaonAccess.isAdmin()) {
+            window.GaonAccess.check('A').then(ok => {
+                if (ok) window._switchGaonOfficeTabNow('rpt');
+                else { window.GaonAccess.showDenied('A'); window._switchGaonOfficeTabNow('db'); }
+            });
+            return;
+        }
+    }
+    window._switchGaonOfficeTabNow(tab);
+};
+window._switchGaonOfficeTabNow = function(tab) {
     const PTAB_PANELS = {
         'db':  'dashboard-app',
         'chk': 'checklist-app',
