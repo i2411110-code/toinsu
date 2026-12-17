@@ -2395,7 +2395,7 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=298"></script>
+        <script src="./js/access-crypto.js?v=305"></script>
         <script src="./js/app.js?v=304" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
@@ -2473,7 +2473,7 @@ a{color:var(--gaon-accent);}
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=303"></script>
+        <script src="./js/workmenu.js?v=305"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -3143,7 +3143,11 @@ html.gaon-dark #insurer-accounts{background:#16233A !important;border-color:#263
 
 <!-- ===== 리디자인 보완 v303: 실수치 띠·처리 중 청구·기대수명·환율·모바일 독 ===== -->
 <style id="gaon-redesign-v303-css">
-.gd-ticker{display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+.gd-ticker{display:flex;gap:14px 34px;flex-wrap:wrap;align-items:center;justify-content:center;padding:20px 0 6px;font-size:14px;color:#71839C;}
+.gd-ticker b{color:#16283F;font-size:16px;}
+html.gaon-dark .gd-ticker b{color:#E8EEF8;}
+.gd-ticker .up{color:#E5484D;font-weight:700;}
+.gd-ticker .dn{color:#2563EB;font-weight:700;}
 @media(max-width:1000px){
  .gd-dock{display:flex !important;top:auto;bottom:14px;right:50%;transform:translateX(50%);flex-direction:row;padding:6px;}
  .gd-dock button{width:42px;height:42px;}
@@ -3152,6 +3156,8 @@ html.gaon-dark #insurer-accounts{background:#16233A !important;border-color:#263
 <script id="gaon-redesign-v303-js">
 (function(){
   function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+  function setH(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h;}
+  function chg(p){if(p==null)return '';var up=p>=0;return ' <span class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+Math.abs(p).toFixed(2)+'%</span>';}
   var tkDone=false;
   function ticker(){
     if(tkDone||!document.getElementById('gd-tk-weather'))return; tkDone=true;
@@ -3159,17 +3165,23 @@ html.gaon-dark #insurer-accounts{background:#16233A !important;border-color:#263
       .then(function(r){return r.json();}).then(function(d){
         var c=d.current||{},code=c.weather_code;
         var w=code===0?'맑음':code<=3?'구름 조금':code<=48?'안개':code<=67?'비':code<=77?'눈':code<=82?'소나기':'흐림';
-        set('gd-tk-weather','🌤 서울 '+Math.round(c.temperature_2m)+'°C '+w);
+        setH('gd-tk-weather','⛅ 서울 <b>'+Math.round(c.temperature_2m)+'°</b> '+w);
       }).catch(function(){set('gd-tk-weather','🌤 날씨를 불러오지 못했어요');});
-    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW')
+    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,JPY')
       .then(function(r){return r.json();}).then(function(d){
-        if(d.rates&&d.rates.KRW)set('gd-tk-fx','💵 달러 '+Math.round(d.rates.KRW).toLocaleString()+'원');
+        if(d.rates&&d.rates.KRW)setH('gd-tk-fx','USD <b>'+Math.round(d.rates.KRW).toLocaleString()+'원</b>');
+        if(d.rates&&d.rates.KRW&&d.rates.JPY)setH('gd-tk-jpy','JPY(100엔) <b>'+Math.round(d.rates.KRW/d.rates.JPY*100).toLocaleString()+'원</b>');
       }).catch(function(){});
     fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=1d&interval=1d')
       .then(function(r){return r.json();}).then(function(d){
         var m=d.chart.result[0].meta;
-        set('gd-tk-kospi','📈 코스피 '+Number(m.regularMarketPrice).toLocaleString(undefined,{maximumFractionDigits:2})+(m.regularMarketChangePercent!=null?' ('+(m.regularMarketChangePercent>=0?'+':'')+m.regularMarketChangePercent.toFixed(2)+'%)':''));
+        setH('gd-tk-kospi','코스피 <b>'+Number(m.regularMarketPrice).toLocaleString(undefined,{maximumFractionDigits:2})+'</b>'+chg(m.regularMarketChangePercent));
       }).catch(function(){set('gd-tk-kospi','');});
+    fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5EKQ11?range=1d&interval=1d')
+      .then(function(r){return r.json();}).then(function(d){
+        var m=d.chart.result[0].meta;
+        setH('gd-tk-kosdaq','코스닥 <b>'+Number(m.regularMarketPrice).toLocaleString(undefined,{maximumFractionDigits:2})+'</b>'+chg(m.regularMarketChangePercent));
+      }).catch(function(){set('gd-tk-kosdaq','');});
   }
   var claimAt=0;
   function claimCount(){

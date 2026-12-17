@@ -24,8 +24,8 @@
     ];
 
 
-    const ICONS = {'claim-main': '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>', 'claim-select': '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', 'hospital': '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6"/>', 'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 'recruit': '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>', 'customer-center': '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/>', 'private': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15c1.7.8 2.5 2.4 2.5 5"/>', 'coverage': '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', 'gaon-office': '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'calendar': '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'medical': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 12h2l1.5-3 2 5L16 12h1"/>', 'work-tools': '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>', 'terms': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/>', 'precedent': '<path d="M12 3v18M5 21h14M12 6l-5 0M12 6l5 0M7 6l-2.5 6a3.5 3.5 0 0 0 5 0zM17 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>', 'silbi': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>', 'calculator': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'};
-    const GRADS = {'claim-main': '#E11D48,#FB7185', 'claim-select': '#4F46E5,#818CF8', 'hospital': '#059669,#34D399', 'folder': '#D97706,#FBBF24', 'recruit': '#16A34A,#4ADE80', 'customer-center': '#2563EB,#60A5FA', 'private': '#2563EB,#7C3AED', 'coverage': '#0891B2,#22D3EE', 'gaon-office': '#7C3AED,#A78BFA', 'calendar': '#EA580C,#FB923C', 'medical': '#0891B2,#2DD4BF', 'work-tools': '#2563EB,#38BDF8', 'terms': '#2563EB,#818CF8', 'precedent': '#16A34A,#34D399', 'silbi': '#D97706,#FBBF24', 'calculator': '#0284C7,#38BDF8'};
+    const ICONS = {'insure': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>', 'claim-main': '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>', 'claim-select': '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', 'hospital': '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6"/>', 'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 'recruit': '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>', 'customer-center': '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/>', 'private': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15c1.7.8 2.5 2.4 2.5 5"/>', 'coverage': '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', 'gaon-office': '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'calendar': '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'medical': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 12h2l1.5-3 2 5L16 12h1"/>', 'work-tools': '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>', 'terms': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/>', 'precedent': '<path d="M12 3v18M5 21h14M12 6l-5 0M12 6l5 0M7 6l-2.5 6a3.5 3.5 0 0 0 5 0zM17 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>', 'silbi': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>', 'calculator': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'};
+    const GRADS = {'insure': '#2563EB,#38BDF8', 'claim-main': '#E11D48,#FB7185', 'claim-select': '#4F46E5,#818CF8', 'hospital': '#059669,#34D399', 'folder': '#D97706,#FBBF24', 'recruit': '#16A34A,#4ADE80', 'customer-center': '#2563EB,#60A5FA', 'private': '#2563EB,#7C3AED', 'coverage': '#0891B2,#22D3EE', 'gaon-office': '#7C3AED,#A78BFA', 'calendar': '#EA580C,#FB923C', 'medical': '#0891B2,#2DD4BF', 'work-tools': '#2563EB,#38BDF8', 'terms': '#2563EB,#818CF8', 'precedent': '#16A34A,#34D399', 'silbi': '#D97706,#FBBF24', 'calculator': '#0284C7,#38BDF8'};
     const iconHtml = (m, size) => `<svg width="${size||24}" height="${size||24}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id] || ''}</svg>`;
     const gradBg = (m) => `linear-gradient(135deg,${GRADS[m.id] || '#2563EB,#60A5FA'})`;
 
@@ -57,7 +57,18 @@
         return [...head, ...tail];
     };
 
+    // 빠른 메뉴 기본값 (미리보기 구성) — 저장된 선택이 없을 때만 채움
+    const QUICK_VIRTUAL = { insure: { id:'insure', label:'보험사 전산', desc:'보험사별 전산 바로가기 · 권장 브라우저 열기' } };
+    const DEFAULT_QUICK = ['insure','private','coverage','customer-center','calendar'];
+    const quickItem = (id) => QUICK_VIRTUAL[id] || MENU_REGISTRY.find(m => m.id === id);
+    const ensureQuick = () => {
+        const s = load();
+        if (!s.quickInit && !(s.quick || []).length) { s.quick = [...DEFAULT_QUICK]; s.quickInit = true; save(s); }
+        return (s.quick || []).slice(0,6);
+    };
+
     const go = (id) => {
+    if (id === 'insure') { window.navTool('page-insure','nonlife'); return; }
     const m = MENU_REGISTRY.find(x => x.id === id);
     if (!m) return;
     if (m.id === 'folder' && window.GaonAccess) window.GaonAccess.openFolder();
@@ -208,13 +219,12 @@
 
         const qg = document.getElementById('quick-menu-grid');
         if (qg) {
-            const quickIds = (load().quick || []).slice(0,6);
-            const qItems = quickIds.map(id => MENU_REGISTRY.find(m => m.id === id)).filter(Boolean);
+            const qItems = ensureQuick().map(quickItem).filter(Boolean);
             const bigGrads = ['linear-gradient(130deg,#2563EB,#38BDF8)','linear-gradient(130deg,#0F2A52,#0E7490)'];
             const cards = qItems.map((m,i) => i < 2
-                ? `<div onclick="WorkMenu.go('${m.id}')" style="grid-column:span 2;background:${bigGrads[i]};border-radius:16px;padding:20px;cursor:pointer;color:white;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;"><div style="font-weight:900;font-size:20px;">${m.label}</div><div style="color:rgba(255,255,255,.85);font-size:12.5px;margin-top:4px;">${m.desc||''}</div></div>`
-                : `<div onclick="WorkMenu.go('${m.id}')" style="background:white;border:1px solid #E8EDF3;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg><div style="font-weight:800;margin-top:12px;color:#191F28;">${m.label}</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">${m.desc||''}</div></div>`);
-            while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" style="background:white;border:1px dashed #C4D2E8;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;color:#71839C;"><div style="font-size:22px;line-height:24px;">+</div><div style="font-weight:800;margin-top:12px;color:#191F28;">메뉴 추가</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">즐겨 찾는 메뉴 등록</div></div>`);
+                ? `<div onclick="WorkMenu.go('${m.id}')" style="grid-column:span 2;background:${bigGrads[i]};border-radius:16px;padding:22px;cursor:pointer;color:white;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;"><div style="width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:auto;">${iconHtml(m,20)}</div><div style="font-weight:900;font-size:21px;margin-top:14px;">${m.label}</div><div style="color:rgba(255,255,255,.85);font-size:13px;margin-top:4px;">${m.desc||''}</div></div>`
+                : `<div onclick="WorkMenu.go('${m.id}')" style="background:white;border:1px solid #E2EAF6;border-radius:16px;padding:20px 16px;cursor:pointer;box-sizing:border-box;"><div style="width:38px;height:38px;border-radius:11px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg></div><div style="font-weight:800;font-size:15px;margin-top:14px;color:#16283F;">${m.label}</div><div style="color:#71839C;font-size:12px;margin-top:5px;">${m.desc||''}</div></div>`);
+            while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" style="background:white;border:1px dashed #C4D2E8;border-radius:16px;padding:20px 16px;cursor:pointer;box-sizing:border-box;color:#71839C;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><div style="width:38px;height:38px;border-radius:11px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;font-size:20px;color:#2563EB;">+</div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;">메뉴 추가</div><div style="color:#71839C;font-size:12px;margin-top:5px;">즐겨 찾는 메뉴 등록</div></div>`);
             qg.innerHTML = cards.join('');
         }
         const mo = document.getElementById('mobile-menu-grid');
@@ -228,10 +238,11 @@
     };
 
     const renderEditor = () => {
-        const { hidden } = load(); const quick = load().quick || [];
+        const { hidden } = load(); const quick = ensureQuick();
         const items = ordered();
         let lastGroup = '';
-        document.getElementById('wm-editor-list').innerHTML = items.map(m => {
+        const insureRow = `<div class="wm-group-label">빠른 메뉴</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div><button class="wm-arrow" title="빠른 메뉴" style="${quick.includes('insure') ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('insure')">⚡</button></div>`;
+        document.getElementById('wm-editor-list').innerHTML = insureRow + items.map(m => {
             const head = m.group !== lastGroup ? `<div class="wm-group-label">${m.group}</div>` : '';
             lastGroup = m.group;
             return head + `
@@ -272,7 +283,8 @@
         s.order = ids; save(s); render(); renderEditor();
     };
     const toggleQuick = (id) => {
-        const s = load(); s.quick = s.quick || [];
+        const s = load(); if (!s.quickInit && !(s.quick || []).length) s.quick = [...DEFAULT_QUICK];
+        s.quickInit = true; s.quick = s.quick || [];
         if (s.quick.includes(id)) s.quick = s.quick.filter(x => x !== id);
         else {
             if (s.quick.length >= 6) { alert('빠른 메뉴는 최대 6개까지예요.'); return; }
@@ -282,7 +294,7 @@
     };
     const reset = () => {
         if (!confirm('전체 메뉴 표시 상태로 초기화할까요?')) return;
-        save({ hidden:[], order:[] });
+        const s = load(); save({ hidden:[], order:[], quick:s.quick || [], quickInit:!!s.quickInit });
         render(); renderEditor();
     };
 

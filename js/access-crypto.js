@@ -180,7 +180,7 @@
     var b = document.createElement('button');
     b.id = 'ga-admin-btn';
     b.textContent = '승인 관리';
-    b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:10060;border:0;border-radius:999px;padding:10px 16px;background:#0F2A52;color:#fff;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;';
+    b.style.cssText = 'position:fixed;left:18px;bottom:88px;z-index:10060;border:0;border-radius:999px;padding:10px 16px;background:#0F2A52;color:#fff;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;';
     b.onclick = openAdminPanel;
     document.body.appendChild(b);
   }, 1500);

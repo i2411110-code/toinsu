@@ -1,52 +1,42 @@
-<!-- 상단 히어로 -->
-<div class="gaon-hero">
-    <div class="gaon-hero-text">
-        <span class="gaon-hero-pill">가온 원 · 통합 전산 포털</span>
-        <h1 class="gaon-hero-title">안녕하세요, <span id="main-user-name">설계사님</span> 👋</h1>
-        <p class="gaon-hero-sub">오늘 챙길 고객과 일정을 먼저 확인하세요 ❄</p>
-        <p class="gaon-hero-date" id="current-date"></p>
-    </div>
-    <div class="gd-hero-sum">
-        <button type="button" onclick="window.navTool('page-calendar')"><b id="gd-sum-todo">-</b><span>남은 할 일</span></button>
-        <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-care">🔒</b><span>이번 달 챙길 고객</span></button>
-        <button type="button" onclick="window.navTool('page-claim-main')"><b id="gd-sum-claim">-</b><span>처리 중 청구</span></button>
-        <div class="gd-gaon-bubble">🐻‍❄️<span>오늘도 화이팅!</span></div>
-    </div>
-</div>
-
-<!-- 공지 바 -->
-    <!-- 공지 슬라이더 바 -->
-    <div class="toss-notice-bar" onclick="window.openNoticeListModal()">
-        <span class="toss-notice-tag">공지</span>
-        <div style="flex:1; overflow:hidden; position:relative; height:20px;">
-            <div id="notice-ticker-wrap" style="position:absolute; width:100%; transition:opacity 0.4s ease;">
-                <span id="notice-bar-text" style="font-size:14px; font-weight:600; color:#4E5968; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">로딩중...</span>
-            </div>
+<!-- 공지 (미리보기: 히어로 위 한 줄) -->
+<div class="toss-notice-bar gd-notice-line" onclick="window.openNoticeListModal()">
+    <span class="toss-notice-tag">공지</span>
+    <div style="flex:1; overflow:hidden; position:relative; height:20px;">
+        <div id="notice-ticker-wrap" style="position:absolute; width:100%; transition:opacity 0.4s ease;">
+            <span id="notice-bar-text" style="font-size:13.5px; font-weight:600; color:#71839C; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">로딩중...</span>
         </div>
-        <i class="bi bi-chevron-right" style="color:#B0B8C1; flex-shrink:0;"></i>
     </div>
+    <i class="bi bi-chevron-right" style="color:#B0B8C1; flex-shrink:0;"></i>
+</div>
 <script>
     if (window.refreshNoticeTicker) window.refreshNoticeTicker();
 </script>
 
-<div class="gd-ticker"><span id="gd-tk-weather">🌤 서울 날씨 불러오는 중</span><span id="gd-tk-kospi"></span><span id="gd-tk-fx"></span><button type="button" onclick="window.switchToNewsView()">📰 오늘의 뉴스</button></div>
-
-<div class="gaon-menu-card" style="margin-bottom:16px;">
-    <div class="gaon-menu-head"><span class="gaon-menu-title">빠른 메뉴</span><span style="flex:1"></span><button class="wm-edit-btn" onclick="WorkMenu.openEditor()"><i class="bi bi-sliders"></i> 편집</button></div>
-    <div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:118px;gap:14px;"></div>
-    <button type="button" class="quick-plus-mobile" onclick="WorkMenu.openEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
-    <style>@media(max-width:900px){#quick-menu-grid{grid-template-columns:repeat(2,1fr) !important;grid-auto-rows:104px !important;}.quick-plus-mobile{display:none !important;}}</style>
+<!-- 히어로 (미리보기: 전체 폭 네이비 띠) -->
+<div class="gaon-hero">
+    <div class="gaon-hero-text">
+        <p class="gaon-hero-date" id="current-date"></p>
+        <h1 class="gaon-hero-title">안녕하세요, <span id="main-user-name">설계사님</span> ❄</h1>
+        <p class="gaon-hero-sub">오늘 챙길 고객과 일정을 먼저 확인하세요</p>
+    </div>
+    <div class="gd-hero-sum">
+        <button type="button" onclick="window.navTool('page-calendar')"><b id="gd-sum-todo">-</b><span>오늘 일정</span></button>
+        <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-care">🔒</b><span>챙길 고객</span></button>
+        <button type="button" onclick="window.navTool('page-claim-main')"><b id="gd-sum-claim">-</b><span>처리 중 청구</span></button>
+        <div class="gd-gaon-bubble"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="가온이"><circle cx="16" cy="16" r="10" fill="#fff"/><circle cx="48" cy="16" r="10" fill="#fff"/><circle cx="16" cy="16" r="5" fill="#DCE9FA"/><circle cx="48" cy="16" r="5" fill="#DCE9FA"/><ellipse cx="32" cy="36" rx="24" ry="22" fill="#fff"/><circle cx="23" cy="33" r="3" fill="#16283F"/><circle cx="41" cy="33" r="3" fill="#16283F"/><ellipse cx="32" cy="43" rx="7" ry="5.5" fill="#EDF3FC"/><ellipse cx="32" cy="41" rx="3.4" ry="2.4" fill="#16283F"/><path d="M32 43v3M32 46c-2 2-5 2-7 0M32 46c2 2 5 2 7 0" stroke="#16283F" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>오늘도 화이팅!</span></div>
+    </div>
 </div>
 
-<!-- ===== PC 전용 업무 메뉴 (사용자 커스텀) ===== -->
-<div class="pc-only gaon-menu-card">
-    <div class="gaon-menu-head">
-        <span class="gaon-menu-title">업무 메뉴</span>
-        <span class="gaon-menu-badge" id="wm-fav-count">즐겨찾기</span>
-        <span style="flex:1"></span>
-        <button class="wm-edit-btn" onclick="WorkMenu.openEditor()"><i class="bi bi-sliders"></i> 메뉴 편집</button>
-        <input id="wm-search" class="gaon-menu-search" type="text" placeholder="검색" oninput="WorkMenu.search(this.value)">
-    </div>
+<!-- 날씨·지수 띠 (미리보기 크기) -->
+<div class="gd-ticker"><span id="gd-tk-weather">⛅ 서울 날씨 불러오는 중</span><span id="gd-tk-kospi"></span><span id="gd-tk-kosdaq"></span><span id="gd-tk-fx"></span><span id="gd-tk-jpy"></span><button type="button" onclick="window.switchToNewsView()">📰 오늘의 뉴스</button></div>
+
+<!-- 빠른 메뉴 벤토 (미리보기: 패널 없이 카드 그리드) -->
+<div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:118px;gap:14px;margin:22px 0;"></div>
+<button type="button" class="quick-plus-mobile" onclick="WorkMenu.openEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
+<style>@media(max-width:900px){#quick-menu-grid{grid-template-columns:repeat(2,1fr) !important;grid-auto-rows:104px !important;}.quick-plus-mobile{display:none !important;}}</style>
+
+<!-- 도구 탭 (미리보기: 빠른 메뉴 바로 아래 패널) -->
+<div class="pc-only gaon-menu-card gd-tools-panel">
     <div class="wm-tool-tabs" id="wm-tool-tabs"></div>
     <div id="work-menu-grid" class="wm-grid"></div>
 </div>
@@ -233,10 +223,22 @@
     .ad-slider-container, .ad-slide img { max-height: 180px; }
     .gaon-menu-card { padding: 20px 16px; }
 }
+
+/* ===== 미리보기 배치 맞춤 v305 ===== */
+.gd-notice-line{background:transparent !important;border:0 !important;padding:12px 2px 0 !important;margin:0 !important;border-radius:0 !important;}
+.gaon-hero{width:100vw;margin-left:calc(50% - 50vw);border-radius:0 !important;padding:38px max(20px,calc((100vw - 1240px)/2 + 20px)) 34px !important;margin-bottom:0 !important;}
+.gaon-hero-date{color:#9FC0F2 !important;font-size:13px !important;font-weight:700;margin:0 0 8px !important;}
+.gaon-hero-title{font-size:34px !important;margin:0 0 10px !important;}
+.gaon-hero-sub{color:#C7D9F5 !important;font-size:15px !important;}
+.gd-gaon-bubble{font-size:0;line-height:0;}
+.gd-gaon-bubble span{right:56px !important;bottom:52px !important;line-height:1.4;}
+.gd-tools-panel{border-radius:20px !important;padding:10px 26px 26px !important;border-color:#E2EAF6 !important;margin-bottom:26px !important;}
+html.gaon-dark .gd-notice-line #notice-bar-text{color:#93A5C0 !important;}
+@media(max-width:1000px){.gd-gaon-bubble{display:none;}.gaon-hero{padding:28px 20px 26px !important;}}
 </style>
 
 <script>
     const today = new Date();
-    const formattedDate = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+    const formattedDate = `${today.getMonth() + 1}월 ${today.getDate()}일 ${'일월화수목금토'[today.getDay()]}요일`;
     document.getElementById('current-date').innerText = formattedDate;
 </script>
