@@ -30,7 +30,7 @@ import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
-import { UI } from './ui.js?v=293';
+import { UI } from './ui.js?v=294';
 import { FpsMeter, ShakeCamera } from './systems.js';
 import { SpatialHash } from './spatial-hash.js';
 import { Pool, resetFloatingText, resetParticle } from './pool.js';
@@ -60,8 +60,8 @@ import { dailyChallenge, saveDailyResult } from './daily.js';
 import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
 import { KonamiDetector } from './konami.js';
-import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=293';
-import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=293';
+import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=294';
+import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=294';
 
 registerWeaponClass(Weapon);
 
@@ -152,8 +152,8 @@ export class Game {
         this.save = loadSave();
         this.growth = loadGrowth();
         this.admin = false;
-        window.addEventListener('message', (e) => { if (e.data?.type === 'gaon-admin') { this.admin = !!e.data.admin; this._refreshGrowthChip(); } });
-        requestCloudGrowth((cloud) => { this.growth = mergeGrowth(this.growth, cloud); saveGrowth(this.growth); this._refreshGrowthChip(); });
+        window.addEventListener('message', (e) => { if (e.data?.type === 'gaon-admin') { this.admin = !!e.data.admin; if (this.player) this.player.growthWeapons = [...this.growthEff().weapons]; this._refreshGrowthChip(); } });
+        requestCloudGrowth((cloud) => { this.growth = mergeGrowth(this.growth, cloud); saveGrowth(this.growth); if (this.player) this.player.growthWeapons = [...this.growthEff().weapons]; this._refreshGrowthChip(); });
         setLocale(this.save.settings.locale || 'en');
         if (this.save.settings.colorblind) document.body.classList.add('cb-mode');
 
