@@ -30,7 +30,7 @@ import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
-import { UI } from './ui.js?v=295';
+import { UI } from './ui.js?v=296';
 import { FpsMeter, ShakeCamera } from './systems.js';
 import { SpatialHash } from './spatial-hash.js';
 import { Pool, resetFloatingText, resetParticle } from './pool.js';
@@ -60,8 +60,8 @@ import { dailyChallenge, saveDailyResult } from './daily.js';
 import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
 import { KonamiDetector } from './konami.js';
-import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=295';
-import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=295';
+import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=296';
+import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=296';
 
 registerWeaponClass(Weapon);
 

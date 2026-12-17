@@ -16,7 +16,7 @@ import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
 import { getStage, listStages } from './stages.js?v=289';
-import { saveGrowth, CURSE } from './growth.js?v=295';
+import { saveGrowth, CURSE } from './growth.js?v=296';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -692,13 +692,33 @@ export class UI {
                 : null;
             const evoCount = evoPassive ? (player.passives[evoPassive.id]?.count || 0) : 0;
             const willEvolve = up.type === 'weapon' && up.data.evolveName;
+            // 패시브 카드: 보유 무기의 진화 재료면 노란 표시 (표시만, 랜덤 규칙 unchanged)
+            const matWeapons = up.type === 'passive'
+                ? player.weapons
+                      .map((w) => Object.values(WEAPONS).find((x) => x.id === w.id))
+                      .filter((w) => w && w.evolvePassive === up.data.id)
+                : [];
+            const matHtml = matWeapons
+                .map((w) => {
+                    const need = w.evolvePassiveLevel || 3;
+                    const cur = player.passives[up.data.id]?.count || 0;
+                    const line = cur >= need
+                        ? `${up.data.name} 재료 충족 ✓`
+                        : `${up.data.name} 현재 ${cur}/${need} (Lv.${need} 필요)`;
+                    return `<div class="evolve-tag" style="margin-top:8px;background:#3a2f05;color:#fde68a;border:1px solid #a16207;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.45">✨ ${w.name} 진화 재료 · ${w.evolveName}<br>${line}</div>`;
+                })
+                .join('');
+            if (matWeapons.length) {
+                div.style.borderColor = '#facc15';
+                div.style.boxShadow = '0 0 0 1px rgba(250,204,21,.35)';
+            }
             const evoHtml = willEvolve
                 ? `<div class="evolve-tag">✨ 진화 ${up.data.evolveName} · 무기 Lv.5 + ${evoPassive?.name || ''} Lv.${up.data.evolvePassiveLevel || 3} (현재 ${evoCount}/${up.data.evolvePassiveLevel || 3})</div>`
-                : '';
+                : matHtml;
             if (isMaxed) div.classList.add('maxed');
             div.setAttribute(
                 'aria-label',
-                `${up.data.name}${label}. ${up.data.description}${willEvolve ? '. 진화: ' + up.data.evolveName : ''}`
+                `${up.data.name}${label}. ${up.data.description}${willEvolve ? '. 진화: ' + up.data.evolveName : ''}${matWeapons.length ? '. 진화 재료: ' + matWeapons.map((w) => w.name).join(', ') : ''}`
             );
             div.innerHTML = `
                 <div class="name">${up.data.icon} ${up.data.name}${label}</div>
