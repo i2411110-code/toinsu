@@ -3945,6 +3945,87 @@ html.gaon-dark .gd-mi-ico{color:#8FB4E8;}
 .gd-sc-ico{font-size:20px;color:#2563EB;}
 html.gaon-dark .gd-sc-ico{color:#7DD3FC;}
 </style>
+
+<!-- ===== v323: 컬러 그라데이션 아이콘 칩 + 상단 검색 글씨 ===== -->
+<style id="gaon-v323-css">
+/* 상단 검색: 다크/라이트 모두 입력 글씨·플레이스홀더·커서 확실히 */
+#header-search-bar #global-search-input{caret-color:#2563EB !important;-webkit-text-fill-color:currentColor;}
+html:not(.gaon-dark) #header-search-bar #global-search-input{background:#fff !important;border:1px solid #D7E3F4 !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;caret-color:#2563EB !important;}
+html:not(.gaon-dark) #header-search-bar #global-search-input::placeholder{color:#7C8DA6 !important;opacity:1;}
+html:not(.gaon-dark) #header-search-bar .global-search-wrap>i{color:#5B7BA6 !important;}
+html.gaon-dark #header-search-bar #global-search-input{background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;caret-color:#7DD3FC !important;}
+html.gaon-dark #header-search-bar #global-search-input::placeholder{color:#B9CBE6 !important;opacity:1;}
+html.gaon-dark #header-search-bar .global-search-wrap>i{color:#B9CBE6 !important;}
+#header-search-bar #global-search-input:focus{outline:2px solid rgba(37,99,235,.45);outline-offset:1px;}
+/* 아이콘 칩: 그라데이션 배경 + 흰 라인 아이콘 */
+.gd-mi-ico{width:30px !important;height:30px;flex:0 0 30px !important;border-radius:10px;color:#fff !important;font-size:15px;box-shadow:0 5px 12px rgba(15,42,82,.18);}
+html.gaon-dark .gd-mi-ico{color:#fff !important;box-shadow:0 5px 12px rgba(0,0,0,.35);}
+.gd-items .gd-mi,.gd-card .gd-mi{gap:10px !important;}
+.gd-sc-ico{width:44px;height:44px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;color:#fff !important;font-size:20px;box-shadow:0 7px 16px rgba(15,42,82,.2);}
+html.gaon-dark .gd-sc-ico{color:#fff !important;}
+.gd-avatar{background:linear-gradient(135deg,#2563EB,#7C3AED) !important;color:#fff !important;box-shadow:0 8px 18px rgba(37,99,235,.35);}
+html.gaon-dark .gd-avatar{background:linear-gradient(135deg,#2563EB,#7C3AED) !important;color:#fff !important;}
+.gd-dock button{color:#fff !important;box-shadow:0 6px 14px rgba(15,42,82,.2);transition:transform .18s ease,filter .18s ease;}
+.gd-dock button:hover{filter:brightness(1.12);transform:translateY(-2px);color:#fff !important;}
+html.gaon-dark .gd-dock button{color:#fff !important;}
+html.gaon-dark .gd-dock button:hover{color:#fff !important;}
+.cc-info-label .bi{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;color:#fff;font-size:12px;vertical-align:-6px;margin-right:2px;background:linear-gradient(135deg,#2563EB,#38BDF8);}
+.gd-drop .gd-mi-ico{width:26px !important;height:26px;flex-basis:26px !important;border-radius:8px;font-size:13px;}
+</style>
+<script id="gaon-v323-js">
+(function(){
+  /* 메뉴 성격별 그라데이션: 보험·청구=블루, 고객=틸/그린, 계산기=오렌지, 자료=퍼플, 일정=핑크 */
+  var G={
+    blue:'linear-gradient(135deg,#2563EB,#38BDF8)',
+    teal:'linear-gradient(135deg,#0D9488,#34D399)',
+    orange:'linear-gradient(135deg,#EA580C,#FBBF24)',
+    purple:'linear-gradient(135deg,#7C3AED,#C084FC)',
+    pink:'linear-gradient(135deg,#DB2777,#FB7185)',
+    green:'linear-gradient(135deg,#059669,#4ADE80)',
+    indigo:'linear-gradient(135deg,#4F46E5,#818CF8)',
+    rose:'linear-gradient(135deg,#E11D48,#FB923C)',
+    cyan:'linear-gradient(135deg,#0891B2,#22D3EE)',
+    slate:'linear-gradient(135deg,#475569,#94A3B8)'
+  };
+  function gradFor(t){
+    t=t||'';
+    if(/일정|캘린더|메모/.test(t))return G.pink;
+    if(/계산|보험료|기대수명|실비|재무|환율|지수/.test(t))return G.orange;
+    if(/자료|공지|약관|판례|뉴스|커뮤니티|이직|서류/.test(t))return G.purple;
+    if(/고객관리|고객센터|상담|병원/.test(t))return G.teal;
+    if(/보장분석|심평원|상병/.test(t))return G.cyan;
+    if(/청구/.test(t))return G.indigo;
+    if(/보험사|전산|계정/.test(t))return G.blue;
+    if(/승인|마이페이지|화면|빠른|바로가기|메인|전체메뉴/.test(t))return G.rose;
+    if(/오피스|업무/.test(t))return G.green;
+    return G.blue;
+  }
+  var ICONS={'보험사 전산':'bi-display','청구하기':'bi-send','청구의 모든 것':'bi-receipt','보장분석 리포트':'bi-bar-chart','심평원분석':'bi-clipboard2-pulse','고객센터':'bi-headset','고객관리':'bi-people','일정':'bi-calendar3','가온오피스':'bi-folder2-open','병원근무':'bi-hospital','자료폴더':'bi-folder','공지사항':'bi-megaphone','이직 컨설팅':'bi-briefcase','청구 서류 안내':'bi-file-earmark-text','보험료 비교':'bi-bar-chart-steps','기대수명 계산기':'bi-heart-pulse','실비계산기':'bi-calculator','재무 계산기':'bi-cash-coin','약관조회':'bi-journal-text','상병코드 검색':'bi-search','마이페이지':'bi-person','승인 관리':'bi-check2-circle','오늘의 뉴스':'bi-newspaper','커뮤니티':'bi-chat-dots','내 보험사 계정':'bi-shield-lock','화면 꾸미기':'bi-palette','빠른 메뉴 편집':'bi-grid','바로가기 설치':'bi-phone'};
+  function paint(){
+    document.querySelectorAll('.gd-mi').forEach(function(btn){
+      var ico=btn.querySelector('.gd-mi-ico');if(!ico)return;
+      ico.style.background=gradFor(btn.textContent);
+    });
+    document.querySelectorAll('.gd-shortcuts button').forEach(function(b){
+      var ico=b.querySelector('.gd-sc-ico');if(ico)ico.style.background=gradFor(b.textContent);
+    });
+    document.querySelectorAll('.gd-dock button').forEach(function(b){
+      b.style.background=gradFor(b.title||'');
+    });
+    /* 상단 카테고리 드롭다운에도 아이콘 칩 */
+    document.querySelectorAll('.gd-drop button').forEach(function(b){
+      if(b.querySelector('.gd-mi-ico'))return;
+      var label=(b.querySelector('span')||b).textContent.trim();
+      var ico=document.createElement('span');ico.className='gd-mi-ico';
+      ico.style.background=gradFor(label);
+      ico.innerHTML='<i class="bi '+(ICONS[label]||'bi-dot')+'"></i>';
+      b.insertBefore(ico,b.firstChild);
+      b.style.display='flex';b.style.alignItems='center';b.style.gap='9px';
+    });
+  }
+  paint();setInterval(paint,800);
+})();
+</script>
 </body>
 
     </html>
