@@ -192,6 +192,10 @@ export class Weapon {
         let count = this.def.projectileCount + Math.floor((this.level - 1) / 2);
         if (this.isEvolved() && this.id === 'knife') count = Math.max(count, 5);
         if (this.isEvolved() && this.id === 'magic_wand') count += 2;
+        // Boomerang/blaster: count comes from evolution, not level scaling,
+        // so Lv.5 alone stays 1 / 2 and evolving makes 2 / 3.
+        if (this.id === 'boomerang') count = this.isEvolved() ? 2 : 1;
+        if (this.id === 'retro_blaster') count = this.isEvolved() ? 3 : (this.level >= 3 ? 2 : 1);
         const spreadDeg = count > 1 ? (this.isEvolved() ? 24 : 14) : 0;
         const target = game.spatial.findNearestEnemy(player.x, player.y, this.getRange(player));
         if (!target) return;
