@@ -1178,9 +1178,6 @@
                 <span class="footer-brand">가온 원</span>
                 <span class="footer-copy">© GAON ONE. All rights reserved.</span>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;justify-content:center;flex:1;">
-                <span style="font-size:12.5px;font-weight:700;"><i class="bi bi-person-badge-fill"></i> <span id="user-display-email">인증 확인 중...</span></span>
-            </div>
             <div class="footer-right">
                 <a href="https://open.kakao.com/o/sZoxSRGh" target="_blank" rel="noopener" class="footer-link">고객센터</a>
                 <a href="#" class="footer-link" onclick="event.preventDefault(); window.openFooterTerms('privacy');">개인정보처리방침</a>
@@ -2448,7 +2445,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=310"></script>
-        <script src="./js/app.js?v=314" type="module"></script>
+        <script src="./js/app.js?v=320" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -3878,6 +3875,63 @@ html.gaon-dark .gd-day-head button{background:#1C2C49;color:#7DD3FC;}
 #cal-cat-chips button[data-cat="개인"].on{background:#64748B;}
 html.gaon-dark #cal-cat-chips button{background:#1E293B;border-color:#334155;color:#CBD5E1;}
 </style>
+<!-- ===== v320: 상단 타이머 깜빡임 제거 + 상단 바 전체 너비 펼침 ===== -->
+<style id="gaon-v320-css">
+/* 타이머 칩은 전체메뉴 패널 안에서만 표시 (상단에서 떴다 사라지는 깜빡임 제거) */
+#session-timer-chip{display:none !important;}
+.gd-top-actions #session-timer-chip{display:inline-flex !important;}
+/* 상단 바: 1240px 중앙 몰림 해제, 전체 너비로 펼침 */
+.navbar-pc{width:100%;box-sizing:border-box;padding:0 28px !important;gap:26px !important;justify-content:space-between !important;}
+.navbar-pc .nav-left{gap:36px !important;}
+#gd-cat-nav{gap:8px !important;}
+.navbar-pc .nav-menu{gap:8px !important;}
+.navbar-pc .nav-menu-btn{padding:18px 12px !important;font-size:14.5px !important;}
+.navbar-pc .nav-right{gap:16px !important;justify-content:flex-end !important;}
+#header-search-bar{flex:1 1 340px !important;min-width:230px !important;max-width:580px !important;margin-left:auto !important;}
+@media(max-width:1500px){
+  .navbar-pc{padding:0 20px !important;gap:16px !important;}
+  .navbar-pc .nav-left{gap:18px !important;}
+  #gd-cat-nav,.navbar-pc .nav-menu{gap:2px !important;}
+  .navbar-pc .nav-menu-btn{padding:18px 8px !important;font-size:14px !important;}
+  #header-search-bar{min-width:200px !important;}
+}
+@media(max-width:1320px){
+  .navbar-pc{gap:10px !important;}
+  .navbar-pc .nav-left{gap:10px !important;}
+  .navbar-pc .nav-menu-btn{padding:18px 4px !important;font-size:13px !important;}
+  #header-search-bar{min-width:140px !important;}
+}
+@media(max-width:1150px){
+  .navbar-pc .nav-menu-btn{font-size:12.5px !important;padding:18px 3px !important;}
+  .navbar-pc .nav-menu-btn .bi-chevron-down{display:none;}
+  #header-search-bar{flex:0 0 42px !important;min-width:42px !important;max-width:42px !important;position:relative;}
+  #header-search-bar .global-search-wrap{overflow:hidden;}
+  #header-search-bar:focus-within{flex-basis:220px !important;min-width:220px !important;max-width:220px !important;}
+}
+</style>
+<script id="gaon-v320-js">
+(function(){
+  /* 비로그인 상태에서는 패널 안 타이머도 숨김 */
+  function guard(){
+    var chip=document.getElementById('session-timer-chip');
+    if(!chip)return;
+    var lo=document.getElementById('gd-top-logout');
+    var loggedIn=!!(lo&&lo.style.display!=='none');
+    if(loggedIn)chip.style.removeProperty('display');
+    else chip.style.setProperty('display','none','important');
+  }
+  guard();setInterval(guard,400);
+  /* 공지 바가 '로딩중...'에 멈추면 티커 재시작 요청 (컴포넌트/데이터 로딩 순서 경합 방지) */
+  var noticeTries=0;
+  var noticeWatch=setInterval(function(){
+    var el=document.getElementById('notice-bar-text');
+    if(!el)return;
+    if(el.textContent.trim()!=='로딩중...'){clearInterval(noticeWatch);return;}
+    if(++noticeTries>40){clearInterval(noticeWatch);return;}
+    if(typeof window.refreshNoticeTicker==='function')window.refreshNoticeTicker();
+  },800);
+})();
+</script>
 </body>
 
     </html>

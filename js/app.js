@@ -643,7 +643,10 @@ async function proceedAfterAuth(user) {
     const isChild = window.__gaonChild; // 창 안쪽 화면인지
 
     document.getElementById('auth-overlay').style.display = 'none';
-    document.getElementById('user-display-email').innerText = user.email;
+    const _ude = document.getElementById('user-display-email');
+    if (_ude) _ude.innerText = user.email;
+    const _udem = document.getElementById('user-display-email-mobile');
+    if (_udem) _udem.innerText = user.email;
     window.__currentUserUid = user.uid;
     await loadUserIntegratedData(user.email);
 
@@ -1402,6 +1405,7 @@ if (pageId === 'page-hira-medical-analysis') {
         // 이직 컨설팅 - 게시글 목록 로드
         if (pageId === 'page-recruit' && window.loadRecruitPosts) window.loadRecruitPosts();
         if (pageId === 'page-customer-center' && window.renderCustomerCenter) window.renderCustomerCenter();
+        if (pageId === 'main-dashboard' && typeof window.refreshNoticeTicker === 'function') window.refreshNoticeTicker();
 
         // 재무 계산기 - 인라인 스크립트 재실행
                 if (pageId === 'page-calculator' || pageId === 'coverage-report') {
@@ -3097,8 +3101,11 @@ function startTicker(publishedList) {
     show();
 }
 
-// ---- 초기 공지 로드 ----
-(async function initNotices() {
+// ---- 초기 공지 로드 (실패 시 재시도) ----
+let _noticeLoading = false;
+async function loadNotices(retry) {
+    if (_noticeLoading) return;
+    _noticeLoading = true;
     try {
         const { collection, getDocs, orderBy, query } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
         const db = await getDB();
@@ -3113,14 +3120,20 @@ function startTicker(publishedList) {
             if (adminBtn) adminBtn.style.display = 'block';
         }
     } catch(e) {
+        _noticeLoading = false;
+        if ((retry || 0) < 4) { setTimeout(() => loadNotices((retry || 0) + 1), 1500); return; }
         const el = document.getElementById('notice-bar-text');
-        if (el) el.textContent = 'DB 손해보험 오류 관련 안내';
+        if (el && el.textContent.trim() === '로딩중...') el.textContent = '공지를 불러오지 못했어요.';
+        return;
     }
-})();
+    _noticeLoading = false;
+}
+loadNotices(0);
 
-// 메인 공지 바가 나중에 로드될 때 티커 다시 시작
+// 메인 공지 바가 나중에 로드될 때 티커 다시 시작 (목록이 비어 있으면 재조회)
 window.refreshNoticeTicker = function() {
     if (_noticeList.length) startTicker(_noticeList.filter(n => n.published));
+    else loadNotices(0);
 };
 
 // ---- 공지 목록 모달 열기 ----
