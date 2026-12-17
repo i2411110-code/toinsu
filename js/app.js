@@ -3054,17 +3054,47 @@ function fmtDate(iso) {
     return `${d.getFullYear()}. ${String(d.getMonth()+1).padStart(2,'0')}. ${String(d.getDate()).padStart(2,'0')}.`;
 }
 
-// ---- 공지 바 슬라이더 시작 ----
+// ---- 공지 바 슬라이더 시작 (한 번에 공지 하나, 슬라이드 전환) ----
 function startTicker(publishedList) {
-    if (_tickerTimer) { clearInterval(_tickerTimer); _tickerTimer = null; }
+    if (_tickerTimer) { clearTimeout(_tickerTimer); _tickerTimer = null; }
     const el = document.getElementById('notice-bar-text');
     if (!el) return;
-    if (!publishedList || publishedList.length === 0) { el.textContent = '등록된 공지가 없습니다.'; return; }
-    const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const items = publishedList.map(n => '<span class="gd-notice-item">' + esc(n.title) + '</span>').join('<span class="gd-notice-sep">\u2022</span>');
-    el.innerHTML = '<span class="gd-notice-group">' + items + '<span class="gd-notice-sep">\u2022</span></span><span class="gd-notice-group" aria-hidden="true">' + items + '<span class="gd-notice-sep">\u2022</span></span>';
-    el.style.animationDuration = Math.max(24, publishedList.length * 9) + 's';
-    el.classList.remove('gd-marquee-run'); void el.offsetWidth; el.classList.add('gd-marquee-run');
+    if (!publishedList || publishedList.length === 0) { el.className = ''; el.textContent = '등록된 공지가 없습니다.'; return; }
+    let idx = 0;
+    let phase = 'hold';
+    const line = el.closest ? el.closest('.gd-notice-line') : null;
+    if (line && !line.dataset.gdSlideHover) {
+        line.dataset.gdSlideHover = '1';
+        line.addEventListener('mouseenter', () => { window.__gdNoticePaused = true; });
+        line.addEventListener('mouseleave', () => { window.__gdNoticePaused = false; });
+    }
+    function schedule(ms) { clearTimeout(_tickerTimer); _tickerTimer = setTimeout(step, ms); }
+    function show() {
+        const cur = document.getElementById('notice-bar-text');
+        if (!cur) return;
+        cur.textContent = publishedList[idx].title || '';
+        cur.classList.remove('gd-slide-out', 'gd-marquee-run');
+        void cur.offsetWidth;
+        cur.classList.add('gd-slide-in');
+        phase = 'hold';
+        schedule(4200);
+    }
+    function out() {
+        const cur = document.getElementById('notice-bar-text');
+        if (!cur) return;
+        if (publishedList.length < 2) { schedule(4200); return; }
+        cur.classList.remove('gd-slide-in');
+        void cur.offsetWidth;
+        cur.classList.add('gd-slide-out');
+        phase = 'out';
+        schedule(500);
+    }
+    function step() {
+        if (window.__gdNoticePaused) { schedule(400); return; }
+        if (phase === 'hold') out();
+        else { idx = (idx + 1) % publishedList.length; show(); }
+    }
+    show();
 }
 
 // ---- 초기 공지 로드 ----

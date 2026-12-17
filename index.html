@@ -2394,7 +2394,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=310"></script>
-        <script src="./js/app.js?v=313" type="module"></script>
+        <script src="./js/app.js?v=314" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -3689,6 +3689,44 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     if(su)su.style.display=logged?'none':'';
   }
   sync();setInterval(sync,800);
+})();
+</script>
+<style id="gaon-v314-css">
+/* 공지: 한 번에 하나씩 슬라이드 */
+.gd-notice-line #notice-bar-text{display:block !important;padding-left:0 !important;white-space:nowrap;overflow:hidden !important;text-overflow:ellipsis !important;animation:none;will-change:transform,opacity;}
+.gd-notice-line #notice-bar-text.gd-slide-in{animation:gdNoticeIn .48s ease both !important;}
+.gd-notice-line #notice-bar-text.gd-slide-out{animation:gdNoticeOut .48s ease both !important;}
+.gd-notice-line:hover #notice-bar-text{animation-play-state:paused !important;}
+@keyframes gdNoticeIn{from{transform:translateX(56px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes gdNoticeOut{from{transform:translateX(0);opacity:1}to{transform:translateX(-56px);opacity:0}}
+/* 상단 2줄 구조: 겹침 구조적 방지 */
+.navbar-pc{flex-direction:column !important;align-items:stretch !important;gap:0 !important;min-height:0 !important;padding-top:8px !important;padding-bottom:8px !important;}
+.navbar-pc .nav-left{display:contents !important;}
+.gd-top-row1{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-width:0;}
+.gd-top-row2{display:flex;align-items:center;gap:14px;width:100%;min-width:0;border-top:1px solid rgba(255,255,255,.14);margin-top:6px;padding-top:4px;position:relative;overflow:visible;}
+.navbar-pc .nav-logo{flex:0 0 auto;white-space:nowrap;}
+.navbar-pc .nav-right{flex:0 0 auto !important;justify-content:flex-end;min-width:0;}
+.navbar-pc .nav-menu{flex:0 1 auto;min-width:0;flex-wrap:nowrap;}
+.navbar-pc .nav-menu-btn{padding:10px 9px !important;}
+#header-search-bar{flex:1 1 220px !important;min-width:180px !important;max-width:430px !important;margin-left:auto !important;}
+@media(min-width:1101px){.navbar-pc .counter-combined{display:flex !important;}}
+@media(max-width:1100px){.navbar-pc .counter-combined{display:none !important;}}
+</style>
+<script id="gaon-v314-js">
+(function(){
+  function arrange(){
+    var nav=document.querySelector('.navbar-pc');if(!nav)return;
+    var logo=nav.querySelector('.nav-logo'),menu=nav.querySelector('.nav-menu'),right=nav.querySelector('.nav-right'),bar=document.getElementById('header-search-bar');
+    if(!logo||!menu||!right)return;
+    var r1=document.getElementById('gd-top-row1'),r2=document.getElementById('gd-top-row2');
+    if(!r1){r1=document.createElement('div');r1.className='gd-top-row1';r1.id='gd-top-row1';nav.appendChild(r1);}
+    if(!r2){r2=document.createElement('div');r2.className='gd-top-row2';r2.id='gd-top-row2';nav.appendChild(r2);}
+    if(logo.parentElement!==r1)r1.appendChild(logo);
+    if(right.parentElement!==r1)r1.appendChild(right);
+    if(menu.parentElement!==r2)r2.appendChild(menu);
+    if(bar&&bar.parentElement!==r2)r2.appendChild(bar);
+  }
+  arrange();setInterval(arrange,700);
 })();
 </script>
 </body>
