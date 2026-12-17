@@ -2473,7 +2473,7 @@ a{color:var(--gaon-accent);}
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js"></script>
+        <script src="./js/workmenu.js?v=300"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -2842,5 +2842,259 @@ setInterval(function(){
  s.onclick=function(e){e.preventDefault();document.querySelectorAll('.gfly').forEach(function(m){if(m!==menu&&!m.querySelector('[data-m]'))m.style.display='none';});menu.style.display=menu.style.display==='none'?'flex':'none';};
 },50);
 </script>
+<!-- ===== 가온 원 리디자인 v300 (네이비 바·카테고리·독·전체메뉴) ===== -->
+<style id="gaon-redesign-v300-css">
+/* 상단 네이비 바 */
+.navbar-pc{background:linear-gradient(90deg,#0B2145,#0F2A52 55%,#173D73) !important;color:#fff;border-bottom:0 !important;box-shadow:0 8px 24px rgba(15,42,82,.22);padding:10px 34px !important;}
+.navbar-pc .nav-logo{color:#fff !important;}
+.navbar-pc .nav-logo span{color:#7DD3FC !important;}
+.navbar-pc .nav-menu{display:flex;align-items:center;gap:4px;}
+.navbar-pc .nav-menu-btn{color:#E6EEFB !important;background:none;border:0;font:inherit;font-weight:600;font-size:15px;padding:10px 13px;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap;}
+.navbar-pc .nav-menu-btn:hover{background:rgba(255,255,255,.12);color:#fff !important;}
+.navbar-pc .counter-combined{background:rgba(255,255,255,.10) !important;border-color:rgba(255,255,255,.22) !important;color:#B9CBE8 !important;padding:8px 14px;}
+.navbar-pc .counter-combined b{color:#7DD3FC !important;}
+.navbar-pc #gaon-dark-toggle{background:rgba(255,255,255,.10) !important;border-color:rgba(255,255,255,.25) !important;color:#fff !important;}
+.navbar-pc .logout-btn.mypage-btn-blue{background:#fff !important;border-color:#fff !important;color:#0F2A52 !important;}
+.navbar-pc .access-pill{background:rgba(255,255,255,.14) !important;color:#A7F3D0 !important;}
+/* 검색: 네이비 바 안 알약 */
+#header-search-bar{padding:0 !important;margin:0 !important;max-width:none !important;}
+#header-search-bar .global-search-wrap{flex:0 1 300px;}
+#header-search-bar #global-search-input{background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.28) !important;color:#fff !important;border-radius:11px;padding:10px 14px 10px 40px;font-size:13.5px;}
+#header-search-bar #global-search-input::placeholder{color:#A9BEDD;}
+#header-search-bar .global-search-wrap>i{left:14px;color:#A9BEDD;}
+/* 카테고리 드롭다운 */
+.gd-cat{position:relative;}
+.gd-drop{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:220px;background:#fff;border:1px solid #E2EAF6;border-radius:14px;box-shadow:0 18px 40px rgba(15,42,82,.18);padding:8px;z-index:1200;}
+.gd-cat:hover .gd-drop,.gd-cat.open .gd-drop{display:block;}
+.gd-drop button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;padding:9px 11px;border-radius:9px;font-size:14px;background:none;border:0;cursor:pointer;color:#16283F;font-family:inherit;}
+.gd-drop button:hover{background:#EAF1FE;}
+.gd-lock{font-size:11px;color:#2563EB;font-weight:800;white-space:nowrap;}
+html.gaon-dark .gd-drop{background:#16233A;border-color:#263652;}
+html.gaon-dark .gd-drop button{color:#E8EEF8;}
+html.gaon-dark .gd-drop button:hover{background:#1C2C49;}
+/* 히어로 요약·가온이 말풍선 */
+.gaon-hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0B2145,#0F2A52 45%,#2563EB) !important;}
+.gaon-hero:before{content:"❄ ❄ ❄ ❄ ❄ ❄";position:absolute;top:12px;left:4%;right:4%;display:flex;justify-content:space-between;color:#fff;font-size:15px;opacity:.25;pointer-events:none;}
+.gd-hero-sum{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;}
+.gd-hero-sum button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:16px 22px;color:#fff;text-align:left;min-width:118px;cursor:pointer;font-family:inherit;}
+.gd-hero-sum button:hover{background:rgba(255,255,255,.2);}
+.gd-hero-sum b{display:block;font-size:24px;}
+.gd-hero-sum span{font-size:12.5px;color:#C7D9F5;}
+.gd-gaon-bubble{position:relative;font-size:52px;align-self:center;}
+.gd-gaon-bubble span{position:absolute;right:46px;bottom:46px;background:#fff;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap;color:#0F2A52;}
+.gd-ticker{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;align-items:center;padding:14px 10px 2px;font-size:13.5px;color:#71839C;}
+.gd-ticker button{background:#EAF1FE;color:#2563EB;border:0;border-radius:999px;padding:7px 16px;font-weight:800;cursor:pointer;font-family:inherit;font-size:13px;}
+html.gaon-dark .gd-ticker{color:#93A5C0;}
+/* 오른쪽 세로 독 */
+.gd-dock{position:fixed;right:18px;top:50%;transform:translateY(-50%);background:#fff;border:1px solid #E2EAF6;border-radius:18px;padding:10px 8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 14px 34px rgba(15,42,82,.14);z-index:9000;}
+.gd-dock button{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#71839C;background:none;border:0;cursor:pointer;font-size:19px;}
+.gd-dock button:hover{background:#EAF1FE;color:#2563EB;}
+html.gaon-dark .gd-dock{background:#16233A;border-color:#263652;}
+html.gaon-dark .gd-dock button{color:#93A5C0;}
+html.gaon-dark .gd-dock button:hover{background:#1C2C49;color:#7DD3FC;}
+@media(max-width:1000px){.gd-dock{display:none;}}
+/* 전체메뉴 패널 */
+.gd-scrim{display:none;position:fixed;inset:0;background:rgba(10,25,47,.4);z-index:10040;}
+.gd-scrim.on{display:block;}
+.gd-drawer{position:fixed;top:0;right:-390px;width:360px;max-width:92vw;height:100dvh;background:#fff;z-index:10050;transition:right .25s;overflow:auto;box-shadow:-18px 0 44px rgba(15,42,82,.2);color:#16283F;}
+.gd-drawer.on{right:0;}
+html.gaon-dark .gd-drawer{background:#16233A;color:#E8EEF8;}
+.gd-dhead{background:linear-gradient(135deg,#0F2A52,#2563EB);color:#fff;padding:24px 22px 18px;position:relative;overflow:hidden;}
+.gd-dhead:after{content:"❄";position:absolute;right:16px;top:8px;font-size:44px;opacity:.25;}
+.gd-dhead h3{font-size:19px;margin:0;}
+.gd-dhead p{font-size:12.5px;opacity:.85;margin:4px 0 0;}
+.gd-dtabs{display:flex;gap:8px;padding:16px 18px 0;}
+.gd-dtabs button{flex:1;padding:11px;border-radius:11px;background:#EAF1FE;font-weight:700;color:#71839C;border:0;cursor:pointer;font-family:inherit;}
+.gd-dtabs button.on{background:#2563EB;color:#fff;}
+html.gaon-dark .gd-dtabs button{background:#1C2C49;color:#93A5C0;}
+html.gaon-dark .gd-dtabs button.on{background:#2563EB;color:#fff;}
+.gd-dbody{padding:16px 18px 26px;}
+.gd-shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px;}
+.gd-shortcuts button{background:#EAF1FE;border-radius:13px;padding:15px 6px;font-weight:700;font-size:13px;color:#0F2A52;border:0;cursor:pointer;font-family:inherit;}
+html.gaon-dark .gd-shortcuts button{background:#1C2C49;color:#DBE7FB;}
+.gd-dbody h5{font-size:12px;color:#71839C;margin:16px 0 6px;letter-spacing:.4px;}
+.gd-mi{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 8px;border-radius:9px;font-size:14.5px;background:none;border:0;cursor:pointer;color:inherit;font-family:inherit;}
+.gd-mi:hover{background:#EAF1FE;}
+html.gaon-dark .gd-mi:hover{background:#1C2C49;}
+.gd-setrow{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;font-size:14.5px;}
+.gd-tgl{width:46px;height:26px;border-radius:20px;background:#CBD8EC;position:relative;flex:none;border:0;cursor:pointer;padding:0;}
+.gd-tgl:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;}
+.gd-tgl.on{background:#2563EB;}
+.gd-tgl.on:after{left:23px;}
+/* 도구 탭 */
+.wm-tool-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px;}
+.wm-tool-tabs button{padding:14px;border-radius:13px;font-weight:800;color:#71839C;font-size:15px;background:none;border:0;cursor:pointer;font-family:inherit;}
+.wm-tool-tabs button.on{background:#EAF1FE;color:#0F2A52;}
+html.gaon-dark .wm-tool-tabs button{color:#93A5C0;}
+html.gaon-dark .wm-tool-tabs button.on{background:#1C2C49;color:#DBE7FB;}
+@media(max-width:768px){.wm-tool-tabs{grid-template-columns:repeat(2,1fr);}}
+</style>
+<script id="gaon-redesign-v300-js">
+(function(){
+  var CATS=[
+    ['보험 업무',[['보험사 전산',function(){window.navTool('page-insure','nonlife');},''],['청구하기',function(){window.navTool('page-claim-select');},''],['청구의 모든 것',function(){window.navTool('page-claim-main');},''],['보장분석 리포트',function(){window.navTool('coverage-report');},'A'],['심평원분석',function(){window.navTool('page-hira-medical-analysis');},'A'],['고객센터',function(){window.loadComponent('page-customer-center');},'']]],
+    ['고객·상담',[['고객관리',function(){window.navTool('page-private');},'A'],['일정',function(){window.navTool('page-calendar');},''],['가온오피스',function(){window.navTool('page-가온 오피스');},'B'],['병원근무',function(){window.open('https://hospitol-ten.vercel.app/','_blank','noopener');},'']]],
+    ['안내·자료',[['자료폴더',function(){if(window.GaonAccess)window.GaonAccess.openFolder();else alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');},'A'],['공지사항',function(){window.openNoticeListModal();},''],['이직 컨설팅',function(){window.navTool('page-recruit');},''],['청구 서류 안내',function(){window.switchToClaimView();},'']]],
+    ['계산기',[['실비계산기',function(){window.navTool('page-silbi');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
+    ['업무지원',[['화면 꾸미기',function(){window.openGaonTheme();},''],['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
+  ];
+  window.__gdCats=CATS;
+  function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;}
+  function buildNav(){
+    var nav=document.querySelector('.navbar-pc .nav-menu');
+    if(!nav||document.getElementById('gd-cat-nav'))return;
+    var wrap=document.createElement('span');wrap.id='gd-cat-nav';wrap.style.cssText='display:flex;align-items:center;gap:2px;';
+    CATS.forEach(function(c){
+      var item=el('<div class="nav-menu-item gd-cat"><button type="button" class="nav-menu-btn">'+c[0]+' <i class="bi bi-chevron-down"></i></button><div class="gd-drop"></div></div>');
+      var drop=item.querySelector('.gd-drop');
+      c[1].forEach(function(m){
+        var b=document.createElement('button');b.type='button';
+        b.innerHTML='<span>'+m[0]+'</span>'+(m[2]?'<span class="gd-lock">🔒 '+m[2]+'</span>':'');
+        b.onclick=function(){item.classList.remove('open');m[1]();};
+        drop.appendChild(b);
+      });
+      item.querySelector('.nav-menu-btn').addEventListener('click',function(e){
+        e.stopPropagation();
+        var was=item.classList.contains('open');
+        document.querySelectorAll('.gd-cat.open').forEach(function(x){x.classList.remove('open');});
+        if(!was)item.classList.add('open');
+      });
+      wrap.appendChild(item);
+    });
+    nav.insertBefore(wrap,nav.firstChild);
+    // 기존 도구/업데이트/커뮤니티는 카테고리 안으로 이동(보험사 전산 바로가기 드롭다운은 유지)
+    Array.prototype.forEach.call(nav.children,function(ch){
+      if(ch===wrap)return;
+      var t=(ch.textContent||'').trim();
+      if(t.indexOf('도구')===0||t.indexOf('업데이트 소식')===0||t.indexOf('커뮤니티')===0)ch.style.display='none';
+    });
+    document.addEventListener('click',function(){
+      document.querySelectorAll('.gd-cat.open').forEach(function(x){x.classList.remove('open');});
+    });
+    // 검색을 네이비 바 안으로 이동
+    var bar=document.getElementById('header-search-bar');
+    var right=document.querySelector('.navbar-pc .nav-right');
+    if(bar&&right&&bar.parentElement!==right)right.insertBefore(bar,right.firstChild);
+  }
+  function panel(open){
+    var d=document.getElementById('gd-drawer'),s=document.getElementById('gd-scrim');
+    if(d)d.classList.toggle('on',open);
+    if(s)s.classList.toggle('on',open);
+  }
+  window.gdPanel=panel;
+  function buildDock(){
+    if(document.getElementById('gd-dock'))return;
+    var dock=el('<div class="gd-dock" id="gd-dock">'
+      +'<button type="button" title="전체메뉴" onclick="window.gdPanel(true)"><i class="bi bi-grid-3x3-gap-fill"></i></button>'
+      +'<button type="button" title="보험사 전산" onclick="window.navTool(\'page-insure\',\'nonlife\')"><i class="bi bi-display"></i></button>'
+      +'<button type="button" title="고객센터" onclick="window.loadComponent(\'page-customer-center\')"><i class="bi bi-telephone"></i></button>'
+      +'<button type="button" title="일정" onclick="window.navTool(\'page-calendar\')"><i class="bi bi-calendar3"></i></button>'
+      +'<button type="button" title="고객관리" onclick="window.navTool(\'page-private\')"><i class="bi bi-person"></i></button>'
+      +'<button type="button" title="자료폴더" onclick="window.GaonAccess?window.GaonAccess.openFolder():alert(\'승인 확인을 불러오지 못했어요.\')"><i class="bi bi-folder2-open"></i></button>'
+      +'</div>');
+    document.body.appendChild(dock);
+    var scrim=el('<div class="gd-scrim" id="gd-scrim"></div>');
+    scrim.onclick=function(){panel(false);};
+    document.body.appendChild(scrim);
+    var drawer=el('<aside class="gd-drawer" id="gd-drawer">'
+      +'<div class="gd-dhead"><h3>❄ 가온 원 전체메뉴</h3><p>필요한 업무를 바로 찾아가세요</p></div>'
+      +'<div class="gd-dtabs"><button type="button" class="on" data-gdtab="home">홈</button><button type="button" data-gdtab="my">내 공간</button></div>'
+      +'<div class="gd-dbody" id="gd-d-home">'
+      +'<div class="gd-shortcuts"><button type="button" data-gdgo="main">메인 홈</button><button type="button" data-gdgo="cal">일정 관리</button><button type="button" data-gdgo="memo">메모장</button></div>'
+      +'<div id="gd-d-cats"></div>'
+      +'<h5>홈 화면 설정</h5>'
+      +'<div class="gd-setrow">공지 배너 알림<button type="button" class="gd-tgl on" id="gd-notice-tgl" aria-label="공지 배너 알림"></button></div>'
+      +'<button type="button" class="gd-mi" data-gdgo="quickedit">빠른 메뉴 편집</button>'
+      +'<button type="button" class="gd-mi" data-gdgo="theme">화면 꾸미기 (밝은/다크)</button>'
+      +'<button type="button" class="gd-mi" data-gdgo="install">바로가기 설치</button>'
+      +'</div>'
+      +'<div class="gd-dbody" id="gd-d-my" style="display:none">'
+      +'<button type="button" class="gd-mi" data-gdgo="mypage">마이페이지</button>'
+      +'<button type="button" class="gd-mi" data-gdgo="admin">승인 관리 <span class="gd-lock">운영자</span></button>'
+      +'<button type="button" class="gd-mi" data-gdgo="notice">공지사항</button>'
+      +'<button type="button" class="gd-mi" data-gdgo="insure">내 보험사 계정</button>'
+      +'<button type="button" class="gd-mi" data-gdgo="theme">화면 꾸미기</button>'
+      +'</div></aside>');
+    document.body.appendChild(drawer);
+    var cats=document.getElementById('gd-d-cats');
+    CATS.forEach(function(c){
+      var h=document.createElement('h5');h.textContent=c[0];cats.appendChild(h);
+      c[1].forEach(function(m){
+        var b=document.createElement('button');b.type='button';b.className='gd-mi';
+        b.innerHTML='<span>'+m[0]+'</span>'+(m[2]?'<span class="gd-lock">🔒 '+m[2]+'</span>':'');
+        b.onclick=function(){panel(false);m[1]();};
+        cats.appendChild(b);
+      });
+    });
+    drawer.querySelectorAll('[data-gdtab]').forEach(function(b){
+      b.onclick=function(){
+        drawer.querySelectorAll('[data-gdtab]').forEach(function(x){x.classList.toggle('on',x===b);});
+        document.getElementById('gd-d-home').style.display=b.dataset.gdtab==='home'?'':'none';
+        document.getElementById('gd-d-my').style.display=b.dataset.gdtab==='my'?'':'none';
+      };
+    });
+    var acts={
+      main:function(){window.switchToMainView();},
+      cal:function(){window.navTool('page-calendar');},
+      memo:function(){window.navTool('page-private');},
+      quickedit:function(){if(window.WorkMenu)window.WorkMenu.openEditor();},
+      theme:function(){window.openGaonTheme();},
+      install:function(){var b=document.getElementById('pwa-banner');if(b)b.style.display='flex';else alert('브라우저 메뉴에서 홈 화면에 추가를 선택해 주세요.');},
+      mypage:function(){window.openMypageModal();},
+      admin:function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},
+      notice:function(){window.openNoticeListModal();},
+      insure:function(){window.navTool('page-insure','nonlife');}
+    };
+    drawer.querySelectorAll('[data-gdgo]').forEach(function(b){
+      b.onclick=function(){panel(false);var f=acts[b.dataset.gdgo];if(f)f();};
+    });
+    var tgl=document.getElementById('gd-notice-tgl');
+    function applyNotice(){
+      var on=true;try{on=localStorage.getItem('gaonNoticeBanner')!=='0';}catch(e){}
+      tgl.classList.toggle('on',on);
+      document.querySelectorAll('.toss-notice-bar').forEach(function(n){n.style.display=on?'':'none';});
+    }
+    tgl.onclick=function(){
+      var on=!tgl.classList.contains('on');
+      try{localStorage.setItem('gaonNoticeBanner',on?'1':'0');}catch(e){}
+      applyNotice();
+    };
+    window.__gdApplyNotice=applyNotice;
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')panel(false);});
+  }
+  function heroSummary(){
+    var todo=document.getElementById('gd-sum-todo');
+    if(todo){
+      var list=window.currentUserSchedules||[];
+      var undone=list.filter(function(x){return !(x&&typeof x==='object'&&x.done);}).length;
+      todo.textContent=undone+'건';
+    }
+    var care=document.getElementById('gd-sum-care'),clients=document.getElementById('gd-sum-clients');
+    var reg=window.globalClientRegistry||{};
+    var names=Object.keys(reg);
+    if(clients)clients.textContent=names.length?names.length+'명':'🔒';
+    if(care){
+      if(!names.length||!window.crmCareEvents){care.textContent='🔒';}
+      else{
+        var now=new Date(),from=new Date(now.getFullYear(),now.getMonth(),1),to=new Date(now.getFullYear(),now.getMonth()+1,0),cnt=0;
+        names.forEach(function(n){try{window.crmCareEvents(n,reg[n]).forEach(function(ev){if(ev.date>=from&&ev.date<=to)cnt++;});}catch(e){}});
+        care.textContent=cnt+'건';
+      }
+    }
+    if(window.__gdApplyNotice)window.__gdApplyNotice();
+  }
+  function tick(){
+    buildNav();buildDock();heroSummary();
+    var auth=document.getElementById('auth-overlay');
+    var loggedOut=auth&&getComputedStyle(auth).display!=='none';
+    var dock=document.getElementById('gd-dock');
+    if(dock)dock.style.display=loggedOut?'none':'';
+    if(loggedOut)panel(false);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+  setInterval(tick,1500);
+})();
+</script>
+
 </body>
     </html>

@@ -3,26 +3,14 @@
     <div class="gaon-hero-text">
         <span class="gaon-hero-pill">가온 원 · 통합 전산 포털</span>
         <h1 class="gaon-hero-title">안녕하세요, <span id="main-user-name">설계사님</span> 👋</h1>
-        <p class="gaon-hero-sub">오늘도 안전하고 빠른 업무를 지원합니다.</p>
+        <p class="gaon-hero-sub">오늘 챙길 고객과 일정을 먼저 확인하세요 ❄</p>
         <p class="gaon-hero-date" id="current-date"></p>
     </div>
-    <div class="gaon-hero-cards">
-        <div class="gaon-hero-card" onclick="window.navigateTo('page-insure', 'nonlife')">
-            <div class="gaon-hero-card-text">
-                <div class="gaon-hero-card-title">보험사 전산</div>
-                <div class="gaon-hero-card-desc">손해·생명보험 시스템</div>
-                <div class="gaon-hero-card-link">손해·생명 바로가기 →</div>
-            </div>
-            <img src="icons/hero-laptop.png" class="gaon-hero-card-img" onerror="this.style.display='none'" alt="보험사 전산">
-        </div>
-        <div class="gaon-hero-card" onclick="window.navigateTo('page-private')">
-            <div class="gaon-hero-card-text">
-                <div class="gaon-hero-card-title">고객관리</div>
-                <div class="gaon-hero-card-desc">AI · 고객 관리</div>
-                <div class="gaon-hero-card-live">● AI 엔진 정상 작동 중</div>
-            </div>
-            <img src="icons/hero-robot.png" class="gaon-hero-card-img robot" onerror="this.style.display='none'" alt="전산 관리실">
-        </div>
+    <div class="gd-hero-sum">
+        <button type="button" onclick="window.navTool('page-calendar')"><b id="gd-sum-todo">-</b><span>남은 할 일</span></button>
+        <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-care">🔒</b><span>이번 달 챙길 고객</span></button>
+        <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-clients">🔒</b><span>등록 고객</span></button>
+        <div class="gd-gaon-bubble">🐻‍❄️<span>오늘도 화이팅!</span></div>
     </div>
 </div>
 
@@ -41,9 +29,11 @@
     if (window.refreshNoticeTicker) window.refreshNoticeTicker();
 </script>
 
+<div class="gd-ticker"><span>📰 오늘의 뉴스 · 날씨 · 지수</span><button type="button" onclick="window.switchToNewsView()">실시간으로 보기</button></div>
+
 <div class="gaon-menu-card" style="margin-bottom:16px;">
     <div class="gaon-menu-head"><span class="gaon-menu-title">빠른 메뉴</span><span style="flex:1"></span><button class="wm-edit-btn" onclick="WorkMenu.openEditor()"><i class="bi bi-sliders"></i> 편집</button></div>
-    <div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;"></div>
+    <div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:118px;gap:14px;"></div>
     <button type="button" class="quick-plus-mobile" onclick="WorkMenu.openEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
     <style>@media(max-width:900px){#quick-menu-grid{display:none !important;}.quick-plus-mobile{display:block !important;}}</style>
 </div>
@@ -57,6 +47,7 @@
         <button class="wm-edit-btn" onclick="WorkMenu.openEditor()"><i class="bi bi-sliders"></i> 메뉴 편집</button>
         <input id="wm-search" class="gaon-menu-search" type="text" placeholder="검색" oninput="WorkMenu.search(this.value)">
     </div>
+    <div class="wm-tool-tabs" id="wm-tool-tabs"></div>
     <div id="work-menu-grid" class="wm-grid"></div>
 </div>
 

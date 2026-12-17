@@ -75,10 +75,10 @@
             const st = document.createElement('style');
             st.id = 'wm-style';
             st.textContent = `
-.wm-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; }
-.wm-card { display:flex; align-items:center; gap:14px; border:1px solid #EEF1F5; border-radius:18px; padding:20px; cursor:pointer; background:white; transition:all .15s; }
-.wm-card:hover { border-color:#D6E4F8; box-shadow:0 8px 22px rgba(37,99,235,.10); transform:translateY(-2px); }
-.wm-card-ico { width:52px; height:52px; flex:0 0 52px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:21px; }
+.wm-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px 26px; }
+.wm-card { display:flex; align-items:flex-start; gap:13px; border:1px solid transparent; border-radius:13px; padding:17px 10px; cursor:pointer; background:transparent; transition:all .15s; }
+.wm-card:hover { background:#EAF1FE; }
+.wm-card-ico { width:38px; height:38px; flex:0 0 38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:21px; }
 .wm-card-text { flex:1; min-width:0; }
 .wm-card-name { font-size:16px; font-weight:800; color:#191F28; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wm-card-desc { font-size:12.5px; color:#8B95A1; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -132,6 +132,33 @@
         }
     };
 
+    const TOOL_TABS = {
+        '보험 도구': ['claim-main','claim-select','coverage','medical','terms','precedent','hospital','work-tools'],
+        '업무 도구': ['private','calendar','gaon-office','folder','recruit','customer-center','hospital','work-tools'],
+        '문서 도구': ['folder','terms','claim-main','recruit','coverage','medical'],
+        '뉴스 도구': ['precedent','medical','terms','hospital']
+    };
+    const TOOL_EXTRAS = {
+        '보험 도구': [
+            { label:'보험사 전산', desc:'보험사별 전산 바로가기', icon:'bi-display', run:"window.navTool('page-insure','nonlife')" },
+            { label:'고객센터', desc:'대표번호·팩스·등기주소', icon:'bi-headset', run:"window.loadComponent('page-customer-center')" }
+        ],
+        '업무 도구': [
+            { label:'보험사 전산', desc:'보험사별 전산 바로가기', icon:'bi-display', run:"window.navTool('page-insure','nonlife')" }
+        ],
+        '문서 도구': [
+            { label:'청구 서류 안내', desc:'보험사별 필요 서류', icon:'bi-file-earmark-medical', run:"window.switchToClaimView()" },
+            { label:'공지사항', desc:'업데이트 소식', icon:'bi-megaphone', run:"window.openNoticeListModal()" }
+        ],
+        '뉴스 도구': [
+            { label:'오늘의 뉴스', desc:'보험·경제 뉴스', icon:'bi-newspaper', run:"window.switchToNewsView()" },
+            { label:'지수·환율', desc:'실시간 시장 지표', icon:'bi-graph-up', run:"window.switchToNewsView()" },
+            { label:'공지사항', desc:'업데이트 소식', icon:'bi-megaphone', run:"window.openNoticeListModal()" }
+        ]
+    };
+    let toolTab = '보험 도구';
+    const setToolTab = (t) => { toolTab = t; render(); };
+
     let query = '';
     const search = (q) => { query = (q || '').trim(); render(); };
 
@@ -146,9 +173,15 @@
         const searchInput = document.getElementById('wm-search');
         if (searchInput && searchInput.value !== query) searchInput.value = query;
 
+        const tabIds = TOOL_TABS[toolTab] || [];
         const pcItems = query
             ? items.filter(m => (m.label + ' ' + (m.desc || '')).includes(query))
-            : items;
+            : items.filter(m => tabIds.includes(m.id));
+        const tabsEl = document.getElementById('wm-tool-tabs');
+        if (tabsEl) {
+            tabsEl.innerHTML = Object.keys(TOOL_TABS).map(t =>
+                `<button type="button" class="${t === toolTab && !query ? 'on' : ''}" onclick="WorkMenu.setToolTab('${t}')">${t}</button>`).join('');
+        }
         const pc = document.getElementById('work-menu-grid');
         if (pc) {
             pc.innerHTML = pcItems.length ? pcItems.map(m => `
@@ -161,14 +194,25 @@
                     <span class="wm-card-go">바로가기 →</span>
                 </div>`).join('')
                 : (query ? '<div class="wm-empty">검색 결과가 없어요.</div>' : empty);
+            if (!query && TOOL_EXTRAS[toolTab]) {
+                pc.innerHTML += TOOL_EXTRAS[toolTab].map(x => `
+                <div class="wm-card" onclick="${x.run}">
+                    <div class="wm-card-ico" style="background:linear-gradient(135deg,#2563EB,#60A5FA); color:white; box-shadow:0 8px 18px rgba(37,99,235,.22);"><i class="bi ${x.icon}"></i></div>
+                    <div class="wm-card-text"><div class="wm-card-name">${x.label}</div><div class="wm-card-desc">${x.desc}</div></div>
+                    <span class="wm-card-go">바로가기 →</span>
+                </div>`).join('');
+            }
         }
 
         const qg = document.getElementById('quick-menu-grid');
         if (qg) {
             const quickIds = (load().quick || []).slice(0,6);
             const qItems = quickIds.map(id => MENU_REGISTRY.find(m => m.id === id)).filter(Boolean);
-            const cards = qItems.map(m => `<div onclick="WorkMenu.go('${m.id}')" style="background:white;border:1px solid #E8EDF3;border-radius:14px;padding:16px;cursor:pointer;min-height:104px;box-sizing:border-box;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg><div style="font-weight:800;margin-top:12px;color:#191F28;">${m.label}</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">${m.desc||''}</div></div>`);
-            while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" style="background:white;border:1px solid #E8EDF3;border-radius:14px;padding:16px;cursor:pointer;min-height:104px;box-sizing:border-box;"><div style="font-size:22px;color:#64748B;line-height:24px;">+</div><div style="font-weight:800;margin-top:12px;color:#191F28;">메뉴 추가</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">즐겨 찾는 메뉴 등록</div></div>`);
+            const bigGrads = ['linear-gradient(130deg,#2563EB,#38BDF8)','linear-gradient(130deg,#0F2A52,#0E7490)'];
+            const cards = qItems.map((m,i) => i < 2
+                ? `<div onclick="WorkMenu.go('${m.id}')" style="grid-column:span 2;background:${bigGrads[i]};border-radius:16px;padding:20px;cursor:pointer;color:white;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;"><div style="font-weight:900;font-size:20px;">${m.label}</div><div style="color:rgba(255,255,255,.85);font-size:12.5px;margin-top:4px;">${m.desc||''}</div></div>`
+                : `<div onclick="WorkMenu.go('${m.id}')" style="background:white;border:1px solid #E8EDF3;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg><div style="font-weight:800;margin-top:12px;color:#191F28;">${m.label}</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">${m.desc||''}</div></div>`);
+            while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" style="background:white;border:1px dashed #C4D2E8;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;color:#71839C;"><div style="font-size:22px;line-height:24px;">+</div><div style="font-weight:800;margin-top:12px;color:#191F28;">메뉴 추가</div><div style="color:#8B95A1;font-size:12px;margin-top:3px;">즐겨 찾는 메뉴 등록</div></div>`);
             qg.innerHTML = cards.join('');
         }
         const mo = document.getElementById('mobile-menu-grid');
@@ -250,7 +294,7 @@
         if (modal) modal.classList.remove('open');
     };
 
-    window.WorkMenu = { render, go, toggle, move, reset, openEditor, closeEditor, search, dragStart, dropOn, toggleQuick, registry: MENU_REGISTRY };
+    window.WorkMenu = { render, setToolTab, go, toggle, move, reset, openEditor, closeEditor, search, dragStart, dropOn, toggleQuick, registry: MENU_REGISTRY };
     window.renderWorkMenu = render;
 
     // 대시보드가 innerHTML로 (다시) 그려질 때마다 자동으로 메뉴를 채움
@@ -272,4 +316,4 @@
     const start = () => { ensureUI(); check(); };
     if (document.body) start();
     else document.addEventListener('DOMContentLoaded', start);
-})();
+})();
