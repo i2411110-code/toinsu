@@ -16,8 +16,7 @@ import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
 import { getStage, listStages } from './stages.js?v=289';
-import { saveGrowth } from './growth.js?v=289';
-import { curseRowHtml } from './growth-ui.js?v=289';
+import { saveGrowth, CURSE } from './growth.js?v=289';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -109,45 +108,81 @@ export class UI {
      * they've selected. Selecting a card persists via the supplied callback
      * and closes the dialog.
      */
-    showStagePicker(currentId, onPick) {
+    showStagePicker(currentId, onPick, onStart) {
         const m = this.els.stagePickerScreen;
         if (!m) return;
         const stages = listStages();
-        m.innerHTML = `
+        let selected = stages.some((s) => s.id === currentId) ? currentId : stages[0].id;
+        const thumbs = { forest: 'survival_map.png', crypt: 'map_crypt.jpg', tundra: 'map_tundra.jpg', fishing: 'map_fishing.jpg', farm: 'map_farm.jpg' };
+        const render = () => {
+            const g = this.game?.growth;
+            m.innerHTML = `
             <div class="overlay-card stage-picker-card">
-                <h2>${t('chooseStage')}</h2>
-                <div class="stage-grid">
-                    ${stages
-                        .map(
-                            (s) => `
-                            <button class="stage-card ${s.id === currentId ? 'active' : ''}" data-stage="${s.id}">
-                                <div class="stage-icon">${s.icon}</div>
-                                <div class="stage-name">${s.name}</div>
+                <h2>스테이지 선택</h2>
+                <div class="stage-sub">카드를 누르면 선택되고, 오른쪽에서 저주 단계를 골라요. 저주가 높을수록 서리 조각을 더 받아요.</div>
+                <div class="stage-list">
+                    ${stages.map((s, i) => {
+                        const unlocked = g ? (g.curse?.[s.id] || 0) : 0;
+                        const sel = g ? Math.min(g.curseSel?.[s.id] || 0, unlocked) : 0;
+                        return `
+                        <div class="stage-card ${s.id === selected ? 'active' : ''}" data-stage="${s.id}" role="button" tabindex="0" aria-pressed="${s.id === selected}">
+                            <img class="stage-thumb" src="../js/gaon-pet/gaon-assets/${thumbs[s.id] || ''}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                            <div class="stage-main">
+                                <div class="stage-name">${i + 1}. ${s.name}</div>
                                 <div class="stage-desc">${s.description}</div>
-                            </button>`
-                        )
-                        .join('')}
+                            </div>
+                            <div class="stage-meta">
+                                <div class="stage-best" data-best="${s.id}">기록 없음</div>
+                                <div class="stage-curse">${CURSE.map((c, ci) => `<button type="button" data-curse-stage="${s.id}" data-curse="${ci}" class="${ci === sel ? 'on' : ''}" ${ci > unlocked ? 'disabled' : ''} title="서리 조각 ${c.shard}배">${ci === 0 ? '저주 없음' : ci}</button>`).join('')}</div>
+                            </div>
+                        </div>`;
+                    }).join('')}
                 </div>
-                ${this.game?.growth ? curseRowHtml(this.game, currentId) : ''}
-                <div class="btn-row">
-                    <button id="stageClose" class="btn primary">${t('close')}</button>
+                <div class="stage-actions">
+                    <button id="stageClose" class="btn stage-close-btn">${t('close')}</button>
+                    <button id="stageStart" class="btn primary stage-start-btn">선택한 스테이지로 게임 시작</button>
                 </div>
             </div>`;
-        m.style.display = 'flex';
-        const close = () => {
-            m.style.display = 'none';
-        };
-        m.querySelector('#stageClose')?.addEventListener('click', close);
-        m.querySelectorAll('[data-curse]').forEach((b) => b.addEventListener('click', () => {
-            if (this.game?.growth) { this.game.growth.curseSel[currentId] = +b.dataset.curse; saveGrowth(this.game.growth); this.showStagePicker(currentId, onPick); }
-        }));
-        m.querySelectorAll('.stage-card').forEach((btn) =>
-            btn.addEventListener('click', () => {
-                const id = btn.dataset.stage;
-                onPick && onPick(id);
+            m.style.display = 'flex';
+            const close = () => { m.style.display = 'none'; };
+            m.querySelector('#stageClose')?.addEventListener('click', close);
+            m.querySelector('#stageStart')?.addEventListener('click', () => {
+                onPick && onPick(selected);
                 close();
-            })
-        );
+                onStart && onStart();
+            });
+            m.querySelectorAll('.stage-card').forEach((card) => {
+                const pick = () => { if (selected !== card.dataset.stage) { selected = card.dataset.stage; render(); } };
+                card.addEventListener('click', pick);
+                card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+            });
+            m.querySelectorAll('[data-curse]').forEach((b) => b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!this.game?.growth || b.disabled) return;
+                this.game.growth.curseSel[b.dataset.curseStage] = +b.dataset.curse;
+                saveGrowth(this.game.growth);
+                selected = b.dataset.curseStage;
+                render();
+            }));
+            // 최고 기록: 부모(가온 원) 랭킹 데이터에서 읽어 채움
+            const fillBest = (best) => {
+                if (!best) return;
+                m.querySelectorAll('[data-best]').forEach((el) => {
+                    const r = best[el.dataset.best];
+                    if (r && r.points) el.textContent = `최고 ${Number(r.points).toLocaleString()}점${r.cleared ? ' · 클리어' : ''}`;
+                });
+            };
+            try { fillBest(JSON.parse(localStorage.getItem('gaonSurvivalBest') || 'null')); } catch (e) {}
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.__survivalBest === 'function') {
+                    window.parent.__survivalBest().then((best) => {
+                        try { localStorage.setItem('gaonSurvivalBest', JSON.stringify(best || {})); } catch (e) {}
+                        fillBest(best);
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        };
+        render();
     }
 
     hideStagePicker() {

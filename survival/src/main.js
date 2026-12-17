@@ -30,7 +30,7 @@ import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
-import { UI } from './ui.js?v=291';
+import { UI } from './ui.js?v=292';
 import { FpsMeter, ShakeCamera } from './systems.js';
 import { SpatialHash } from './spatial-hash.js';
 import { Pool, resetFloatingText, resetParticle } from './pool.js';
@@ -721,6 +721,11 @@ export class Game {
             saveSave(this.save);
             // Refresh the chip on the main menu Stage button.
             this.ui.updateStageChip(newStageId);
+        }, () => {
+            this.audio.unlock();
+            this.speedrunMode = false;
+            this.dailyMode = false;
+            this.start();
         });
     }
 

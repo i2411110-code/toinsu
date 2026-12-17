@@ -42,7 +42,7 @@
         />
         <meta name="twitter:image" content="./docs/og-card.svg" />
 
-        <link rel="stylesheet" href="./styles.css?v=291" />
+        <link rel="stylesheet" href="./styles.css?v=292" />
     <style>body{background:#0B1220!important}.btn{background:#2563EB!important;color:white!important}</style><style>
 /* v291 start menu */
 #startScreen .overlay-card{background:radial-gradient(120% 90% at 50% 0%,#12325e 0%,#081426 62%)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:18px;padding:30px 26px 22px;min-width:0;width:min(430px,94vw);max-height:96dvh;overflow-y:auto;box-sizing:border-box}
@@ -72,6 +72,27 @@
  .start-pills{margin-top:10px}
  #startScreen .pill-btn{padding:5px 12px;font-size:12px}
 }
+
+/* v292 stage picker */
+#stagePickerScreen .stage-picker-card{background:radial-gradient(120% 90% at 50% 0%,#12325e 0%,#081426 62%)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:18px;padding:22px;width:min(760px,96vw);max-height:96dvh;overflow-y:auto;box-sizing:border-box;text-align:left}
+#stagePickerScreen h2{margin:0;font-size:24px;letter-spacing:1px;color:#fff}
+#stagePickerScreen .stage-sub{color:#9db9dd;font-size:13px;margin:6px 0 16px;line-height:1.5}
+#stagePickerScreen .stage-card{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer;color:#fff}
+#stagePickerScreen .stage-card.active{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.4);background:rgba(37,99,235,.14)}
+#stagePickerScreen .stage-thumb{width:132px;height:84px;border-radius:12px;object-fit:cover;flex:none;background:linear-gradient(140deg,#14532d,#052e16)}
+#stagePickerScreen .stage-name{font-size:17px;font-weight:900}
+#stagePickerScreen .stage-desc{color:#bcd7ff;font-size:12.5px;line-height:1.55;margin-top:3px}
+#stagePickerScreen .stage-meta{margin-left:auto;text-align:right;flex:none}
+#stagePickerScreen .stage-best{font-size:12px;color:#facc15;font-weight:800;white-space:nowrap}
+#stagePickerScreen .stage-curse{display:flex;gap:4px;margin-top:8px;justify-content:flex-end}
+#stagePickerScreen .stage-curse button{background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;color:#cbd5e1;cursor:pointer}
+#stagePickerScreen .stage-curse button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#stagePickerScreen .stage-curse button:disabled{opacity:.35;cursor:default}
+#stagePickerScreen .stage-actions{display:flex;gap:10px;margin-top:16px}
+#stagePickerScreen .stage-start-btn{flex:1;background:linear-gradient(180deg,#3b82f6,#2563eb)!important;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:900;cursor:pointer}
+#stagePickerScreen .stage-close-btn{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 22px;font-size:15px;font-weight:800;cursor:pointer}
+@media(max-width:560px){#stagePickerScreen .stage-thumb{width:92px;height:64px}#stagePickerScreen .stage-desc{display:none}}
+@media(max-height:520px){#stagePickerScreen .stage-picker-card{padding:14px 16px}#stagePickerScreen h2{font-size:19px}#stagePickerScreen .stage-sub{margin:4px 0 10px;font-size:12px}#stagePickerScreen .stage-card{padding:8px 10px;margin-bottom:7px;gap:10px}#stagePickerScreen .stage-thumb{width:96px;height:56px}#stagePickerScreen .stage-name{font-size:15px}#stagePickerScreen .stage-start-btn,#stagePickerScreen .stage-close-btn{padding:11px 16px;font-size:15px}}
 </style></head>
     <body>
         <div id="gameContainer" aria-label="Survivor game">
@@ -298,7 +319,7 @@
         </div>
 
         <script type="module">
-            import { boot } from './src/main.js?v=291';
+            import { boot } from './src/main.js?v=292';
             const game = boot();
             // Pause button (UI click) mirrors Esc.
             document
