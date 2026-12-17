@@ -98,7 +98,7 @@ export class Player {
         }
 
         // Regen ------------------------------------------------------------
-        const regen = this._passiveSum('hpRegen');
+        const regen = this._passiveSum('hpRegen') + (this.growthMods?.regen || 0);
         if (regen) this.heal(regen * dt);
 
         // Untouchable streak timer.
@@ -143,10 +143,10 @@ export class Player {
     }
 
     getDamageMult() {
-        return this._passiveMult('damageMult');
+        return this._passiveMult('damageMult') * (1 + (this.growthMods?.dmg || 0) + ((this.moveVec && (this.moveVec.x || this.moveVec.y)) ? (this.growthMods?.moveDmg || 0) : 0));
     }
     getAreaMult() {
-        return this._passiveMult('areaMult');
+        return this._passiveMult('areaMult') * (1 + (this.growthMods?.area || 0));
     }
     getCooldownMult() {
         // cooldownMult.effect is negative (-0.08 => 8% faster). Multiply safely.
@@ -156,13 +156,13 @@ export class Player {
             const v = p.def.effect.cooldownMult;
             if (v !== undefined) mult *= Math.pow(1 + v, p.count);
         }
-        return Math.max(0.2, mult);
+        return Math.max(0.2, mult * (1 + (this.growthMods?.cooldown || 0)));
     }
     getSpeedMult() {
-        return this._passiveMult('speedMult');
+        return this._passiveMult('speedMult') * (1 + (this.growthMods?.speed || 0));
     }
     getExpMult() {
-        return this._passiveMult('expMult');
+        return this._passiveMult('expMult') * (1 + (this.growthMods?.exp || 0));
     }
     getMagnetRange() {
         let mult = 1;
@@ -171,13 +171,13 @@ export class Player {
             const v = p.def.effect.magnetMult;
             if (v !== undefined) mult *= Math.pow(1 + v, p.count);
         }
-        return CONFIG.MAGNET_BASE * mult;
+        return CONFIG.MAGNET_BASE * mult * (1 + (this.growthMods?.magnet || 0));
     }
     getArmor() {
         return this._passiveSum('armor');
     }
     getCritChance() {
-        return this._passiveSum('critChance');
+        return this._passiveSum('critChance') + (this.growthMods?.crit || 0);
     }
     /**
      * iter-14: dodge chance from the new Evasion passive. Soft-capped at 60%
@@ -185,14 +185,14 @@ export class Player {
      * immortality would break the late-game balance entirely.
      */
     getDodgeChance() {
-        return Math.min(0.6, this._passiveSum('dodgeChance'));
+        return Math.min(0.6, this._passiveSum('dodgeChance') + (this.growthMods?.dodge || 0));
     }
     /**
      * iter-14: percentage damage reduction (Bulwark). Multiplies *after*
      * armor subtraction, soft-capped at 60% for the same reason as dodge.
      */
     getDamageReduction() {
-        return Math.min(0.6, this._passiveSum('damageReduction'));
+        return Math.min(0.6, this._passiveSum('damageReduction') + (this.growthMods?.def || 0));
     }
 
     gainExp(amount) {
@@ -258,7 +258,7 @@ export class Player {
         ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        if(gaonImg.complete&&gaonImg.naturalWidth){const f=Math.floor(performance.now()/140)%4;const v=this.moveVec||{x:0,y:1};const base=Math.abs(v.x)>Math.abs(v.y)?(v.x<0?2:3):(v.y<0?1:0);const row=(performance.now()%1200<500)?base+5:base;ctx.drawImage(gaonImg,f*(gaonImg.width/4),row*(gaonImg.height/9),gaonImg.width/4,gaonImg.height/9,this.x-28,this.y-36,56,72);}
+        const _img=(this.spriteImg&&this.spriteImg.complete&&this.spriteImg.naturalWidth)?this.spriteImg:gaonImg;if(_img.complete&&_img.naturalWidth){const f=Math.floor(performance.now()/140)%4;const v=this.moveVec||{x:0,y:1};const base=Math.abs(v.x)>Math.abs(v.y)?(v.x<0?2:3):(v.y<0?1:0);const row=(performance.now()%1200<500)?base+5:base;ctx.drawImage(_img,f*(_img.width/4),row*(_img.height/9),_img.width/4,_img.height/9,this.x-28,this.y-36,56,72);}
 
         // Garlic aura ring
         const garlic = this.weapons.find((w) => w.id === 'garlic');

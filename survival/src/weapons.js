@@ -16,6 +16,7 @@
  */
 
 import { Mine, OrbitShard, Projectile } from './entities.js';
+import { weaponDamageMult } from './growth.js?v=289';
 
 export class Weapon {
     constructor(def) {
@@ -56,7 +57,7 @@ export class Weapon {
 
     getDamage(player) {
         this._player = player;
-        let base = this.def.baseDamage * (1 + (this.level - 1) * 0.2) * player.getDamageMult();
+        let base = this.def.baseDamage * (1 + (this.level - 1) * 0.2) * player.getDamageMult() * weaponDamageMult(player.growthMods || {}, this.id);
         // iter-14 evolution micro-tweak: a per-weapon evolved damage scalar.
         if (this.isEvolved() && this.def.evolveDamageMult) {
             base *= this.def.evolveDamageMult;
@@ -73,7 +74,7 @@ export class Weapon {
             chance += this.def.evolveBonusCrit;
         }
         if (chance > 0 && Math.random() < chance) {
-            const dmg = baseDamage * 2;
+            const dmg = baseDamage * 2 * (1 + (player.growthMods?.critDmg || 0)); if (player.growthMods?.critBolt && game?.enemies?.length) { const _t = game.enemies.reduce((a,e)=>Math.hypot(e.x-x,e.y-y)<Math.hypot(a.x-x,a.y-y)?e:a, game.enemies[0]); _t.takeDamage(baseDamage * 0.8); game.createFloatingText('⚡', _t.x, _t.y - 36, '#facc15'); }
             game.createFloatingText(Math.round(dmg), x, y, '#ffee44', { crit: true });
             return dmg;
         }

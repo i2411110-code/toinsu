@@ -15,7 +15,9 @@
 import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
-import { getStage, listStages } from './stages.js?v=288';
+import { getStage, listStages } from './stages.js?v=289';
+import { saveGrowth } from './growth.js?v=289';
+import { curseRowHtml } from './growth-ui.js?v=289';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -126,6 +128,7 @@ export class UI {
                         )
                         .join('')}
                 </div>
+                ${this.game?.growth ? curseRowHtml(this.game, currentId) : ''}
                 <div class="btn-row">
                     <button id="stageClose" class="btn primary">${t('close')}</button>
                 </div>
@@ -135,6 +138,9 @@ export class UI {
             m.style.display = 'none';
         };
         m.querySelector('#stageClose')?.addEventListener('click', close);
+        m.querySelectorAll('[data-curse]').forEach((b) => b.addEventListener('click', () => {
+            if (this.game?.growth) { this.game.growth.curseSel[currentId] = +b.dataset.curse; saveGrowth(this.game.growth); this.showStagePicker(currentId, onPick); }
+        }));
         m.querySelectorAll('.stage-card').forEach((btn) =>
             btn.addEventListener('click', () => {
                 const id = btn.dataset.stage;
@@ -621,8 +627,8 @@ export class UI {
         const liveCount = pool.filter((p) => isUpgradeLive(player, p)).length;
         const livePool = pool.slice(0, liveCount);
         const maxedPool = pool.slice(liveCount);
-        const picks = pickN(livePool, 3);
-        while (picks.length < 3 && maxedPool.length) {
+        const picks = pickN(livePool, 3 + (player.growthMods?.choice || 0));
+        while (picks.length < 3 + (player.growthMods?.choice || 0) && maxedPool.length) {
             const i = Math.floor(Math.random() * maxedPool.length);
             picks.push(maxedPool.splice(i, 1)[0]);
         }
@@ -996,6 +1002,7 @@ export class UI {
         this.els.finalTime.textContent = `${m}:${s}`;
         this.els.finalKills.textContent = game.kills;
         this.els.finalLevel.textContent = game.player.level;
+        const _se = document.getElementById('shardEarned'); if (_se) _se.textContent = `🧊 서리 조각 +${game._shardEarned || 0}개 (보유 ${game.growth?.shards || 0}개)`;
 
         // Render leaderboard under the run summary.
         if (this.els.highScoreList) {
@@ -1110,6 +1117,7 @@ function buildUpgradePool(player) {
     const live = [];
     const maxed = [];
     for (const weapon of Object.values(WEAPONS)) {
+        if (player.growthWeapons && !player.growthWeapons.includes(weapon.id)) continue;
         const existing = player.weapons.find((w) => w.id === weapon.id);
         if (existing) {
             if (existing.level < CONFIG.WEAPON_MAX_LEVEL) {
