@@ -2393,7 +2393,7 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=305"></script>
+        <script src="./js/access-crypto.js?v=310"></script>
         <script src="./js/app.js?v=306" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
@@ -2471,7 +2471,7 @@ a{color:var(--gaon-accent);}
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=309"></script>
+        <script src="./js/workmenu.js?v=310"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -3433,5 +3433,52 @@ html.gaon-dark .footer-bar{background:transparent !important;border-color:#1E293
 html.gaon-dark .footer-brand{color:#E8EEF8 !important;}
 @media(max-width:768px){.footer-bar{justify-content:center;padding:14px 16px 20px !important;}.footer-right .footer-link{display:inline-flex !important;}}
 </style>
+
+<!-- ===== v310: 빠른 메뉴 배치·플로팅 제거·상단 로고/검색·코스피/코스닥 실데이터 ===== -->
+<style id="gaon-v310-css">
+.navbar-pc .nav-left{flex:0 0 auto !important;gap:22px !important;}
+.navbar-pc .nav-logo{flex:0 0 auto !important;white-space:nowrap !important;}
+.navbar-pc .nav-logo b{white-space:nowrap !important;word-break:keep-all;}
+.navbar-pc .nav-menu{flex:0 0 auto;}
+.navbar-pc .nav-menu-btn{padding:20px 8px !important;font-size:14.5px !important;}
+.navbar-pc .nav-right{flex:1 1 auto !important;min-width:0;justify-content:flex-end;}
+#header-search-bar{flex:1 1 360px;min-width:0;}
+#header-search-bar .global-search-wrap{flex:1 1 360px !important;min-width:240px;max-width:430px;margin-left:auto;}
+@media(max-width:1500px){.navbar-pc .counter-combined{display:none !important;}}
+@media(max-width:1350px){.navbar-pc .access-pill{display:none !important;}}
+.floating-contact-wrap,#ga-admin-btn{display:none !important;}
+</style>
+<script id="gaon-v310-js">
+(function(){
+  function clean(){
+    document.querySelectorAll('.floating-contact-wrap,#ga-admin-btn').forEach(function(n){n.remove();});
+    var admin=!!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin());
+    document.querySelectorAll('[data-gdgo="admin"]').forEach(function(b){b.style.display=admin?'':'none';});
+  }
+  clean();setInterval(clean,1500);
+  // 코스피·코스닥: CNBC 공개 시세 (CORS 허용 확인). 실패 시 숫자 없이 숨김.
+  var tries=0;
+  function idx(){
+    var k=document.getElementById('gd-tk-kospi'),q=document.getElementById('gd-tk-kosdaq');
+    if(!k||!q)return;
+    if(k.textContent&&q.textContent)return;
+    if(++tries>12)return;
+    [['.KS11',k,'코스피'],['.KQ11',q,'코스닥']].forEach(function(it){
+      if(it[1].textContent)return;
+      fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols='+it[0]+'&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json')
+        .then(function(r){return r.json();})
+        .then(function(d){
+          var v=d&&d.FormattedQuoteResult&&d.FormattedQuoteResult.FormattedQuote&&d.FormattedQuoteResult.FormattedQuote[0];
+          if(!v||!v.last)return;
+          var pct=parseFloat(String(v.change_pct||'').replace('%',''));
+          var chg=isNaN(pct)?'':' <span class="'+(pct>=0?'up':'dn')+'">'+(pct>=0?'▲':'▼')+Math.abs(pct).toFixed(2)+'%</span>';
+          it[1].innerHTML=it[2]+' <b>'+v.last+'</b>'+chg;
+        }).catch(function(){});
+    });
+  }
+  idx();setInterval(idx,2500);
+})();
+</script>
 </body>
+
     </html>
