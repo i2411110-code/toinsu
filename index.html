@@ -2522,7 +2522,7 @@ a{color:var(--gaon-accent);}
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=322"></script>
+        <script src="./js/workmenu.js?v=326"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -2982,11 +2982,11 @@ html.gaon-dark .wm-tool-tabs button.on{background:#1C2C49;color:#DBE7FB;}
 <script id="gaon-redesign-v300-js">
 (function(){
   var CATS=[
-    ['보험 업무',[['보험사 전산',function(){window.navTool('page-insure','nonlife');},''],['청구하기',function(){window.navTool('page-claim-select');},''],['청구의 모든 것',function(){window.navTool('page-claim-main');},''],['보장분석 리포트',function(){window.navTool('coverage-report');},'A'],['심평원분석',function(){window.navTool('page-hira-medical-analysis');},'A'],['고객센터',function(){window.loadComponent('page-customer-center');},'']]],
+    ['보험 업무',[['보험사 전산',function(){window.navTool('page-insure','nonlife');},''],['청구하기',function(){window.navTool('page-claim-select');},''],['청구의 모든 것',function(){window.navTool('page-claim-main');},''],['보장분석 리포트',function(){window.navTool('coverage-report');},'A'],['고객센터',function(){window.loadComponent('page-customer-center');},'']]],
     ['고객·상담',[['고객관리',function(){window.navTool('page-private');},'A'],['일정',function(){window.navTool('page-calendar');},''],['가온오피스',function(){window.navTool('page-가온 오피스');},'B'],['병원근무',function(){window.open('https://hospitol-ten.vercel.app/','_blank','noopener');},'']]],
     ['안내·자료',[['자료폴더',function(){if(window.GaonAccess)window.GaonAccess.openFolder();else alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');},'A'],['공지사항',function(){window.openNoticeListModal();},''],['이직 컨설팅',function(){window.navTool('page-recruit');},''],['청구 서류 안내',function(){window.switchToClaimView();},'']]],
     ['계산기',[['보험료 비교',function(){window.open('premium-compare.html','_blank','noopener');},''],['기대수명 계산기',function(){window.gdLifeExpectancy();},''],['실비계산기',function(){window.navTool('page-silbi');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
-    ['업무지원',[['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
+    ['업무지원',[['심평원분석',function(){window.navTool('page-hira-medical-analysis');},'A'],['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
   ];
   window.__gdCats=CATS;
   function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;}

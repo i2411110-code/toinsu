@@ -153,7 +153,7 @@
         '보험 도구': ['folder','claim-select','calculator','claim-main','silbi','terms','precedent'],
         '업무 도구': ['private','coverage','medical','claim-select','folder','calendar','gaon-office'],
         '문서 도구': ['folder','work-tools'],
-        '뉴스 도구': ['precedent','medical']
+        '뉴스 도구': ['precedent']
     };
     const TOOL_EXTRAS = {
         '보험 도구': [
