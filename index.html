@@ -4801,6 +4801,18 @@ html.gaon-dark body .gd-topbar .gd-dtabs:not(#gd-none){border-color:#1E3E6E !imp
 html.gaon-dark body .gd-topbar .gd-dtabs button:not(#gd-none){color:#93A5C0 !important;}
 html.gaon-dark body .gd-topbar .gd-dtabs button.on:not(#gd-none){background:#2563EB !important;color:#fff !important;}
 </style>
+<style id="gaon-v341-css">
+/* v341: 상단 카테고리 서브 메뉴 왼쪽 정렬 + 메뉴-서브메뉴 사이 틈 호버 브리지 */
+/* 아이콘·라벨·자물쇠가 space-between으로 벌어져 라벨이 가운데로 밀리던 것을 왼쪽 정렬로, 자물쇠만 오른쪽 끝으로 */
+html body .gd-cat .gd-drop:not(#gd-none){text-align:left !important;}
+html body .gd-cat .gd-drop button:not(#gd-none){justify-content:flex-start !important;text-align:left !important;}
+html body .gd-cat .gd-drop button>span:not(.gd-lock):not(.gd-mi-ico){text-align:left !important;}
+html body .gd-cat .gd-drop .gd-lock{margin-left:auto !important;}
+/* 드롭다운 위 8~10px 틈을 투명 브리지로 메워 마우스가 건너갈 때 호버가 끊기지 않게 (시각 간격은 유지) */
+html body .gd-cat .gd-drop::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:14px;}
+html body .nav-menu-item .nav-dropdown::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:14px;}
+html body .nav-menu-item .nav-dropdown:not(#gd-none){text-align:left !important;}
+</style>
 </body>
 
     </html>
