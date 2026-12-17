@@ -641,7 +641,7 @@
                 <button id="admin-access-log-btn" class="access-pill" style="display:none;" onclick="window.openTodayAccessModal()"><i class="bi bi-people-fill"></i> 접속자 <span id="admin-access-count"></span></button>
                 <div class="counter-combined">TODAY <b id="count-today">-</b> <span class="counter-sep">|</span> TOTAL <b id="count-total">-</b></div>
                 <span id="session-timer-chip" style="display:none;align-items:center;gap:7px;font-size:12.5px;font-weight:800;border:1px solid #BFDBFE;background:#EFF6FF;color:#2563EB;border-radius:999px;padding:5px 5px 5px 11px;white-space:nowrap">⏱ <span id="session-timer-text">30:00</span><button type="button" onclick="window.extendSession()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;cursor:pointer">연장</button></span>
-                <button type="button" id="gaon-dark-toggle" onclick="window.toggleGaonDark()" title="밝은/다크 모드 전환" aria-label="밝은/다크 모드 전환" style="border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer;color:#fff;flex:none;">🌙</button>
+                <button type="button" id="gaon-dark-toggle" onclick="window.toggleGaonDark()" title="밝은/다크 모드 전환" aria-label="밝은/다크 모드 전환" style="border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer;color:#fff;flex:none;display:inline-flex;align-items:center;justify-content:center;"><i class="bi bi-moon" aria-hidden="true"></i></button>
                 <span id="gd-auth-btns" style="display:inline-flex;gap:6px;align-items:center;flex:0 0 auto;"><button type="button" class="logout-btn mypage-btn-blue" id="gd-top-logout" style="display:none;" onclick="window.handleLogout()">로그아웃</button><button type="button" class="logout-btn mypage-btn-blue" id="gd-top-login" onclick="window.gdShowAuth('login')">로그인</button><button type="button" class="logout-btn mypage-btn-blue" id="gd-top-signup" onclick="window.gdShowAuth('register')">회원가입</button></span>
             </div>
         </div>
@@ -2459,7 +2459,7 @@ html.gaon-dark #gaon-dark-toggle{background:#10294E !important;color:#F1F5F9 !im
 </style>
 <script>
 (function(){try{var _gd=localStorage.getItem('gaonDark');if(_gd===null||_gd==='1')document.documentElement.classList.add('gaon-dark');}catch(e){document.documentElement.classList.add('gaon-dark');}
-function sync(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent=document.documentElement.classList.contains('gaon-dark')?'☀️':'🌙';}
+function sync(){var b=document.getElementById('gaon-dark-toggle');if(!b)return;var ic=document.documentElement.classList.contains('gaon-dark')?'bi-sun':'bi-moon';if(b.dataset.icon!==ic){b.dataset.icon=ic;b.innerHTML='<i class="bi '+ic+'" aria-hidden="true"></i>';}}
 window.toggleGaonDark=function(){var on=document.documentElement.classList.toggle('gaon-dark');try{localStorage.setItem('gaonDark',on?'1':'0');}catch(e){}sync();};
 document.addEventListener('DOMContentLoaded',sync);sync();})();
 </script>
@@ -2467,8 +2467,8 @@ document.addEventListener('DOMContentLoaded',sync);sync();})();
   <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:16px;">화면 꾸미기</b><button type="button" onclick="document.getElementById('gaon-theme-panel').style.display='none'" style="border:0;background:none;color:#94A3B8;font-size:18px;cursor:pointer;">✕</button></div>
   <div style="font-size:13px;font-weight:800;margin-top:16px;">화면 모드</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-    <button type="button" data-gt-mode="light" onclick="window.setGaonMode('light')" style="padding:12px;border-radius:12px;border:1px solid #1E3E6E;background:#10294E;color:#F1F5F9;font-weight:800;cursor:pointer;">☀️ 밝은 모드</button>
-    <button type="button" data-gt-mode="dark" onclick="window.setGaonMode('dark')" style="padding:12px;border-radius:12px;border:1px solid #1E3E6E;background:#10294E;color:#F1F5F9;font-weight:800;cursor:pointer;">🌙 다크 모드</button>
+    <button type="button" data-gt-mode="light" onclick="window.setGaonMode('light')" style="padding:12px;border-radius:12px;border:1px solid #1E3E6E;background:#10294E;color:#F1F5F9;font-weight:800;cursor:pointer;"><i class="bi bi-sun" aria-hidden="true"></i> 밝은 모드</button>
+    <button type="button" data-gt-mode="dark" onclick="window.setGaonMode('dark')" style="padding:12px;border-radius:12px;border:1px solid #1E3E6E;background:#10294E;color:#F1F5F9;font-weight:800;cursor:pointer;"><i class="bi bi-moon" aria-hidden="true"></i> 다크 모드</button>
   </div>
   <div style="font-size:13px;font-weight:800;margin-top:18px;">컬러 테마</div>
   <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
@@ -3429,7 +3429,7 @@ html.gaon-dark #gaon-dark-toggle{background:rgba(255,255,255,.10) !important;bor
 </style>
 <script id="gaon-v306-js">
 (function(){
-  function syncIcon(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent=document.documentElement.classList.contains('gaon-dark')?'☀️':'🌙';}
+  function syncIcon(){var b=document.getElementById('gaon-dark-toggle');if(!b)return;var ic=document.documentElement.classList.contains('gaon-dark')?'bi-sun':'bi-moon';if(b.dataset.icon!==ic){b.dataset.icon=ic;b.innerHTML='<i class="bi '+ic+'" aria-hidden="true"></i>';}}
   var orig=window.setGaonMode;
   if(orig&&!orig.__v306){var wrapped=function(m){orig(m);syncIcon();};wrapped.__v306=true;window.setGaonMode=wrapped;}
   syncIcon();setInterval(syncIcon,1200);
