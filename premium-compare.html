@@ -247,5 +247,60 @@ html.gaon-dark ::-webkit-scrollbar-thumb{background:#334155 !important;}
 html.gaon-dark ::-webkit-scrollbar-track{background:#0F172A !important;}
 html:not(.gaon-dark) body{background:#F4F7FB !important;}
 </style>
+<style id="gaon-bg-border-v329">
+/* v329 배경 원칙: 테두리 있는 영역만 배경색 다르게, 테두리 없는 영역은 뒷배경과 같은 색 */
+/* 라이트 변수 (다크 변수는 v328 gaon-bg-unify에서 정의) */
+html:not(.gaon-dark){--gd-bg:#F4F7FB;--gd-surface:#FFFFFF;--gd-hover:#EAF1FE;--gd-border:#D9E3F0;}
+/* ── 상단 바: 뒷배경과 같은 색 (카테고리·보험사 전산 바로가기 포함) ── */
+.navbar-pc,.navbar-mobile,.navbar,header,.header,.nav-bar,.top-bar,.header-subbar{
+  background:var(--gd-bg) !important;box-shadow:none !important;border-bottom:0 !important;}
+.navbar-pc .nav-menu-btn,.navbar-mobile .nav-menu-btn{background:transparent !important;box-shadow:none !important;}
+html:not(.gaon-dark) .navbar-pc,html:not(.gaon-dark) .navbar-mobile{color:#16283F !important;}
+html:not(.gaon-dark) .navbar-pc .nav-logo,html:not(.gaon-dark) .navbar-mobile .nav-logo{color:#0F2A52 !important;}
+html:not(.gaon-dark) .navbar-pc .nav-logo span,html:not(.gaon-dark) .navbar-mobile .nav-logo span{color:#2563EB !important;}
+html:not(.gaon-dark) .navbar-pc .nav-menu-btn{color:#16283F !important;}
+html:not(.gaon-dark) .navbar-pc .nav-menu-btn:hover{background:rgba(37,99,235,.08) !important;color:#2563EB !important;}
+html:not(.gaon-dark) .navbar-pc .logout-btn.mypage-btn-blue{background:transparent !important;border:0 !important;color:#16283F !important;box-shadow:none !important;}
+html:not(.gaon-dark) .navbar-pc #gaon-dark-toggle{background:#FFFFFF !important;border:1px solid #D9E3F0 !important;color:#16283F !important;}
+html.gaon-dark .navbar-pc .nav-menu-btn:hover{background:#27364D !important;}
+/* ── 공지사항 영역: 뒷배경과 같은 색 ── */
+.toss-notice-bar{background:transparent !important;border:0 !important;box-shadow:none !important;}
+.toss-notice-bar:hover{background:transparent !important;border:0 !important;}
+.notice-list-item{background:transparent !important;}
+/* ── 테두리 없는 래퍼/바/탭 영역: 뒷배경과 같은 색 ── */
+#app-root,.main-content,.page-wrap,.portal-tab-bar,.portal-tabbar,.footer-bar,footer{
+  background:var(--gd-bg) !important;box-shadow:none !important;border:0 !important;}
+.auth-tab,.claim-tab-wrap,.office-nav,.doc-list,.crm-main,.gd-ticker,.feed-section,
+.wt-tabs,.cc-tabs,.gd-dtabs,.h-category-wrap,.claim-main-wrap,.silson-wrap{
+  background:transparent !important;box-shadow:none !important;border:0 !important;}
+.portal-tab{background:transparent !important;}
+html:not(.gaon-dark) .portal-tab{color:#4E5968 !important;}
+/* ── 표 머리글 띠: 카드 배경과 같은 색 + 아래 테두리만 ── */
+.portal-table th,.gd-crm-table th,.hma-table-scroll th,.icd-table th{
+  background:transparent !important;border-bottom:1px solid var(--gd-border) !important;}
+/* ── 카드/패널: 배경이 다르면 테두리가 보이게 (연한 테두리 강화) ── */
+.sub-page,.toss-card,.cal-card,#cal-fc-wrap,.cc-card,.cca-card,.claim-card,.claim-list-item,
+.feed-card,.h-result-card,.hma-result-card,.office-box,.paper-section,.paper-content,
+.search-area-box,.recruit-card,.gaon-menu-card,.auth-box,.ad-slider-container,.ind-card,
+.mobile-quickmenu,.todo-side-panel,.modal-text-view,.mypage-field div,.mypage-terms-row,
+.silson-wrap.toss .silson-result-mini,.toss-menu-item,.chk-card{
+  border:1px solid var(--gd-border) !important;}
+/* ── 틴트 안내 영역: 테두리 추가 ── */
+.cal-add-global-wrap,.cal-admin-banner,.hma-notice,.cc-center-box,.feed-card:first-child{
+  border:1px solid var(--gd-border) !important;}
+/* ── 인라인 흰/연한 배경 영역: 테두리 없으면 테두리 부여 (인라인 border 지정은 그대로 존중) ── */
+div[style*="background:white"],div[style*="background: white"],div[style*="background:#fff"],
+div[style*="background: #fff"],div[style*="background:#FFF"],div[style*="background:#F8FAFC"],
+div[style*="background: #F8FAFC"],div[style*="background:#F1F5F9"],div[style*="background:#F2F4F6"],
+div[style*="background:#EFF6FF"],div[style*="background:#EAF2FE"],div[style*="background:#F0FDF4"],
+section[style*="background:white"],section[style*="background:#fff"],
+aside[style*="background:white"],aside[style*="background:#fff"]{
+  border:1px solid var(--gd-border);}
+/* ── 다크모드 보험사 로고: 흰 배경을 카드색에 녹임 (반전+색상 복원+스크린 블렌드) ── */
+html.gaon-dark img[src*="보험사 로고"],html.gaon-dark .cc-logo{
+  background:transparent !important;border-color:transparent !important;
+  filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;}
+html.gaon-dark .cc-logo-fallback{background:#1E293B !important;border:1px solid #334155 !important;color:#7DD3FC !important;}
+</style>
 </body>
 </html>
