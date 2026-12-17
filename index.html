@@ -2444,7 +2444,7 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=330"></script>
+        <script src="./js/access-crypto.js?v=333"></script>
         <script src="./js/app.js?v=322" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
@@ -4630,6 +4630,76 @@ html.gaon-dark .auth-tab button.active{background:#27364D !important;color:#DBE7
   .gd-hero-title{font-size:26px !important;word-break:keep-all;}
 }
 </style>
+
+<!-- ===== v333: 모바일 상단 바 (PC 바 숨김, 로고·검색·달해·로그인) ===== -->
+<style id="gaon-v333-css">
+@media(max-width:768px){
+  /* PC 상단 바(카테고리·바로가기 등)는 모바일에서 숨김 — 뒤쪽 display:flex !important 규칙보다 우선 */
+  body .navbar-pc{display:none !important;}
+  body .navbar-mobile{display:flex !important;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 14px !important;min-height:0 !important;position:sticky;top:0;z-index:1001;
+    background:#F4F7FB !important;border-bottom:0 !important;box-shadow:none !important;backdrop-filter:none !important;}
+  html.gaon-dark body .navbar-mobile{background:#0F172A !important;}
+  .navbar-mobile .nav-logo{font-size:17px !important;white-space:nowrap;flex:0 0 auto;}
+  .navbar-mobile .nav-logo img{height:26px !important;width:26px;object-fit:contain;border-radius:8px;}
+  /* 간결하게: 이메일·앱다운·타이머·보험사/도구/로그아웃 아이콘 숨김 (하단 독·전체메뉴에 있음) */
+  .navbar-mobile #user-display-email-mobile,
+  .navbar-mobile #pwa-toggle-wrap,
+  .navbar-mobile #session-timer-chip-mobile,
+  .navbar-mobile .gd-m-hide{display:none !important;}
+  .navbar-mobile #gaon-dark-toggle{width:34px !important;height:34px !important;font-size:15px !important;
+    border:1px solid #D7E3F4 !important;background:#fff !important;color:#16283F !important;flex:0 0 auto;}
+  html.gaon-dark .navbar-mobile #gaon-dark-toggle{border-color:#334155 !important;background:#1E293B !important;color:#F1F5F9 !important;}
+  .navbar-mobile #gd-auth-btns{gap:4px !important;}
+  .navbar-mobile #gd-auth-btns .logout-btn{padding:7px 9px !important;font-size:13px !important;white-space:nowrap;
+    background:none !important;border:0 !important;box-shadow:none !important;color:#16283F !important;font-weight:700;}
+  html.gaon-dark .navbar-mobile #gd-auth-btns .logout-btn{color:#F1F5F9 !important;}
+  /* 검색은 모바일 바 아래 한 줄 전체 너비 */
+  #header-search-bar{flex:none !important;width:100% !important;min-width:0 !important;max-width:none !important;
+    margin:0 !important;padding:2px 14px 10px !important;box-sizing:border-box;background:#F4F7FB;}
+  html.gaon-dark #header-search-bar{background:#0F172A !important;}
+  #header-search-bar .global-search-wrap{width:100% !important;min-width:0 !important;max-width:none !important;margin:0 !important;}
+  #header-search-bar #global-search-input{width:100% !important;box-sizing:border-box;}
+}
+@media(min-width:769px){
+  body .navbar-mobile{display:none !important;}
+}
+</style>
+<script id="gaon-v333-js">
+(function(){
+  var mq = window.matchMedia('(max-width:768px)');
+  function place(){
+    var mobileBar = document.querySelector('.navbar-mobile');
+    var pcRight = document.querySelector('.navbar-pc .nav-right');
+    var search = document.getElementById('header-search-bar');
+    var toggle = document.getElementById('gaon-dark-toggle');
+    var auth = document.getElementById('gd-auth-btns');
+    if(!mobileBar || !pcRight) return;
+    if(mq.matches){
+      /* 모바일: 달해·로그인을 모바일 바로, 검색은 모바일 바 아래 줄로 */
+      var slot = mobileBar.lastElementChild;
+      if(toggle && toggle.parentElement !== slot) slot.appendChild(toggle);
+      if(auth && auth.parentElement !== slot) slot.appendChild(auth);
+      if(search && search.previousElementSibling !== mobileBar) mobileBar.after(search);
+      /* 보험사·도구·로그아웃 아이콘은 하단 독과 겹쳐 숨김 */
+      Array.prototype.forEach.call(slot.querySelectorAll('button'), function(b){
+        var oc = b.getAttribute('onclick') || '';
+        if(oc.indexOf('openInsurerModal')>=0 || oc.indexOf('WorkTools.open')>=0 || oc.indexOf('handleLogout')>=0) b.classList.add('gd-m-hide');
+      });
+    } else {
+      /* PC: 원래 자리(상단 바 오른쪽)로 복원 */
+      if(search && search.parentElement !== pcRight) pcRight.insertBefore(search, pcRight.firstChild);
+      if(toggle && toggle.parentElement !== pcRight) pcRight.appendChild(toggle);
+      if(auth && auth.parentElement !== pcRight) pcRight.appendChild(auth);
+    }
+  }
+  place();
+  if(mq.addEventListener) mq.addEventListener('change', place);
+  window.addEventListener('resize', place);
+  /* 다른 스크립트가 검색을 PC 바로 되돌리는 경우 대비 */
+  setInterval(place, 1200);
+})();
+</script>
 </body>
 
     </html>

@@ -32,7 +32,7 @@
     var m = await fs();
     var snap = await m.getDoc(m.doc(window.__firestoreDb, 'admin_settings', 'access_groups'));
     var d = snap.exists() ? snap.data() : {};
-    _cache = { A: d.groupA || [], B: d.groupB || [] };
+    _cache = { A: d.groupA || [], B: d.groupB || [], names: d.names || {} };
     return _cache;
   }
   async function check(group) {
@@ -70,9 +70,19 @@
     if (!email()) { alert('로그인 정보가 확인되지 않습니다. 다시 로그인해 주세요.'); return; }
     try {
       var m = await fs();
+      var myName = (window.currentUserDisplayName || '').trim();
+      var myAff = (window.currentUserAffiliation || '').trim();
+      try {
+        var me = await m.getDoc(m.doc(window.__firestoreDb, 'users_portal', email()));
+        if (me.exists()) {
+          var md = me.data();
+          if (md.displayName) myName = md.displayName;
+          if (md.affiliation) myAff = md.affiliation;
+        }
+      } catch (e) { /* 본인 문서 조회 실패 시 화면 이름으로 저장 */ }
       await m.setDoc(m.doc(window.__firestoreDb, 'accessRequests', email() + '__' + group), {
         email: email(), group: group, status: 'pending',
-        name: window.currentUserDisplayName || '',
+        name: myName, affiliation: myAff,
         requestedAt: m.serverTimestamp()
       });
       alert('승인 신청이 접수됐어요. 운영자 승인 후 사용할 수 있습니다.');
@@ -119,13 +129,36 @@
       var reqSnap = await m.getDocs(m.collection(window.__firestoreDb, 'accessRequests'));
       var reqs = [];
       reqSnap.forEach(function (d) { reqs.push(Object.assign({ id: d.id }, d.data())); });
-      // 이름 표시: 신청서에 저장된 이름 우선, 없으면 users_portal에서 조회, 그래도 없으면 이메일만
+      // 이름 표시: 승인 시 저장한 이름 맵 -> 신청서 이름 -> 접속 로그 -> users_portal
+      // (users_portal은 본인만 읽을 수 있어 운영자 조회는 막힘. 접속 로그는 운영자 읽기 가능)
       var nameMap = {};
-      reqs.forEach(function (r) { if (r.email && r.name) nameMap[r.email] = r.name; });
+      Object.keys(groups.names || {}).forEach(function (em) { if (groups.names[em]) nameMap[em] = groups.names[em]; });
+      reqs.forEach(function (r) {
+        if (r.email && r.name) nameMap[r.email] = r.name + (r.affiliation ? ' · ' + r.affiliation : '');
+      });
       var allEmails = {};
       reqs.forEach(function (r) { if (r.email) allEmails[r.email] = 1; });
       ['A', 'B'].forEach(function (g) { groups[g].forEach(function (em) { allEmails[em] = 1; }); });
-      await Promise.all(Object.keys(allEmails).map(async function (em) {
+      function missing() {
+        return Object.keys(allEmails).filter(function (em) { return !nameMap[em]; });
+      }
+      // 접속 로그 최근 14일에서 이름 보강 (이메일 앞부분과 같은 값은 이름이 아닐 수 있어 후순위)
+      var weak = {};
+      for (var day = 0; day < 14 && missing().length; day++) {
+        var dt = new Date(); dt.setDate(dt.getDate() - day);
+        var ds = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        await Promise.all(missing().map(async function (em) {
+          try {
+            var ls = await m.getDoc(m.doc(window.__firestoreDb, 'daily_access_logs', ds, 'users', em));
+            if (ls.exists()) {
+              var ln = (ls.data().name || '').trim();
+              if (ln && ln !== em.split('@')[0]) nameMap[em] = ln;
+              else if (ln && !weak[em]) weak[em] = ln;
+            }
+          } catch (e) { /* 로그 조회 실패 시 다음 경로 */ }
+        }));
+      }
+      await Promise.all(missing().map(async function (em) {
         try {
           var us = await m.getDoc(m.doc(window.__firestoreDb, 'users_portal', em));
           if (us.exists()) {
@@ -133,8 +166,19 @@
             var nm = ud.displayName || ud.name || '';
             if (nm) nameMap[em] = nm + (ud.affiliation ? ' · ' + ud.affiliation : '');
           }
-        } catch (e) { /* 조회 불가 시 신청서 이름/이메일만 표시 */ }
+        } catch (e) { /* 본인 외 조회 불가 — 접속 로그 이름 사용 */ }
+        if (!nameMap[em] && weak[em]) nameMap[em] = weak[em];
       }));
+      // 찾은 이름은 이름 맵에 저장해 다음부터 바로 표시 (승인된 사용자 포함)
+      var learned = {};
+      Object.keys(nameMap).forEach(function (em) {
+        if (nameMap[em] && (groups.names || {})[em] !== nameMap[em]) learned[em] = nameMap[em];
+      });
+      if (Object.keys(learned).length) {
+        try {
+          await m.setDoc(m.doc(window.__firestoreDb, 'admin_settings', 'access_groups'), { names: learned }, { merge: true });
+        } catch (e) { /* 저장 실패해도 표시는 유지 */ }
+      }
       function who(em) {
         var nm = nameMap[em];
         return nm && nm !== em
@@ -170,6 +214,7 @@
           if (!r) return;
           var field = r.group === 'A' ? 'groupA' : 'groupB';
           var patch = {}; patch[field] = m.arrayUnion(r.email);
+          if (nameMap[r.email]) { patch.names = {}; patch.names[r.email] = nameMap[r.email]; }
           await m.setDoc(m.doc(window.__firestoreDb, 'admin_settings', 'access_groups'), patch, { merge: true });
           await m.deleteDoc(m.doc(window.__firestoreDb, 'accessRequests', r.id));
           _cache = null; openAdminPanel();
