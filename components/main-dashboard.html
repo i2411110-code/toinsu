@@ -29,10 +29,10 @@
 <!-- 날씨·지수 띠 (미리보기 크기) -->
 <div class="gd-ticker"><span id="gd-tk-weather">⛅ 서울 날씨 불러오는 중</span><span id="gd-tk-kospi"></span><span id="gd-tk-kosdaq"></span><span id="gd-tk-fx"></span><span id="gd-tk-jpy"></span><button type="button" onclick="window.switchToNewsView()">📰 오늘의 뉴스</button></div>
 
-<!-- 빠른 메뉴 벤토 (미리보기: 패널 없이 카드 그리드) -->
-<div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:118px;gap:14px;margin:22px 0;"></div>
+<!-- 빠른 메뉴 가로 배치: 보험사 전산·고객관리 + 옆 4칸 한 줄 -->
+<div id="quick-menu-grid" style="display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:132px;gap:12px;margin:22px 0;"></div>
 <button type="button" class="quick-plus-mobile" onclick="WorkMenu.openEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
-<style>@media(max-width:900px){#quick-menu-grid{grid-template-columns:repeat(2,1fr) !important;grid-auto-rows:104px !important;}.quick-plus-mobile{display:none !important;}}</style>
+<style>@media(max-width:1100px){#quick-menu-grid{grid-template-columns:repeat(3,1fr) !important;}}@media(max-width:640px){#quick-menu-grid{grid-template-columns:repeat(2,1fr) !important;grid-auto-rows:118px !important;}.quick-plus-mobile{display:none !important;}}</style>
 
 <!-- 도구 탭 (미리보기: 빠른 메뉴 바로 아래 패널) -->
 <div class="pc-only gaon-menu-card gd-tools-panel">
