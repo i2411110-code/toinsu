@@ -3665,7 +3665,7 @@ window.renderCustomerCenter = function() {
                     <div class="cc-center-label">고객센터</div>
                     <div class="cc-center-num">${center}</div>
                 </div>
-                <a class="cc-call-btn" href="tel:${center.replace(/[^0-9]/g, '')}">📞 전화걸기</a>
+                <span style="display:flex;gap:6px;"><a class="cc-call-btn" href="tel:${center.replace(/[^0-9]/g, '')}">📞 전화걸기</a><button type="button" class="cc-call-btn" style="background:#F2F4F6;color:#4E5968;border:0;cursor:pointer;font-family:inherit;" onclick="window.copyCustomerPhone(this, '${center}')">번호 복사</button></span>
             </div>
             <div class="cc-infos">
                 ${infoRow('🖥', '인콜 모니터링', incall)}
