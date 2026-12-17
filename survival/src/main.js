@@ -61,7 +61,7 @@ import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
 import { KonamiDetector } from './konami.js';
 import { BasicAttack, CHARS, CURSE, computeMods, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=289';
-import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=289';
+import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=290';
 
 registerWeaponClass(Weapon);
 
