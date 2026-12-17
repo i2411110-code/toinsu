@@ -79,3 +79,48 @@
 
 .cc-search{border-radius:11px !important;}
 </style>
+
+<style>
+/* v315: 고객센터 모던 카드 + 넘침 해소 */
+.cc-hero,.cc-tabs,.cc-grid,.cc-card,.cc-center-box,.cc-search{box-sizing:border-box;}
+.cc-hero{border-radius:24px !important;padding:30px 32px !important;box-shadow:0 16px 36px rgba(15,42,82,.20);}
+.cc-hero-tag{letter-spacing:.14em;text-transform:uppercase;font-size:11.5px !important;opacity:.75 !important;}
+.cc-hero-title{font-size:27px !important;letter-spacing:-.02em;}
+.cc-search{max-width:520px;border-radius:14px !important;box-shadow:0 6px 18px rgba(8,26,66,.18);}
+.cc-tabs{gap:8px !important;margin:18px 0 16px !important;}
+.cc-tab{border-radius:999px !important;padding:9px 18px !important;transition:.15s;}
+.cc-tab:hover{border-color:#BCD2F7;color:#2563EB;}
+.cc-grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)) !important;gap:16px !important;}
+.cc-card{min-width:0;overflow:hidden;border-radius:22px !important;padding:22px !important;border:1px solid #E6EDF7 !important;box-shadow:0 4px 16px rgba(15,42,82,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+.cc-card:hover{transform:translateY(-4px);border-color:#BCD2F7 !important;box-shadow:0 16px 34px rgba(15,42,82,.12);}
+.cc-card-head{gap:12px !important;min-width:0;}
+.cc-logo,.cc-logo-fallback{width:50px !important;height:50px !important;border-radius:14px !important;}
+.cc-card-name{font-size:17px !important;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cc-badge{border-radius:999px !important;padding:4px 10px !important;flex:0 0 auto;}
+.cc-center-box{flex-direction:column !important;align-items:stretch !important;gap:14px !important;border-radius:18px !important;padding:18px !important;background:linear-gradient(135deg,#EEF4FF,#E1EDFF) !important;}
+.cc-center-label{letter-spacing:.08em;}
+.cc-center-num{font-size:clamp(24px,7vw,30px) !important;letter-spacing:.01em;line-height:1.15;white-space:nowrap;}
+.cc-center-box>span{display:flex !important;gap:8px !important;width:100%;}
+.cc-center-box .cc-call-btn{flex:1;text-align:center;border-radius:12px !important;padding:12px 8px !important;white-space:nowrap;}
+.cc-infos{gap:14px !important;margin-top:18px !important;}
+.cc-info-label{font-size:11.5px !important;letter-spacing:.04em;}
+.cc-info-num{font-size:15.5px !important;flex-wrap:wrap;overflow-wrap:anywhere;}
+.cc-addr{overflow-wrap:anywhere;word-break:keep-all;}
+.cc-copy-icon{border-radius:8px;padding:4px 6px !important;transition:.15s;}
+.cc-copy-icon:hover{background:#EEF4FF;color:#2563EB;}
+.cc-empty{border-radius:22px !important;}
+html.gaon-dark .cc-tab{background:#16233A !important;border-color:#263652 !important;color:#C7D5EA !important;}
+html.gaon-dark .cc-tab.active{background:#2563EB !important;border-color:#2563EB !important;color:#fff !important;}
+html.gaon-dark .cc-card{background:#131F36 !important;border-color:#24365A !important;box-shadow:0 4px 16px rgba(0,0,0,.25);}
+html.gaon-dark .cc-card:hover{border-color:#3B5B96 !important;box-shadow:0 16px 34px rgba(0,0,0,.4);}
+html.gaon-dark .cc-card-name,html.gaon-dark .cc-info-num,html.gaon-dark .cc-info-num a{color:#EDF3FC !important;}
+html.gaon-dark .cc-logo{background:#fff !important;border-color:#24365A !important;}
+html.gaon-dark .cc-center-box{background:linear-gradient(135deg,#1B2C4E,#16263F) !important;}
+html.gaon-dark .cc-center-label{color:#93A5C0 !important;}
+html.gaon-dark .cc-center-num{color:#7DD3FC !important;}
+html.gaon-dark .cc-info-label{color:#8496B3 !important;}
+html.gaon-dark .cc-addr{color:#C7D5EA !important;}
+html.gaon-dark .cc-empty{background:#131F36 !important;border-color:#24365A !important;color:#8496B3 !important;}
+html.gaon-dark .cc-copy-icon:hover{background:#1B2C4E;}
+@media(max-width:640px){.cc-hero{padding:24px 20px !important;}.cc-card{padding:18px !important;}.cc-center-num{font-size:26px !important;}}
+</style>
