@@ -329,8 +329,8 @@
       (migrating ? '<p style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;">기존 고객 정보 ' +
         Object.keys(crm.plainPending).length + '건이 암호화되지 않은 상태로 서버에 있어요. 비밀번호를 설정하면 암호화해 다시 저장하고 기존 평문은 삭제해요. 먼저 엑셀 백업을 권장해요.</p>' +
         '<button id="gc-backup" style="' + BTN_S + '">먼저 엑셀 백업하기</button>' : '') +
-      '<input id="gc-pass" type="password" placeholder="고객관리 비밀번호" autocomplete="current-password" style="' + INPUT + '">' +
-      (isSetup ? '<input id="gc-pass2" type="password" placeholder="비밀번호 확인" autocomplete="new-password" style="' + INPUT + '">' : '') +
+      '<input id="gc-pass" name="gaon-crm-unlock-pass" type="password" placeholder="고객관리 비밀번호" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly style="' + INPUT + '">' +
+      (isSetup ? '<input id="gc-pass2" name="gaon-crm-unlock-pass2" type="password" placeholder="비밀번호 확인" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly style="' + INPUT + '">' : '') +
       '<p style="font-size:13px;color:#475569;margin-top:10px;">' + backupInfoHtml() + '</p>' +
       '<button id="gc-go" style="' + BTN_P + '">' + (isSetup ? '비밀번호 설정하고 시작' : '잠금 해제') + '</button>' +
       '<button id="gc-cancel" style="' + BTN_S + '">닫기</button>'
@@ -364,8 +364,18 @@
         else { crm.unlocked = false; crm.pass = null; alert('암호화 저장에 실패했어요. 다시 시도해 주세요.'); }
       }
     };
-    o.querySelector('#gc-pass').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') o.querySelector('#gc-go').click();
+    // 브라우저 자동 채우기 억제: readonly 상태로 띄우고 사용자가 직접 누를 때만 해제
+    ['#gc-pass', '#gc-pass2'].forEach(function (sel) {
+      var inp = o.querySelector(sel);
+      if (!inp) return;
+      inp.value = '';
+      var unlockInput = function () { inp.removeAttribute('readonly'); };
+      inp.addEventListener('focus', unlockInput);
+      inp.addEventListener('pointerdown', unlockInput);
+      inp.addEventListener('touchstart', unlockInput, { passive: true });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') o.querySelector('#gc-go').click();
+      });
     });
   }
 
