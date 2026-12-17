@@ -4026,6 +4026,37 @@ html.gaon-dark .gd-dock button:hover{color:#fff !important;}
   paint();setInterval(paint,800);
 })();
 </script>
+
+<!-- ===== v324: 전체메뉴 패널 왼쪽 닫기 토글 버튼 ===== -->
+<style id="gaon-v324-css">
+.gd-drawer-close{position:fixed;top:50%;right:-30px;transform:translateY(-50%);width:28px;height:68px;border:0;border-radius:13px 0 0 13px;background:linear-gradient(180deg,#2563EB,#0F2A52);color:#fff;font-size:20px;line-height:1;cursor:pointer;z-index:10051;box-shadow:-6px 6px 18px rgba(15,42,82,.35);transition:right .25s ease,filter .15s;display:grid;place-items:center;padding:0;font-family:inherit;}
+.gd-drawer-close:hover{filter:brightness(1.18);}
+.gd-drawer-close.on{right:min(392px,92vw);}
+</style>
+<script id="gaon-v324-js">
+(function(){
+  function ensure(){
+    var drawer=document.getElementById('gd-drawer');
+    if(!drawer)return;
+    var btn=document.getElementById('gd-drawer-close');
+    if(!btn){
+      btn=document.createElement('button');
+      btn.type='button';btn.id='gd-drawer-close';btn.className='gd-drawer-close';
+      btn.title='전체메뉴 닫기';btn.setAttribute('aria-label','전체메뉴 닫기');
+      btn.textContent='\u203A';
+      btn.onclick=function(){if(window.gdPanel)window.gdPanel(false);};
+      document.body.appendChild(btn);
+    }
+    btn.classList.toggle('on',drawer.classList.contains('on'));
+    if(!drawer.dataset.v324obs){
+      drawer.dataset.v324obs='1';
+      new MutationObserver(function(){btn.classList.toggle('on',drawer.classList.contains('on'));})
+        .observe(drawer,{attributes:true,attributeFilter:['class']});
+    }
+  }
+  ensure();setInterval(ensure,400);
+})();
+</script>
 </body>
 
     </html>
