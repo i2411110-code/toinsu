@@ -119,12 +119,34 @@
       var reqSnap = await m.getDocs(m.collection(window.__firestoreDb, 'accessRequests'));
       var reqs = [];
       reqSnap.forEach(function (d) { reqs.push(Object.assign({ id: d.id }, d.data())); });
+      // 이름 표시: 신청서에 저장된 이름 우선, 없으면 users_portal에서 조회, 그래도 없으면 이메일만
+      var nameMap = {};
+      reqs.forEach(function (r) { if (r.email && r.name) nameMap[r.email] = r.name; });
+      var allEmails = {};
+      reqs.forEach(function (r) { if (r.email) allEmails[r.email] = 1; });
+      ['A', 'B'].forEach(function (g) { groups[g].forEach(function (em) { allEmails[em] = 1; }); });
+      await Promise.all(Object.keys(allEmails).map(async function (em) {
+        try {
+          var us = await m.getDoc(m.doc(window.__firestoreDb, 'users_portal', em));
+          if (us.exists()) {
+            var ud = us.data();
+            var nm = ud.displayName || ud.name || '';
+            if (nm) nameMap[em] = nm + (ud.affiliation ? ' · ' + ud.affiliation : '');
+          }
+        } catch (e) { /* 조회 불가 시 신청서 이름/이메일만 표시 */ }
+      }));
+      function who(em) {
+        var nm = nameMap[em];
+        return nm && nm !== em
+          ? '<b>' + esc(nm) + '</b> <span style="color:#64748B;font-weight:400;">' + esc(em) + '</span>'
+          : esc(em);
+      }
       var html = '<div style="font-size:19px;font-weight:900;color:#0F172A;">승인 관리</div>';
       html += '<div style="font-weight:800;margin:16px 0 6px;">승인 대기 (' + reqs.length + '건)</div>';
       if (!reqs.length) html += '<div style="color:#94A3B8;font-size:13px;">대기 중인 신청이 없어요.</div>';
       reqs.forEach(function (r) {
         html += '<div style="display:flex;align-items:center;gap:8px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px;">' +
-          '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;">' + esc(r.email) + '</div>' +
+          '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;">' + who(r.email) + '</div>' +
           '<div style="font-size:12px;color:#64748B;">묶음 ' + esc(r.group) + ' · ' + esc(GROUP_LABEL[r.group] || '') + '</div></div>' +
           '<button data-approve="' + esc(r.id) + '" style="border:0;border-radius:9px;padding:8px 14px;background:#2563EB;color:#fff;font-weight:800;cursor:pointer;">승인</button>' +
           '<button data-reject="' + esc(r.id) + '" style="border:1px solid #CBD5E1;border-radius:9px;padding:8px 12px;background:#fff;font-weight:700;cursor:pointer;">반려</button></div>';
@@ -135,7 +157,7 @@
         if (!groups[g].length) html += '<div style="color:#94A3B8;font-size:13px;">아직 없어요.</div>';
         groups[g].forEach(function (em) {
           html += '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9;">' +
-            '<div style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;">' + esc(em) + '</div>' +
+            '<div style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;">' + who(em) + '</div>' +
             '<button data-revoke="' + g + '|' + esc(em) + '" style="border:1px solid #FECACA;border-radius:9px;padding:6px 12px;background:#FFF1F2;color:#BE123C;font-weight:700;cursor:pointer;">해제</button></div>';
         });
       });
