@@ -3060,7 +3060,10 @@ function startTicker(publishedList) {
     const el = document.getElementById('notice-bar-text');
     if (!el) return;
     if (!publishedList || publishedList.length === 0) { el.textContent = '등록된 공지가 없습니다.'; return; }
-    el.textContent = publishedList.map(n => n.title).join('   \u2022   ');
+    const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const items = publishedList.map(n => '<span class="gd-notice-item">' + esc(n.title) + '</span>').join('<span class="gd-notice-sep">\u2022</span>');
+    el.innerHTML = '<span class="gd-notice-group">' + items + '<span class="gd-notice-sep">\u2022</span></span><span class="gd-notice-group" aria-hidden="true">' + items + '<span class="gd-notice-sep">\u2022</span></span>';
+    el.style.animationDuration = Math.max(24, publishedList.length * 9) + 's';
     el.classList.remove('gd-marquee-run'); void el.offsetWidth; el.classList.add('gd-marquee-run');
 }
 
