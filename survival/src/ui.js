@@ -16,7 +16,7 @@ import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
 import { getStage, listStages } from './stages.js?v=289';
-import { saveGrowth, CURSE } from './growth.js?v=294';
+import { saveGrowth, CURSE } from './growth.js?v=295';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -663,14 +663,7 @@ export class UI {
         const livePool = pool.slice(0, liveCount);
         const maxedPool = pool.slice(liveCount);
         const picks = pickN(livePool, 3 + (player.growthMods?.choice || 0));
-        // 무기 후보가 있으면 최소 1개는 보장한다. 패시브가 많을 때
-        // 패시브 13종에 묻혀 레벨업마다 패시브만 뜨는 것을 막는다.
-        const liveWeapons = livePool.filter((p) => p.type === 'weapon');
-        if (liveWeapons.length && picks.length && !picks.some((p) => p.type === 'weapon')) {
-            const fresh = liveWeapons.filter((p) => !player.weapons.some((w) => w.id === p.data.id));
-            const src = fresh.length ? fresh : liveWeapons;
-            picks[picks.length - 1] = src[Math.floor(Math.random() * src.length)];
-        }
+        // 무기·패시브 한 풀에서 완전 랜덤 (최소 보장 없음)
         while (picks.length < 3 + (player.growthMods?.choice || 0) && maxedPool.length) {
             const i = Math.floor(Math.random() * maxedPool.length);
             picks.push(maxedPool.splice(i, 1)[0]);
