@@ -1123,7 +1123,7 @@ window.executeRegistrySync = syncRegistryToDatabase;
 // 브라우저식 탭 시스템
 // ==========================================
 const PORTAL_TAB_TITLES = {
-    'main-dashboard': '🏠 메인',
+    'main-dashboard': '메인',
     'page-insure': '보험사 전산',
     'page-private': '고객관리',
     'page-claim-main': '청구의 모든것',
@@ -1804,7 +1804,7 @@ window.renderCombinedCrmList = function() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;">📊</span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;">🏥</span>' : ''}</td>
+            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;"><i class="bi bi-bar-chart"></i></span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;"><i class="bi bi-clipboard2-pulse"></i></span>' : ''}</td>
             <td onclick="event.stopPropagation()">
                 <select style="${contractStyle}" onchange="window.quickUpdateCrm('${name}','contract',this.value)">
                     <option value="완료" ${d.contract === '완료' ? 'selected' : ''}>완료</option>
@@ -1853,7 +1853,7 @@ window.sortCombinedCrm = function(criteria) {
 window.triggerPopupDetailView = function(name) {
     const d = window.globalClientRegistry[name];
     currentModalTargetName = name;
-    document.getElementById('modal-title-area').innerText = `👤 ${name} 고객 상세 명부`;
+    document.getElementById('modal-title-area').innerText = `${name} 고객 상세 명부`;
     const contractLines = (d.contracts || []).map((c, i) =>
         `  ${i + 1}. ${c.insurer || ''} ${c.product || ''} / 가입 ${c.joinDate || '-'} / 월 ${c.premium || '-'}원 / 면책 ${c.myeonchaek || '-'} / 감액 ${c.gamaek || '-'} / ${c.renewal || ''}`
     ).join('\n');
@@ -1880,8 +1880,8 @@ ${d.medical || ''}
 ${d.progress || ''}`;
     const btnContainer = document.getElementById('modal-action-btn-layout');
     btnContainer.innerHTML = `
-        ${d.bojangFile ? `<button class="btn-action" style="flex:1; background:#10B981;" onclick="window.viewCrmAttachment('${name}','bojangFile')">📊 보장분석표</button>` : ''}
-        ${d.hiraFile ? `<button class="btn-action" style="flex:1; background:#0E7490;" onclick="window.viewCrmAttachment('${name}','hiraFile')">🏥 심평원</button>` : ''}
+        ${d.bojangFile ? `<button class="btn-action" style="flex:1; background:#10B981;" onclick="window.viewCrmAttachment('${name}','bojangFile')">보장분석표</button>` : ''}
+        ${d.hiraFile ? `<button class="btn-action" style="flex:1; background:#0E7490;" onclick="window.viewCrmAttachment('${name}','hiraFile')">심평원</button>` : ''}
         <button class="btn-action" style="flex:1; background:var(--main-blue);" onclick="window.triggerDirectEdit('${name}')">수정실 전환</button>
         <button class="btn-action" style="flex:1; background:#EF4444;" onclick="window.removeCustomerRecord()">명부 삭제</button>
     `;
@@ -1891,7 +1891,7 @@ ${d.progress || ''}`;
 window.triggerGodeungView = function(event, name) {
     event.stopPropagation();
     const d = window.globalClientRegistry[name];
-    document.getElementById('modal-title-area').innerText = `🏢 고등 가설계 연동단 (${name})`;
+    document.getElementById('modal-title-area').innerText = `고등 가설계 연동단 (${name})`;
     document.getElementById('portal-modal-content-area').innerText =
 `성함: ${name}
 전화번호: ${d.phone || ''}
@@ -2362,7 +2362,7 @@ window.generateKakaoMsg = function(type) {
     
     document.getElementById("outputMsg").value = msg;
     const copyBtn = document.getElementById("copyBtn");
-    copyBtn.innerText = "📋 문구 복사하기";
+    copyBtn.innerText = "문구 복사하기";
     copyBtn.classList.remove("copied");
 };
 window.copyKakaoMsg = function() {
@@ -2371,9 +2371,9 @@ window.copyKakaoMsg = function() {
     textarea.select();
     navigator.clipboard.writeText(textarea.value).then(() => {
         const copyBtn = document.getElementById("copyBtn");
-        copyBtn.innerText = "✅ 복사 완료!";
+        copyBtn.innerText = "복사 완료";
         copyBtn.classList.add("copied");
-        setTimeout(() => { copyBtn.innerText = "📋 문구 복사하기"; copyBtn.classList.remove("copied"); }, 2000);
+        setTimeout(() => { copyBtn.innerText = "문구 복사하기"; copyBtn.classList.remove("copied"); }, 2000);
     });
 };
 
@@ -3432,7 +3432,7 @@ window.loadRecruitPosts = async function() {
 
         listEl.innerHTML = visible.length ? visible.map(p => `
             <div class="recruit-card" onclick="window.openRecruitDetail('${p.id}')">
-                ${p.photo ? `<img class="recruit-card-img" src="${p.photo}" alt="">` : '<div class="recruit-card-noimg">🏢</div>'}
+                ${p.photo ? `<img class="recruit-card-img" src="${p.photo}" alt="">` : '<div class="recruit-card-noimg"><i class="bi bi-building"></i></div>'}
                 <div class="recruit-card-body">
                     <div class="recruit-card-company">${recruitEsc(p.company)}</div>
                     <div class="recruit-card-desc">${recruitEsc(p.desc)}</div>
@@ -3450,10 +3450,10 @@ window.loadRecruitPosts = async function() {
             if (recruitIsAdmin() && pending.length) {
                 adminBox.style.display = 'block';
                 adminBox.className = 'recruit-admin-box';
-                adminBox.innerHTML = `<div class="recruit-admin-title">👑 관리자 승인 대기 ${pending.length}건</div>` +
+                adminBox.innerHTML = `<div class="recruit-admin-title">관리자 승인 대기 ${pending.length}건</div>` +
                     pending.map(p => `
                     <div class="recruit-admin-item">
-                        ${p.photo ? `<img class="recruit-admin-thumb" src="${p.photo}" alt="">` : '<span class="recruit-admin-thumb">🏢</span>'}
+                        ${p.photo ? `<img class="recruit-admin-thumb" src="${p.photo}" alt="">` : '<span class="recruit-admin-thumb"><i class="bi bi-building"></i></span>'}
                         <span style="flex:1; min-width:160px;">
                             <b style="color:#191F28; font-size:14px;">${recruitEsc(p.company)}</b><br>
                             <span style="font-size:12px; color:#8B95A1;">${recruitEsc(p.authorName || '')} (${recruitEsc(p.authorEmail || '')}) · ${fmtDate(p.createdAt)}<br>${recruitEsc((p.desc || '').slice(0, 60))}…<br>연락처: ${recruitEsc(p.contact || '')}</span>
@@ -3486,12 +3486,12 @@ window.openRecruitDetail = function(id) {
     const contact = (p.contact || '').trim();
     if (/^https?:\/\//i.test(contact)) {
         contactBtn.href = contact;
-        contactBtn.textContent = '💬 카카오톡으로 문의하기';
+        contactBtn.textContent = '카카오톡으로 문의하기';
         contactBtn.style.background = '#FEE500';
         contactBtn.style.color = '#181600';
     } else {
         contactBtn.href = 'tel:' + contact.replace(/[^0-9+]/g, '');
-        contactBtn.textContent = '📞 ' + contact;
+        contactBtn.textContent = contact;
         contactBtn.style.background = '#2563EB';
         contactBtn.style.color = 'white';
     }
@@ -3693,22 +3693,22 @@ window.renderCustomerCenter = function() {
                     <div class="cc-center-label">고객센터</div>
                     <div class="cc-center-num">${center}</div>
                 </div>
-                <span style="display:flex;gap:6px;"><a class="cc-call-btn" href="tel:${center.replace(/[^0-9]/g, '')}">📞 전화걸기</a><button type="button" class="cc-call-btn" style="background:#F2F4F6;color:#4E5968;border:0;cursor:pointer;font-family:inherit;" onclick="window.copyCustomerPhone(this, '${center}')">번호 복사</button></span>
+                <span style="display:flex;gap:6px;"><a class="cc-call-btn" href="tel:${center.replace(/[^0-9]/g, '')}"><i class="bi bi-telephone"></i> 전화걸기</a><button type="button" class="cc-call-btn" style="background:#F2F4F6;color:#4E5968;border:0;cursor:pointer;font-family:inherit;" onclick="window.copyCustomerPhone(this, '${center}')">번호 복사</button></span>
             </div>
             <div class="cc-infos">
-                ${infoRow('🖥', '인콜 모니터링', incall)}
-                ${infoRow('👤', '전산 헬프데스크', help)}
+                ${infoRow('<i class="bi bi-display"></i>', '인콜 모니터링', incall)}
+                ${infoRow('<i class="bi bi-headset"></i>', '전산 헬프데스크', help)}
                 ${fax
                     ? `<div class="cc-info">
-                           <div class="cc-info-label">🖨 청구 팩스</div>
+                           <div class="cc-info-label"><i class="bi bi-printer"></i> 청구 팩스</div>
                            <div class="cc-info-num"><span>${fax}</span><button class="cc-copy-icon" title="복사" onclick="window.copyCustomerPhone(this, '${fax}')">⧉</button></div>
                        </div>`
                     : `<div class="cc-info">
-                           <div class="cc-info-label">🖨 청구 팩스</div>
+                           <div class="cc-info-label"><i class="bi bi-printer"></i> 청구 팩스</div>
                            <div class="cc-info-num cc-info-none">고객센터에 문의</div>
                        </div>`}
                 <div class="cc-info">
-                    <div class="cc-info-label">📍 청구 서류 주소</div>
+                    <div class="cc-info-label"><i class="bi bi-geo-alt"></i> 청구 서류 주소</div>
                     <div class="cc-addr">${addr || '고객센터에 문의'}</div>
                 </div>
             </div>
@@ -3785,12 +3785,12 @@ window.crmCareEvents = function(name, d) {
 };
 
 const CRM_CARE_TYPES = [
-    { key: 'birthday', label: '🎂 생일', color: '#F97316' },
-    { key: 'sangryeong', label: '📈 상령일', color: '#DC2626' },
-    { key: 'gamaek', label: '⚖ 감액 종료', color: '#7C3AED' },
-    { key: 'myeonchaek', label: '🛡 면책 종료', color: '#0E7490' },
-    { key: 'contract1', label: '📄 계약 1년', color: '#16A34A' },
-    { key: 'contract2', label: '📄 계약 2년', color: '#2563EB' }
+    { key: 'birthday', label: '생일', color: '#F97316' },
+    { key: 'sangryeong', label: '상령일', color: '#DC2626' },
+    { key: 'gamaek', label: '감액 종료', color: '#7C3AED' },
+    { key: 'myeonchaek', label: '면책 종료', color: '#0E7490' },
+    { key: 'contract1', label: '계약 1년', color: '#16A34A' },
+    { key: 'contract2', label: '계약 2년', color: '#2563EB' }
 ];
 
 window._crmCareRange = 'month';
@@ -3889,7 +3889,7 @@ window.renderCrmCare = function() {
     const { y, m } = window._crmCalCursor;
     const title = document.getElementById('crm-cal-title');
     const calMode = window._crmCalMode || 'day';
-    if (title) title.textContent = calMode === 'year' ? '📅 ' + (y - 4) + '년 ~ ' + (y + 5) + '년 ▾' : '📅 ' + y + '년 ' + (m + 1) + '월 달력 ▾';
+    if (title) title.textContent = calMode === 'year' ? (y - 4) + '년 ~ ' + (y + 5) + '년 ▾' : y + '년 ' + (m + 1) + '월 달력 ▾';
     if (calMode === 'month') {
         calEl.style.gridTemplateColumns = 'repeat(4,1fr)';
         calEl.innerHTML = Array.from({ length: 12 }, (_, i) => `<button type="button" onclick="window.pickCrmCalMonth(${i})" style="padding:18px 0;border-radius:12px;border:1px solid ${i === m ? '#2563EB' : '#E2E8F0'};background:${i === m ? '#2563EB' : '#fff'};color:${i === m ? '#fff' : '#191F28'};font-weight:800;font-size:15px;cursor:pointer;">${i + 1}월</button>`).join('');

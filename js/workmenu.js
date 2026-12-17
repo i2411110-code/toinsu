@@ -137,7 +137,7 @@
         <div style="font-size:18px; font-weight:800; color:#191F28;">업무 메뉴 편집</div>
         <button class="wm-close" onclick="WorkMenu.closeEditor()"><i class="bi bi-x-lg"></i></button>
     </div>
-    <div style="font-size:12px; color:#8B95A1; margin-bottom:14px;">체크한 메뉴만 표시되고, 드래그해서 순서를 바꿀 수 있어요. ⚡는 빠른 메뉴(최대 6개)예요.</div>
+    <div style="font-size:12px; color:#8B95A1; margin-bottom:14px;">체크한 메뉴만 표시되고, 드래그해서 순서를 바꿀 수 있어요. 번개 아이콘은 빠른 메뉴(최대 6개)예요.</div>
     <div id="wm-editor-list" class="wm-editor-list"></div>
     <div style="display:flex; gap:8px; margin-top:16px;">
         <button class="wm-btn-sub" onclick="WorkMenu.reset()">전체 메뉴로 초기화</button>
@@ -249,7 +249,7 @@
         const { hidden } = load(); const quick = ensureQuick();
         const items = ordered();
         let lastGroup = '';
-        const insureRow = `<div class="wm-group-label">빠른 메뉴</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div><button class="wm-arrow" title="빠른 메뉴" style="${quick.includes('insure') ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('insure')">⚡</button></div>`;
+        const insureRow = `<div class="wm-group-label">빠른 메뉴</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div><button class="wm-arrow" title="빠른 메뉴" style="${quick.includes('insure') ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('insure')"><i class="bi bi-lightning"></i></button></div>`;
         document.getElementById('wm-editor-list').innerHTML = insureRow + items.map(m => {
             const head = m.group !== lastGroup ? `<div class="wm-group-label">${m.group}</div>` : '';
             lastGroup = m.group;
@@ -258,7 +258,7 @@
                 <input type="checkbox" ${hidden.includes(m.id) ? '' : 'checked'} onchange="WorkMenu.toggle('${m.id}')">
                 <div class="wm-ico" style="background:${gradBg(m)}; color:white;">${iconHtml(m,16)}</div>
                 <div class="wm-name">${m.label}</div>
-                <button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')">⚡</button><button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
+                <button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')"><i class="bi bi-lightning"></i></button><button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
                 <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',1)"><i class="bi bi-chevron-down"></i></button>
             </div>`;
         }).join('');
