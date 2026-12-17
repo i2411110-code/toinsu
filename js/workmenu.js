@@ -133,15 +133,17 @@
     };
 
     const TOOL_TABS = {
-        '보험 도구': ['claim-main','claim-select','coverage','medical','terms','precedent','hospital','work-tools'],
-        '업무 도구': ['private','calendar','gaon-office','folder','recruit','customer-center','hospital','work-tools'],
-        '문서 도구': ['folder','terms','claim-main','recruit','coverage','medical'],
-        '뉴스 도구': ['precedent','medical','terms','hospital']
+        '보험 도구': ['folder','claim-select','calculator','claim-main','silbi','terms','precedent'],
+        '업무 도구': ['private','coverage','medical','claim-select','folder','calendar','gaon-office'],
+        '문서 도구': ['folder','work-tools'],
+        '뉴스 도구': ['precedent','medical']
     };
     const TOOL_EXTRAS = {
         '보험 도구': [
-            { label:'보험사 전산', desc:'보험사별 전산 바로가기', icon:'bi-display', run:"window.navTool('page-insure','nonlife')" },
-            { label:'고객센터', desc:'대표번호·팩스·등기주소', icon:'bi-headset', run:"window.loadComponent('page-customer-center')" }
+            { label:'환율변환기', desc:'통화별 환율 변환 (실시간)', icon:'bi-currency-exchange', run:"window.gdFxConverter()" },
+            { label:'질병코드 조회', desc:'상병코드·질병 검색', icon:'bi-search', run:"window.openIcdModal()" },
+            { label:'기대수명 계산기', desc:'나이별 기대수명 확인', icon:'bi-heart-pulse', run:"window.gdLifeExpectancy()" },
+            { label:'보험료 비교', desc:'보험료 비교 화면', icon:'bi-bar-chart', run:"window.open('premium-compare.html','_blank','noopener')" }
         ],
         '업무 도구': [
             { label:'보험사 전산', desc:'보험사별 전산 바로가기', icon:'bi-display', run:"window.navTool('page-insure','nonlife')" }
@@ -151,8 +153,8 @@
             { label:'공지사항', desc:'업데이트 소식', icon:'bi-megaphone', run:"window.openNoticeListModal()" }
         ],
         '뉴스 도구': [
-            { label:'오늘의 뉴스', desc:'보험·경제 뉴스', icon:'bi-newspaper', run:"window.switchToNewsView()" },
-            { label:'지수·환율', desc:'실시간 시장 지표', icon:'bi-graph-up', run:"window.switchToNewsView()" },
+            { label:'오늘의 뉴스', desc:'보험 업계 소식', icon:'bi-newspaper', run:"window.switchToNewsView()" },
+            { label:'지수·환율', desc:'코스피·달러 실시간', icon:'bi-graph-up', run:"window.gdFxConverter()" },
             { label:'공지사항', desc:'업데이트 소식', icon:'bi-megaphone', run:"window.openNoticeListModal()" }
         ]
     };

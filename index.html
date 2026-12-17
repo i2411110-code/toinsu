@@ -2473,7 +2473,7 @@ a{color:var(--gaon-accent);}
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=300"></script>
+        <script src="./js/workmenu.js?v=303"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -2935,7 +2935,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#1C2C49;color:#DBE7FB;}
     ['보험 업무',[['보험사 전산',function(){window.navTool('page-insure','nonlife');},''],['청구하기',function(){window.navTool('page-claim-select');},''],['청구의 모든 것',function(){window.navTool('page-claim-main');},''],['보장분석 리포트',function(){window.navTool('coverage-report');},'A'],['심평원분석',function(){window.navTool('page-hira-medical-analysis');},'A'],['고객센터',function(){window.loadComponent('page-customer-center');},'']]],
     ['고객·상담',[['고객관리',function(){window.navTool('page-private');},'A'],['일정',function(){window.navTool('page-calendar');},''],['가온오피스',function(){window.navTool('page-가온 오피스');},'B'],['병원근무',function(){window.open('https://hospitol-ten.vercel.app/','_blank','noopener');},'']]],
     ['안내·자료',[['자료폴더',function(){if(window.GaonAccess)window.GaonAccess.openFolder();else alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');},'A'],['공지사항',function(){window.openNoticeListModal();},''],['이직 컨설팅',function(){window.navTool('page-recruit');},''],['청구 서류 안내',function(){window.switchToClaimView();},'']]],
-    ['계산기',[['실비계산기',function(){window.navTool('page-silbi');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
+    ['계산기',[['보험료 비교',function(){window.open('premium-compare.html','_blank','noopener');},''],['기대수명 계산기',function(){window.gdLifeExpectancy();},''],['실비계산기',function(){window.navTool('page-silbi');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
     ['업무지원',[['화면 꾸미기',function(){window.openGaonTheme();},''],['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
   ];
   window.__gdCats=CATS;
@@ -3140,5 +3140,98 @@ html.gaon-dark #insurer-accounts{background:#16233A !important;border-color:#263
 })();
 </script>
 
+
+<!-- ===== 리디자인 보완 v303: 실수치 띠·처리 중 청구·기대수명·환율·모바일 독 ===== -->
+<style id="gaon-redesign-v303-css">
+.gd-ticker{display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+@media(max-width:1000px){
+ .gd-dock{display:flex !important;top:auto;bottom:14px;right:50%;transform:translateX(50%);flex-direction:row;padding:6px;}
+ .gd-dock button{width:42px;height:42px;}
+}
+</style>
+<script id="gaon-redesign-v303-js">
+(function(){
+  function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+  var tkDone=false;
+  function ticker(){
+    if(tkDone||!document.getElementById('gd-tk-weather'))return; tkDone=true;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=temperature_2m,weather_code')
+      .then(function(r){return r.json();}).then(function(d){
+        var c=d.current||{},code=c.weather_code;
+        var w=code===0?'맑음':code<=3?'구름 조금':code<=48?'안개':code<=67?'비':code<=77?'눈':code<=82?'소나기':'흐림';
+        set('gd-tk-weather','🌤 서울 '+Math.round(c.temperature_2m)+'°C '+w);
+      }).catch(function(){set('gd-tk-weather','🌤 날씨를 불러오지 못했어요');});
+    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW')
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.rates&&d.rates.KRW)set('gd-tk-fx','💵 달러 '+Math.round(d.rates.KRW).toLocaleString()+'원');
+      }).catch(function(){});
+    fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=1d&interval=1d')
+      .then(function(r){return r.json();}).then(function(d){
+        var m=d.chart.result[0].meta;
+        set('gd-tk-kospi','📈 코스피 '+Number(m.regularMarketPrice).toLocaleString(undefined,{maximumFractionDigits:2})+(m.regularMarketChangePercent!=null?' ('+(m.regularMarketChangePercent>=0?'+':'')+m.regularMarketChangePercent.toFixed(2)+'%)':''));
+      }).catch(function(){set('gd-tk-kospi','');});
+  }
+  var claimAt=0;
+  function claimCount(){
+    var e=document.getElementById('gd-sum-claim'); if(!e)return;
+    if(Date.now()-claimAt<60000)return; claimAt=Date.now();
+    Promise.all([import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js'),
+                 import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')])
+    .then(function(m){
+      var user=m[0].getAuth().currentUser;
+      if(!user||!window.__firestoreDb)return;
+      return m[1].getDocs(m[1].collection(window.__firestoreDb,'claims',user.email,'records'))
+        .then(function(snap){
+          var n=0; snap.forEach(function(d){if(d.data().status==='draft')n++;});
+          e.textContent=n+'건';
+        });
+    }).catch(function(){});
+  }
+  function modal(html){
+    var old=document.getElementById('gd-tool-modal'); if(old)old.remove();
+    var d=document.createElement('div'); d.id='gd-tool-modal';
+    d.style.cssText='position:fixed;inset:0;background:rgba(8,20,45,.55);z-index:10080;display:grid;place-items:center;padding:16px;';
+    d.innerHTML='<div style="background:#fff;border-radius:18px;padding:24px;max-width:420px;width:100%;box-sizing:border-box;color:#191F28;">'+html
+      +'<button type="button" onclick="document.getElementById(\'gd-tool-modal\').remove()" style="width:100%;margin-top:16px;padding:12px;border:0;border-radius:12px;background:#2563EB;color:#fff;font-weight:800;cursor:pointer;">닫기</button></div>';
+    d.addEventListener('click',function(ev){if(ev.target===d)d.remove();});
+    document.body.appendChild(d); return d;
+  }
+  window.gdLifeExpectancy=function(){
+    var d=modal('<h3 style="margin:0 0 6px;">기대수명 계산기</h3><p style="color:#71839C;font-size:13px;margin:0 0 14px;">통계청 생명표 기준 근사치예요.</p>'
+      +'<label style="font-size:13px;font-weight:700;">현재 나이 <input id="gd-le-age" type="number" min="0" max="100" value="40" style="width:80px;padding:8px;border:1px solid #E2EAF6;border-radius:9px;margin-left:8px;"></label>'
+      +'<label style="font-size:13px;font-weight:700;margin-left:14px;">성별 <select id="gd-le-sex" style="padding:8px;border:1px solid #E2EAF6;border-radius:9px;"><option value="m">남성</option><option value="f">여성</option></select></label>'
+      +'<div id="gd-le-out" style="margin-top:16px;font-size:15px;line-height:1.7;"></div>');
+    var T={m:[[0,80.6],[20,61.2],[40,42.1],[60,23.4],[80,8.6],[100,2.2]],f:[[0,86.6],[20,67.1],[40,47.4],[60,28.2],[80,11.2],[100,2.6]]};
+    function calc(){
+      var age=Math.max(0,Math.min(100,+d.querySelector('#gd-le-age').value||0));
+      var t=T[d.querySelector('#gd-le-sex').value],rem=t[t.length-1][1];
+      for(var i=0;i<t.length-1;i++){if(age>=t[i][0]&&age<=t[i+1][0]){rem=t[i][1]+(t[i+1][1]-t[i][1])*(age-t[i][0])/(t[i+1][0]-t[i][0]);break;}}
+      d.querySelector('#gd-le-out').innerHTML='기대여명 약 <b>'+rem.toFixed(1)+'년</b><br>기대수명 약 <b>'+(age+rem).toFixed(1)+'세</b>까지예요.';
+    }
+    d.querySelector('#gd-le-age').oninput=calc; d.querySelector('#gd-le-sex').onchange=calc; calc();
+  };
+  window.gdFxConverter=function(){
+    var d=modal('<h3 style="margin:0 0 6px;">환율변환기</h3><p style="color:#71839C;font-size:13px;margin:0 0 14px;">실시간 기준환율로 바꿔 드려요.</p>'
+      +'<input id="gd-fx-amt" type="number" value="100" style="width:120px;padding:9px;border:1px solid #E2EAF6;border-radius:9px;">'
+      +'<select id="gd-fx-cur" style="padding:9px;border:1px solid #E2EAF6;border-radius:9px;margin-left:8px;"><option>USD</option><option>JPY</option><option>EUR</option><option>CNY</option></select>'
+      +'<div id="gd-fx-out" style="margin-top:16px;font-size:16px;">불러오는 중…</div>');
+    var rates={};
+    function calc(){
+      var cur=d.querySelector('#gd-fx-cur').value,amt=+d.querySelector('#gd-fx-amt').value||0;
+      if(!rates[cur])return;
+      var per=cur==='JPY'?rates[cur]/100:rates[cur];
+      d.querySelector('#gd-fx-out').innerHTML=amt.toLocaleString()+' '+cur+' ≈ <b>'+Math.round(amt*per).toLocaleString()+'원</b>'
+        +'<div style="color:#71839C;font-size:12.5px;margin-top:6px;">1 '+cur+' = '+per.toLocaleString(undefined,{maximumFractionDigits:2})+'원</div>';
+    }
+    ['USD','JPY','EUR','CNY'].forEach(function(cur){
+      fetch('https://api.frankfurter.dev/v1/latest?base='+cur+'&symbols=KRW')
+        .then(function(r){return r.json();}).then(function(x){rates[cur]=x.rates.KRW;calc();})
+        .catch(function(){d.querySelector('#gd-fx-out').textContent='환율을 불러오지 못했어요.';});
+    });
+    d.querySelector('#gd-fx-amt').oninput=calc; d.querySelector('#gd-fx-cur').onchange=calc;
+  };
+  setInterval(function(){ticker();claimCount();},1500);
+})();
+</script>
 </body>
     </html>
