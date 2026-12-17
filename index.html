@@ -3726,6 +3726,65 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     if(menu.parentElement!==r2)r2.appendChild(menu);
     if(bar&&bar.parentElement!==r2)r2.appendChild(bar);
   }
+  /* v317: 상단 2줄 배치 해제 (한 줄 복원) */
+})();
+</script>
+
+<!-- ===== v317: 상단 한 줄 복원 + 접속자/TODAY 히어로 이동 ===== -->
+<style id="gaon-v317-css">
+.navbar-pc{flex-direction:row !important;align-items:center !important;gap:14px !important;flex-wrap:nowrap !important;min-height:62px !important;padding-top:0 !important;padding-bottom:0 !important;}
+.navbar-pc .nav-left{display:flex !important;align-items:center;gap:16px !important;flex:0 1 auto !important;min-width:0;}
+.navbar-pc .nav-logo{flex:0 0 auto;white-space:nowrap;}
+.navbar-pc .nav-menu{display:flex;align-items:center;gap:0 !important;flex:0 1 auto;min-width:0;flex-wrap:nowrap;}
+#gd-cat-nav{gap:0 !important;}
+.navbar-pc .nav-menu-btn{padding:18px 6px !important;font-size:13.5px !important;white-space:nowrap;}
+.navbar-pc .nav-right{display:flex !important;align-items:center;gap:10px !important;flex:1 1 auto !important;min-width:0;justify-content:flex-end;}
+#header-search-bar{flex:1 1 200px !important;min-width:160px !important;max-width:360px !important;margin-left:0 !important;}
+#header-search-bar .global-search-wrap{width:100% !important;min-width:0 !important;max-width:none !important;margin:0 !important;}
+.navbar-pc .access-pill,.navbar-pc .counter-combined{display:none !important;}
+.gd-top-row1,.gd-top-row2{display:contents !important;}
+#gd-hero-stats{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:12.5px;color:rgba(255,255,255,.62);white-space:nowrap;}
+#gd-hero-stats b{color:#7DD3FC;font-weight:800;}
+#gd-hero-stats button{background:none;border:0;padding:0;font:inherit;color:#A7F3D0;cursor:pointer;font-weight:700;}
+@media(max-width:1320px){.navbar-pc{gap:10px !important;}.navbar-pc .nav-left{gap:10px !important;}.navbar-pc .nav-menu-btn{padding:18px 4px !important;font-size:13px !important;}#header-search-bar{min-width:140px !important;}}
+@media(max-width:1150px){
+  .navbar-pc .nav-menu-btn{font-size:12.5px !important;padding:18px 3px !important;}
+  .navbar-pc .nav-menu-btn .bi-chevron-down{display:none;}
+  #header-search-bar{flex:0 0 42px !important;min-width:42px !important;max-width:42px !important;position:relative;}
+  #header-search-bar .global-search-wrap{overflow:hidden;}
+  #header-search-bar:focus-within{flex-basis:220px !important;min-width:220px !important;max-width:220px !important;}
+}
+</style>
+<script id="gaon-v317-js">
+(function(){
+  function arrange(){
+    var nav=document.querySelector('.navbar-pc');if(!nav)return;
+    var left=nav.querySelector('.nav-left'),right=nav.querySelector('.nav-right');
+    var logo=nav.querySelector('.nav-logo'),menu=nav.querySelector('.nav-menu');
+    var bar=document.getElementById('header-search-bar');
+    var toggle=document.getElementById('gaon-dark-toggle'),auth=document.getElementById('gd-auth-btns');
+    if(left&&logo&&logo.parentElement!==left)left.insertBefore(logo,left.firstChild);
+    if(left&&menu&&menu.parentElement!==left)left.appendChild(menu);
+    if(right&&bar&&bar.parentElement!==right)right.insertBefore(bar,right.firstChild);
+    if(right&&toggle&&toggle.parentElement!==right)right.appendChild(toggle);
+    if(right&&auth&&auth.parentElement!==right)right.appendChild(auth);
+    /* 접속자·TODAY·TOTAL: 원본은 상단에 숨긴 채 데이터 유지, 히어로에 작은 글씨로 미러 표시 */
+    var hero=document.querySelector('.gaon-hero-text');
+    if(hero&&!document.getElementById('gd-hero-stats')){
+      var d=document.createElement('div');d.id='gd-hero-stats';
+      d.innerHTML='<button type="button" id="gd-hs-access" style="display:none;" onclick="window.openTodayAccessModal()">접속자 <b id="gd-hs-access-count"></b></button>'
+        +'<span>TODAY <b id="gd-hs-today">-</b> <span style="opacity:.5;">|</span> TOTAL <b id="gd-hs-total">-</b></span>';
+      hero.appendChild(d);
+    }
+    var pill=document.getElementById('admin-access-log-btn');
+    var hsA=document.getElementById('gd-hs-access');
+    if(hsA)hsA.style.display=(pill&&pill.style.display!=='none')?'':'none';
+    var pairs=[['admin-access-count','gd-hs-access-count'],['count-today','gd-hs-today'],['count-total','gd-hs-total']];
+    pairs.forEach(function(pr){
+      var src=document.getElementById(pr[0]),dst=document.getElementById(pr[1]);
+      if(src&&dst&&dst.textContent!==src.textContent)dst.textContent=src.textContent;
+    });
+  }
   arrange();setInterval(arrange,700);
 })();
 </script>
