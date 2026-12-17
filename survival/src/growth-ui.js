@@ -1,4 +1,4 @@
-import { CHARS, COMMON, CURSE, TREES, TREE_COSTS, WEAPON_UNLOCK, masteryLevel, masteryTitle, saveGrowth } from './growth.js';
+import { CHARS, COMMON, CURSE, TREES, TREE_COSTS, WEAPON_UNLOCK, masteryLevel, masteryTitle, saveGrowth } from './growth.js?v=293';
 
 const css = `.growth-overlay{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
 .growth-card{width:min(860px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#0b1e3a,#123a6d);color:#fff;border-radius:20px;padding:20px;box-sizing:border-box;font-family:system-ui,sans-serif}
@@ -53,13 +53,13 @@ function hydrateSprites(root) {
     im.src = ASSET + 'basic_attacks.png';
   });
 }
-const head = (title, s) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${title}</h2><span class="growth-cost">🧊 서리 조각 ${s.shards}개</span></div>`;
+const head = (title, s, admin) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${title}${admin ? ' <span style="background:#facc15;color:#422006;border-radius:999px;padding:2px 10px;font-size:12px;vertical-align:3px">운영자</span>' : ''}</h2><span class="growth-cost">🧊 서리 조각 ${s.shards}개</span></div>`;
 
 export function openGrowthPanel(game) {
-  const s = game.growth;
+  const real = game.growth, s = game.growthEff ? game.growthEff() : real;
   const render = () => {
     game._refreshGrowthChip?.();
-    const o = overlay(`${head('❄️ 영구 강화', s)}
+    const o = overlay(`${head('❄️ 영구 강화', s, game.admin)}
       <p class="growth-sub">모든 캐릭터에 적용돼요. 시작 무기는 아래에서 해금해요.</p>
       <div class="growth-grid">${COMMON.map((c) => {
         const lv = s.common[c.id] || 0, cost = c.costs[lv];
@@ -84,17 +84,17 @@ export function openGrowthPanel(game) {
       const id = b.dataset.unlock, cost = WEAPON_UNLOCK[id];
       if (s.shards >= cost && !s.weapons.includes(id)) { s.shards -= cost; s.weapons.push(id); saveGrowth(s); o.remove(); render(); }
     });
-    o.querySelectorAll('[data-start]').forEach((b) => b.onclick = () => { s.startWeapon = b.dataset.start; saveGrowth(s); o.remove(); render(); });
+    o.querySelectorAll('[data-start]').forEach((b) => b.onclick = () => { real.startWeapon = b.dataset.start; s.startWeapon = b.dataset.start; saveGrowth(real); o.remove(); render(); });
   };
   render();
 }
 
 export function openCharacterPanel(game) {
-  const s = game.growth;
+  const real = game.growth, s = game.growthEff ? game.growthEff() : real;
   let tab = s.char;
   const render = () => {
     game._refreshGrowthChip?.();
-    const o = overlay(`${head('🐻‍❄️ 캐릭터', s)}
+    const o = overlay(`${head('🐻‍❄️ 캐릭터', s, game.admin)}
       <p class="growth-sub">캐릭터마다 기본 공격과 스킬 트리가 달라요. 기본 공격은 그 캐릭터 전용으로 항상 발동해요.</p>
       <div class="growth-grid">${CHARS.map((c) => {
         const owned = s.chars.includes(c.id), lv = masteryLevel(s.mastery?.[c.id]);
@@ -107,7 +107,7 @@ export function openCharacterPanel(game) {
       <div id="gtree"></div>
       <button class="growth-btn gold" data-close>닫기</button>`);
     o.querySelector('[data-close]').onclick = () => o.remove();
-    o.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { s.char = b.dataset.pick; tab = s.char; saveGrowth(s); o.remove(); render(); });
+    o.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { real.char = b.dataset.pick; s.char = b.dataset.pick; tab = s.char; saveGrowth(real); o.remove(); render(); });
     o.querySelectorAll('[data-buy]').forEach((b) => b.onclick = () => {
       const c = CHARS.find((x) => x.id === b.dataset.buy);
       if (s.shards >= c.price && !s.chars.includes(c.id)) { s.shards -= c.price; s.chars.push(c.id); s.char = c.id; tab = c.id; saveGrowth(s); o.remove(); render(); }

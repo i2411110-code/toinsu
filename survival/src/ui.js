@@ -16,7 +16,7 @@ import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
 import { getStage, listStages } from './stages.js?v=289';
-import { saveGrowth, CURSE } from './growth.js?v=289';
+import { saveGrowth, CURSE } from './growth.js?v=293';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -122,7 +122,7 @@ export class UI {
                 <div class="stage-sub">카드를 누르면 선택되고, 오른쪽에서 저주 단계를 골라요. 저주가 높을수록 서리 조각을 더 받아요.</div>
                 <div class="stage-list">
                     ${stages.map((s, i) => {
-                        const unlocked = g ? (g.curse?.[s.id] || 0) : 0;
+                        const unlocked = this.game?.admin ? 5 : (g ? (g.curse?.[s.id] || 0) : 0);
                         const sel = g ? Math.min(g.curseSel?.[s.id] || 0, unlocked) : 0;
                         return `
                         <div class="stage-card ${s.id === selected ? 'active' : ''}" data-stage="${s.id}" role="button" tabindex="0" aria-pressed="${s.id === selected}">
@@ -1037,7 +1037,7 @@ export class UI {
         this.els.finalTime.textContent = `${m}:${s}`;
         this.els.finalKills.textContent = game.kills;
         this.els.finalLevel.textContent = game.player.level;
-        const _se = document.getElementById('shardEarned'); if (_se) _se.textContent = `🧊 서리 조각 +${game._shardEarned || 0}개 (보유 ${game.growth?.shards || 0}개)`;
+        const _se = document.getElementById('shardEarned'); if (_se) _se.textContent = game.admin ? '운영자 테스트 플레이 — 서리 조각·랭킹 기록 없음' : `🧊 서리 조각 +${game._shardEarned || 0}개 (보유 ${game.growth?.shards || 0}개)`;
 
         // Render leaderboard under the run summary.
         if (this.els.highScoreList) {

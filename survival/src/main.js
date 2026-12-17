@@ -30,7 +30,7 @@ import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
-import { UI } from './ui.js?v=292';
+import { UI } from './ui.js?v=293';
 import { FpsMeter, ShakeCamera } from './systems.js';
 import { SpatialHash } from './spatial-hash.js';
 import { Pool, resetFloatingText, resetParticle } from './pool.js';
@@ -60,8 +60,8 @@ import { dailyChallenge, saveDailyResult } from './daily.js';
 import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
 import { KonamiDetector } from './konami.js';
-import { BasicAttack, CHARS, CURSE, computeMods, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=289';
-import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=291';
+import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=293';
+import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=293';
 
 registerWeaponClass(Weapon);
 
@@ -151,6 +151,8 @@ export class Game {
         // Save + settings
         this.save = loadSave();
         this.growth = loadGrowth();
+        this.admin = false;
+        window.addEventListener('message', (e) => { if (e.data?.type === 'gaon-admin') { this.admin = !!e.data.admin; this._refreshGrowthChip(); } });
         requestCloudGrowth((cloud) => { this.growth = mergeGrowth(this.growth, cloud); saveGrowth(this.growth); this._refreshGrowthChip(); });
         setLocale(this.save.settings.locale || 'en');
         if (this.save.settings.colorblind) document.body.classList.add('cb-mode');
@@ -625,15 +627,16 @@ export class Game {
             (CONFIG.ARENA_WIDTH ?? CONFIG.CANVAS_WIDTH) / 2,
             (CONFIG.ARENA_HEIGHT ?? CONFIG.CANVAS_HEIGHT) / 2
         );
-        this.curseLevel = Math.min(this.growth.curseSel?.[this.stageId] || 0, this.growth.curse?.[this.stageId] || 0);
-        this.growthMods = computeMods(this.growth);
+        const _eff = this.growthEff();
+        this.curseLevel = Math.min(this.growth.curseSel?.[this.stageId] || 0, _eff.curse?.[this.stageId] || 0);
+        this.growthMods = computeMods(_eff);
         this._shardPaid = false; this._bellShards = 0; this._revived = false;
         this.player.growthMods = this.growthMods;
-        this.player.growthWeapons = [...this.growth.weapons];
+        this.player.growthWeapons = [..._eff.weapons];
         this.player.baseMaxHp += this.growthMods.hp; this.player.maxHp = this.player.baseMaxHp; this.player.hp = this.player.maxHp;
         const _char = CHARS.find((c) => c.id === this.growth.char);
         if (_char?.img) { const im = new Image(); im.src = '../js/gaon-pet/gaon-assets/' + _char.img; this.player.spriteImg = im; }
-        const _sw = Object.values(WEAPONS).find((w) => w.id === this.growth.startWeapon && this.growth.weapons.includes(w.id)) || WEAPONS.WHIP;
+        const _sw = Object.values(WEAPONS).find((w) => w.id === this.growth.startWeapon && _eff.weapons.includes(w.id)) || WEAPONS.WHIP;
         this.player.weapons.push(new Weapon(_sw));
         this.basicAttack = new BasicAttack(this.growth.char, this.growthMods);
         // Snap camera to player at run start so the first frame doesn't show
@@ -1043,17 +1046,19 @@ export class Game {
         const _finals=['void_lord','crypt_lord','ice_queen','octopus','scarecrow'];
         const _cleared=_finals.some(id=>this.run.bossesDefeated?.[id]);
         this._payoutShards(_cleared);
-        try { window.parent.postMessage({ type:'gaon-survival-score', stage:this.stageId, time:Math.floor(this.gameTime), kills:this.kills, level:this.player.level, bossKills:Object.keys(this.run.bossesDefeated||{}).length, cleared:_cleared, character:this.growth.char, curse:this.curseLevel||0 }, '*'); } catch (e) {}
+        try { if (!this.admin) window.parent.postMessage({ type:'gaon-survival-score', stage:this.stageId, time:Math.floor(this.gameTime), kills:this.kills, level:this.player.level, bossKills:Object.keys(this.run.bossesDefeated||{}).length, cleared:_cleared, character:this.growth.char, curse:this.curseLevel||0 }, '*'); } catch (e) {}
         this.ui.showGameOver(this);
     }
 
+    growthEff() { return effGrowth(this.growth, this.admin); }
     _refreshGrowthChip() {
         const el = document.getElementById('growthChip');
-        if (el) { const c = CHARS.find((x) => x.id === this.growth.char); el.innerHTML = `🧊 서리 조각 <b>${this.growth.shards.toLocaleString()}</b> · 선택 캐릭터 <b>${c ? c.name : '가온이'}</b>`; }
+        if (el) { const c = CHARS.find((x) => x.id === this.growth.char); el.innerHTML = `🧊 서리 조각 <b>${this.growth.shards.toLocaleString()}</b> · 선택 캐릭터 <b>${c ? c.name : '가온이'}</b>${this.admin ? ' · <b style="color:#facc15">운영자</b>' : ''}`; }
     }
     _payoutShards(cleared) {
         if (this._shardPaid) return this._shardEarned || 0;
         this._shardPaid = true;
+        if (this.admin) { this._shardEarned = 0; return 0; } // 운영자 테스트: 조각·숙련도·저주 해금 저장 없음
         const bossKills = Object.keys(this.run.bossesDefeated || {}).length;
         const base = Math.floor(this.kills / 10) + Math.floor(this.gameTime / 60) * 5 + bossKills * 20 + (cleared ? 100 : 0);
         const earned = Math.floor(base * (CURSE[this.curseLevel || 0]?.shard || 1) * (1 + (this.growthMods?.shard || 0))) + (this._bellShards || 0);

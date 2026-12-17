@@ -98,6 +98,18 @@ export function mergeGrowth(local, cloud) {
   for (const id in m.trees) m.trees[id] = Math.max(local.trees?.[id] || 0, cloud.trees?.[id] || 0);
   return m;
 }
+// 운영자 테스트용 런타임 오버라이드: 저장 데이터는 건드리지 않고 전부 해금된 사본을 돌려준다.
+export function effGrowth(s, admin) {
+  if (!admin) return s;
+  const e = JSON.parse(JSON.stringify(s));
+  e.chars = CHARS.map((c) => c.id);
+  e.weapons = Object.keys(WEAPON_UNLOCK);
+  e.common = {}; COMMON.forEach((c) => { e.common[c.id] = 5; });
+  e.trees = {}; e.caps = {}; e.mastery = {}; e.curse = {};
+  CHARS.forEach((c) => { e.caps[c.id] = 1; e.mastery[c.id] = 36100; for (let i = 0; i < 3; i++) e.trees[`${c.id}:${i}`] = 3; });
+  ['forest','crypt','tundra','fishing','farm'].forEach((id) => { e.curse[id] = 5; });
+  return e;
+}
 export function masteryLevel(xp) { return Math.min(20, 1 + Math.floor(Math.sqrt((xp || 0) / 100))); }
 export function masteryTitle(charId, lv) { const t = TITLES[charId] || TITLES.gaon; return lv >= 20 ? t[2] : lv >= 10 ? t[1] : t[0]; }
 
