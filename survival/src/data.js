@@ -35,7 +35,9 @@ export const WEAPONS = {
         piercing: false,
         type: 'melee',
         evolveLevel: 5,
-        evolveName: '원형 할퀴기'
+        evolveName: '원형 할퀴기',
+        evolvePassive: 'movespeed',
+        evolvePassiveLevel: 3
     },
     MAGIC_WAND: {
         id: 'magic_wand',
@@ -51,7 +53,9 @@ export const WEAPONS = {
         speed: 420,
         homing: true,
         evolveLevel: 5,
-        evolveName: 'Seeker Storm'
+        evolveName: '물고기 폭풍',
+        evolvePassive: 'magnet',
+        evolvePassiveLevel: 3
     },
     KNIFE: {
         id: 'knife',
@@ -67,6 +71,8 @@ export const WEAPONS = {
         speed: 620,
         evolveLevel: 5,
         evolveName: '칼날 부채',
+        evolvePassive: 'luck',
+        evolvePassiveLevel: 3,
         // iter-14 evolution micro-tweak: the fan also gets a flat +10% crit
         // chance on top of the player's current critChance roll. Picked up
         // by Weapon._rollCrit when the weapon `isEvolved()`.
@@ -84,7 +90,9 @@ export const WEAPONS = {
         piercing: true,
         type: 'orbit',
         evolveLevel: 5,
-        evolveName: 'Twin Halo',
+        evolveName: '이중 눈꽃 고리',
+        evolvePassive: 'area',
+        evolvePassiveLevel: 3,
         // iter-14: evolved Twin Halo also boosts shard damage by +10%.
         evolveDamageMult: 1.1
     },
@@ -101,7 +109,9 @@ export const WEAPONS = {
         chain: true,
         chainCount: 3,
         evolveLevel: 5,
-        evolveName: 'Thunder Call',
+        evolveName: '천둥 폭풍',
+        evolvePassive: 'cooldown',
+        evolvePassiveLevel: 3,
         // iter-14: evolved Thunder Call rolls a +15% crit on the strikes.
         evolveBonusCrit: 0.15
     },
@@ -118,19 +128,25 @@ export const WEAPONS = {
         type: 'mine',
         fuse: 1.2,
         evolveLevel: 5,
-        evolveName: '집속 지뢰'
+        evolveName: '집속 지뢰',
+        evolvePassive: 'might',
+        evolvePassiveLevel: 3
     },
     GARLIC: {
         id: 'garlic',
         name: '마늘 향기',
         icon: '🧄',
-        description: '주변 적에게 계속 피해를 줘요.',
+        description: '주변 적에게 계속 피해를 줘요. 진화하면 마늘 결계가 돼요.',
         baseDamage: 5,
         baseCooldown: 0.2,
         baseRange: 110,
         piercing: true,
         type: 'aura',
-        continuous: true
+        continuous: true,
+        evolveLevel: 5,
+        evolveName: '마늘 결계',
+        evolvePassive: 'recovery',
+        evolvePassiveLevel: 3
     },
     // --- v2.4 additions ---------------------------------------------------
     FROST_NOVA: {
@@ -147,7 +163,9 @@ export const WEAPONS = {
         slowPct: 0.5,
         slowDuration: 1.2,
         evolveLevel: 5,
-        evolveName: '빙하 폭포'
+        evolveName: '빙하 폭포',
+        evolvePassive: 'armor',
+        evolvePassiveLevel: 3
     },
     SOUL_DRAIN: {
         id: 'soul_drain',
@@ -162,7 +180,9 @@ export const WEAPONS = {
         type: 'drain',
         lifestealPct: 0.25,
         evolveLevel: 5,
-        evolveName: 'Vampiric Chord'
+        evolveName: '영혼 합창',
+        evolvePassive: 'max_hp',
+        evolvePassiveLevel: 3
     },
     BOOMERANG: {
         id: 'boomerang',
@@ -178,7 +198,9 @@ export const WEAPONS = {
         speed: 380,
         boomerang: true,
         evolveLevel: 5,
-        evolveName: 'Twin Arc',
+        evolveName: '쌍둥이 물고기',
+        evolvePassive: 'dodge',
+        evolvePassiveLevel: 3,
         // iter-14: Twin Arc fires 5% faster than its base cooldown formula.
         evolveCooldownMult: 0.95
     },
@@ -200,7 +222,9 @@ export const WEAPONS = {
         type: 'projectile',
         speed: 700,
         evolveLevel: 5,
-        evolveName: 'Pixel Storm'
+        evolveName: '눈꽃 폭풍포',
+        evolvePassive: 'growth',
+        evolvePassiveLevel: 3
     }
 };
 

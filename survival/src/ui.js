@@ -15,7 +15,7 @@
 import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
-import { getStage, listStages } from './stages.js?v=284';
+import { getStage, listStages } from './stages.js?v=285';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -555,7 +555,7 @@ export class UI {
                 icon: w.icon,
                 level: w.level,
                 max: CONFIG.WEAPON_MAX_LEVEL,
-                evolved: !!w.isEvolved?.()
+                evolved: !!w.isEvolved?.(p)
             }))
         );
         // Passive icons
@@ -622,18 +622,18 @@ export class UI {
                 : lvl > 0
                   ? ` (${up.type === 'weapon' ? 'Lv.' : 'x'}${lvl + 1})`
                   : ' (New!)';
-            const willEvolve =
-                up.type === 'weapon' &&
-                !isMaxed &&
-                lvl + 1 === up.data.evolveLevel &&
-                up.data.evolveName;
+            const evoPassive = up.type === 'weapon' && up.data.evolvePassive
+                ? Object.values(PASSIVES).find((x) => x.id === up.data.evolvePassive)
+                : null;
+            const evoCount = evoPassive ? (player.passives[evoPassive.id]?.count || 0) : 0;
+            const willEvolve = up.type === 'weapon' && up.data.evolveName;
             const evoHtml = willEvolve
-                ? `<div class="evolve-tag">→ ${up.data.evolveName}</div>`
+                ? `<div class="evolve-tag">✨ 진화 ${up.data.evolveName} · 무기 Lv.5 + ${evoPassive?.name || ''} Lv.${up.data.evolvePassiveLevel || 3} (현재 ${evoCount}/${up.data.evolvePassiveLevel || 3})</div>`
                 : '';
             if (isMaxed) div.classList.add('maxed');
             div.setAttribute(
                 'aria-label',
-                `${up.data.name}${label}. ${up.data.description}${willEvolve ? '. Evolves into ' + up.data.evolveName : ''}`
+                `${up.data.name}${label}. ${up.data.description}${willEvolve ? '. 진화: ' + up.data.evolveName : ''}`
             );
             div.innerHTML = `
                 <div class="name">${up.data.icon} ${up.data.name}${label}</div>

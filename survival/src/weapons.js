@@ -32,11 +32,14 @@ export class Weapon {
         this.level++;
     }
 
-    isEvolved() {
-        return !!this.def.evolveLevel && this.level >= this.def.evolveLevel;
+    isEvolved(player = this._player) {
+        if (!this.def.evolveLevel || this.level < this.def.evolveLevel) return false;
+        if (!this.def.evolvePassive) return true;
+        return (player?.passives?.[this.def.evolvePassive]?.count || 0) >= (this.def.evolvePassiveLevel || 3);
     }
 
     update(dt, player, game) {
+        this._player = player;
         // Orbit weapon ticks every frame (maintains shards), but re-fires on cooldown
         // to refresh damage state. Everything else fires on its cooldown.
         if (this.def.type === 'orbit') {
@@ -52,6 +55,7 @@ export class Weapon {
     }
 
     getDamage(player) {
+        this._player = player;
         let base = this.def.baseDamage * (1 + (this.level - 1) * 0.2) * player.getDamageMult();
         // iter-14 evolution micro-tweak: a per-weapon evolved damage scalar.
         if (this.isEvolved() && this.def.evolveDamageMult) {
@@ -78,6 +82,7 @@ export class Weapon {
     }
 
     getCooldown(player) {
+        this._player = player;
         let cd = this.def.baseCooldown * Math.pow(0.92, this.level - 1) * player.getCooldownMult();
         // iter-14: evolution can shave additional cooldown (Twin Arc).
         if (this.isEvolved() && this.def.evolveCooldownMult) {
@@ -87,6 +92,7 @@ export class Weapon {
     }
 
     getRange(player) {
+        this._player = player;
         return this.def.baseRange * (1 + (this.level - 1) * 0.1) * player.getAreaMult();
     }
 
@@ -125,6 +131,7 @@ export class Weapon {
     }
 
     fire(player, game) {
+        this._player = player;
         switch (this.def.type) {
             case 'melee':
                 return this._fireMelee(player, game);
@@ -274,8 +281,9 @@ export class Weapon {
     }
 
     _fireAura(player, game) {
-        const range = this.getRange(player);
-        const dmg = this.getDamage(player);
+        const evolved = this.isEvolved(player);
+        const range = this.getRange(player) * (evolved ? 1.35 : 1);
+        const dmg = this.getDamage(player) * (evolved ? 1.5 : 1);
         // iter-16 perf: cells overlapping the aura radius only. Aura is
         // called every cooldown tick (~1s default) so the savings stack up.
         const candidates = game?.spatial
@@ -283,7 +291,13 @@ export class Weapon {
             : game.enemies;
         for (const enemy of candidates) {
             const d = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-            if (d < range) enemy.takeDamage(dmg);
+            if (d < range) {
+                enemy.takeDamage(dmg);
+                if (evolved && d > 1) {
+                    enemy.x += ((enemy.x - player.x) / d) * 7;
+                    enemy.y += ((enemy.y - player.y) / d) * 7;
+                }
+            }
         }
         if (Math.random() < 0.4) {
             const a = Math.random() * Math.PI * 2;

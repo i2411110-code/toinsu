@@ -34,7 +34,7 @@
  * 10-minute fight (see `bossOverrides`).
  */
 
-import { BOSSES, WAVES } from './data.js?v=284';
+import { BOSSES, WAVES } from './data.js?v=285';
 
 /**
  * @typedef {Object} StageDef
