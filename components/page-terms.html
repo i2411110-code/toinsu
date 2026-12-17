@@ -1,4 +1,4 @@
-<div class="sub-page toss" style="display:block; padding: 0; background:transparent; box-shadow:none;">
+<div class="sub-page toss terms-page" style="display:block; padding: 0; background:transparent; box-shadow:none;">
 
     <!-- 상단 헤더 -->
     <div class="toss-hero" style="background:linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%);">
@@ -191,4 +191,14 @@
 .toss-logo-card:hover { border-color:#2563EB; transform:translateY(-2px); }
 .toss-logo-card img { max-width:80%; max-height:36px; object-fit:contain; }
 .toss-logo-card span { font-size:12px; font-weight:700; color:#4E5968; }
+
+/* 다크모드: 둥근 카드만 카드색, 나머지는 뒷배경 */
+html.gaon-dark .terms-page{background:#081A36 !important;color:#F1F5F9 !important;box-shadow:none !important;}
+html.gaon-dark .terms-page .toss-tab-group{background:#10294E !important;border:1px solid #1E3E6E;}
+html.gaon-dark .terms-page .toss-tab-btn{color:#CBD5E1 !important;background:transparent !important;}
+html.gaon-dark .terms-page .toss-tab-btn.active{background:#2563EB !important;color:#fff !important;box-shadow:none;}
+html.gaon-dark .terms-page .toss-logo-card{background:#10294E !important;border-color:#1E3E6E !important;color:#F1F5F9 !important;}
+html.gaon-dark .terms-page .toss-logo-card:hover{border-color:#2563EB !important;background:#173763 !important;}
+html.gaon-dark .terms-page .toss-logo-card span{color:#F1F5F9 !important;}
+html.gaon-dark .terms-page .toss-logo-card img{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;}
 </style>
