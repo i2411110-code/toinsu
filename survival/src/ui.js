@@ -164,7 +164,7 @@ export class UI {
         const s = getStage(stageId);
         // The chip carries the stage icon + name; we keep it short so the
         // button stays one line at the default font size.
-        this.els.btnStageChip.textContent = `${s.icon} ${s.name}`;
+        this.els.btnStageChip.textContent = s.name;
         this.els.btnStageChip.dataset.stage = s.id;
     }
 

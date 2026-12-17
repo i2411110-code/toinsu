@@ -58,6 +58,7 @@ const head = (title, s) => `<div style="display:flex;justify-content:space-betwe
 export function openGrowthPanel(game) {
   const s = game.growth;
   const render = () => {
+    game._refreshGrowthChip?.();
     const o = overlay(`${head('❄️ 영구 강화', s)}
       <p class="growth-sub">모든 캐릭터에 적용돼요. 시작 무기는 아래에서 해금해요.</p>
       <div class="growth-grid">${COMMON.map((c) => {
@@ -92,6 +93,7 @@ export function openCharacterPanel(game) {
   const s = game.growth;
   let tab = s.char;
   const render = () => {
+    game._refreshGrowthChip?.();
     const o = overlay(`${head('🐻‍❄️ 캐릭터', s)}
       <p class="growth-sub">캐릭터마다 기본 공격과 스킬 트리가 달라요. 기본 공격은 그 캐릭터 전용으로 항상 발동해요.</p>
       <div class="growth-grid">${CHARS.map((c) => {

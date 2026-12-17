@@ -30,7 +30,7 @@ import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
-import { UI } from './ui.js';
+import { UI } from './ui.js?v=291';
 import { FpsMeter, ShakeCamera } from './systems.js';
 import { SpatialHash } from './spatial-hash.js';
 import { Pool, resetFloatingText, resetParticle } from './pool.js';
@@ -61,7 +61,7 @@ import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
 import { KonamiDetector } from './konami.js';
 import { BasicAttack, CHARS, CURSE, computeMods, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=289';
-import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=290';
+import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=291';
 
 registerWeaponClass(Weapon);
 
@@ -517,7 +517,16 @@ export class Game {
             this.audio.unlock();
             this.startDaily();
         });
-        q('btnLeaderboard')?.addEventListener('click', () => this.openLeaderboard());
+        q('btnLeaderboard')?.addEventListener('click', () => {
+            // 가온 원(부모) 랭킹 모달과 동일한 화면 사용, 단독 실행 시 내부 랭킹 폴백
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.__openSurvivalRank === 'function') {
+                    window.parent.__openSurvivalRank();
+                    return;
+                }
+            } catch (e) { /* cross-origin 등 */ }
+            this.openLeaderboard();
+        });
         q('btnSettings')?.addEventListener('click', () => this.openSettings());
         q('btnAchievements')?.addEventListener('click', () => this.openAchievements());
         q('btnCodex')?.addEventListener('click', () => this.ui.showCodex());
@@ -1035,7 +1044,7 @@ export class Game {
 
     _refreshGrowthChip() {
         const el = document.getElementById('growthChip');
-        if (el) { const c = CHARS.find((x) => x.id === this.growth.char); el.textContent = `🧊 서리 조각 ${this.growth.shards}개 · ${c ? c.icon + ' ' + c.name : ''}`; }
+        if (el) { const c = CHARS.find((x) => x.id === this.growth.char); el.innerHTML = `🧊 서리 조각 <b>${this.growth.shards.toLocaleString()}</b> · 선택 캐릭터 <b>${c ? c.name : '가온이'}</b>`; }
     }
     _payoutShards(cleared) {
         if (this._shardPaid) return this._shardEarned || 0;
