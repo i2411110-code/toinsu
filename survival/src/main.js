@@ -15,7 +15,7 @@
  */
 
 import { CONFIG, Difficulty, GameState } from './config.js';
-import { ACHIEVEMENTS, BOSSES, ENEMIES, WAVES, WEAPONS } from './data.js?v=287';
+import { ACHIEVEMENTS, BOSSES, ENEMIES, WAVES, WEAPONS } from './data.js?v=288';
 import {
     Enemy,
     ExpOrb,
@@ -25,7 +25,7 @@ import {
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
-import { Weapon } from './weapons.js?v=287';
+import { Weapon } from './weapons.js?v=288';
 import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js';
 import { HapticEngine } from './haptics.js';
@@ -55,7 +55,7 @@ import {
     getStageModifiers,
     getWavesFor,
     pickWeighted
-} from './stages.js?v=287';
+} from './stages.js?v=288';
 import { dailyChallenge, saveDailyResult } from './daily.js';
 import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
@@ -516,6 +516,7 @@ export class Game {
         q('btnLeaderboard')?.addEventListener('click', () => this.openLeaderboard());
         q('btnSettings')?.addEventListener('click', () => this.openSettings());
         q('btnAchievements')?.addEventListener('click', () => this.openAchievements());
+        q('btnCodex')?.addEventListener('click', () => this.ui.showCodex());
         q('btnViewStreak')?.addEventListener('click', () => this.openStreak());
         q('btnHowTo')?.addEventListener('click', () => this.openHowToPlay());
         // iter-15: replay-last-run + tutorial entry points on the start menu.
@@ -1681,7 +1682,7 @@ export class Game {
         (this._weaponFx ||= []).push({ effect, level, x, y, size, dur, startFrame, t0: performance.now() });
     }
     _effSheet() {
-        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=287'; }
+        if (!this._effImg) { this._effImg = new Image(); this._effImg.src = '../js/gaon-pet/gaon-assets/weapon_effects.png?v=288'; }
         return this._effImg.complete && this._effImg.naturalWidth ? this._effImg : null;
     }
     _levelSheet(effect) {
@@ -1741,7 +1742,7 @@ export class Game {
                     entry.ready = img;
                 }
             };
-            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=287`;
+            img.src = `../js/gaon-pet/gaon-assets/effect_level_${file}.png?v=288`;
         }
         return entry.ready;
     }
@@ -1798,7 +1799,7 @@ export class Game {
             }
         }
         for (const p of this.projectiles) {
-            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=287'; }
+            if (!this._fxImg) { this._fxImg = new Image(); this._fxImg.src = '../js/gaon-pet/gaon-assets/weapon_projectiles.png?v=288'; }
             const rows = { magic_wand: 0, knife: 1, boomerang: 2, retro_blaster: 3 };
             const row = rows[p.id];
             if (row === undefined) { p.render(ctx); continue; }
@@ -1813,7 +1814,7 @@ export class Game {
             let levelImg = this._projLevelImgs[p.id];
             if (!levelImg) {
                 levelImg = new Image();
-                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=287`;
+                levelImg.src = `../js/gaon-pet/gaon-assets/projectile_level_${files[p.id]}.png?v=288`;
                 this._projLevelImgs[p.id] = levelImg;
             }
             if (levelImg.complete && levelImg.naturalWidth) {
@@ -1871,10 +1872,10 @@ export class Game {
      * (gradient + two arcs + fill) to a single drawImage for the common case.
      */
     _renderEnemies(ctx) {
-        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=287'; }
+        if (!this._monImg) { this._monImg = new Image(); this._monImg.src = '../js/gaon-pet/gaon-assets/monsters.png?v=288'; }
         const monRows={bat:0,zombie:1,skeleton:2,wolf:3,golem:4,ghost:5,mage:6,slime:7,slimeling:8,bomber:9,illusionist:10,reaper:11,void_lord:12,necromancer:13,chrono_lich:14,ice_queen:15};
         const mon2Rows={crypt_lord:0,octopus:1,scarecrow:2,skeleton_archer:3,grave_golem:4,snow_wolf:5,ice_golem:6,crab:7,jellyfish:8,pumpkin_bomber:9,crow:10};
-        if (!this._mon2Img) { this._mon2Img = new Image(); this._mon2Img.src = '../js/gaon-pet/gaon-assets/monsters_stage2.png?v=287'; }
+        if (!this._mon2Img) { this._mon2Img = new Image(); this._mon2Img.src = '../js/gaon-pet/gaon-assets/monsters_stage2.png?v=288'; }
         for (const e of this.enemies) {
             if (this._mon2Img.complete && this._mon2Img.naturalWidth && mon2Rows[e.id] !== undefined) {
                 const dist = this.player ? Math.hypot(e.x-this.player.x,e.y-this.player.y) : 9999;
@@ -1944,7 +1945,7 @@ export class Game {
         const file = files[this.stageId] || files.forest;
         this._mapImgs ||= {};
         let img = this._mapImgs[file];
-        if (!img) { img = this._mapImgs[file] = new Image(); img.src = '../js/gaon-pet/gaon-assets/' + file + '?v=287'; }
+        if (!img) { img = this._mapImgs[file] = new Image(); img.src = '../js/gaon-pet/gaon-assets/' + file + '?v=288'; }
         if (img.complete && img.naturalWidth) {
             this.ctx.drawImage(img, 0, 0, CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT);
             return;

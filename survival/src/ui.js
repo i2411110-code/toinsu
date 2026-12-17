@@ -15,7 +15,7 @@
 import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
-import { getStage, listStages } from './stages.js?v=287';
+import { getStage, listStages } from './stages.js?v=288';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -61,6 +61,7 @@ export class UI {
             'highScoreList',
             'waveLabel',
             'achievementsScreen',
+            'codexScreen',
             'leaderboardScreen',
             'stagePickerScreen',
             'streakScreen',
@@ -510,6 +511,28 @@ export class UI {
             onClose && onClose();
         };
         m.querySelector('#achClose')?.addEventListener('click', close);
+    }
+
+    showCodex(onClose) {
+        const m = this.els.codexScreen || document.getElementById('codexScreen');
+        if (!m) return;
+        const passiveName = (id) => Object.values(PASSIVES).find((x) => x.id === id)?.name || id;
+        m.innerHTML = `
+            <div class="overlay-card" style="max-width:760px;width:94%;max-height:88vh;overflow:auto">
+                <h2>📖 무기 진화 도감</h2>
+                <p style="opacity:.85">무기 Lv.5 + 지정 패시브 Lv.3을 맞추면 진화해요.</p>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;text-align:left">
+                    ${Object.values(WEAPONS).map((w) => `
+                        <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px">
+                            <div style="font-weight:800">${w.icon} ${w.name} Lv.5 + ${passiveName(w.evolvePassive)} Lv.${w.evolvePassiveLevel || 3}</div>
+                            <div style="color:#facc15;font-weight:800;margin:4px 0">→ ✨ ${w.evolveName}</div>
+                            <div style="opacity:.85;font-size:13px;line-height:1.5">${w.description}</div>
+                        </div>`).join('')}
+                </div>
+                <div class="btn-row"><button id="codexClose" class="btn primary">닫기</button></div>
+            </div>`;
+        m.style.display = 'flex';
+        m.querySelector('#codexClose')?.addEventListener('click', () => { m.style.display = 'none'; onClose && onClose(); });
     }
 
     hideAchievements() {

@@ -42,7 +42,7 @@
         />
         <meta name="twitter:image" content="./docs/og-card.svg" />
 
-        <link rel="stylesheet" href="./styles.css?v=287" />
+        <link rel="stylesheet" href="./styles.css?v=288" />
     <style>body{background:#0B1220!important}.btn{background:#2563EB!important;color:white!important}</style></head>
     <body>
         <div id="gameContainer" aria-label="Survivor game">
@@ -202,6 +202,7 @@
                         <button id="btnAchievements" class="btn ghost" data-i18n="viewAchievements">
                             업적 보기
                         </button>
+                        <button id="btnCodex" class="btn ghost">📖 진화 도감</button>
                         <button id="btnHowTo" class="btn ghost" data-i18n="howToPlayBtn">
                             게임 방법
                         </button>
@@ -221,6 +222,7 @@
             </div>
 
             <div id="achievementsScreen" class="overlay" style="display: none"></div>
+            <div id="codexScreen" class="overlay" style="display: none"></div>
             <div id="leaderboardScreen" class="overlay" style="display: none"></div>
             <div id="stagePickerScreen" class="overlay" style="display: none"></div>
             <div id="streakScreen" class="overlay" style="display: none"></div>
@@ -303,7 +305,7 @@
         </div>
 
         <script type="module">
-            import { boot } from './src/main.js?v=287';
+            import { boot } from './src/main.js?v=288';
             const game = boot();
             // Pause button (UI click) mirrors Esc.
             document
