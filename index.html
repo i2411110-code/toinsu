@@ -3792,9 +3792,12 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     var toggle=document.getElementById('gaon-dark-toggle'),auth=document.getElementById('gd-auth-btns');
     if(left&&logo&&logo.parentElement!==left)left.insertBefore(logo,left.firstChild);
     if(left&&menu&&menu.parentElement!==left)left.appendChild(menu);
-    if(right&&bar&&bar.parentElement!==right)right.insertBefore(bar,right.firstChild);
-    if(right&&toggle&&toggle.parentElement!==right)right.appendChild(toggle);
-    if(right&&auth&&auth.parentElement!==right)right.appendChild(auth);
+    /* v334: 모바일에서는 검색·달해·로그인이 모바일 바에 있으므로 PC 바로 되돌리지 않음 (이동 싸움=깜빡임 방지) */
+    if(!window.matchMedia('(max-width:768px)').matches){
+      if(right&&bar&&bar.parentElement!==right)right.insertBefore(bar,right.firstChild);
+      if(right&&toggle&&toggle.parentElement!==right)right.appendChild(toggle);
+      if(right&&auth&&auth.parentElement!==right)right.appendChild(auth);
+    }
     /* 접속자·TODAY·TOTAL: 원본은 상단에 숨긴 채 데이터 유지, 히어로에 작은 글씨로 미러 표시 */
     var hero=document.querySelector('.gaon-hero-text');
     if(hero&&!document.getElementById('gd-hero-stats')){
@@ -4631,7 +4634,7 @@ html.gaon-dark .auth-tab button.active{background:#27364D !important;color:#DBE7
 }
 </style>
 
-<!-- ===== v333: 모바일 상단 바 (PC 바 숨김, 로고·검색·달해·로그인) ===== -->
+<!-- ===== v334: 모바일 상단 바 깜빡임 수정 (PC 바 숨김, 로고·검색·달해·로그인) ===== -->
 <style id="gaon-v333-css">
 @media(max-width:768px){
   /* PC 상단 바(카테고리·바로가기 등)는 모바일에서 숨김 — 뒤쪽 display:flex !important 규칙보다 우선 */
@@ -4668,13 +4671,17 @@ html.gaon-dark .auth-tab button.active{background:#27364D !important;color:#DBE7
 <script id="gaon-v333-js">
 (function(){
   var mq = window.matchMedia('(max-width:768px)');
+  var placedMode = null;
   function place(){
+    var mode = mq.matches ? 'mobile' : 'pc';
+    if(mode === placedMode) return; /* 상태가 바뀔 때만 1회 이동 */
     var mobileBar = document.querySelector('.navbar-mobile');
     var pcRight = document.querySelector('.navbar-pc .nav-right');
     var search = document.getElementById('header-search-bar');
     var toggle = document.getElementById('gaon-dark-toggle');
     var auth = document.getElementById('gd-auth-btns');
     if(!mobileBar || !pcRight) return;
+    placedMode = mode;
     if(mq.matches){
       /* 모바일: 달해·로그인을 모바일 바로, 검색은 모바일 바 아래 줄로 */
       var slot = mobileBar.lastElementChild;
@@ -4694,10 +4701,9 @@ html.gaon-dark .auth-tab button.active{background:#27364D !important;color:#DBE7
     }
   }
   place();
+  /* 너비 구간이 실제로 바뀔 때만 이동 (resize·주기 실행 없음 = 깜빡임 없음) */
   if(mq.addEventListener) mq.addEventListener('change', place);
-  window.addEventListener('resize', place);
-  /* 다른 스크립트가 검색을 PC 바로 되돌리는 경우 대비 */
-  setInterval(place, 1200);
+  else if(mq.addListener) mq.addListener(place);
 })();
 </script>
 </body>
