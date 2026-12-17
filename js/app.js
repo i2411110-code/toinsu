@@ -6,7 +6,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 // ✅ 끝부분에 sendPasswordResetEmail이 추가되었습니다.
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, signInWithCustomToken, deleteUser, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { checkAndPromptUserName } from './name-input-modal.js';
 // ==========================================
 // 2. 전역 변수 세팅 (Import가 모두 끝난 뒤에 와야 함!)
@@ -278,7 +278,8 @@ async function loadUserIntegratedData(email) {
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
             const data = docSnap.data();
-            window.globalClientRegistry = data.clientRegistry || {};
+            window.globalClientRegistry = {};
+            if (window.GaonCrm) window.GaonCrm.setServerData(email, data);
             // ✅ 이름 저장해두기
 window.currentUserDisplayName = data.displayName || email.split('@')[0];
             window.currentUserAffiliation = data.affiliation || '';
@@ -287,6 +288,7 @@ window.currentUserDisplayName = data.displayName || email.split('@')[0];
             if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = data.memo || "";
         } else {
             window.globalClientRegistry = {};
+            if (window.GaonCrm) window.GaonCrm.setServerData(email, {});
             window.currentUserSchedules = [];
             if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = "";
         }
@@ -299,11 +301,26 @@ async function syncRegistryToDatabase() {
     if(!currentUserEmail) return;
     const docRef = doc(db, "users_portal", currentUserEmail);
     const memoVal = document.getElementById('memo-txt') ? document.getElementById('memo-txt').value : "";
+    // 고객 정보는 본인 비밀번호로 암호화한 암호문만 서버에 저장 (평문 저장 금지)
+    if (window.GaonCrm && window.GaonCrm.isUnlocked()) {
+        const enc = await window.GaonCrm.encryptCurrent();
+        await setDoc(docRef, {
+            clientRegistryEnc: enc,
+            schedules: window.currentUserSchedules,
+            memo: memoVal
+        }, { mergeFields: ['clientRegistryEnc', 'schedules', 'memo'] });
+        // 기존 평문 필드 삭제 (마이그레이션)
+        try { await updateDoc(docRef, { clientRegistry: deleteField() }); } catch (e) {}
+        return;
+    }
+    if (Object.keys(window.globalClientRegistry || {}).length > 0) {
+        throw new Error('고객관리 잠금 해제가 필요해요. 고객관리 메뉴에서 비밀번호를 입력해주세요.');
+    }
+    // 잠금 상태에서는 일정·메모만 저장 (고객 정보는 건드리지 않음)
     await setDoc(docRef, {
-        clientRegistry: window.globalClientRegistry,
         schedules: window.currentUserSchedules,
         memo: memoVal
-    }, { mergeFields: ['clientRegistry', 'schedules', 'memo'] });
+    }, { mergeFields: ['schedules', 'memo'] });
 }
 
 async function updateVisitCounter(email) {
@@ -1159,36 +1176,10 @@ function closePortalTab(pageId) {
 window.closePortalTab = closePortalTab;
 
 window.loadComponent = async function(pageId, extraAction) {
-    // 💡 1. 가온 오피스 클릭 시, 화면을 불러오기 전 서버 권한부터 즉시 체크합니다.
-    if (pageId === 'page-가온 오피스') {
-        const currentUserEmail = window.__currentUserEmail;
-        const currentUserUid = window.__currentUserUid;
-        if (!currentUserEmail && !currentUserUid) {
-            alert("로그인 정보가 확인되지 않습니다. 다시 로그인해 주세요.");
-            return; // ❌ 화면 안 넘어가고 중단
-        }
-        try {
-            const { doc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
-            const accessRef = doc(window.__firestoreDb, "admin_settings", "office_access");
-            const accessSnap = await getDoc(accessRef);
-
-            if (accessSnap.exists()) {
-                const allowedUsers = accessSnap.data().allowedUsers || [];
-                // 명단에 없을 경우
-               const currentUserUid = window.__currentUserUid;
-if (!allowedUsers.includes(currentUserEmail) && !allowedUsers.includes(currentUserUid)) {
-                    alert("가온 오피스 접근 권한이 없습니다.\n팀장님(관리자)에게 승인을 요청해 주세요.");
-                    return; // ❌ 권한 없으면 메인 화면에 그대로 머무름
-                }
-            } else {
-                alert("서버에 권한 설정 데이터가 존재하지 않습니다.");
-                return;
-            }
-        } catch (error) {
-            console.error("권한 확인 중 오류 발생:", error);
-            alert("권한을 확인하는 중 서버 오류가 발생했습니다.");
-            return;
-        }
+    // 승인제: 묶음 A(자료폴더·보장분석·고객관리·심평원) / 묶음 B(가온오피스)
+    if (window.GaonAccess && window.GaonAccess.groupForPage(pageId)) {
+        const ok = await window.GaonAccess.guardPage(pageId);
+        if (!ok) return;
     }
 
     const root = document.getElementById('app-root');
@@ -1243,6 +1234,7 @@ if (pageId === 'page-hira-medical-analysis') {
         // 💡 2. 가온 오피스에 정상 입장했다면 곧바로 보장분석 리포트를 띄웁니다.
         if (pageId === 'page-가온 오피스') {
             window.switchPrivateTab('rpt');
+            if (window.GaonCrm && !window.GaonCrm.isUnlocked()) window.GaonCrm.gate();
         }
 
         // 캘린더 (전체 회원 이용 가능)
@@ -1258,6 +1250,7 @@ if (pageId === 'page-hira-medical-analysis') {
             const _upt = document.getElementById('user-private-title'); if (_upt) _upt.innerText = currentUserEmail + " 전용 제어실";
             window.renderCombinedCrmList();
             window.renderSchedule();
+            if (window.GaonCrm) window.GaonCrm.gate();
         }
 
          // 실비 계산기 초기화
@@ -3925,6 +3918,7 @@ window.exportCrmExcel = async function() {
         const today = new Date();
         const stamp = today.getFullYear() + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
         XLSX.writeFile(wb, stamp + '.xlsx');
+        try { localStorage.setItem('gaonCrmLastBackup:' + (window.__currentUserEmail || ''), String(Date.now())); } catch (e) {}
     } catch (e) { alert(e.message); }
 };
 

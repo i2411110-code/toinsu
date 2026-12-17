@@ -60,7 +60,8 @@
     const go = (id) => {
     const m = MENU_REGISTRY.find(x => x.id === id);
     if (!m) return;
-    if (m.type === 'url') window.open(m.target, '_blank', 'noopener');
+    if (m.id === 'folder' && window.GaonAccess) window.GaonAccess.openFolder();
+    else if (m.type === 'url') window.open(m.target, '_blank', 'noopener');
     else if (m.type === 'tool') {
         if (window.WorkTools) window.WorkTools.open(m.target || undefined);
         else alert('업무 도구를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.');
@@ -271,4 +272,4 @@
     const start = () => { ensureUI(); check(); };
     if (document.body) start();
     else document.addEventListener('DOMContentLoaded', start);
-})();
+})();
