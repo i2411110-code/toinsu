@@ -30,7 +30,19 @@
 
     <div class="cal-main-content">
         <div class="cal-card" id="cal-fc-wrap">
-            <div id="calendarRoot"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:800;">
+            <span style="background:#2563EB1A;color:#2563EB;border-radius:999px;padding:4px 11px;">상담</span>
+            <span style="background:#0596691A;color:#059669;border-radius:999px;padding:4px 11px;">계약</span>
+            <span style="background:#7C3AED1A;color:#7C3AED;border-radius:999px;padding:4px 11px;">청구</span>
+            <span style="background:#64748B1A;color:#64748B;border-radius:999px;padding:4px 11px;">개인</span>
+            <span style="background:#D977061A;color:#D97706;border-radius:999px;padding:4px 11px;">📢 공지</span>
+            <span style="color:#8B95A1;font-weight:600;margin-left:auto;">날짜를 누르면 그날 일정이 오른쪽에 떠요</span>
+        </div>
+        <div id="calendarRoot"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+            <input id="gd-cal-quick-input" class="form-control" style="flex:1;padding:11px 14px;border-radius:12px;" placeholder="빠른 일정 추가 — 선택한 날짜 오전 9시 (예: 김가온 고객 상담)" onkeydown="if(event.key==='Enter') window.calQuickAdd()">
+            <button class="btn-action" style="width:auto;padding:11px 20px;border-radius:12px;background:#2563EB;" onclick="window.calQuickAdd()">추가</button>
+        </div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
@@ -55,7 +67,8 @@
         
 
     <aside id="gd-cal-side" class="todo-side-panel" style="grid-column:3;">
-        <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;color:#191F28;">📌 챙길 고객 · 오늘 일정</h3>
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">📌 챙길 고객 <span style="font-size:12px;color:#8B95A1;font-weight:700;">30일 이내</span></h3>
+        <div id="gd-cal-day" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #F2F4F6;"></div>
         <div id="gd-cal-side-body" style="font-size:13px;color:#4E5968;line-height:1.7;">불러오는 중…</div>
     </aside>
     <div id="calendarModal" class="cal-modal-backdrop" style="display:none;" onclick="if(event.target===this) window.calCloseModal()">
@@ -87,6 +100,12 @@
             </div>
             <div class="cal-modal-body cal-add-form">
                 <div class="form-group"><label>날짜</label><input id="calAddDate" type="date" class="form-control"></div>
+                <div class="form-group"><label>일정 종류</label><div id="cal-cat-chips">
+                    <button type="button" data-cat="상담" class="on" onclick="window.calSetCategory('상담')">상담</button>
+                    <button type="button" data-cat="계약" onclick="window.calSetCategory('계약')">계약</button>
+                    <button type="button" data-cat="청구" onclick="window.calSetCategory('청구')">청구</button>
+                    <button type="button" data-cat="개인" onclick="window.calSetCategory('개인')">개인</button>
+                </div></div>
                 <div class="form-group"><label>제목 (*)</label><input id="calAddTitle" class="form-control" placeholder="예) 김가온 고객 방문상담" onkeydown="if(event.key==='Enter') window.calSubmitNewEvent()"></div>
                 <div class="cal-add-form-row">
                     <div class="form-group"><label>시작 시간</label><input id="calAddTime" type="time" class="form-control" value="09:00"></div>
