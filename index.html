@@ -600,6 +600,7 @@
         <button class="nav-tool-item" onclick="window.switchToClaimView()"><i class="bi bi-file-earmark-medical"></i> 청구 서류 안내</button>
         <button class="nav-tool-item" onclick="window.navTool('page-calculator')"><i class="bi bi-calculator-fill"></i> 재무 계산기</button>
         <button class="nav-tool-item" onclick="window.navTool('page-silbi')"><i class="bi bi-heart-pulse-fill"></i> 실비 계산기</button>
+        <button class="nav-tool-item" onclick="window.navTool('page-silson-baekgwa')"><i class="bi bi-book"></i> 실손 백과</button>
         <button class="nav-tool-item" onclick="window.navTool('page-terms')"><i class="bi bi-file-text-fill"></i> 약관 조회</button>
         <button class="nav-tool-item" onclick="window.navTool('page-hira-medical-analysis')"><i class="bi bi-clipboard2-pulse"></i> 심평원 분석</button>
         <button class="nav-tool-item" onclick="window.open('https://www.koicd.kr/brd/precedentList.do?sort=ddes','_blank','noopener')"><i class="bi bi-bank2"></i> 보험판례</button>
@@ -671,6 +672,7 @@
                 { label: '청구 서류 안내', desc: '고객센터·약관·구비서류', run: function () { window.switchToClaimView(); } },
                 { label: '재무 계산기', desc: '재무 설계 계산', run: function () { window.navTool('page-calculator'); } },
                 { label: '실비 계산기', desc: '실손의료비 계산', run: function () { window.navTool('page-silbi'); } },
+                { label: '실손 백과', desc: '세대별 실손보험 정리', run: function () { window.navTool('page-silson-baekgwa'); } },
                 { label: '약관 조회', desc: '보험 약관 검색', run: function () { window.navTool('page-terms'); } },
                 { label: '심평원 분석', desc: 'HIRA 진료 분석', run: function () { window.navTool('page-hira-medical-analysis'); } },
                 { label: '보험판례', desc: '보험 판례 검색', run: function () { window.open('https://www.koicd.kr/brd/precedentList.do?sort=ddes', '_blank', 'noopener'); } },
@@ -2445,7 +2447,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=333"></script>
-        <script src="./js/app.js?v=322" type="module"></script>
+        <script src="./js/app.js?v=343" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2527,7 +2529,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=326"></script>
+        <script src="./js/workmenu.js?v=343"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -3006,7 +3008,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
     ['보험 업무',[['보험사 전산',function(){window.navTool('page-insure','nonlife');},''],['청구하기',function(){window.navTool('page-claim-select');},''],['청구의 모든 것',function(){window.navTool('page-claim-main');},''],['보장분석 리포트',function(){window.navTool('coverage-report');},'A'],['고객센터',function(){window.loadComponent('page-customer-center');},'']]],
     ['고객·상담',[['고객관리',function(){window.navTool('page-private');},'A'],['일정',function(){window.navTool('page-calendar');},''],['가온오피스',function(){window.navTool('page-가온 오피스');},'B'],['병원근무',function(){window.open('https://hospitol-ten.vercel.app/','_blank','noopener');},'']]],
     ['안내·자료',[['자료폴더',function(){if(window.GaonAccess)window.GaonAccess.openFolder();else alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');},'A'],['공지사항',function(){window.openNoticeListModal();},''],['이직 컨설팅',function(){window.navTool('page-recruit');},''],['청구 서류 안내',function(){window.switchToClaimView();},'']]],
-    ['계산기',[['보험료 비교',function(){window.open('premium-compare.html','_blank','noopener');},''],['기대수명 계산기',function(){window.gdLifeExpectancy();},''],['실비계산기',function(){window.navTool('page-silbi');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
+    ['계산기',[['보험료 비교',function(){window.open('premium-compare.html','_blank','noopener');},''],['기대수명 계산기',function(){window.gdLifeExpectancy();},''],['실비계산기',function(){window.navTool('page-silbi');},''],['실손 백과',function(){window.navTool('page-silson-baekgwa');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
     ['업무지원',[['심평원분석',function(){window.navTool('page-hira-medical-analysis');},'A'],['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
   ];
   window.__gdCats=CATS;
@@ -3596,7 +3598,7 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
 </style>
 <script id="gaon-v311-js">
 (function(){
-  var ICONS={'보험사 전산':'bi-display','청구하기':'bi-send','청구의 모든 것':'bi-receipt','보장분석 리포트':'bi-bar-chart','심평원분석':'bi-clipboard2-pulse','고객센터':'bi-headset','고객관리':'bi-people','일정':'bi-calendar3','가온오피스':'bi-folder2-open','병원근무':'bi-hospital','자료폴더':'bi-folder','공지사항':'bi-megaphone','이직 컨설팅':'bi-briefcase','청구 서류 안내':'bi-file-earmark-text','보험료 비교':'bi-bar-chart-steps','기대수명 계산기':'bi-heart-pulse','실비계산기':'bi-calculator','재무 계산기':'bi-cash-coin','약관조회':'bi-journal-text','상병코드 검색':'bi-search','마이페이지':'bi-person','승인 관리':'bi-check2-circle','오늘의 뉴스':'bi-newspaper','커뮤니티':'bi-chat-dots','내 보험사 계정':'bi-shield-lock','화면 꾸미기':'bi-palette','화면 꾸미기 (밝은/다크)':'bi-palette','빠른 메뉴 편집':'bi-grid','바로가기 설치':'bi-phone'};
+  var ICONS={'보험사 전산':'bi-display','청구하기':'bi-send','청구의 모든 것':'bi-receipt','보장분석 리포트':'bi-bar-chart','심평원분석':'bi-clipboard2-pulse','고객센터':'bi-headset','고객관리':'bi-people','일정':'bi-calendar3','가온오피스':'bi-folder2-open','병원근무':'bi-hospital','자료폴더':'bi-folder','공지사항':'bi-megaphone','이직 컨설팅':'bi-briefcase','청구 서류 안내':'bi-file-earmark-text','보험료 비교':'bi-bar-chart-steps','기대수명 계산기':'bi-heart-pulse','실비계산기':'bi-calculator','실손 백과':'bi-book','재무 계산기':'bi-cash-coin','약관조회':'bi-journal-text','상병코드 검색':'bi-search','마이페이지':'bi-person','승인 관리':'bi-check2-circle','오늘의 뉴스':'bi-newspaper','커뮤니티':'bi-chat-dots','내 보험사 계정':'bi-shield-lock','화면 꾸미기':'bi-palette','화면 꾸미기 (밝은/다크)':'bi-palette','빠른 메뉴 편집':'bi-grid','바로가기 설치':'bi-phone'};
   function iconFor(label){return ICONS[label]||'bi-dot';}
   function decorate(btn){
     if(btn.querySelector('.gd-mi-ico'))return;
@@ -4024,7 +4026,7 @@ html.gaon-dark .gd-dock button:hover{color:#fff !important;}
     if(/오피스|업무/.test(t))return G.green;
     return G.blue;
   }
-  var ICONS={'보험사 전산':'bi-display','청구하기':'bi-send','청구의 모든 것':'bi-receipt','보장분석 리포트':'bi-bar-chart','심평원분석':'bi-clipboard2-pulse','고객센터':'bi-headset','고객관리':'bi-people','일정':'bi-calendar3','가온오피스':'bi-folder2-open','병원근무':'bi-hospital','자료폴더':'bi-folder','공지사항':'bi-megaphone','이직 컨설팅':'bi-briefcase','청구 서류 안내':'bi-file-earmark-text','보험료 비교':'bi-bar-chart-steps','기대수명 계산기':'bi-heart-pulse','실비계산기':'bi-calculator','재무 계산기':'bi-cash-coin','약관조회':'bi-journal-text','상병코드 검색':'bi-search','마이페이지':'bi-person','승인 관리':'bi-check2-circle','오늘의 뉴스':'bi-newspaper','커뮤니티':'bi-chat-dots','내 보험사 계정':'bi-shield-lock','화면 꾸미기':'bi-palette','빠른 메뉴 편집':'bi-grid','바로가기 설치':'bi-phone'};
+  var ICONS={'보험사 전산':'bi-display','청구하기':'bi-send','청구의 모든 것':'bi-receipt','보장분석 리포트':'bi-bar-chart','심평원분석':'bi-clipboard2-pulse','고객센터':'bi-headset','고객관리':'bi-people','일정':'bi-calendar3','가온오피스':'bi-folder2-open','병원근무':'bi-hospital','자료폴더':'bi-folder','공지사항':'bi-megaphone','이직 컨설팅':'bi-briefcase','청구 서류 안내':'bi-file-earmark-text','보험료 비교':'bi-bar-chart-steps','기대수명 계산기':'bi-heart-pulse','실비계산기':'bi-calculator','실손 백과':'bi-book','재무 계산기':'bi-cash-coin','약관조회':'bi-journal-text','상병코드 검색':'bi-search','마이페이지':'bi-person','승인 관리':'bi-check2-circle','오늘의 뉴스':'bi-newspaper','커뮤니티':'bi-chat-dots','내 보험사 계정':'bi-shield-lock','화면 꾸미기':'bi-palette','빠른 메뉴 편집':'bi-grid','바로가기 설치':'bi-phone'};
   function paint(){
     document.querySelectorAll('.gd-mi').forEach(function(btn){
       var ico=btn.querySelector('.gd-mi-ico');if(!ico)return;

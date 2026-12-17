@@ -1131,6 +1131,7 @@ const PORTAL_TAB_TITLES = {
     'page-claim-form': '청구서 작성',
     'page-calculator': '재무 계산기',
     'page-silbi': '실비 계산기',
+    'page-silson-baekgwa': '실손 백과',
     'page-terms': '약관 조회',
     'page-hira-medical-analysis': '심평원 분석',
     'page-recruit': '이직 컨설팅',
@@ -1408,7 +1409,7 @@ if (pageId === 'page-hira-medical-analysis') {
         if (pageId === 'main-dashboard' && typeof window.refreshNoticeTicker === 'function') window.refreshNoticeTicker();
 
         // 재무 계산기 - 인라인 스크립트 재실행
-                if (pageId === 'page-calculator' || pageId === 'coverage-report') {
+                if (pageId === 'page-calculator' || pageId === 'coverage-report' || pageId === 'page-silson-baekgwa') {
             requestAnimationFrame(() => {
                 container.querySelectorAll('script').forEach(old => {
                     const s = document.createElement('script');
