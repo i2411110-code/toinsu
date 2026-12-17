@@ -3056,30 +3056,12 @@ function fmtDate(iso) {
 
 // ---- 공지 바 슬라이더 시작 ----
 function startTicker(publishedList) {
-    if (_tickerTimer) clearInterval(_tickerTimer);
-    if (!publishedList || publishedList.length === 0) {
-        const el = document.getElementById('notice-bar-text');
-        if (el) el.textContent = '등록된 공지가 없습니다.';
-        return;
-    }
-    _tickerIdx = 0;
-    function show(idx) {
-        const el = document.getElementById('notice-bar-text');
-        const wrap = document.getElementById('notice-ticker-wrap');
-        if (!el || !wrap) return;
-        wrap.style.opacity = '0';
-        setTimeout(() => {
-            el.textContent = publishedList[idx].title;
-            wrap.style.opacity = '1';
-        }, 400);
-    }
-    show(0);
-    if (publishedList.length > 1) {
-        _tickerTimer = setInterval(() => {
-            _tickerIdx = (_tickerIdx + 1) % publishedList.length;
-            show(_tickerIdx);
-        }, 4000);
-    }
+    if (_tickerTimer) { clearInterval(_tickerTimer); _tickerTimer = null; }
+    const el = document.getElementById('notice-bar-text');
+    if (!el) return;
+    if (!publishedList || publishedList.length === 0) { el.textContent = '등록된 공지가 없습니다.'; return; }
+    el.textContent = publishedList.map(n => n.title).join('   \u2022   ');
+    el.classList.remove('gd-marquee-run'); void el.offsetWidth; el.classList.add('gd-marquee-run');
 }
 
 // ---- 초기 공지 로드 ----

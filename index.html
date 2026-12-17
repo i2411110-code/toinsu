@@ -641,7 +641,7 @@
                 <button id="admin-access-log-btn" class="access-pill" style="display:none;" onclick="window.openTodayAccessModal()"><i class="bi bi-people-fill"></i> 접속자 <span id="admin-access-count"></span></button>
                 <div class="counter-combined">TODAY <b id="count-today">-</b> <span class="counter-sep">|</span> TOTAL <b id="count-total">-</b></div>
                 <span id="session-timer-chip" style="display:none;align-items:center;gap:7px;font-size:12.5px;font-weight:800;border:1px solid #BFDBFE;background:#EFF6FF;color:#2563EB;border-radius:999px;padding:5px 5px 5px 11px;white-space:nowrap">⏱ <span id="session-timer-text">30:00</span><button type="button" onclick="window.extendSession()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:4px 10px;cursor:pointer">연장</button></span>
-                <button type="button" id="gaon-dark-toggle" onclick="window.openGaonTheme()" style="border:1px solid #E2E8F0;background:white;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;cursor:pointer;color:#334155;white-space:nowrap;">🎨 화면 꾸미기</button>
+                <button type="button" id="gaon-dark-toggle" onclick="window.toggleGaonDark()" title="밝은/다크 모드 전환" aria-label="밝은/다크 모드 전환" style="border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer;color:#fff;flex:none;">🌙</button>
                 <button class="logout-btn mypage-btn-blue" onclick="window.openMypageModal()"><i class="bi bi-person-circle"></i> 마이페이지</button>
             </div>
         </div>
@@ -2396,7 +2396,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=305"></script>
-        <script src="./js/app.js?v=304" type="module"></script>
+        <script src="./js/app.js?v=306" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2409,8 +2409,8 @@ html.gaon-dark .crm-side{background:#1E293B !important;}
 html.gaon-dark #gaon-dark-toggle{background:#1E293B !important;color:#F1F5F9 !important;border-color:#334155 !important;}
 </style>
 <script>
-(function(){try{if(localStorage.getItem('gaonDark')==='1')document.documentElement.classList.add('gaon-dark');}catch(e){}
-function sync(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent='🎨 화면 꾸미기';}
+(function(){try{var _gd=localStorage.getItem('gaonDark');if(_gd===null||_gd==='1')document.documentElement.classList.add('gaon-dark');}catch(e){document.documentElement.classList.add('gaon-dark');}
+function sync(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent=document.documentElement.classList.contains('gaon-dark')?'☀️':'🌙';}
 window.toggleGaonDark=function(){var on=document.documentElement.classList.toggle('gaon-dark');try{localStorage.setItem('gaonDark',on?'1':'0');}catch(e){}sync();};
 document.addEventListener('DOMContentLoaded',sync);sync();})();
 </script>
@@ -2448,7 +2448,7 @@ a{color:var(--gaon-accent);}
 (function(){
   function apply(){
     var mode='light',color='#2563EB',font='16';
-    try{mode=localStorage.getItem('gaonDark')==='1'?'dark':'light';color=localStorage.getItem('gaonColor')||color;font=localStorage.getItem('gaonFont')||font;}catch(e){}
+    try{var _m=localStorage.getItem('gaonDark');mode=(_m===null||_m==='1')?'dark':'light';color=localStorage.getItem('gaonColor')||color;font=localStorage.getItem('gaonFont')||font;}catch(e){}
     document.documentElement.classList.toggle('gaon-dark',mode==='dark');
     document.documentElement.style.setProperty('--gaon-accent',color);
     document.documentElement.style.fontSize=font+'px';
@@ -2473,7 +2473,7 @@ a{color:var(--gaon-accent);}
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=305"></script>
+        <script src="./js/workmenu.js?v=306"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -2794,7 +2794,7 @@ window.__openSurvivalRank=async function(){
  var stageNames={forest:'속삭임 숲',crypt:'지하묘지',tundra:'설원',fishing:'달빛 낚시터',farm:'밤의 농장'};
  var o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:10070;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
- o.innerHTML='<div style="width:min(560px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#0b1e3a,#123a6d);color:#fff;border-radius:22px;padding:22px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">❄ 서바이벌 랭킹</h2><button data-close style="border:0;border-radius:10px;padding:9px 13px;background:#38bdf8;color:#06233f;font-weight:800;cursor:pointer">닫기</button></div><p style="color:#bcd7ff;font-size:13px">가온 원 전체 사용자 · 최고 기록 기준</p><div style="display:flex;gap:8px;margin:10px 0"><input data-nick maxlength="10" placeholder="닉네임" style="flex:1;padding:10px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(255,255,255,.1);color:#fff"><button data-save-nick style="border:0;border-radius:10px;padding:10px 13px;background:#fff;color:#0f172a;font-weight:800;cursor:pointer">닉네임 저장</button></div><div data-tabs style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0"></div><div data-stages style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div><div data-reward></div><div data-list>불러오는 중…</div><p data-note style="color:#bcd7ff;font-size:12px;line-height:1.55"></p></div>';
+ o.innerHTML='<div style="width:min(560px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(160deg,#0b1e3a,#123a6d);color:#fff;border-radius:22px;padding:22px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">서바이벌 랭킹</h2><button data-close style="border:0;border-radius:10px;padding:9px 13px;background:#38bdf8;color:#06233f;font-weight:800;cursor:pointer">닫기</button></div><p style="color:#bcd7ff;font-size:13px">가온 원 전체 사용자 · 최고 기록 기준</p><div style="display:flex;gap:8px;margin:10px 0"><input data-nick maxlength="10" placeholder="닉네임" style="flex:1;padding:10px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:rgba(255,255,255,.1);color:#fff"><button data-save-nick style="border:0;border-radius:10px;padding:10px 13px;background:#fff;color:#0f172a;font-weight:800;cursor:pointer">닉네임 저장</button></div><div data-tabs style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0"></div><div data-stages style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div><div data-reward></div><div data-list>불러오는 중…</div><p data-note style="color:#bcd7ff;font-size:12px;line-height:1.55"></p></div>';
  o.querySelector('[data-close]').onclick=function(){o.remove();};o.onclick=function(e){if(e.target===o)o.remove();};
  var ni=o.querySelector('[data-nick]');ni.value=localStorage.getItem('gaonSurvivalNick')||'';
  o.querySelector('[data-save-nick]').onclick=function(){localStorage.setItem('gaonSurvivalNick',ni.value.trim().slice(0,10));alert('닉네임을 저장했어요. 다음 기록부터 반영돼요.');};
@@ -2874,7 +2874,7 @@ html.gaon-dark .gd-drop button{color:#E8EEF8;}
 html.gaon-dark .gd-drop button:hover{background:#1C2C49;}
 /* 히어로 요약·가온이 말풍선 */
 .gaon-hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#0B2145,#0F2A52 45%,#2563EB) !important;}
-.gaon-hero:before{content:"❄ ❄ ❄ ❄ ❄ ❄";position:absolute;top:12px;left:4%;right:4%;display:flex;justify-content:space-between;color:#fff;font-size:15px;opacity:.25;pointer-events:none;}
+
 .gd-hero-sum{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;}
 .gd-hero-sum button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:16px 22px;color:#fff;text-align:left;min-width:118px;cursor:pointer;font-family:inherit;}
 .gd-hero-sum button:hover{background:rgba(255,255,255,.2);}
@@ -2900,7 +2900,7 @@ html.gaon-dark .gd-dock button:hover{background:#1C2C49;color:#7DD3FC;}
 .gd-drawer.on{right:0;}
 html.gaon-dark .gd-drawer{background:#16233A;color:#E8EEF8;}
 .gd-dhead{background:linear-gradient(135deg,#0F2A52,#2563EB);color:#fff;padding:24px 22px 18px;position:relative;overflow:hidden;}
-.gd-dhead:after{content:"❄";position:absolute;right:16px;top:8px;font-size:44px;opacity:.25;}
+
 .gd-dhead h3{font-size:19px;margin:0;}
 .gd-dhead p{font-size:12.5px;opacity:.85;margin:4px 0 0;}
 .gd-dtabs{display:flex;gap:8px;padding:16px 18px 0;}
@@ -2936,7 +2936,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#1C2C49;color:#DBE7FB;}
     ['고객·상담',[['고객관리',function(){window.navTool('page-private');},'A'],['일정',function(){window.navTool('page-calendar');},''],['가온오피스',function(){window.navTool('page-가온 오피스');},'B'],['병원근무',function(){window.open('https://hospitol-ten.vercel.app/','_blank','noopener');},'']]],
     ['안내·자료',[['자료폴더',function(){if(window.GaonAccess)window.GaonAccess.openFolder();else alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');},'A'],['공지사항',function(){window.openNoticeListModal();},''],['이직 컨설팅',function(){window.navTool('page-recruit');},''],['청구 서류 안내',function(){window.switchToClaimView();},'']]],
     ['계산기',[['보험료 비교',function(){window.open('premium-compare.html','_blank','noopener');},''],['기대수명 계산기',function(){window.gdLifeExpectancy();},''],['실비계산기',function(){window.navTool('page-silbi');},''],['재무 계산기',function(){window.navTool('page-calculator');},''],['약관조회',function(){window.navTool('page-terms');},''],['상병코드 검색',function(){window.openIcdModal();},'']]],
-    ['업무지원',[['화면 꾸미기',function(){window.openGaonTheme();},''],['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
+    ['업무지원',[['마이페이지',function(){window.openMypageModal();},''],['승인 관리',function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},'운영자'],['오늘의 뉴스',function(){window.switchToNewsView();},''],['커뮤니티',function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');},'']]]
   ];
   window.__gdCats=CATS;
   function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;}
@@ -2997,7 +2997,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#1C2C49;color:#DBE7FB;}
     scrim.onclick=function(){panel(false);};
     document.body.appendChild(scrim);
     var drawer=el('<aside class="gd-drawer" id="gd-drawer">'
-      +'<div class="gd-dhead"><h3>❄ 가온 원 전체메뉴</h3><p>필요한 업무를 바로 찾아가세요</p></div>'
+      +'<div class="gd-dhead"><h3>가온 원 전체메뉴</h3><p>필요한 업무를 바로 찾아가세요</p></div>'
       +'<div class="gd-dtabs"><button type="button" class="on" data-gdtab="home">홈</button><button type="button" data-gdtab="my">내 공간</button></div>'
       +'<div class="gd-dbody" id="gd-d-home">'
       +'<div class="gd-shortcuts"><button type="button" data-gdgo="main">메인 홈</button><button type="button" data-gdgo="cal">일정 관리</button><button type="button" data-gdgo="memo">메모장</button></div>'
@@ -3328,6 +3328,70 @@ html.gaon-dark .gd-crm-table{background:#1E293B;} html.gaon-dark .gd-crm-table t
     if(body.innerHTML!==html)body.innerHTML=html;
   }
   setInterval(function(){bindCrm();calSide();},1500);
+})();
+</script>
+
+<!-- ===== v306: 눈꽃·북극곰 제거, 상단 미리보기 스타일, 공지 마퀴, 기본 다크, 달/해 토글 ===== -->
+<style id="gaon-v306-css">
+/* 상단: 미리보기 헤더 (62px, 1240 폭, 간격) */
+.navbar-pc{padding:0 max(20px,calc((100vw - 1240px)/2 + 20px)) !important;min-height:62px;align-items:center;}
+.navbar-pc .nav-left{gap:34px !important;}
+.navbar-pc .nav-menu{gap:6px !important;}
+.navbar-pc .nav-menu-btn{padding:20px 10px !important;border-radius:0 !important;}
+.navbar-pc .nav-menu-btn:hover{background:none !important;color:#fff !important;}
+.navbar-pc .nav-logo{font-size:20px;font-weight:800;gap:9px !important;}
+.navbar-pc .nav-logo img{height:34px !important;width:34px;object-fit:contain;border-radius:10px;}
+.navbar-pc .nav-right{gap:14px !important;align-items:center;}
+.navbar-pc .counter-combined{background:none !important;border:0 !important;padding:0 !important;font-size:13px;color:#B9CBE8 !important;}
+.navbar-pc .access-pill{background:none !important;border:0 !important;padding:0 !important;font-size:13px;color:#A7F3D0 !important;}
+.navbar-pc #session-timer-chip{background:rgba(255,255,255,.10) !important;border-color:rgba(255,255,255,.25) !important;color:#DBEAFE !important;}
+.navbar-pc .logout-btn.mypage-btn-blue{background:none !important;border:0 !important;color:#fff !important;font-weight:700;font-size:14px;padding:8px 2px !important;box-shadow:none !important;}
+#header-search-bar .global-search-wrap{flex:0 1 280px;}
+#header-search-bar #global-search-input{padding:9px 14px 9px 38px;}
+/* 공지 마퀴 우→좌 */
+.gd-notice-line #notice-ticker-wrap{position:relative !important;width:100%;}
+.gd-notice-line #notice-bar-text{display:inline-block !important;white-space:nowrap;overflow:visible !important;text-overflow:clip !important;padding-left:100%;will-change:transform;}
+.gd-notice-line #notice-bar-text.gd-marquee-run{animation:gdMarquee 22s linear infinite;}
+.gd-notice-line:hover #notice-bar-text{animation-play-state:paused;}
+@keyframes gdMarquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+/* 빠른 메뉴 작은 카드 */
+.gd-qsmall{background:#fff;border:1px solid #E2EAF6;}
+.gd-qadd{background:#fff;}
+html.gaon-dark .gd-qsmall{background:#16233A !important;border-color:#263652 !important;}
+html.gaon-dark .gd-qsmall div{color:#E8EEF8 !important;}
+html.gaon-dark .gd-qsmall div:last-child{color:#93A5C0 !important;}
+html.gaon-dark .gd-qadd{background:#16233A !important;border-color:#334155 !important;}
+html.gaon-dark .gd-qadd div{color:#E8EEF8 !important;}
+html.gaon-dark .gd-qadd div:last-child{color:#93A5C0 !important;}
+/* 다크 전수 보강: 메인 표면 */
+html.gaon-dark body{background:#0D1626 !important;color:#E8EEF8 !important;}
+html.gaon-dark .gd-ticker{color:#93A5C0 !important;}
+html.gaon-dark .gd-ticker b{color:#E8EEF8 !important;}
+html.gaon-dark .gd-ticker button{background:#1C2C49 !important;color:#7DD3FC !important;}
+html.gaon-dark .gaon-menu-card,html.gaon-dark .gd-tools-panel{background:#16233A !important;border-color:#263652 !important;color:#E8EEF8 !important;}
+html.gaon-dark .wm-card-name{color:#E8EEF8 !important;}
+html.gaon-dark .wm-card-desc{color:#93A5C0 !important;}
+html.gaon-dark .wm-card:hover{background:#1C2C49 !important;}
+html.gaon-dark .wm-card-go{color:#7DD3FC !important;}
+html.gaon-dark .mobile-quickmenu{background:#16233A !important;border-color:#263652 !important;}
+html.gaon-dark .mobile-quickmenu-title,html.gaon-dark .mobile-quick-item span{color:#E8EEF8 !important;}
+html.gaon-dark .mobile-quick-item{background:#1C2C49 !important;border-color:#263652 !important;}
+html.gaon-dark .footer-bar{background:#0B1220 !important;color:#93A5C0 !important;border-color:#1E293B !important;}
+html.gaon-dark .footer-bar a,html.gaon-dark .footer-link{color:#CBD5E1 !important;}
+html.gaon-dark .portal-tabbar{background:#0D1626 !important;}
+html.gaon-dark .toss-notice-bar{background:transparent !important;}
+html.gaon-dark .gd-notice-line #notice-bar-text{color:#93A5C0 !important;}
+html.gaon-dark .ad-slider-container{background:#16233A !important;border-color:#263652 !important;}
+html.gaon-dark .gd-dock{background:#16233A !important;border-color:#263652 !important;}
+html.gaon-dark #gaon-dark-toggle{background:rgba(255,255,255,.10) !important;border-color:rgba(255,255,255,.25) !important;color:#fff !important;}
+@media(max-width:1100px){.navbar-pc .counter-combined{display:none !important;}}
+</style>
+<script id="gaon-v306-js">
+(function(){
+  function syncIcon(){var b=document.getElementById('gaon-dark-toggle');if(b)b.textContent=document.documentElement.classList.contains('gaon-dark')?'☀️':'🌙';}
+  var orig=window.setGaonMode;
+  if(orig&&!orig.__v306){var wrapped=function(m){orig(m);syncIcon();};wrapped.__v306=true;window.setGaonMode=wrapped;}
+  syncIcon();setInterval(syncIcon,1200);
 })();
 </script>
 </body>

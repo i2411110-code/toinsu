@@ -16,14 +16,13 @@
 <div class="gaon-hero">
     <div class="gaon-hero-text">
         <p class="gaon-hero-date" id="current-date"></p>
-        <h1 class="gaon-hero-title">안녕하세요, <span id="main-user-name">설계사님</span> ❄</h1>
+        <h1 class="gaon-hero-title">안녕하세요, <span id="main-user-name">설계사님</span></h1>
         <p class="gaon-hero-sub">오늘 챙길 고객과 일정을 먼저 확인하세요</p>
     </div>
     <div class="gd-hero-sum">
         <button type="button" onclick="window.navTool('page-calendar')"><b id="gd-sum-todo">-</b><span>오늘 일정</span></button>
         <button type="button" onclick="window.navigateTo('page-private')"><b id="gd-sum-care">🔒</b><span>챙길 고객</span></button>
         <button type="button" onclick="window.navTool('page-claim-main')"><b id="gd-sum-claim">-</b><span>처리 중 청구</span></button>
-        <div class="gd-gaon-bubble"><svg width="64" height="64" viewBox="0 0 64 64" aria-label="가온이"><circle cx="16" cy="16" r="10" fill="#fff"/><circle cx="48" cy="16" r="10" fill="#fff"/><circle cx="16" cy="16" r="5" fill="#DCE9FA"/><circle cx="48" cy="16" r="5" fill="#DCE9FA"/><ellipse cx="32" cy="36" rx="24" ry="22" fill="#fff"/><circle cx="23" cy="33" r="3" fill="#16283F"/><circle cx="41" cy="33" r="3" fill="#16283F"/><ellipse cx="32" cy="43" rx="7" ry="5.5" fill="#EDF3FC"/><ellipse cx="32" cy="41" rx="3.4" ry="2.4" fill="#16283F"/><path d="M32 43v3M32 46c-2 2-5 2-7 0M32 46c2 2 5 2 7 0" stroke="#16283F" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>오늘도 화이팅!</span></div>
     </div>
 </div>
 
@@ -230,12 +229,9 @@
 .gaon-hero-date{color:#9FC0F2 !important;font-size:13px !important;font-weight:700;margin:0 0 8px !important;}
 .gaon-hero-title{font-size:34px !important;margin:0 0 10px !important;}
 .gaon-hero-sub{color:#C7D9F5 !important;font-size:15px !important;}
-.gd-gaon-bubble{font-size:0;line-height:0;}
-.gd-gaon-bubble span{right:56px !important;bottom:52px !important;line-height:1.4;}
 .gd-tools-panel{border-radius:20px !important;padding:10px 26px 26px !important;border-color:#E2EAF6 !important;margin-bottom:26px !important;}
 html.gaon-dark .gd-notice-line #notice-bar-text{color:#93A5C0 !important;}
-@media(max-width:1000px){.gd-gaon-bubble{display:none;}.gaon-hero{padding:28px 20px 26px !important;}}
-</style>
+@media(max-width:1000px){</style>
 
 <script>
     const today = new Date();
