@@ -2441,7 +2441,7 @@ document.addEventListener('DOMContentLoaded',sync);sync();})();
 </div>
 <style id="gaon-theme-accent">
 :root{--gaon-accent:#2563EB;}
-.btn-action,.cal-today-btn-primary{background:var(--gaon-accent) !important;}
+.btn-action:not([style*="background"]),.cal-today-btn-primary:not([style*="background"]){background:var(--gaon-accent) !important;color:#fff !important;}
 a{color:var(--gaon-accent);}
 </style>
 <script>
@@ -2612,6 +2612,10 @@ html.gaon-dark .global-search-wrap i{color:#94A3B8 !important;}
 </style>
 <style id="gaon-icon-fix">
 html.gaon-dark .wm-card-ico{background:transparent !important;color:#F1F5F9 !important;}
+</style>
+<style id="gaon-btncolor-fix">
+html.gaon-dark [style*="background:#E2E8F0"],html.gaon-dark [style*="background: #E2E8F0"],html.gaon-dark [style*="background:#F2F4F6"],html.gaon-dark [style*="background:#E5E8EB"]{background:#334155 !important;color:#F1F5F9 !important;}
+html.gaon-dark [style*="background:#FEE500"]{color:#191F28 !important;}
 </style>
 <script>
 (function(){
