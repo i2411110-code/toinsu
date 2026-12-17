@@ -1182,8 +1182,6 @@
                 <span style="font-size:12.5px;font-weight:700;"><i class="bi bi-person-badge-fill"></i> <span id="user-display-email">인증 확인 중...</span></span>
             </div>
             <div class="footer-right">
-                <a href="#" class="footer-link" onclick="event.preventDefault();"><i class="bi bi-shield-lock"></i> 가온 보안전산</a>
-                <a href="#" class="footer-link" onclick="event.preventDefault();"><i class="bi bi-cpu"></i> AI 엔진 가동중</a>
                 <a href="https://open.kakao.com/o/sZoxSRGh" target="_blank" rel="noopener" class="footer-link">고객센터</a>
                 <a href="#" class="footer-link" onclick="event.preventDefault(); window.openFooterTerms('privacy');">개인정보처리방침</a>
                 <a href="#" class="footer-link" onclick="event.preventDefault(); window.openFooterTerms('terms');">이용약관</a>
@@ -3422,5 +3420,18 @@ html.gaon-dark #gaon-dark-toggle{background:rgba(255,255,255,.10) !important;bor
   place();setInterval(place,1200);
 })();
 </script>
+
+<!-- ===== v308: 푸터 고정 해제·장식 문구 제거 ===== -->
+<style id="gaon-v308-css">
+.footer-bar{position:static !important;width:100%;box-sizing:border-box;background:transparent !important;backdrop-filter:none !important;border-top:1px solid #E5EAF1;padding:18px max(20px,calc((100vw - 1240px)/2 + 20px)) 26px !important;margin-top:34px;font-size:12px;}
+.footer-brand{font-size:13px !important;}
+.footer-copy{font-size:11.5px !important;}
+.footer-right{gap:16px !important;}
+.footer-link{font-size:12px !important;}
+#user-display-email{font-size:11.5px;font-weight:600;opacity:.75;}
+html.gaon-dark .footer-bar{background:transparent !important;border-color:#1E293B !important;color:#93A5C0 !important;}
+html.gaon-dark .footer-brand{color:#E8EEF8 !important;}
+@media(max-width:768px){.footer-bar{justify-content:center;padding:14px 16px 20px !important;}.footer-right .footer-link{display:inline-flex !important;}}
+</style>
 </body>
     </html>
