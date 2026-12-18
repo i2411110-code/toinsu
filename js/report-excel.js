@@ -1546,7 +1546,9 @@
 
 window.initRptExcelModule = function () {
     var panel = document.getElementById('rpt-mode-excel-panel');
-    if (!panel || panel.dataset.inited) return;
+    if (!panel) return;
+    // STEP 1 카드가 실제로 있을 때만 초기화된 것으로 본다 (빈 패널이면 다시 그린다)
+    if (panel.querySelector('#rptex-crm-card')) return;
     panel.dataset.inited = '1';
     panel.innerHTML = getHTML();
     injectStyles();
