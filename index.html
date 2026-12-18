@@ -3074,6 +3074,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
       c[1].forEach(function(m){
         var b=document.createElement('button');b.type='button';
         b.innerHTML='<span>'+m[0]+'</span>'+(m[2]?'<span class="gd-lock"><i class="bi bi-lock"></i> '+m[2]+'</span>':'');
+        if(m[0]==='승인 관리'){b.setAttribute('data-gd-admin-only','1');b.style.display='none';}
         b.onclick=function(){item.classList.remove('open');m[1]();};
         drop.appendChild(b);
       });
@@ -3134,7 +3135,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
       +'</div>'
       +'<div class="gd-dbody" id="gd-d-my" style="display:none">'
       +'<button type="button" class="gd-mi" data-gdgo="mypage">마이페이지</button>'
-      +'<button type="button" class="gd-mi" data-gdgo="admin">승인 관리 <span class="gd-lock">운영자</span></button>'
+      +'<button type="button" class="gd-mi" data-gdgo="admin" data-gd-admin-only="1" style="display:none">승인 관리 <span class="gd-lock">운영자</span></button>'
       +'<button type="button" class="gd-mi" data-gdgo="notice">공지사항</button>'
       +'<button type="button" class="gd-mi" data-gdgo="insure">내 보험사 계정</button>'
       +'<button type="button" class="gd-mi" data-gdgo="theme">화면 꾸미기</button>'
@@ -3146,6 +3147,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
       c[1].forEach(function(m){
         var b=document.createElement('button');b.type='button';b.className='gd-mi';
         b.innerHTML='<span>'+m[0]+'</span>'+(m[2]?'<span class="gd-lock"><i class="bi bi-lock"></i> '+m[2]+'</span>':'');
+        if(m[0]==='승인 관리'){b.setAttribute('data-gd-admin-only','1');b.style.display='none';}
         b.onclick=function(){panel(false);m[1]();};
         cats.appendChild(b);
       });
@@ -3551,10 +3553,26 @@ html.gaon-dark .footer-brand{color:#E8EEF8 !important;}
 </style>
 <script id="gaon-v310-js">
 (function(){
+  var gdAdminDetached=[];
   function clean(){
     document.querySelectorAll('.floating-contact-wrap,#ga-admin-btn').forEach(function(n){n.remove();});
     var admin=!!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin());
-    document.querySelectorAll('[data-gdgo="admin"]').forEach(function(b){b.style.display=admin?'':'none';});
+    if(admin){
+      gdAdminDetached.forEach(function(it){
+        if(it.parent&&!it.node.isConnected){
+          if(it.next&&it.next.parentNode===it.parent)it.parent.insertBefore(it.node,it.next);
+          else it.parent.appendChild(it.node);
+        }
+        it.node.style.display='';
+      });
+      gdAdminDetached=[];
+      document.querySelectorAll('[data-gd-admin-only="1"]').forEach(function(b){b.style.display='';});
+    }else{
+      document.querySelectorAll('[data-gd-admin-only="1"]').forEach(function(b){
+        gdAdminDetached.push({node:b,parent:b.parentNode,next:b.nextSibling});
+        b.remove();
+      });
+    }
   }
   clean();setInterval(clean,1500);
   // 코스피·코스닥: CNBC 공개 시세 (CORS 허용 확인). 실패 시 숫자 없이 숨김.
