@@ -9,19 +9,20 @@
     if (!app) return;
     // STEP 1 카드가 실제로 있을 때만 초기화된 것으로 본다.
     // (inited 표시만 남고 패널이 빈 상태로 굳는 경우 복구)
-    if (app.querySelector('#rptex-crm-card')) return;
+    if (app.querySelector('#rptex-result')) return;
     if (!app.querySelector('#rpt-mode-excel-panel')) {
       delete app.dataset.inited;
       app.innerHTML = getRptHTML();
       injectRptStyles();
     }
+    injectRptStyles();
     app.dataset.inited = '1';
     if (window.initRptExcelModule) { window.initRptExcelModule(); return; }
     // report-excel.js가 아직/실패로 안 불러와졌으면 새로 불러온 뒤 STEP 1을 그린다.
     if (app.dataset.rptExcelLoading) return;
     app.dataset.rptExcelLoading = '1';
     var sc = document.createElement('script');
-    sc.src = './js/report-excel.js?v=370';
+    sc.src = './js/report-excel.js?v=372';
     sc.onload = sc.onerror = function () {
       delete app.dataset.rptExcelLoading;
       if (window.initRptExcelModule) window.initRptExcelModule();

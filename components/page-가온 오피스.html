@@ -7,7 +7,22 @@
 </aside>
 <main class="gof-main">
 <h2 class="gof-h" id="gof-title">DB 자동화</h2>
-<section id="gof-db"><div id="report-app" style="display:block;padding:4px 0;"></div></section>
+<section id="gof-db"><div id="report-app" style="display:block;padding:4px 0;">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:#001E42;"><i class="bi bi-file-earmark-bar-graph-fill" style="color:#3182F6;margin-right:6px;"></i>보장분석 리포트 생성기</div></div>
+<div id="rpt-mode-excel-panel">
+<div class="rpt-card" id="rptex-crm-card">
+<div class="rpt-step-label">STEP 1</div>
+<h3 class="rpt-step-title">토스 CRM 화면 붙여넣기</h3>
+<p class="rpt-step-desc">① <b>고객 기본정보</b> 화면과 ② <b>보장분석</b> 화면을 각각 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 아래에 붙여넣기(Ctrl+V)하세요. 순서는 상관없어요.<br><span style="color:#3182F6;font-size:12px;font-weight:600;">✨ 고객 기본정보 화면을 붙여넣으면 상담 카테고리 · 신청 일시 · 보험나이가 자동으로 입력돼요.</span><br><span style="color:#64748B;font-size:12px;">📌 숨긴 행은 복사되지 않아요. CRM에서 숨김을 모두 푼 뒤 복사하세요. 분석이 끝나면 붙여넣은 내용은 자동으로 지워져요. 다른 고객은 [초기화] 후 다시 붙여넣으세요.</span></p>
+<textarea id="rptex-crm-text" class="rptex-flow-ta" style="min-height:110px;" placeholder="여기에 붙여넣기 (Ctrl+V) — 고객 기본정보 화면 / 보장분석 화면" onpaste="setTimeout(function(){window.rptExHandleCrmPaste&&window.rptExHandleCrmPaste()},60)"></textarea>
+<div class="rptex-flow-actions">
+<button type="button" class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExHandleCrmPaste&&window.rptExHandleCrmPaste()"><i class="bi bi-clipboard-data"></i> 붙여넣기 분석</button>
+<button type="button" class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExReset&&window.rptExReset()"><i class="bi bi-arrow-counterclockwise"></i> 초기화 (다른 고객 입력)</button>
+</div>
+</div>
+<div id="rptex-crm-msgs" style="margin-bottom:12px;"><div id="rptex-crm-status" class="rptex-flow-note" style="display:block;margin:0 2px;"></div><div id="rptex-crm-warn" style="display:none;"></div></div>
+</div>
+</div></section>
 <section id="gof-call" hidden>
 <div class="gof-catbar" id="gof-catbar"></div>
 <div class="gof-namebar"><input id="gof-cname" placeholder="고객명 (예: 김민수)"></div>
@@ -21,16 +36,16 @@
 </main>
 </div>
 <style>
-.gof-wrap{display:flex;gap:0;align-items:stretch;min-height:calc(100vh - 150px);--gof-card:#fff;--gof-border:#D5E0F0;--gof-text:#16283F;--gof-muted:#4E617D;--gof-in:#fff;color:var(--gof-text)}
+.gof-wrap{display:flex;gap:0;align-items:stretch;min-height:calc(100vh - 150px);width:100vw;margin-left:calc(50% - 50vw);--gof-card:#fff;--gof-border:#D5E0F0;--gof-text:#16283F;--gof-muted:#4E617D;--gof-in:#fff;color:var(--gof-text)}
 html.gaon-dark .gof-wrap{--gof-card:#10294E;--gof-border:#1E3E6E;--gof-text:#EAF1FC;--gof-muted:#9DB9E4;--gof-in:#0D2347}
-.gof-side{width:230px;flex:0 0 230px;background:linear-gradient(180deg,#0B2A5B,#081A36);color:#fff;border-radius:20px;padding:22px 14px;display:flex;flex-direction:column;gap:8px}
+.gof-side{width:230px;flex:0 0 230px;background:linear-gradient(180deg,#0B2A5B,#081A36);color:#fff;border:0;border-radius:0;padding:22px 14px;display:flex;flex-direction:column;gap:8px}
 .gof-title{font-size:19px;font-weight:900;margin:0 6px 2px}.gof-sub{font-size:12px;color:#9DB9E4;margin:0 6px 18px}
 .gof-menu{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:14px;background:transparent;color:#C9D9F2;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 .gof-menu.on{background:#fff;color:#0B2A5B}.gof-menu small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:2px}
 .gof-mico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
 .gof-mico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gof-mico.db{background:linear-gradient(135deg,#2563EB,#06B6D4)}.gof-mico.call{background:linear-gradient(135deg,#7C3AED,#EC4899)}.gof-mico.pickle{background:linear-gradient(135deg,#059669,#84CC16)}
-.gof-main{flex:1;padding:6px 0 6px 22px;min-width:0}.gof-h{margin:4px 0 16px;font-size:24px}
+.gof-main{flex:1;padding:16px;min-width:0}.gof-h{margin:4px 0 16px;font-size:24px}
 .gof-card{background:var(--gof-card);border:1px solid var(--gof-border);border-radius:18px;padding:22px;margin-bottom:16px}
 .gof-muted{color:var(--gof-muted);font-size:14px;line-height:1.7}
 .gof-soon{text-align:center;padding:70px 20px}.gof-big{font-size:30px;font-weight:900;margin:14px 0 8px}
@@ -81,4 +96,14 @@ html.gaon-dark #gof-db [style*="color:#64748B"],html.gaon-dark #gof-db [style*="
 html.gaon-dark #gof-db .rpt-step-title{color:#EAF1FC!important}
 html.gaon-dark #gof-db [style*="border:1px solid #E"],html.gaon-dark #gof-db [style*="border-color:#E"]{border-color:#1E3E6E!important}
 }
+/* v372 정적 STEP 1 카드 스타일 (JS 렌더 전에도 보이게) */
+#gof-db .rpt-card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px 22px;margin-bottom:16px}
+#gof-db .rpt-step-label{display:inline-block;font-size:11px;font-weight:700;color:#3182F6;background:#EFF6FF;padding:2px 8px;border-radius:99px;margin-bottom:8px;letter-spacing:.5px}
+#gof-db .rpt-step-title{font-size:16px;font-weight:700;color:#0F172A;margin:0 0 6px}
+#gof-db .rpt-step-desc{font-size:13px;color:#64748B;margin:0 0 14px;line-height:1.7}
+#gof-db .rptex-flow-ta{width:100%;min-height:110px;border:1.5px solid #E2E8F0;border-radius:10px;padding:12px 14px;font-size:13px;font-family:inherit;color:#334155;resize:vertical;box-sizing:border-box;line-height:1.7;background:#F8FAFC}
+#gof-db .rptex-flow-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#gof-db .rptex-flow-note{font-size:12px;color:#64748B}
+#gof-db .btn-action{display:inline-flex;align-items:center;gap:7px;background:#3182F6;color:#fff;border:none;border-radius:8px;padding:11px 18px;font-size:13px;font-weight:600;cursor:pointer;justify-content:center;font-family:inherit}
+@media(max-width:900px){.gof-wrap{width:100%;margin-left:0}}
 </style>

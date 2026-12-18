@@ -1253,7 +1253,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html`;
+    let url = `components/${pageId}.html?v=372`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4485,6 +4485,24 @@ window.openSilsonBaekgwaPopup = async function() {
 
 // v370: DB 자동화 STEP 1이 실제로 그려졌는지 확인하고, 아니면 강제로 다시 초기화한다.
 // (report.js가 캐시로 옛 버전이거나 초기화가 중간에 끊겨 빈 화면이 되는 경우 복구)
+// v372: report-excel.js가 늦게/안 불러와졌어도 정적 STEP 1 버튼이 동작하게 하는 폴백.
+// 실제 함수가 로드되면 그쪽이 덮어쓴다.
+(function() {
+    function loadAndCall(name) {
+        var load = function(src) { return new Promise(function(res) {
+            var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
+            document.head.appendChild(sc); }); };
+        load('./js/report.js?v=372').then(function() { return load('./js/report-excel.js?v=372'); })
+        .then(function() {
+            if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
+            var fn = window[name];
+            if (fn && !fn._gofStub) fn();
+        });
+    }
+    if (!window.rptExHandleCrmPaste) { var f1 = function() { loadAndCall('rptExHandleCrmPaste'); }; f1._gofStub = 1; window.rptExHandleCrmPaste = f1; }
+    if (!window.rptExReset) { var f2 = function() { loadAndCall('rptExReset'); }; f2._gofStub = 1; window.rptExReset = f2; }
+})();
+
 window._ensureOfficeReport = function() {
     var ra = document.getElementById('report-app');
     if (!ra) return;
@@ -4492,10 +4510,10 @@ window._ensureOfficeReport = function() {
     if (db) db.hidden = false;
     ra.style.display = 'block';
     var card = ra.querySelector('#rptex-crm-card');
-    if (card) { card.style.display = ''; return; }
+    if (card) { card.style.display = ''; if (ra.querySelector('#rptex-result')) return; }
     var force = function() {
         var r = document.getElementById('report-app');
-        if (!r || r.querySelector('#rptex-crm-card')) return;
+        if (!r || r.querySelector('#rptex-result')) return;
         var panel = r.querySelector('#rpt-mode-excel-panel');
         if (panel) delete panel.dataset.inited;
         delete r.dataset.inited;
@@ -4507,7 +4525,7 @@ window._ensureOfficeReport = function() {
         if (c2) c2.style.display = '';
     };
     force();
-    if (ra.querySelector('#rptex-crm-card')) return;
+    if (ra.querySelector('#rptex-result')) return;
     if (ra.dataset.rptLoading) return;
     ra.dataset.rptLoading = '1';
     var load = function(src) {
@@ -4517,8 +4535,8 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=370').then(function() {
-        return load('./js/report-excel.js?v=370');
+    load('./js/report.js?v=372').then(function() {
+        return load('./js/report-excel.js?v=372');
     }).then(function() {
         var r2 = document.getElementById('report-app');
         if (r2) delete r2.dataset.rptLoading;

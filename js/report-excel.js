@@ -1547,10 +1547,14 @@
 window.initRptExcelModule = function () {
     var panel = document.getElementById('rpt-mode-excel-panel');
     if (!panel) return;
-    // STEP 1 카드가 실제로 있을 때만 초기화된 것으로 본다 (빈 패널이면 다시 그린다)
-    if (panel.querySelector('#rptex-crm-card')) return;
+    // 결과 영역까지 있을 때만 초기화된 것으로 본다.
+    // 정적 STEP 1 카드만 있는 상태(오피스 컴포넌트)면 붙여넣은 내용을 보존하며 전체 패널로 교체한다.
+    if (panel.querySelector('#rptex-result')) return;
+    var _ta = panel.querySelector('#rptex-crm-text');
+    var _saved = _ta ? _ta.value : '';
     panel.dataset.inited = '1';
     panel.innerHTML = getHTML();
+    if (_saved) { var _ta2 = panel.querySelector('#rptex-crm-text'); if (_ta2) _ta2.value = _saved; }
     injectStyles();
      renderBizCard();   
   };

@@ -2500,7 +2500,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=361"></script>
-        <script src="./js/app.js?v=370" type="module"></script>
+        <script src="./js/app.js?v=372" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2580,8 +2580,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-spec.js?v=20261213-1"></script>
         <script src="./js/claim.js"></script>
         <script src="./js/claim-dashboard.js"></script>
-        <script src="./js/report.js?v=370"></script>
-        <script src="./js/report-excel.js?v=370"></script>
+        <script src="./js/report.js?v=372"></script>
+        <script src="./js/report-excel.js?v=372"></script>
         <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
@@ -5136,7 +5136,7 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
     var ra=document.getElementById('report-app');
     if(ra&&!db.hidden){
       var card=ra.querySelector('#rptex-crm-card');
-      if(card){card.style.display='';}
+      if(card&&ra.querySelector('#rptex-result')){card.style.display='';}
       else if(window._ensureOfficeReport)window._ensureOfficeReport();
       else if(window.initRptModule){delete ra.dataset.inited;if(!ra.querySelector('#rpt-mode-excel-panel'))ra.innerHTML='';window.initRptModule();}
     }
