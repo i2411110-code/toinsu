@@ -1253,7 +1253,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=373`;
+    let url = `components/${pageId}.html?v=374`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4492,7 +4492,7 @@ window.openSilsonBaekgwaPopup = async function() {
         var load = function(src) { return new Promise(function(res) {
             var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
             document.head.appendChild(sc); }); };
-        load('./js/report.js?v=373').then(function() { return load('./js/report-excel.js?v=373'); })
+        load('./js/report.js?v=374').then(function() { return load('./js/report-excel.js?v=374'); })
         .then(function() {
             if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
             var fn = window[name];
@@ -4503,24 +4503,52 @@ window.openSilsonBaekgwaPopup = async function() {
     if (!window.rptExReset) { var f2 = function() { loadAndCall('rptExReset'); }; f2._gofStub = 1; window.rptExReset = f2; }
 })();
 
+window._gofStaticStep1 = function() {
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:#001E42;"><i class="bi bi-file-earmark-bar-graph-fill" style="color:#3182F6;margin-right:6px;"></i>보장분석 리포트 생성기</div></div>'
+      + '<div id="rpt-mode-excel-panel"><div class="rpt-card" id="rptex-crm-card">'
+      + '<div class="rpt-step-label">STEP 1</div><h3 class="rpt-step-title">토스 CRM 화면 붙여넣기</h3>'
+      + '<p class="rpt-step-desc">① <b>고객 기본정보</b> 화면과 ② <b>보장분석</b> 화면을 각각 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 아래에 붙여넣기(Ctrl+V)하세요. 순서는 상관없어요.<br>'
+      + '<span style="color:#3182F6;font-size:12px;font-weight:600;">✨ 고객 기본정보 화면을 붙여넣으면 상담 카테고리 · 신청 일시 · 보험나이가 자동으로 입력돼요.</span><br>'
+      + '<span style="color:#64748B;font-size:12px;">📌 숨긴 행은 복사되지 않아요. CRM에서 숨김을 모두 푼 뒤 복사하세요. 분석이 끝나면 붙여넣은 내용은 자동으로 지워져요. 다른 고객은 [초기화] 후 다시 붙여넣으세요.</span></p>'
+      + '<textarea id="rptex-crm-text" class="rptex-flow-ta" style="min-height:110px;" placeholder="여기에 붙여넣기 (Ctrl+V) — 고객 기본정보 화면 / 보장분석 화면" onpaste="setTimeout(function(){window.rptExHandleCrmPaste&&window.rptExHandleCrmPaste()},60)"></textarea>'
+      + '<div class="rptex-flow-actions">'
+      + '<button type="button" class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExHandleCrmPaste&&window.rptExHandleCrmPaste()"><i class="bi bi-clipboard-data"></i> 붙여넣기 분석</button>'
+      + '<button type="button" class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExReset&&window.rptExReset()"><i class="bi bi-arrow-counterclockwise"></i> 초기화 (다른 고객 입력)</button>'
+      + '</div></div>'
+      + '<div id="rptex-crm-msgs" style="margin-bottom:12px;"><div id="rptex-crm-status" class="rptex-flow-note" style="display:block;margin:0 2px;"></div><div id="rptex-crm-warn" style="display:none;"></div></div></div>';
+};
+
 window._ensureOfficeReport = function() {
-    var ra = document.getElementById('report-app');
-    if (!ra) return;
     var db = document.getElementById('gof-db');
-    if (db) db.hidden = false;
+    if (!db) return;
+    db.hidden = false;
+    db.style.display = 'block';
+    var ra = db.querySelector('#report-app');
+    if (!ra) {
+        ra = document.createElement('div');
+        ra.id = 'report-app';
+        db.appendChild(ra);
+    }
     ra.style.display = 'block';
+    // 옛 탭/캐시 HTML이라 STEP 1 카드가 없으면 정적 카드를 즉시 다시 넣는다 (빈 화면 방지)
+    if (!ra.querySelector('#rptex-crm-card')) {
+        ra.innerHTML = window._gofStaticStep1();
+    }
     var card = ra.querySelector('#rptex-crm-card');
-    if (card) { card.style.display = ''; if (ra.querySelector('#rptex-result')) return; }
+    if (card) card.style.display = '';
+    if (ra.querySelector('#rptex-result')) return;
     var force = function() {
-        var r = document.getElementById('report-app');
+        var d2 = document.getElementById('gof-db');
+        var r = d2 ? d2.querySelector('#report-app') : null;
         if (!r || r.querySelector('#rptex-result')) return;
         var panel = r.querySelector('#rpt-mode-excel-panel');
         if (panel) delete panel.dataset.inited;
         delete r.dataset.inited;
-        if (!panel) r.innerHTML = '';
         if (window.initRptModule) {
             try { window.initRptModule(); } catch (e) { console.error('[오피스 리포트] 초기화 실패', e); }
         }
+        // 초기화 과정에서 카드가 사라졌으면 정적 카드 복원
+        if (!r.querySelector('#rptex-crm-card')) r.innerHTML = window._gofStaticStep1();
         var c2 = r.querySelector('#rptex-crm-card');
         if (c2) c2.style.display = '';
     };
@@ -4535,10 +4563,11 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=373').then(function() {
-        return load('./js/report-excel.js?v=373');
+    load('./js/report.js?v=374').then(function() {
+        return load('./js/report-excel.js?v=374');
     }).then(function() {
-        var r2 = document.getElementById('report-app');
+        var d3 = document.getElementById('gof-db');
+        var r2 = d3 ? d3.querySelector('#report-app') : null;
         if (r2) delete r2.dataset.rptLoading;
         force();
     });
@@ -4549,7 +4578,7 @@ window.switchGaonOfficeMenu = function(menu) {
     var titles = { db: 'DB 자동화', call: '콜 스크립트', pickle: '피클 AI 비서 활용' };
     ['db', 'call', 'pickle'].forEach(function(k) {
         var sec = document.getElementById('gof-' + k);
-        if (sec) sec.hidden = k !== menu;
+        if (sec) { sec.hidden = k !== menu; sec.style.display = k === menu ? 'block' : 'none'; }
         var btn = document.getElementById('gof-btn-' + k);
         if (btn) btn.classList.toggle('on', k === menu);
     });

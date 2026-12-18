@@ -5,7 +5,8 @@
 (function () {
 
   window.initRptModule = function () {
-    const app = document.getElementById('report-app');
+    const _db = document.getElementById('gof-db');
+    const app = (_db && _db.querySelector('#report-app')) || document.getElementById('report-app');
     if (!app) return;
     // STEP 1 카드가 실제로 있을 때만 초기화된 것으로 본다.
     // (inited 표시만 남고 패널이 빈 상태로 굳는 경우 복구)
@@ -22,7 +23,7 @@
     if (app.dataset.rptExcelLoading) return;
     app.dataset.rptExcelLoading = '1';
     var sc = document.createElement('script');
-    sc.src = './js/report-excel.js?v=372';
+    sc.src = './js/report-excel.js?v=374';
     sc.onload = sc.onerror = function () {
       delete app.dataset.rptExcelLoading;
       if (window.initRptExcelModule) window.initRptExcelModule();
