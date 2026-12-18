@@ -5231,6 +5231,62 @@ html body .crm-main:not(#gd-none),html body .gof-main:not(#gd-none){padding:6px 
  html body .crm-main:not(#gd-none),html body .gof-main:not(#gd-none){padding:6px 0 6px 12px !important;}
 }
 </style>
+<style id="gaon-report-dark-v380">
+/* v380 DB 자동화(report-excel.js) 다크 전수: STEP1~결과/상담질문/추가자료.
+   화면 전용(@media screen)이라 인쇄/PDF·고객 이미지 복사(body 직속 래퍼)는 흰색 유지. */
+@media screen{
+html.gaon-dark body #report-app:not(#gd-none){color:#EAF1FC !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rpt-card,html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-card,html.gaon-dark body #report-app:not(#gd-none) .rptex-flow-step,html.gaon-dark body #report-app:not(#gd-none) .rptex-job,html.gaon-dark body #report-app:not(#gd-none) .rptex-meta-card,html.gaon-dark body #report-app:not(#gd-none) .rptex-sec,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-body{background:#10294E !important;border-color:#1E3E6E !important;color:#EAF1FC !important;box-shadow:none !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-tabbar{background:#0D2347 !important;border-color:#1E3E6E !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-tab{color:#9DB9E4 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-tab:hover{background:#173763 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-tab.active{background:#2563EB !important;color:#fff !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-sec>summary,html.gaon-dark body #report-app:not(#gd-none) .rptex-flow-step-head,html.gaon-dark body #report-app:not(#gd-none) .rptex-job-title,html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-card-title,html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-item-name,html.gaon-dark body #report-app:not(#gd-none) .rptex-flow-title,html.gaon-dark body #report-app:not(#gd-none) .rptex-meta-label{color:#EAF1FC !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-sec-note,html.gaon-dark body #report-app:not(#gd-none) .rptex-flow-note,html.gaon-dark body #report-app:not(#gd-none) .rptex-job-desc,html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-card-desc,html.gaon-dark body #report-app:not(#gd-none) .rptex-flow-sub,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-toggle-sub{color:#9DB9E4 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-sec-badge{background:#0D2347 !important;color:#9DB9E4 !important;}
+html.gaon-dark body #report-app:not(#gd-none) input,html.gaon-dark body #report-app:not(#gd-none) textarea,html.gaon-dark body #report-app:not(#gd-none) select,html.gaon-dark body #report-app:not(#gd-none) [contenteditable="true"]{background:#0D2347 !important;color:#EAF1FC !important;border-color:#1E3E6E !important;}
+html.gaon-dark body #report-app:not(#gd-none) input::placeholder,html.gaon-dark body #report-app:not(#gd-none) textarea::placeholder{color:#7E97BC !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-premium-input,html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-item-input{background:transparent !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-premium-input:focus{background:#173763 !important;}
+html.gaon-dark body #report-app:not(#gd-none) #rptex-table th,html.gaon-dark body #report-app:not(#gd-none) #rptex-table td,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-tbl th,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-tbl td,html.gaon-dark body #report-app:not(#gd-none) #rptex-premium-tbody td{border-color:#1E3E6E !important;}
+html.gaon-dark body #report-app:not(#gd-none) #rptex-table th,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-tbl th{background:#0B2A5B !important;color:#fff !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-cat{background:#173763 !important;color:#EAF1FC !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-label{color:#C9D9F2 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-premium-row td{background:#0D2347 !important;color:#EAF1FC !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-premium-row .rptex-cat{background:#173763 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-hl{background:#0D2347 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-status.ok{background:#0D2347 !important;color:#7FB3FF !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-status.low{background:rgba(240,68,82,.16) !important;color:#FF8A94 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-status.excess{background:rgba(217,119,6,.18) !important;color:#FBBF24 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-status.unregistered,html.gaon-dark body #report-app:not(#gd-none) .rptex-status.none{background:#0D2347 !important;color:#9DB9E4 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-amt-low{background:rgba(240,68,82,.16) !important;color:#FF8A94 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-blue{background:#0D2347 !important;color:#7FB3FF !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-red{background:rgba(240,68,82,.16) !important;color:#FF8A94 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-gray{background:#0D2347 !important;color:#9DB9E4 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-ess-orange{background:rgba(217,119,6,.18) !important;color:#FBBF24 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-add-co-btn,html.gaon-dark body #report-app:not(#gd-none) .rptex-tab-next,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-toggle{background:#0D2347 !important;border-color:#2E5AA8 !important;color:#7FB3FF !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-add-co-btn:hover,html.gaon-dark body #report-app:not(#gd-none) .rptex-tab-next:hover,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-toggle:hover,html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-toggle.open{background:#173763 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-job-rec{background:#0D2347 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-job-risk{background:#10294E !important;border-color:#92600A !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-job-tag{background:rgba(217,119,6,.18) !important;color:#FBBF24 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-ageguide-tag{background:#173763 !important;color:#7FB3FF !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-del-btn{color:#5B7CA8 !important;}
+html.gaon-dark body #report-app:not(#gd-none) .rptex-card-wrap{border-top-color:#1E3E6E !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="background:#fff" i],[style*="background: #fff" i],[style*="background:#ffffff" i],[style*="background: #ffffff" i],[style*="background:#F8FAFC" i],[style*="background: #F8FAFC" i],[style*="background:#F1F5F9" i],[style*="background: #F1F5F9" i],[style*="background:#EEF1F4" i],[style*="background: #EEF1F4" i],[style*="background:#EDF0F3" i],[style*="background: #EDF0F3" i],[style*="background:#F2F4F6" i],[style*="background: #F2F4F6" i],[style*="background:#E5E8EB" i],[style*="background: #E5E8EB" i],[style*="background:#EEF2F7" i],[style*="background: #EEF2F7" i],[style*="background:#D6DEE7" i],[style*="background: #D6DEE7" i]{background:#10294E !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="background:#EFF6FF" i],[style*="background: #EFF6FF" i],[style*="background:#E8F3FF" i],[style*="background: #E8F3FF" i],[style*="background:#F8FBFF" i],[style*="background: #F8FBFF" i],[style*="background:#F5F9FF" i],[style*="background: #F5F9FF" i],[style*="background:#DCEBFF" i],[style*="background: #DCEBFF" i],[style*="background:#C7D9F5" i],[style*="background: #C7D9F5" i],[style*="background:#BAD7FB" i],[style*="background: #BAD7FB" i],[style*="background:#FFF7E8" i],[style*="background: #FFF7E8" i],[style*="background:#FFFBEB" i],[style*="background: #FFFBEB" i],[style*="background:#FFFCF7" i],[style*="background: #FFFCF7" i],[style*="background:#FFFBF2" i],[style*="background: #FFFBF2" i],[style*="background:#FFF5F5" i],[style*="background: #FFF5F5" i],[style*="background:#FEF2F2" i],[style*="background: #FEF2F2" i],[style*="background:#FFF0F0" i],[style*="background: #FFF0F0" i],[style*="background:#F3EEFF" i],[style*="background: #F3EEFF" i]{background:#0D2347 !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="color:#001E42" i],[style*="color: #001E42" i],[style*="color:#0F172A" i],[style*="color: #0F172A" i],[style*="color:#191F28" i],[style*="color: #191F28" i],[style*="color:#334155" i],[style*="color: #334155" i],[style*="color:#475569" i],[style*="color: #475569" i],[style*="color:#4E5968" i],[style*="color: #4E5968" i]{color:#EAF1FC !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="color:#64748B" i],[style*="color: #64748B" i],[style*="color:#6B7684" i],[style*="color: #6B7684" i],[style*="color:#8B95A1" i],[style*="color: #8B95A1" i],[style*="color:#94A3B8" i],[style*="color: #94A3B8" i],[style*="color:#A0AAB5" i],[style*="color: #A0AAB5" i],[style*="color:#B0B8C1" i],[style*="color: #B0B8C1" i],[style*="color:#CBD5E1" i],[style*="color: #CBD5E1" i]{color:#9DB9E4 !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="color:#3182F6" i],html.gaon-dark body #report-app:not(#gd-none) [style*="color:#1D5FD0" i]{color:#7FB3FF !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="color:#DC2626" i],html.gaon-dark body #report-app:not(#gd-none) [style*="color:#F04452" i]{color:#FF8A94 !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="color:#D97706" i],html.gaon-dark body #report-app:not(#gd-none) [style*="color:#B45309" i]{color:#FBBF24 !important;}
+html.gaon-dark body #report-app:not(#gd-none) [style*="#E2E8F0" i],html.gaon-dark body #report-app:not(#gd-none) [style*="#EDF0F3" i],html.gaon-dark body #report-app:not(#gd-none) [style*="#E5E8EB" i],html.gaon-dark body #report-app:not(#gd-none) [style*="#CBD5E1" i],html.gaon-dark body #report-app:not(#gd-none) [style*="#BAD7FB" i],html.gaon-dark body #report-app:not(#gd-none) [style*="#DDE2E8" i]{border-color:#1E3E6E !important;}
+html.gaon-dark body .rptex-pv-box:not(#gd-none){background:#10294E !important;color:#EAF1FC !important;}
+html.gaon-dark body .rptex-pv-head:not(#gd-none),html.gaon-dark body .rptex-pv-foot:not(#gd-none){border-color:#1E3E6E !important;}
+html.gaon-dark body .rptex-pv-title:not(#gd-none){color:#EAF1FC !important;}
+html.gaon-dark body .rptex-pv-body:not(#gd-none){background:#081A36 !important;}
+html.gaon-dark body .rptex-pv-count:not(#gd-none){color:#9DB9E4 !important;}
+}
+</style>
 </body>
 
 
