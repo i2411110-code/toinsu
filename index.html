@@ -2513,7 +2513,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=361"></script>
-        <script src="./js/app.js?v=376" type="module"></script>
+        <script src="./js/app.js?v=378" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2593,8 +2593,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-spec.js?v=20261213-1"></script>
         <script src="./js/claim.js"></script>
         <script src="./js/claim-dashboard.js"></script>
-        <script src="./js/report.js?v=376"></script>
-        <script src="./js/report-excel.js?v=376"></script>
+        <script src="./js/report.js?v=378"></script>
+        <script src="./js/report-excel.js?v=378"></script>
         <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
@@ -5159,9 +5159,9 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
 })();
 </script>
 <script>
-/* v376 가온오피스 안전망: app.js/report.js가 옛 캐시 버전이어도 DB 자동화 STEP 1이 뜨게 자립형으로 주입 */
+/* v378 가온오피스 안전망: app.js/report.js가 옛 캐시 버전이어도 DB 자동화 STEP 1이 뜨게 자립형으로 주입 */
 (function(){
-  var STATIC='<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:#001E42;">보장분석 리포트 생성기</div></div>'
+  var STATIC='<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:var(--gof-text,#EAF1FC);">보장분석 리포트 생성기</div></div>'
     +'<div id="rpt-mode-excel-panel"><div class="rpt-card" id="rptex-crm-card" style="background:#10294E;border:1px solid #1E3E6E;border-radius:14px;padding:20px 22px;margin-bottom:16px;color:#EAF1FC;">'
     +'<div style="display:inline-block;font-size:11px;font-weight:700;color:#7FB3FF;background:rgba(49,130,246,.18);padding:2px 8px;border-radius:99px;margin-bottom:8px;">STEP 1</div>'
     +'<h3 style="font-size:16px;font-weight:700;margin:0 0 6px;">토스 CRM 화면 붙여넣기</h3>'
@@ -5182,7 +5182,12 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
         if(menu==='call'&&window._gofRenderCall)window._gofRenderCall();
       };
     }
-    if(db.hidden) return;
+    var wrap=db.closest('.gof-wrap')||document;
+    var btn=wrap.querySelector('#gof-btn-db');
+    var ttl=wrap.querySelector('#gof-title');
+    var selected=(btn&&btn.classList.contains('on'))||(ttl&&ttl.textContent.trim()==='DB 자동화')||db.style.display==='block';
+    if(db.hidden&&!selected) return;
+    if(selected){db.hidden=false;}
     db.style.display='block';
     var ra=db.querySelector('#report-app');
     if(!ra){ra=document.createElement('div');ra.id='report-app';db.appendChild(ra);}

@@ -1253,7 +1253,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=376`;
+    let url = `components/${pageId}.html?v=378`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4492,7 +4492,7 @@ window.openSilsonBaekgwaPopup = async function() {
         var load = function(src) { return new Promise(function(res) {
             var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
             document.head.appendChild(sc); }); };
-        load('./js/report.js?v=376').then(function() { return load('./js/report-excel.js?v=376'); })
+        load('./js/report.js?v=378').then(function() { return load('./js/report-excel.js?v=378'); })
         .then(function() {
             if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
             var fn = window[name];
@@ -4504,7 +4504,7 @@ window.openSilsonBaekgwaPopup = async function() {
 })();
 
 window._gofStaticStep1 = function() {
-    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:#001E42;"><i class="bi bi-file-earmark-bar-graph-fill" style="color:#3182F6;margin-right:6px;"></i>보장분석 리포트 생성기</div></div>'
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:var(--gof-text,#EAF1FC);"><i class="bi bi-file-earmark-bar-graph-fill" style="color:#3182F6;margin-right:6px;"></i>보장분석 리포트 생성기</div></div>'
       + '<div id="rpt-mode-excel-panel"><div class="rpt-card" id="rptex-crm-card">'
       + '<div class="rpt-step-label">STEP 1</div><h3 class="rpt-step-title">토스 CRM 화면 붙여넣기</h3>'
       + '<p class="rpt-step-desc">① <b>고객 기본정보</b> 화면과 ② <b>보장분석</b> 화면을 각각 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 아래에 붙여넣기(Ctrl+V)하세요. 순서는 상관없어요.<br>'
@@ -4563,8 +4563,8 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=376').then(function() {
-        return load('./js/report-excel.js?v=376');
+    load('./js/report.js?v=378').then(function() {
+        return load('./js/report-excel.js?v=378');
     }).then(function() {
         var d3 = document.getElementById('gof-db');
         var r2 = d3 ? d3.querySelector('#report-app') : null;
