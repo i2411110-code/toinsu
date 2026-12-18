@@ -23,7 +23,7 @@
     if (app.dataset.rptExcelLoading) return;
     app.dataset.rptExcelLoading = '1';
     var sc = document.createElement('script');
-    sc.src = './js/report-excel.js?v=375';
+    sc.src = './js/report-excel.js?v=376';
     sc.onload = sc.onerror = function () {
       delete app.dataset.rptExcelLoading;
       if (window.initRptExcelModule) window.initRptExcelModule();

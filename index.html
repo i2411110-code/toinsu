@@ -2513,7 +2513,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=361"></script>
-        <script src="./js/app.js?v=375" type="module"></script>
+        <script src="./js/app.js?v=376" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2593,8 +2593,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-spec.js?v=20261213-1"></script>
         <script src="./js/claim.js"></script>
         <script src="./js/claim-dashboard.js"></script>
-        <script src="./js/report.js?v=375"></script>
-        <script src="./js/report-excel.js?v=375"></script>
+        <script src="./js/report.js?v=376"></script>
+        <script src="./js/report-excel.js?v=376"></script>
         <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
@@ -5133,32 +5133,46 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
 })();
 </script>
 <script>
-/* v370 가온오피스 안전망: 캐시된 옛 app.js여도 DB 자동화·콜 스크립트 버튼이 뜨게 */
+/* v376 가온오피스 안전망: app.js/report.js가 옛 캐시 버전이어도 DB 자동화 STEP 1이 뜨게 자립형으로 주입 */
 (function(){
-  function ensure(){
-    var db=document.getElementById('gof-db'); if(!db) return;
+  var STATIC='<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="font-size:18px;font-weight:700;color:#001E42;">보장분석 리포트 생성기</div></div>'
+    +'<div id="rpt-mode-excel-panel"><div class="rpt-card" id="rptex-crm-card" style="background:#10294E;border:1px solid #1E3E6E;border-radius:14px;padding:20px 22px;margin-bottom:16px;color:#EAF1FC;">'
+    +'<div style="display:inline-block;font-size:11px;font-weight:700;color:#7FB3FF;background:rgba(49,130,246,.18);padding:2px 8px;border-radius:99px;margin-bottom:8px;">STEP 1</div>'
+    +'<h3 style="font-size:16px;font-weight:700;margin:0 0 6px;">토스 CRM 화면 붙여넣기</h3>'
+    +'<p style="font-size:13px;color:#9DB9E4;margin:0 0 14px;line-height:1.7;">① <b>고객 기본정보</b> 화면과 ② <b>보장분석</b> 화면을 각각 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 아래에 붙여넣기(Ctrl+V)하세요. 순서는 상관없어요.<br>✨ 고객 기본정보 화면을 붙여넣으면 상담 카테고리 · 신청 일시 · 보험나이가 자동으로 입력돼요.<br>📌 숨긴 행은 복사되지 않아요. CRM에서 숨김을 모두 푼 뒤 복사하세요. 분석이 끝나면 붙여넣은 내용은 자동으로 지워져요. 다른 고객은 [초기화] 후 다시 붙여넣으세요.</p>'
+    +'<textarea id="rptex-crm-text" style="width:100%;min-height:110px;border:1.5px solid #1E3E6E;border-radius:10px;padding:12px 14px;font-size:13px;font-family:inherit;color:#EAF1FC;resize:vertical;box-sizing:border-box;line-height:1.7;background:#0D2347;" placeholder="여기에 붙여넣기 (Ctrl+V) — 고객 기본정보 화면 / 보장분석 화면" onpaste="setTimeout(function(){window.rptExHandleCrmPaste&&window.rptExHandleCrmPaste()},60)"></textarea>'
+    +'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;">'
+    +'<button type="button" style="background:#3182F6;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;" onclick="window.rptExHandleCrmPaste&&window.rptExHandleCrmPaste()">붙여넣기 분석</button>'
+    +'<button type="button" style="background:#64748B;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;" onclick="window.rptExReset&&window.rptExReset()">초기화 (다른 고객 입력)</button>'
+    +'</div></div>'
+    +'<div id="rptex-crm-msgs" style="margin-bottom:12px;"><div id="rptex-crm-status" style="display:block;margin:0 2px;font-size:12px;color:#9DB9E4;"></div><div id="rptex-crm-warn" style="display:none;"></div></div></div>';
+  function ensureOne(db){
     if(!window.switchGaonOfficeMenu){
       window.switchGaonOfficeMenu=function(menu){
         var titles={db:'DB 자동화',call:'콜 스크립트',pickle:'피클 AI 비서 활용'};
-        ['db','call','pickle'].forEach(function(k){var sec=document.getElementById('gof-'+k);if(sec)sec.hidden=k!==menu;var btn=document.getElementById('gof-btn-'+k);if(btn)btn.classList.toggle('on',k===menu);});
+        ['db','call','pickle'].forEach(function(k){var sec=document.getElementById('gof-'+k);if(sec){sec.hidden=k!==menu;sec.style.display=k===menu?'block':'none';}var btn=document.getElementById('gof-btn-'+k);if(btn)btn.classList.toggle('on',k===menu);});
         var t=document.getElementById('gof-title'); if(t)t.textContent=titles[menu]||'';
-        if(menu==='db'){if(window._ensureOfficeReport)window._ensureOfficeReport();else if(window.initRptModule)window.initRptModule();}
+        if(menu==='db')ensure();
         if(menu==='call'&&window._gofRenderCall)window._gofRenderCall();
       };
     }
+    if(db.hidden) return;
+    db.style.display='block';
     var ra=db.querySelector('#report-app');
-    if(ra&&!db.hidden){
-      db.style.display='block'; ra.style.display='block';
-      var card=ra.querySelector('#rptex-crm-card');
-      if(!card&&window._gofStaticStep1){ra.innerHTML=window._gofStaticStep1();card=ra.querySelector('#rptex-crm-card');}
-      if(card&&ra.querySelector('#rptex-result')){card.style.display='';}
-      else if(window._ensureOfficeReport)window._ensureOfficeReport();
-      else if(window.initRptModule){delete ra.dataset.inited;window.initRptModule();}
-    }
+    if(!ra){ra=document.createElement('div');ra.id='report-app';db.appendChild(ra);}
+    ra.style.display='block';
+    var card=ra.querySelector('#rptex-crm-card');
+    if(!card){ra.innerHTML=STATIC;card=ra.querySelector('#rptex-crm-card');}
+    if(card)card.style.display='';
+    if(!ra.querySelector('#rptex-result')&&window._ensureOfficeReport)window._ensureOfficeReport();
+  }
+  function ensure(){
+    document.querySelectorAll('#gof-db').forEach(ensureOne);
     var bar=document.getElementById('gof-catbar');
     if(bar&&!bar.innerHTML.trim()&&window._gofRenderCall)window._gofRenderCall();
   }
-  new MutationObserver(function(){ensure();}).observe(document.documentElement,{childList:true,subtree:true});
+  var queued=false;
+  new MutationObserver(function(){if(queued)return;queued=true;setTimeout(function(){queued=false;ensure();},50);}).observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener('load',ensure);
   setInterval(ensure,800);
 })();
