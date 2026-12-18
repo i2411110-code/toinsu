@@ -2500,7 +2500,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=361"></script>
-        <script src="./js/app.js?v=364" type="module"></script>
+        <script src="./js/app.js?v=366" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5117,6 +5117,29 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
   };
   img.onerror=function(){/* 폴백: 기존 그라데이션 칩·PNG 그대로 */};
   img.src=SRC;
+})();
+</script>
+<script>
+/* v366 가온오피스 안전망: 캐시된 옛 app.js여도 DB 자동화·콜 스크립트 버튼이 뜨게 */
+(function(){
+  function ensure(){
+    var db=document.getElementById('gof-db'); if(!db) return;
+    if(!window.switchGaonOfficeMenu){
+      window.switchGaonOfficeMenu=function(menu){
+        var titles={db:'DB 자동화',call:'콜 스크립트',pickle:'피클 AI 비서 활용'};
+        ['db','call','pickle'].forEach(function(k){var sec=document.getElementById('gof-'+k);if(sec)sec.hidden=k!==menu;var btn=document.getElementById('gof-btn-'+k);if(btn)btn.classList.toggle('on',k===menu);});
+        var t=document.getElementById('gof-title'); if(t)t.textContent=titles[menu]||'';
+        if(menu==='db'&&window.initRptModule)window.initRptModule();
+        if(menu==='call'&&window._gofRenderCall)window._gofRenderCall();
+      };
+    }
+    var ra=document.getElementById('report-app');
+    if(ra&&!db.hidden&&!ra.innerHTML.trim()&&window.initRptModule){delete ra.dataset.inited;window.initRptModule();}
+    var bar=document.getElementById('gof-catbar');
+    if(bar&&!bar.innerHTML.trim()&&window._gofRenderCall)window._gofRenderCall();
+  }
+  new MutationObserver(function(){ensure();}).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('load',ensure);
 })();
 </script>
 </body>

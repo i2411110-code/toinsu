@@ -4493,7 +4493,12 @@ window.switchGaonOfficeMenu = function(menu) {
     });
     var t = document.getElementById('gof-title');
     if (t) t.textContent = titles[menu] || '';
-    if (menu === 'db' && window.initRptModule) window.initRptModule();
+    if (menu === 'db') {
+        var ra = document.getElementById('report-app');
+        if (ra) { ra.style.display = 'block'; if (!ra.innerHTML.trim()) delete ra.dataset.inited; }
+        if (window.initRptModule) window.initRptModule();
+        setTimeout(function(){ var r2=document.getElementById('report-app'); if(r2 && !r2.innerHTML.trim()){ delete r2.dataset.inited; if(window.initRptModule) window.initRptModule(); } }, 300);
+    }
     if (menu === 'call') window._gofRenderCall();
 };
 
