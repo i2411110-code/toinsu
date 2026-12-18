@@ -4966,9 +4966,9 @@ html.gaon-dark body .navbar-mobile .logout-btn:not(#gd-none){background:#10294E 
 html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !important;color:#422006 !important;}
 </style>
 
-<!-- ===== v352 메뉴 아이콘 30종 스프라이트 적용 (이미지 파일 방식) ===== -->
+<!-- ===== v356 메뉴 아이콘 37종 스프라이트 적용 (이미지 파일 방식) ===== -->
 <style id="gaon-v352-css">
-.gmi{display:inline-block;flex:none;background-image:url('icons/menu-icons-sprite.png?v=355');background-size:600% 500%;background-repeat:no-repeat;vertical-align:middle;}
+.gmi{display:inline-block;flex:none;background-image:url('icons/menu-icons-sprite.png?v=356');background-size:600% 700%;background-repeat:no-repeat;vertical-align:middle;}
 .gmi-host{display:inline-flex !important;align-items:center;gap:10px;}
 .gd-mi.gmi-host{justify-content:flex-start;}
 .gd-mi.gmi-host .gd-lock{margin-left:auto;}
@@ -4992,15 +4992,17 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
     '보장분석리포트':[0,1],'고객센터':[1,1],'고객관리':[2,1],'가온오피스':[3,1],'병원도구':[4,1],'보험료비교':[5,1],
     '기대수명계산기':[0,2],'실비계산기':[1,2],'실손백과':[2,2],'재무계산기':[3,2],'약관조회':[4,2],'질병코드검색':[5,2],
     '자료폴더':[0,3],'공지사항':[1,3],'이직컨설팅':[2,3],'청구서류안내':[3,3],'심평원분석':[4,3],'마이페이지':[5,3],
-    '승인관리':[0,4],'오늘의뉴스':[1,4],'커뮤니티':[2,4],'빠른메뉴편집':[3,4],'화면꾸미기':[4,4],'바로가기설치':[5,4]
+    '승인관리':[0,4],'오늘의뉴스':[1,4],'커뮤니티':[2,4],'빠른메뉴편집':[3,4],'화면꾸미기':[4,4],'바로가기설치':[5,4],
+    '업무도구':[0,5],'사이트문의':[1,5],'전체메뉴':[2,5],'환경설정':[3,5],'알림센터':[4,5],'보안인증':[5,5],
+    '보험판례':[2,6]
   };
-  var ALIAS={'메인화면':'메인홈','메인홈':'메인홈','일정':'일정관리','캘린더':'일정관리','병원근무':'병원도구','전국병원정보':'병원도구','상병코드검색':'질병코드검색','질병코드조회':'질병코드검색','내보험사계정':'보험사전산','화면꾸미기(밝은/다크)':'화면꾸미기'};
+  var ALIAS={'메인화면':'메인홈','메인홈':'메인홈','일정':'일정관리','캘린더':'일정관리','병원근무':'병원도구','전국병원정보':'병원도구','상병코드검색':'질병코드검색','질병코드조회':'질병코드검색','내보험사계정':'보험사전산','상담/문의':'사이트문의','사이트고객센터':'사이트문의','사이트고객센터(커뮤니티)':'사이트문의','문의':'사이트문의','사이트내에문의':'사이트문의','사이트내문의':'사이트문의','설정':'환경설정','알림':'알림센터','보안':'보안인증','판례':'보험판례','보험판례조회':'보험판례','화면꾸미기(밝은/다크)':'화면꾸미기'};
   function norm(t){t=(t||'').replace(/\s+/g,'').replace(/운영자$/,'').replace(/\(전용\)$/,'');return ALIAS[t]||t;}
   function span(name,size){
     var xy=POS[name];if(!xy)return null;
     var e=document.createElement('span');e.className='gmi';e.setAttribute('aria-hidden','true');
     e.style.width=size+'px';e.style.height=size+'px';
-    e.style.backgroundPosition=(xy[0]*20)+'% '+(xy[1]*25)+'%';
+    e.style.backgroundPosition=(xy[0]*20)+'% '+(xy[1]*(100/6))+'%';
     return e;
   }
   function labelOf(el){
@@ -5051,14 +5053,29 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
       var ic=span(name,26);if(!ic)return;
       el.innerHTML='';el.appendChild(ic);el.dataset.gmi='1';
     });
-    // 오른쪽 독 (전체메뉴·모바일 하단 독, 전체메뉴 버튼은 유지)
+    // 오른쪽 독 (전체메뉴 버튼 포함, 모바일 하단 독)
     document.querySelectorAll('.gd-dock button:not([data-gmi])').forEach(function(el){
       var name=labelOf(el);if(!POS[name])return;
       var ic=span(name,34);if(!ic)return;
       el.innerHTML='';el.appendChild(ic);el.dataset.gmi='1';
     });
+    // 사이트 문의: 전체메뉴 🎧 버튼 + 플로팅 상담/문의
+    document.querySelectorAll('.gd-cs-emoji:not([data-gmi])').forEach(function(el){
+      var ic=span('사이트문의',28);if(!ic)return;
+      el.innerHTML='';el.appendChild(ic);el.dataset.gmi='1';
+    });
+    document.querySelectorAll('.float-consult-btn:not([data-gmi])').forEach(function(el){
+      var ic=span('사이트문의',26);if(!ic)return;
+      var old=el.querySelector('i.bi');if(old)old.replaceWith(ic);else el.insertBefore(ic,el.firstChild);
+      el.dataset.gmi='1';
+    });
+    // 업무 도구: 플로팅 서브 버튼 (상단 드롭다운·모바일 상단·카드 라벨은 위 공통 경로)
+    document.querySelectorAll('.sub-float-btn[data-work-tools]:not([data-gmi])').forEach(function(el){
+      var ic=span('업무도구',32);if(!ic)return;
+      el.innerHTML='';el.appendChild(ic);el.dataset.gmi='1';
+    });
   }
-  var SRC='icons/menu-icons-sprite.png?v=355';
+  var SRC='icons/menu-icons-sprite.png?v=356';
   var img=new Image();
   img.onload=function(){
     document.documentElement.classList.add('gaon-menu-icons-on');
