@@ -1938,8 +1938,13 @@ window.renderCombinedCrmList = function() {
     entries.forEach(([name, d]) => {
         if (filterContract !== 'all' && d.contract !== filterContract) return;
         if (filterDoc      !== 'all' && d.document !== filterDoc)      return;
-        if (searchKeyword  && !name.includes(searchKeyword)
-            && !(d.phone && d.phone.includes(searchKeyword)))           return;
+        if (searchKeyword) {
+            const kw = searchKeyword.replace(/\s/g, '');
+            const carHit = (d.carInsurances || []).some(car =>
+                [car.plate, car.model, car.insurer].join('').replace(/\s/g, '').includes(kw));
+            if (!name.includes(searchKeyword)
+                && !(d.phone && d.phone.includes(searchKeyword)) && !carHit) return;
+        }
 
         const selStyle = (bg, fg) =>
             `padding:3px 6px;border-radius:6px;border:1px solid ${fg}55;background:${bg};color:${fg};font-size:12px;font-weight:700;cursor:pointer;`;
@@ -4207,6 +4212,7 @@ window.loadSheetJs = function() {
 };
 
 const CRM_EXCEL_HEADERS = ['계약', '이름', '주민번호', '생년월일', '연락처', '주소', '직업(메모체크)', '계약일', '보험사', '가족지정', '폴더', 'CS물품'];
+const CRM_CAR_EXCEL_HEADERS = ['고객', '차량번호', '차종', '보험사', '증권번호', '보험 시작일', '만기일', '운전자 범위', '연 보험료', '가입 담보', '증권 첨부', '메모'];
 
 window.exportCrmExcel = async function() {
     try {
@@ -4223,8 +4229,20 @@ window.exportCrmExcel = async function() {
         });
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = CRM_EXCEL_HEADERS.map(() => ({ wch: 16 }));
+        const carRows = [CRM_CAR_EXCEL_HEADERS];
+        Object.entries(window.globalClientRegistry || {}).forEach(([name, d]) => {
+            (d.carInsurances || []).forEach(car => {
+                carRows.push([name, car.plate || '', car.model || '', car.insurer || '',
+                    car.policyNo || '', car.from || '', car.to || '', car.driver || '',
+                    car.premium || '', (car.covers || []).join(', '),
+                    car.file ? '있음' : '없음', car.memo || '']);
+            });
+        });
+        const carWs = XLSX.utils.aoa_to_sheet(carRows);
+        carWs['!cols'] = CRM_CAR_EXCEL_HEADERS.map(() => ({ wch: 16 }));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, '고객관리');
+        XLSX.utils.book_append_sheet(wb, carWs, '자동차보험');
         const today = new Date();
         const stamp = today.getFullYear() + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0');
         XLSX.writeFile(wb, stamp + '.xlsx');
@@ -4278,6 +4296,46 @@ window.importCrmExcel = async function(event) {
             };
             count++;
         });
+        // 자동차보험 시트(있으면) 고객별로 다시 붙이기. 증권 파일은 기존 것 유지.
+        const carWs = wb.Sheets['자동차보험'];
+        if (carWs) {
+            const carRows = XLSX.utils.sheet_to_json(carWs, { header: 1, defval: '' });
+            if (carRows.length > 1) {
+                const ch = carRows[0].map(h => String(h).trim());
+                const cc = label => ch.indexOf(label);
+                const ci = { name: cc('고객'), plate: cc('차량번호'), model: cc('차종'),
+                    insurer: cc('보험사'), policyNo: cc('증권번호'), from: cc('보험 시작일'),
+                    to: cc('만기일'), driver: cc('운전자 범위'), premium: cc('연 보험료'),
+                    covers: cc('가입 담보'), memo: cc('메모') };
+                const normDate = v => {
+                    const m = String(v ?? '').trim().match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+                    return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : String(v ?? '').trim();
+                };
+                const byName = {};
+                carRows.slice(1).forEach(row => {
+                    const nm = get(row, ci.name);
+                    const plate = get(row, ci.plate);
+                    if (!nm || !plate) return;
+                    (byName[nm] = byName[nm] || []).push({
+                        plate, model: get(row, ci.model), insurer: get(row, ci.insurer),
+                        policyNo: get(row, ci.policyNo), from: normDate(row[ci.from]),
+                        to: normDate(row[ci.to]), driver: get(row, ci.driver),
+                        premium: get(row, ci.premium),
+                        covers: get(row, ci.covers) ? get(row, ci.covers).split(/,/).map(x => x.trim()).filter(Boolean) : [],
+                        memo: get(row, ci.memo)
+                    });
+                });
+                Object.entries(byName).forEach(([nm, cars]) => {
+                    const target = window.globalClientRegistry[nm];
+                    if (!target) return;
+                    const old = target.carInsurances || [];
+                    target.carInsurances = cars.map(car => {
+                        const prevCar = old.find(o => o.plate === car.plate && (o.policyNo || '') === (car.policyNo || ''));
+                        return prevCar && prevCar.file ? { ...car, file: prevCar.file } : car;
+                    });
+                });
+            }
+        }
         if (!count) { alert('가져올 고객이 없어요.'); return; }
         await syncRegistryToDatabase();
         window.renderCombinedCrmList();
