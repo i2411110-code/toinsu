@@ -2580,7 +2580,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=349"></script>
+        <script src="./js/workmenu.js?v=350"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -4911,6 +4911,30 @@ html.gaon-dark body .auth-eye-btn:not(#gd-none){background:#081A36 !important;co
   .gd-qbig img{height:54px !important;max-width:36% !important;}
   .gd-qsmall,.gd-qadd{padding:14px 12px !important;}
 }
+</style>
+<style id="gaon-v350-css">
+/* v350: 전체메뉴 토글 켜짐/꺼짐 상태 분명히 (다크 오버라이드가 덮던 것) */
+body .gd-tgl:not(#gd-none){background:#CBD8EC !important;border:1.5px solid #A9BEDD !important;box-sizing:border-box;}
+body .gd-tgl:after{background:#fff !important;box-shadow:0 1px 4px rgba(15,42,82,.35);}
+body .gd-tgl.on:not(#gd-none){background:#2563EB !important;border-color:#2563EB !important;}
+body .gd-tgl.on:after{background:#fff !important;}
+html.gaon-dark body .gd-tgl:not(#gd-none){background:#0D2347 !important;border:1.5px solid #4A6FA5 !important;}
+html.gaon-dark body .gd-tgl:after{background:#8FA8C8 !important;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+html.gaon-dark body .gd-tgl.on:not(#gd-none){background:#2563EB !important;border-color:#60A5FA !important;}
+html.gaon-dark body .gd-tgl.on:after{background:#fff !important;}
+/* 같은 패턴 토글(상단 PWA 스위치)도 다크에서 상태 구분 */
+html.gaon-dark body .pwa-slider:not(#gd-none){background:#0D2347 !important;border:1.5px solid #4A6FA5;box-sizing:border-box;}
+html.gaon-dark body .pwa-slider:before{background:#8FA8C8 !important;}
+html.gaon-dark body .pwa-switch input:checked + .pwa-slider:not(#gd-none){background:#2563EB !important;border-color:#60A5FA;}
+html.gaon-dark body .pwa-switch input:checked + .pwa-slider:before{background:#fff !important;}
+/* v350: 마이페이지 뒷배경 투명 방지 — 페이지 뒷배경 색으로 채움 */
+body #mypage-modal:not(#gd-none){background:#F4F7FB !important;}
+body #mypage-modal .modal-body:not(#gd-none){background:#F4F7FB !important;border:1px solid #DCE6F2 !important;box-shadow:0 24px 60px rgba(15,42,82,.18) !important;}
+html.gaon-dark body #mypage-modal:not(#gd-none){background:#081A36 !important;}
+html.gaon-dark body #mypage-modal .modal-body:not(#gd-none){background:#081A36 !important;border-color:#1E3E6E !important;color:#E8EEF8 !important;box-shadow:0 24px 60px rgba(0,0,0,.5) !important;}
+html.gaon-dark body #mypage-modal [style*="color:#191F28"]:not(#gd-none){color:#E8EEF8 !important;}
+html.gaon-dark body #mypage-modal input:not(#gd-none){background:#10294E !important;border-color:#1E3E6E !important;color:#F1F5F9 !important;}
+html.gaon-dark body #mypage-modal input::placeholder{color:#64748B !important;}
 </style>
 </body>
 
