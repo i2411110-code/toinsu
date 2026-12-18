@@ -3274,6 +3274,36 @@ html.gaon-dark .gd-ticker b{color:#E8EEF8;}
   function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
   function setH(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h;}
   function chg(p){if(p==null)return '';var up=p>=0;return ' <span class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+Math.abs(p).toFixed(2)+'%</span>';}
+  function fxShow(usd,jpy100,hhmm){
+    if(usd)setH('gd-tk-fx','USD <b>'+Math.round(usd).toLocaleString()+'원</b>'+(hhmm?' <span style="font-size:11px;opacity:.75">'+hhmm+' 기준</span>':''));
+    if(jpy100)setH('gd-tk-jpy','JPY(100엔) <b>'+Math.round(jpy100).toLocaleString()+'원</b>');
+  }
+  function fxTicker(){
+    if(!document.getElementById('gd-tk-fx'))return;
+    fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD')
+      .then(function(r){return r.json();}).then(function(d){
+        var rt=d&&d.data&&d.data.rates;
+        if(rt&&rt.KRW&&rt.JPY){var n=new Date();fxShow(+rt.KRW,+rt.KRW/+rt.JPY*100,('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2));return;}
+        throw new Error('fx');
+      }).catch(function(){
+        fetch('https://api.manana.kr/exchange/rate.json')
+          .then(function(r){return r.json();}).then(function(a){
+            var usd=null,jpy=null,hhmm='';
+            (a||[]).forEach(function(x){
+              if(x.name==='USDKRW=X'){usd=x.rate;hhmm=String(x.date||'').slice(11,16);}
+              if(x.name==='JPYKRW=X')jpy=x.rate*100;
+            });
+            if(usd&&jpy){fxShow(usd,jpy,hhmm);return;}
+            throw new Error('fx');
+          }).catch(function(){
+            fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,JPY')
+              .then(function(r){return r.json();}).then(function(d){
+                if(d.rates&&d.rates.KRW)fxShow(d.rates.KRW,d.rates.JPY?d.rates.KRW/d.rates.JPY*100:null,'');
+              }).catch(function(){});
+          });
+      });
+  }
+  setInterval(fxTicker,300000);
   var tkDone=false;
   function ticker(){
     if(tkDone||!document.getElementById('gd-tk-weather'))return; tkDone=true;
@@ -3283,11 +3313,7 @@ html.gaon-dark .gd-ticker b{color:#E8EEF8;}
         var w=code===0?'맑음':code<=3?'구름 조금':code<=48?'안개':code<=67?'비':code<=77?'눈':code<=82?'소나기':'흐림';
         setH('gd-tk-weather','⛅ 서울 <b>'+Math.round(c.temperature_2m)+'°</b> '+w);
       }).catch(function(){set('gd-tk-weather','🌤 날씨를 불러오지 못했어요');});
-    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW,JPY')
-      .then(function(r){return r.json();}).then(function(d){
-        if(d.rates&&d.rates.KRW)setH('gd-tk-fx','USD <b>'+Math.round(d.rates.KRW).toLocaleString()+'원</b>');
-        if(d.rates&&d.rates.KRW&&d.rates.JPY)setH('gd-tk-jpy','JPY(100엔) <b>'+Math.round(d.rates.KRW/d.rates.JPY*100).toLocaleString()+'원</b>');
-      }).catch(function(){});
+    fxTicker();
     fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=1d&interval=1d')
       .then(function(r){return r.json();}).then(function(d){
         var m=d.chart.result[0].meta;
