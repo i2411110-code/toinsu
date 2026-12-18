@@ -3,7 +3,7 @@
 //  ✅ 배포 시마다 CACHE_VERSION 숫자만 +1 하세요
 //     → 아이콘·매니페스트 기존 사용자 기기에서도 강제 갱신됨
 // ════════════════════════════════════════════════════
-const CACHE_VERSION = 'v354';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
+const CACHE_VERSION = 'v355';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
 const CACHE_NAME    = `gaon-portal-${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -21,8 +21,7 @@ const ASSETS_TO_CACHE = [
   '/icons/icon-192.png',
   '/icons/icon-384.png',
   '/icons/icon-512.png',
-  '/icons/menu-icons-sprite.png',
-  '/js/menu-icons-data.js'
+  '/icons/menu-icons-sprite.png'
 ];
 
 // ── 1. 설치: 새 캐시에 핵심 파일 저장 ──────────────

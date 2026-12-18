@@ -4966,10 +4966,9 @@ html.gaon-dark body .navbar-mobile .logout-btn:not(#gd-none){background:#10294E 
 html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !important;color:#422006 !important;}
 </style>
 
-<!-- ===== v352 메뉴 아이콘 30종 스프라이트 적용 (v354 새 아이콘 데이터 내장, 실패 시 기존 PNG 폴백) ===== -->
-<script src="js/menu-icons-data.js?v=354"></script>
+<!-- ===== v352 메뉴 아이콘 30종 스프라이트 적용 (이미지 파일 방식) ===== -->
 <style id="gaon-v352-css">
-.gmi{display:inline-block;flex:none;background-image:var(--gmi-img,url('icons/menu-icons-sprite.png?v=354'));background-size:600% 500%;background-repeat:no-repeat;vertical-align:middle;}
+.gmi{display:inline-block;flex:none;background-image:url('icons/menu-icons-sprite.png?v=355');background-size:600% 500%;background-repeat:no-repeat;vertical-align:middle;}
 .gmi-host{display:inline-flex !important;align-items:center;gap:10px;}
 .gd-mi.gmi-host{justify-content:flex-start;}
 .gd-mi.gmi-host .gd-lock{margin-left:auto;}
@@ -5059,8 +5058,7 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
       el.innerHTML='';el.appendChild(ic);el.dataset.gmi='1';
     });
   }
-  var SRC=window.GAON_MENU_ICONS||'icons/menu-icons-sprite.png?v=354';
-  if(window.GAON_MENU_ICONS)document.documentElement.style.setProperty('--gmi-img','url('+SRC+')');
+  var SRC='icons/menu-icons-sprite.png?v=355';
   var img=new Image();
   img.onload=function(){
     document.documentElement.classList.add('gaon-menu-icons-on');
