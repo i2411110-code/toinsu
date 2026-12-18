@@ -68,10 +68,14 @@
         calendar: { label:'일정', desc:'챙길 고객·상담 일정' }
     };
     const quickItem = (id) => { const m = QUICK_VIRTUAL[id] || MENU_REGISTRY.find(x => x.id === id); return m ? { ...m, ...(QUICK_OVERRIDES[id] || {}) } : m; };
+    const QUICK_FIXED = ['insure','private'];
+    const normalizeQuick = (q) => [...QUICK_FIXED, ...(q || []).filter(id => !QUICK_FIXED.includes(id))].slice(0,6);
     const ensureQuick = () => {
         const s = load();
-        if (!s.quickInit && !(s.quick || []).length) { s.quick = [...DEFAULT_QUICK]; s.quickInit = true; save(s); }
-        return (s.quick || []).slice(0,6);
+        if (!s.quickInit && !(s.quick || []).length) { s.quick = [...DEFAULT_QUICK]; s.quickInit = true; }
+        const fixed = normalizeQuick(s.quick);
+        if (JSON.stringify(fixed) !== JSON.stringify(s.quick || [])) { s.quick = fixed; s.quickInit = true; save(s); }
+        return fixed;
     };
 
     const go = (id) => {
@@ -250,7 +254,7 @@
         const { hidden } = load(); const quick = ensureQuick();
         const items = ordered();
         let lastGroup = '';
-        const insureRow = `<div class="wm-group-label">빠른 메뉴</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div><button class="wm-arrow" title="빠른 메뉴" style="${quick.includes('insure') ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('insure')"><i class="bi bi-lightning"></i></button></div>`;
+        const insureRow = `<div class="wm-group-label">빠른 메뉴</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div><button class="wm-arrow" title="빠른 메뉴" style="${quick.includes('insure') ? 'background:#EAF2FE;color:#2563EB;' : ''}" disabled title="고정" style="opacity:.55;cursor:default;"><i class="bi bi-pin-fill"></i></button></div>`;
         document.getElementById('wm-editor-list').innerHTML = insureRow + items.map(m => {
             const head = m.group !== lastGroup ? `<div class="wm-group-label">${m.group}</div>` : '';
             lastGroup = m.group;
@@ -259,7 +263,7 @@
                 <input type="checkbox" ${hidden.includes(m.id) ? '' : 'checked'} onchange="WorkMenu.toggle('${m.id}')">
                 <div class="wm-ico" style="background:${gradBg(m)}; color:white;">${iconHtml(m,16)}</div>
                 <div class="wm-name">${m.label}</div>
-                <button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')"><i class="bi bi-lightning"></i></button><button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
+                ${QUICK_FIXED.includes(m.id) ? '<button class="wm-arrow" disabled title="고정" style="background:#EAF2FE;color:#2563EB;opacity:.55;cursor:default;"><i class="bi bi-pin-fill"></i></button>' : `<button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')"><i class="bi bi-lightning"></i></button>`}<button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
                 <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',1)"><i class="bi bi-chevron-down"></i></button>
             </div>`;
         }).join('');
@@ -292,6 +296,7 @@
         s.order = ids; save(s); render(); renderEditor();
     };
     const toggleQuick = (id) => {
+        if (QUICK_FIXED.includes(id)) return;
         const s = load(); if (!s.quickInit && !(s.quick || []).length) s.quick = [...DEFAULT_QUICK];
         s.quickInit = true; s.quick = s.quick || [];
         if (s.quick.includes(id)) s.quick = s.quick.filter(x => x !== id);

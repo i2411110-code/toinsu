@@ -2580,7 +2580,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=343"></script>
+        <script src="./js/workmenu.js?v=349"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -4891,6 +4891,28 @@ html body .silson-wrap.toss .silson-gen-btn:not(#gd-none),html body .silson-wrap
 html.gaon-dark body .silson-wrap.toss .silson-gen-btn:not(#gd-none),html.gaon-dark body .silson-wrap.toss .silson-grade-btn:not(#gd-none){border-color:#2A4E86 !important;}
 html body .silson-wrap.toss .silson-total-notice:not(#gd-none){word-break:keep-all !important;text-wrap:balance;max-width:540px;margin:0 auto;}
 </style>
+<style id="gaon-v349-css">
+/* v349: 카카오 로그인 다크 글씨 + 눈 아이콘 배경 통일 */
+html.gaon-dark body #btn-kakao-login:not(#gd-none){background:#FEE500 !important;color:#181600 !important;}
+html.gaon-dark body #btn-kakao-login i:not(#gd-none){color:#181600 !important;}
+body .auth-eye-btn:not(#gd-none){background:transparent !important;box-shadow:none !important;}
+html.gaon-dark body .auth-eye-btn:not(#gd-none){background:#081A36 !important;color:#94A3B8 !important;}
+/* v349: 모바일 빠른 메뉴 1행 보험사 전산·고객관리, 글씨·로고 넘침 방지 */
+@media(max-width:768px){
+  #quick-menu-grid>*:nth-child(1){grid-area:1/1/2/2 !important;}
+  #quick-menu-grid>*:nth-child(2){grid-area:1/2/2/3 !important;}
+  #quick-menu-grid>*:nth-child(3){grid-area:2/1/3/2 !important;}
+  #quick-menu-grid>*:nth-child(4){grid-area:2/2/3/3 !important;}
+  #quick-menu-grid>*:nth-child(5){grid-area:3/1/4/2 !important;}
+  #quick-menu-grid>*:nth-child(6){grid-area:3/2/4/3 !important;}
+  .gd-qbig{padding:14px 12px !important;gap:8px !important;}
+  .gd-qbig>div>div:first-child{font-size:16px !important;line-height:1.25;}
+  .gd-qbig>div>div:last-child{font-size:11px !important;line-height:1.4 !important;margin-top:4px !important;}
+  .gd-qbig img{height:54px !important;max-width:36% !important;}
+  .gd-qsmall,.gd-qadd{padding:14px 12px !important;}
+}
+</style>
 </body>
+
 
     </html>
