@@ -1289,17 +1289,11 @@ if (pageId === 'page-hira-medical-analysis') {
     });
 }
 
-        // 💡 2. 가온 오피스 입장 시 보장분석 리포트는 묶음 A 승인자만 곧바로 띄웁니다.
+        // 💡 2. 가온 오피스 입장 시 오피스 안 보장분석 리포트는 B(가온오피스) 승인만으로 띄웁니다.
+        // (단독 보장분석리포트 메뉴는 묶음 A 승인 유지 — guardPage가 따로 검사)
         if (pageId === 'page-가온 오피스') {
-            const canReport = window.GaonAccess ? await window.GaonAccess.check('A') : false;
-            if (canReport) {
-                window.switchPrivateTab('rpt');
-                // 고객관리 잠금 모달은 고객관리 진입 시에만 띄운다 (오피스에서는 띄우지 않음)
-            } else {
-                // B(가온오피스)만 승인된 경우: 오피스 화면에는 보장분석 리포트(report-app)만 있어
-                // 없는 'db' 패널로 보내면 전부 숨겨져 빈 화면이 된다. A 승인 안내를 띄운다.
-                window._showOfficeReportGate();
-            }
+            window._openOfficeReport();
+            // 고객관리 잠금 모달은 고객관리 진입 시에만 띄운다 (오피스에서는 띄우지 않음)
         }
 
         // 캘린더 (전체 회원 이용 가능)
@@ -1460,11 +1454,8 @@ function refreshPortalTab(pageId) {
         if (typeof window.refreshNoticeTicker === 'function') window.refreshNoticeTicker();
     }
     if (pageId === 'page-recruit' && window.loadRecruitPosts) window.loadRecruitPosts();
-    if (pageId === 'page-가온 오피스' && window.GaonAccess) {
-        window.GaonAccess.check('A').then(ok => {
-            if (ok) window.switchPrivateTab('rpt');
-            else window._showOfficeReportGate();
-        });
+    if (pageId === 'page-가온 오피스') {
+        window._openOfficeReport();
     }
 }
 
@@ -2216,7 +2207,17 @@ if (allowedUsers.includes(currentUserEmail) || allowedUsers.includes(currentUser
 //   (HTML 인라인 onclick 호출이 섞여있어 하나의 이름으로 통일)
 // ─────────────────────────────────────────────────────────────────────────────
 
-// B만 승인된 사용자가 오피스에 들어왔을 때 빈 화면 대신 A 승인 안내 표시
+// 오피스 안 리포트 열기: B 승인으로 진입한 화면이라 A 검사를 다시 하지 않는다.
+// 예전 버전에서 A 안내로 report-app 내용이 지워진 탭이면 컴포넌트 HTML을 복원한다.
+window._openOfficeReport = function() {
+    if (document.getElementById('office-req-a')) {
+        const app = document.getElementById('report-app');
+        const box = app ? app.closest('.portal-tab-page') : null;
+        const html = _portalHtmlCache.get('page-가온 오피스');
+        if (box && html) box.innerHTML = html;
+    }
+    window.switchPrivateTab('rpt');
+};
 window._showOfficeReportGate = function() {
     const app = document.getElementById('report-app');
     if (!app) return;
@@ -2236,19 +2237,13 @@ window._showOfficeReportGate = function() {
 
 // ── 가온 오피스 전용: 4탭 전환 (db / chk / rpt / cal) ──
 window.switchGaonOfficeTab = function(tab) {
-    // 보장분석 리포트(rpt)는 묶음 A 승인 필요 (오피스 B 승인만으로는 열리지 않음)
-    if (tab === 'rpt') {
-        if (!window.GaonAccess) {
-            alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
-            window._showOfficeReportGate();
-            return;
-        } else if (!window.GaonAccess.isAdmin()) {
-            window.GaonAccess.check('A').then(ok => {
-                if (ok) window._switchGaonOfficeTabNow('rpt');
-                else { window._showOfficeReportGate(); }
-            });
-            return;
-        }
+    // 오피스 안 보장분석 리포트(rpt)는 B(가온오피스) 승인만으로 열림 (A 승인자도 허용)
+    if (tab === 'rpt' && window.GaonAccess && !window.GaonAccess.isAdmin()) {
+        Promise.all([window.GaonAccess.check('A'), window.GaonAccess.check('B')]).then(([a, b]) => {
+            if (a || b) window._switchGaonOfficeTabNow('rpt');
+            else window._showOfficeReportGate();
+        });
+        return;
     }
     window._switchGaonOfficeTabNow(tab);
 };
