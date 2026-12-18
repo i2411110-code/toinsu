@@ -50,11 +50,20 @@
         try { localStorage.setItem(userKey(), JSON.stringify(s)); } catch (e) {}
     };
 
+    // 가온오피스는 운영자이거나 소속에 '토스'가 포함된 사용자만 표시
+    const officeVisible = () => {
+        try {
+            if (window.GaonAccess && window.GaonAccess.canSeeOffice) return window.GaonAccess.canSeeOffice();
+            return String(window.currentUserAffiliation || '').includes('토스');
+        } catch (e) { return false; }
+    };
+    const visibleRegistry = () => MENU_REGISTRY.filter(m => m.id !== 'gaon-office' || officeVisible());
+
     const ordered = () => {
         const { order } = load();
-        const byId = Object.fromEntries(MENU_REGISTRY.map(m => [m.id, m]));
+        const byId = Object.fromEntries(visibleRegistry().map(m => [m.id, m]));
         const head = order.filter(id => byId[id]).map(id => byId[id]);
-        const tail = MENU_REGISTRY.filter(m => !order.includes(m.id));
+        const tail = visibleRegistry().filter(m => !order.includes(m.id));
         return [...head, ...tail];
     };
 
@@ -89,6 +98,7 @@
     if (id === 'insure') { window.navTool('page-insure','nonlife'); return; }
     const m = MENU_REGISTRY.find(x => x.id === id);
     if (!m) return;
+    if (m.id === 'gaon-office' && !officeVisible()) return;
     if (m.id === 'folder' && window.GaonAccess) window.GaonAccess.openFolder();
     else if (m.type === 'url') window.open(m.target, '_blank', 'noopener');
     else if (m.type === 'tool') {
@@ -237,7 +247,7 @@
 
         const qg = document.getElementById('quick-menu-grid');
         if (qg) {
-            const qItems = ensureQuick().map(quickItem).filter(Boolean);
+            const qItems = ensureQuick().map(quickItem).filter(m => m && (m.id !== 'gaon-office' || officeVisible()));
             const bigGrads = ['linear-gradient(130deg,#2563EB,#38BDF8)','linear-gradient(130deg,#0F2A52,#0E7490)'];
             const AREAS = ['1/1/2/2','2/1/3/2','1/2/2/3','1/3/2/4','2/2/3/3','2/3/3/4'];
             const BIG_PNG = { insure:'icons/hero-laptop.png', private:'icons/hero-robot.png' };
@@ -352,6 +362,13 @@
     new MutationObserver(() => {
         if (!queued) { queued = true; requestAnimationFrame(check); }
     }).observe(document.documentElement, { childList: true, subtree: true });
+
+    let lastOfficeVisible = officeVisible();
+    setInterval(() => {
+        const now = officeVisible();
+        if (now !== lastOfficeVisible) { lastOfficeVisible = now; render(); }
+    }, 1500);
+    window.addEventListener('gaon-profile-updated', () => { lastOfficeVisible = officeVisible(); render(); });
 
     let lastMobileQuick = isMobileQuick();
     window.addEventListener('resize', () => {

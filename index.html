@@ -640,7 +640,7 @@
         <button class="nav-tool-item" onclick="window.navTool('page-calendar')"><i class="bi bi-calendar3"></i> 캘린더</button>
         <button class="nav-tool-item" onclick="window.navTool('coverage-report')"><i class="bi bi-file-earmark-bar-graph-fill"></i> 보장분석 리포트</button>
         <button class="nav-tool-item" data-work-tools><i class="bi bi-tools"></i> 업무 도구</button>   <!-- 추가 -->
-        <button class="nav-tool-item" onclick="window.navTool('page-가온 오피스')"><i class="bi bi-lock-fill"></i> 가온 오피스 (전용)</button>
+        <button class="nav-tool-item" data-gd-office-only="1" style="display:none" onclick="window.navTool('page-가온 오피스')"><i class="bi bi-lock-fill"></i> 가온 오피스 (전용)</button>
     </div>
 </div>
                     </div>
@@ -725,7 +725,9 @@
             function render(q) {
                 q = q.trim();
                 if (!q) { close(); return; }
+                var officeOk = window.GaonAccess && window.GaonAccess.canSeeOffice ? window.GaonAccess.canSeeOffice() : String(window.currentUserAffiliation || '').indexOf('토스') >= 0;
                 results = INDEX.filter(function (it) {
+                    if (it.label === '가온 오피스' && !officeOk) return false;
                     return it.label.indexOf(q) >= 0 || it.desc.indexOf(q) >= 0;
                 }).slice(0, 8);
                 if (!results.length) {
@@ -2497,7 +2499,7 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=333"></script>
+        <script src="./js/access-crypto.js?v=361"></script>
         <script src="./js/app.js?v=358" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
@@ -2580,7 +2582,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js"></script>
         <script src="./js/report-excel.js?v=20261207-2"></script>
-        <script src="./js/workmenu.js?v=350"></script>
+        <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -3075,6 +3077,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
         var b=document.createElement('button');b.type='button';
         b.innerHTML='<span>'+m[0]+'</span>'+(m[2]?'<span class="gd-lock"><i class="bi bi-lock"></i> '+m[2]+'</span>':'');
         if(m[0]==='승인 관리'){b.setAttribute('data-gd-admin-only','1');b.style.display='none';}
+        else if(m[0]==='가온오피스'){b.setAttribute('data-gd-office-only','1');b.style.display='none';}
         b.onclick=function(){item.classList.remove('open');m[1]();};
         drop.appendChild(b);
       });
@@ -3148,6 +3151,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
         var b=document.createElement('button');b.type='button';b.className='gd-mi';
         b.innerHTML='<span>'+m[0]+'</span>'+(m[2]?'<span class="gd-lock"><i class="bi bi-lock"></i> '+m[2]+'</span>':'');
         if(m[0]==='승인 관리'){b.setAttribute('data-gd-admin-only','1');b.style.display='none';}
+        else if(m[0]==='가온오피스'){b.setAttribute('data-gd-office-only','1');b.style.display='none';}
         b.onclick=function(){panel(false);m[1]();};
         cats.appendChild(b);
       });
@@ -3553,26 +3557,31 @@ html.gaon-dark .footer-brand{color:#E8EEF8 !important;}
 </style>
 <script id="gaon-v310-js">
 (function(){
-  var gdAdminDetached=[];
-  function clean(){
-    document.querySelectorAll('.floating-contact-wrap,#ga-admin-btn').forEach(function(n){n.remove();});
-    var admin=!!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin());
-    if(admin){
-      gdAdminDetached.forEach(function(it){
+  var gdDetached={admin:[],office:[]};
+  function gdSyncGroup(key,selector,show){
+    if(show){
+      gdDetached[key].forEach(function(it){
         if(it.parent&&!it.node.isConnected){
           if(it.next&&it.next.parentNode===it.parent)it.parent.insertBefore(it.node,it.next);
           else it.parent.appendChild(it.node);
         }
         it.node.style.display='';
       });
-      gdAdminDetached=[];
-      document.querySelectorAll('[data-gd-admin-only="1"]').forEach(function(b){b.style.display='';});
+      gdDetached[key]=[];
+      document.querySelectorAll(selector).forEach(function(b){b.style.display='';});
     }else{
-      document.querySelectorAll('[data-gd-admin-only="1"]').forEach(function(b){
-        gdAdminDetached.push({node:b,parent:b.parentNode,next:b.nextSibling});
+      document.querySelectorAll(selector).forEach(function(b){
+        gdDetached[key].push({node:b,parent:b.parentNode,next:b.nextSibling});
         b.remove();
       });
     }
+  }
+  function clean(){
+    document.querySelectorAll('.floating-contact-wrap,#ga-admin-btn').forEach(function(n){n.remove();});
+    var admin=!!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin());
+    gdSyncGroup('admin','[data-gd-admin-only="1"]',admin);
+    var office=window.GaonAccess&&window.GaonAccess.canSeeOffice?window.GaonAccess.canSeeOffice():(admin||String(window.currentUserAffiliation||'').indexOf('토스')>=0);
+    gdSyncGroup('office','[data-gd-office-only="1"]',office);
   }
   clean();setInterval(clean,1500);
   // 코스피·코스닥: CNBC 공개 시세 (CORS 허용 확인). 실패 시 숫자 없이 숨김.

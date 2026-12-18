@@ -18,6 +18,8 @@
 
   function email() { return window.__currentUserEmail || ''; }
   function isAdmin() { return email() === ADMIN_EMAIL; }
+  // 가온오피스 메뉴 표시: 운영자이거나 소속(affiliation)에 '토스'가 포함된 사용자만
+  function canSeeOffice() { return isAdmin() || String(window.currentUserAffiliation || '').indexOf('토스') >= 0; }
   function fs() { return import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js'); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -244,7 +246,7 @@
   // 승인 관리는 전체메뉴 패널 안에서만 연다 (플로팅 버튼 없음)
 
   window.GaonAccess = {
-    ADMIN_EMAIL: ADMIN_EMAIL, isAdmin: isAdmin, check: check,
+    ADMIN_EMAIL: ADMIN_EMAIL, isAdmin: isAdmin, canSeeOffice: canSeeOffice, check: check,
     guardPage: guardPage, openFolder: openFolder, showDenied: showDenied,
     requestAccess: requestAccess, openAdminPanel: openAdminPanel,
     groupForPage: function (p) { return PAGE_GROUP[p] || null; }
