@@ -1696,6 +1696,150 @@ window.fillCrmContracts = function(contracts) {
     window.syncCrmContractEmpty();
 };
 
+
+// ── 자동차보험 ──
+window.CRM_CAR_INSURERS = ['삼성화재','현대해상','DB손해보험','KB손해보험','메리츠화재','한화손해보험','롯데손해보험','NH농협손해','하나손해보험','흥국화재','캐롯손해보험','기타'];
+window.CRM_CAR_COVERS = ['대인배상 I','대인배상 II','대물배상','자기신체사고','자동차상해','무보험차상해','자기차량손해','긴급출동','렌터카비용'];
+window.crmCarEsc = function(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); };
+window.toggleCrmCarSection = function(on) {
+    const body = document.getElementById('crm-car-body');
+    if (body) body.style.display = on ? '' : 'none';
+    const rows = document.getElementById('crm-car-rows');
+    if (on && rows && !rows.children.length) window.addCrmCarRow();
+};
+window.addCrmCarRow = function(car) {
+    car = car || {};
+    const wrap = document.getElementById('crm-car-rows');
+    if (!wrap) return;
+    const esc = window.crmCarEsc;
+    const row = document.createElement('div');
+    row.className = 'crm-car-row';
+    row.style.cssText = 'border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:10px;';
+    row._carFile = car.file || null;
+    const insOpts = window.CRM_CAR_INSURERS.map(o => '<option value="' + o + '"' + (o === car.insurer ? ' selected' : '') + '>' + o + '</option>').join('');
+    const drvOpts = ['본인만','부부','가족','누구나','지정 1인'].map(o => '<option value="' + o + '"' + (o === (car.driver || '본인만') ? ' selected' : '') + '>' + o + '</option>').join('');
+    const covers = (car.covers && car.covers.length) ? car.covers : ['대인배상 I','대인배상 II','대물배상','자동차상해','무보험차상해','긴급출동'];
+    const coverBtns = window.CRM_CAR_COVERS.map(c =>
+        '<button type="button" class="crm-chip car-cover' + (covers.includes(c) ? ' on' : '') + '" data-value="' + c + '" onclick="this.classList.toggle(\'on\')">' + c + '</button>').join('');
+    row.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="font-size:13.5px;">자동차</b>' +
+        '<button type="button" onclick="this.closest(\'.crm-car-row\').remove()" style="border:1px solid #CBD5E1;background:transparent;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;">이 차량 삭제</button></div>' +
+        '<div class="crm-form-grid4">' +
+        '<div class="form-group"><label>차량번호 *</label><input class="car-plate form-control" placeholder="12가 3456" value="' + esc(car.plate) + '"></div>' +
+        '<div class="form-group"><label>차종 / 모델</label><input class="car-model form-control" placeholder="아반떼 CN7" value="' + esc(car.model) + '"></div>' +
+        '<div class="form-group"><label>보험사 *</label><select class="car-insurer form-control">' + insOpts + '</select></div>' +
+        '<div class="form-group"><label>증권번호</label><input class="car-policy-no form-control" placeholder="선택 입력" value="' + esc(car.policyNo) + '"></div>' +
+        '<div class="form-group"><label>보험 시작일 *</label><input class="car-from form-control" type="date" value="' + esc(car.from) + '" onchange="window.calcCrmCarEnd(this)"></div>' +
+        '<div class="form-group"><label>보험 종료일(만기) *</label><input class="car-to form-control" type="date" value="' + esc(car.to) + '"></div>' +
+        '<div class="form-group"><label>운전자 범위</label><select class="car-driver form-control">' + drvOpts + '</select></div>' +
+        '<div class="form-group"><label>연 보험료</label><input class="car-premium form-control" placeholder="예: 684,000원" value="' + esc(car.premium) + '"></div>' +
+        '<div class="form-group" style="grid-column:span 2;"><label>가입 담보 (눌러서 선택)</label><div class="crm-chips" style="display:flex;gap:6px;flex-wrap:wrap;">' + coverBtns + '</div></div>' +
+        '<div class="form-group" style="grid-column:span 2;"><label>증권 첨부 (이미지 / PDF)</label>' +
+        '<input class="car-file form-control" type="file" accept="image/*,.pdf" onchange="window.onCrmCarFile(this)">' +
+        '<div class="car-file-info" style="font-size:12px;color:#8B95A1;margin-top:4px;">' + (car.file ? '현재 첨부: ' + esc(car.file.name) : '이미지는 자동 압축, PDF는 400KB 이하예요.') + '</div></div>' +
+        '<div class="form-group" style="grid-column:span 2;"><label>메모</label><textarea class="car-memo form-control" rows="2" placeholder="할인 특약, 마일리지, 블랙박스 등">' + esc(car.memo) + '</textarea></div>' +
+        '</div>';
+    wrap.appendChild(row);
+};
+window.calcCrmCarEnd = function(inp) {
+    if (!inp.value) return;
+    const d = new Date(inp.value + 'T00:00:00');
+    d.setFullYear(d.getFullYear() + 1); d.setDate(d.getDate() - 1);
+    const to = inp.closest('.crm-car-row')?.querySelector('.car-to');
+    if (to) to.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+window.onCrmCarFile = function(inp) {
+    const info = inp.closest('.crm-car-row')?.querySelector('.car-file-info');
+    const f = inp.files && inp.files[0];
+    if (!info || !f) return;
+    info.textContent = (f.type === 'application/pdf' && f.size > 400 * 1024)
+        ? 'PDF는 400KB 이하만 첨부할 수 있어요. (' + Math.round(f.size / 1024) + 'KB)'
+        : '선택됨: ' + f.name + ' (' + Math.round(f.size / 1024) + 'KB)' + (f.type.startsWith('image/') ? ' · 저장할 때 자동 압축돼요' : '');
+};
+// 체크 해제 시 빈 배열(저장 안 함). 일부만 입력한 차량은 오류.
+window.collectCrmCars = async function() {
+    const check = document.getElementById('crm-car-check');
+    if (!check || !check.checked) return [];
+    const cars = [];
+    for (const row of document.querySelectorAll('#crm-car-rows .crm-car-row')) {
+        const plate = row.querySelector('.car-plate').value.trim();
+        const from = row.querySelector('.car-from').value;
+        const to = row.querySelector('.car-to').value;
+        if (!plate && !from && !to) continue;
+        if (!plate || !from || !to) throw new Error('자동차보험은 차량번호와 보험기간을 모두 입력하거나, 차량 칸을 삭제해 주세요.');
+        let file = row._carFile || null;
+        const f = row.querySelector('.car-file').files?.[0];
+        if (f) file = await window.readCrmAttachment(f);
+        cars.push({
+            plate, model: row.querySelector('.car-model').value.trim(),
+            insurer: row.querySelector('.car-insurer').value,
+            policyNo: row.querySelector('.car-policy-no').value.trim(),
+            from, to, driver: row.querySelector('.car-driver').value,
+            premium: row.querySelector('.car-premium').value.trim(),
+            covers: [...row.querySelectorAll('.car-cover.on')].map(b => b.dataset.value),
+            memo: row.querySelector('.car-memo').value.trim(),
+            file
+        });
+    }
+    return cars;
+};
+window.fillCrmCars = function(cars) {
+    const wrap = document.getElementById('crm-car-rows');
+    const check = document.getElementById('crm-car-check');
+    if (!wrap || !check) return;
+    wrap.innerHTML = '';
+    (cars || []).forEach(c => window.addCrmCarRow(c));
+    check.checked = !!(cars && cars.length);
+    window.toggleCrmCarSection(check.checked);
+};
+window.crmCarDday = function(to) {
+    if (!to) return null;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const end = new Date(to + 'T00:00:00');
+    if (isNaN(end)) return null;
+    return Math.round((end - today) / 86400000);
+};
+window.viewCrmCarFile = function(name, idx) {
+    const d = window.globalClientRegistry[name];
+    const f = d && (d.carInsurances || [])[idx] && d.carInsurances[idx].file;
+    if (!f) return;
+    const w = window.open('', '_blank');
+    if (!w) { alert('팝업이 차단됐어요. 팝업 허용 후 다시 눌러주세요.'); return; }
+    if (f.dataUrl.startsWith('data:application/pdf')) {
+        w.document.write('<title>' + window.crmCarEsc(f.name) + '</title><iframe src="' + f.dataUrl + '" style="border:0;width:100%;height:100vh;"></iframe>');
+    } else {
+        w.document.write('<title>' + window.crmCarEsc(f.name) + '</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;"><img src="' + f.dataUrl + '" style="max-width:100%;"></body>');
+    }
+    w.document.close();
+};
+window.deleteCrmCar = async function(name, idx) {
+    const d = window.globalClientRegistry[name];
+    if (!d || !(d.carInsurances || [])[idx]) return;
+    if (!confirm(d.carInsurances[idx].plate + ' 자동차보험을 삭제하시겠습니까?')) return;
+    const backup = d.carInsurances;
+    d.carInsurances = backup.filter((_, i) => i !== idx);
+    try {
+        await syncRegistryToDatabase();
+        window.triggerPopupDetailView(name, 'car');
+        window.renderCombinedCrmList();
+    } catch (e) {
+        d.carInsurances = backup;
+        alert('삭제 저장에 실패했습니다. 다시 시도해주세요.');
+    }
+};
+window.switchCrmDetailTab = function(which) {
+    const gen = document.getElementById('crm-detail-pane-gen');
+    const car = document.getElementById('crm-detail-pane-car');
+    if (gen) gen.style.display = which === 'gen' ? '' : 'none';
+    if (car) car.style.display = which === 'car' ? '' : 'none';
+    document.querySelectorAll('.crm-detail-tab').forEach(b => {
+        const on = b.dataset.tab === which;
+        b.style.background = on ? '#2563EB' : 'transparent';
+        b.style.color = on ? '#fff' : '#64748B';
+        b.style.borderColor = on ? '#2563EB' : '#CBD5E1';
+    });
+};
+
 window.submitCrmData = async function() {
     const name = document.getElementById('c_name').value.trim();
     if(!name) { alert("식별 데이터인 '성함'은 필수 필드입니다."); return; }
@@ -1708,6 +1852,7 @@ window.submitCrmData = async function() {
         const hf = document.getElementById('c_hira_file')?.files?.[0];
         if (bf) bojangFile = await window.readCrmAttachment(bf);
         if (hf) hiraFile = await window.readCrmAttachment(hf);
+        var carInsurances = await window.collectCrmCars();
     } catch (e) { alert(e.message); return; }
 
     window.globalClientRegistry[name] = {
@@ -1725,6 +1870,7 @@ window.submitCrmData = async function() {
         customerType: document.getElementById('c_customer_type')?.value || '',
         meeting: document.getElementById('c_meeting')?.value || '',
         contracts: window.collectCrmContracts(),
+        carInsurances,
         contractDate: (window.collectCrmContracts()[0] || {}).joinDate || document.getElementById('c_contract_date')?.value || '',
         insurer: (window.collectCrmContracts()[0] || {}).insurer || document.getElementById('c_insurer')?.value || '',
         family: document.getElementById('c_family')?.value || '',
@@ -1760,6 +1906,7 @@ window.resetCrmInputForm = function() {
     const ids = ['c_name','c_relation','c_phone','c_idnum','c_idnum_front','c_idnum_back','c_address','c_job','c_drive','c_body','c_account','c_medical','c_progress','ai-raw-textarea','c_contract_date','c_insurer','c_family','c_folder','c_cs_item','c_bojang_file','c_hira_file'];
     const ageEl = document.getElementById('crm-age-info'); if (ageEl) ageEl.textContent = '';
     window.fillCrmContracts([]);
+    window.fillCrmCars([]);
     const cc = document.getElementById('c_contract'); if (cc) cc.value = '완료';
     const cd = document.getElementById('c_document'); if (cd) cd.value = '출력만';
     window.syncCrmChips();
@@ -1804,7 +1951,7 @@ window.renderCombinedCrmList = function() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;"><i class="bi bi-bar-chart"></i></span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;"><i class="bi bi-clipboard2-pulse"></i></span>' : ''}</td>
+            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;"><i class="bi bi-bar-chart"></i></span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;"><i class="bi bi-clipboard2-pulse"></i></span>' : ''}${(d.carInsurances || []).length ? ' <span title="자동차보험 ' + d.carInsurances.length + '대" style="font-size:11px;"><i class="bi bi-car-front"></i>' + d.carInsurances.length + '</span>' : ''}</td>
             <td onclick="event.stopPropagation()">
                 <select style="${contractStyle}" onchange="window.quickUpdateCrm('${name}','contract',this.value)">
                     <option value="완료" ${d.contract === '완료' ? 'selected' : ''}>완료</option>
@@ -1850,7 +1997,7 @@ window.sortCombinedCrm = function(criteria) {
     window.renderCombinedCrmList();
 }
 
-window.triggerPopupDetailView = function(name) {
+window.triggerPopupDetailView = function(name, tab) {
     const d = window.globalClientRegistry[name];
     currentModalTargetName = name;
     document.getElementById('modal-title-area').innerText = `${name} 고객 상세 명부`;
@@ -1858,8 +2005,32 @@ window.triggerPopupDetailView = function(name) {
         `  ${i + 1}. ${c.insurer || ''} ${c.product || ''} / 가입 ${c.joinDate || '-'} / 월 ${c.premium || '-'}원 / 면책 ${c.myeonchaek || '-'} / 감액 ${c.gamaek || '-'} / ${c.renewal || ''}`
     ).join('\n');
     const sb = d.silbi || {};
-    document.getElementById('portal-modal-content-area').innerText =
-`성함: ${name}
+    const esc = window.crmCarEsc;
+    const cars = d.carInsurances || [];
+    const carCards = cars.map((car, i) => {
+        const dd = window.crmCarDday(car.to);
+        const ddTxt = dd === null ? '' : dd < 0 ? '만기 지남' : dd === 0 ? '오늘 만기' : '만기 D-' + dd;
+        const ddStyle = dd !== null && dd <= 30
+            ? 'background:#FEE2E2;color:#B91C1C;' : 'background:#DCFCE7;color:#15803D;';
+        return '<div style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:10px;text-align:left;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><b style="font-size:16px;">' + esc(car.plate) + '</b>'
+            + (ddTxt ? '<span style="' + ddStyle + 'border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;">' + ddTxt + '</span>' : '') + '</div>'
+            + '<div style="font-size:12.5px;line-height:1.9;margin-top:6px;">' + esc(car.model) + ' · ' + esc(car.insurer) + ' · 운전자 ' + esc(car.driver)
+            + (car.premium ? ' · 연 ' + esc(car.premium) : '') + (car.policyNo ? '<br>증권번호 ' + esc(car.policyNo) : '')
+            + '<br>보험기간 ' + esc(car.from) + ' ~ <b>' + esc(car.to) + '</b>'
+            + (car.memo ? '<br>메모: ' + esc(car.memo) : '') + '</div>'
+            + ((car.covers || []).length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + car.covers.map(c => '<span style="border:1px solid #CBD5E1;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;">' + esc(c) + '</span>').join('') + '</div>' : '')
+            + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12.5px;">'
+            + (car.file ? '<span style="border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;">증권 · ' + esc(car.file.name) + '</span>'
+                + '<button type="button" onclick="window.viewCrmCarFile(\'' + name + '\',' + i + ')" style="border:1px solid #CBD5E1;background:transparent;color:#2563EB;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">증권 보기</button>'
+                : '<span style="color:#94A3B8;">증권 미첨부</span>')
+            + '<button type="button" onclick="window.deleteCrmCar(\'' + name + '\',' + i + ')" style="border:1px solid #CBD5E1;background:transparent;color:#64748B;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">삭제</button>'
+            + '</div></div>';
+    }).join('');
+    const tabBtn = (key, label) => '<button type="button" class="crm-detail-tab" data-tab="' + key + '" onclick="window.switchCrmDetailTab(\'' + key + '\')" style="border:1px solid #CBD5E1;background:transparent;color:#64748B;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;cursor:pointer;">' + label + '</button>';
+    document.getElementById('portal-modal-content-area').innerHTML =
+        '<div style="display:flex;gap:8px;margin-bottom:12px;">' + tabBtn('gen', '일반 계약') + tabBtn('car', '자동차보험 ' + cars.length) + '</div>'
+        + '<div id="crm-detail-pane-gen" style="white-space:pre-wrap;text-align:left;">' + esc(`성함: ${name}
 고객 구분: ${d.customerType || ''}
 계약여부: ${d.contract || ''}
 증권구분: ${d.document || ''}
@@ -1877,7 +2048,9 @@ ${contractLines || '  없음'}
 ${d.medical || ''}
 ---------------------------------
 진행 상황 기록:
-${d.progress || ''}`;
+${d.progress || ''}`) + '</div>'
+        + '<div id="crm-detail-pane-car" style="display:none;">' + (carCards || '<div style="color:#94A3B8;font-size:13px;text-align:left;">등록된 자동차보험이 없어요. 수정실 전환에서 자동차 보험을 체크해 추가할 수 있어요.</div>') + '</div>';
+    window.switchCrmDetailTab(tab === 'car' ? 'car' : 'gen');
     const btnContainer = document.getElementById('modal-action-btn-layout');
     btnContainer.innerHTML = `
         ${d.bojangFile ? `<button class="btn-action" style="flex:1; background:#10B981;" onclick="window.viewCrmAttachment('${name}','bojangFile')">보장분석표</button>` : ''}
@@ -1938,6 +2111,7 @@ window.triggerDirectEdit = function(name) {
     window.renderCrmTypeChips();
     window.fillCrmContracts(d.contracts && d.contracts.length ? d.contracts
         : (d.contractDate || d.insurer) ? [{ insurer: d.insurer || '', joinDate: d.contractDate || '' }] : []);
+    window.fillCrmCars(d.carInsurances || []);
     setIf('c_family', d.family); setIf('c_folder', d.folder); setIf('c_cs_item', d.csItem);
     const bc = document.getElementById('c_bojang_current');
     if (bc) bc.textContent = d.bojangFile ? '현재 첨부: ' + d.bojangFile.name : '';
@@ -3804,6 +3978,15 @@ window.crmCareEvents = function(name, d) {
         events.push({ type: 'contract1', name: label, date: crmAddMonths(c, 12) });
         events.push({ type: 'contract2', name: label, date: crmAddMonths(c, 24) });
     });
+    (d.carInsurances || []).forEach(car => {
+        if (!car.to) return;
+        const end = crmDateOnly(new Date(car.to + 'T00:00:00'));
+        if (isNaN(end)) return;
+        const days = Math.round((end - today) / 86400000);
+        if (days > 30 || days < -30) return;
+        events.push({ type: 'carExpiry', name, customer: name, date: end,
+            label: name + ' ' + (car.plate || ''), sub: (days < 0 ? '만기 지남' : days === 0 ? '오늘 만기' : 'D-' + days) + (car.insurer ? ' · ' + car.insurer : '') });
+    });
     return events;
 };
 
@@ -3813,7 +3996,8 @@ const CRM_CARE_TYPES = [
     { key: 'gamaek', label: '감액 종료', color: '#7C3AED' },
     { key: 'myeonchaek', label: '면책 종료', color: '#0E7490' },
     { key: 'contract1', label: '계약 1년', color: '#16A34A' },
-    { key: 'contract2', label: '계약 2년', color: '#2563EB' }
+    { key: 'contract2', label: '계약 2년', color: '#2563EB' },
+    { key: 'carExpiry', label: '자동차 만기', color: '#0891B2' }
 ];
 
 window._crmCareRange = 'month';
@@ -3895,7 +4079,7 @@ window.renderCrmCare = function() {
         const list = all.filter(ev => ev.type === t.key && ev.date >= from && ev.date <= to)
                         .sort((a, b) => a.date - b.date);
         const body = list.length
-            ? list.map(ev => `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.name}')">${ev.name} <span style="color:#94A3B8;">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span></div>`).join('')
+            ? list.map(ev => `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})">${ev.label || ev.name} <span style="color:#94A3B8;">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span>${ev.sub ? '<br><span style="color:#DC2626;font-weight:800;">' + ev.sub + '</span>' : ''}</div>`).join('')
             : '<div style="color:#94A3B8;">없음</div>';
         return `<div style="border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;">
             <div style="background:${t.color};color:#fff;font-weight:800;font-size:12.5px;padding:7px 10px;display:flex;justify-content:space-between;">${t.label}<span>${list.length}</span></div>
@@ -3958,7 +4142,7 @@ window.renderCrmCare = function() {
         dayList.innerHTML = dayEvents.length
             ? dayEvents.map(ev => {
                 const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
-                return `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.name}')"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.name}</b></div>`;
+                return `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.label || ev.name}</b>${ev.sub ? ' <span style="color:#DC2626;font-weight:800;">' + ev.sub + '</span>' : ''}</div>`;
               }).join('')
             : '이 날은 챙길 일이 없어요.<br>달력에서 날짜를 누르면 그날 목록이 여기 나와요.';
     }

@@ -110,6 +110,18 @@
                             </div>
                             </div>
                         </div>
+                        <div class="office-box" style="margin-top:14px;">
+                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                <input type="checkbox" id="crm-car-check" onchange="window.toggleCrmCarSection(this.checked)">
+                                <h4 style="margin:0; color:#191F28;">자동차 보험</h4>
+                                <span style="font-size:12px;color:#8B95A1;">체크하면 입력 칸이 떠요</span>
+                            </label>
+                            <div id="crm-car-body" style="display:none;margin-top:12px;">
+                                <div id="crm-car-rows"></div>
+                                <button type="button" onclick="window.addCrmCarRow()" style="width:100%;border:1.5px dashed #93B8F8;background:transparent;color:#2563EB;font-weight:800;font-size:13px;border-radius:11px;padding:12px;cursor:pointer;">+ 자동차보험 추가 (여러 대 가능)</button>
+                                <div style="font-size:12px;color:#8B95A1;margin-top:8px;">증권은 차량마다 1장씩 첨부해요. 이미지는 자동 압축, PDF는 400KB 이하예요.</div>
+                            </div>
+                        </div>
                         <div class="office-box" id="crm-contract-section" style="margin-top:14px;">
                             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                                 <h4 style="margin:0; color:#191F28;">[계약고객] 가입 상품 세부 정보</h4>
