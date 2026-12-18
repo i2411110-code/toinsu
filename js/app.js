@@ -1253,7 +1253,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=374`;
+    let url = `components/${pageId}.html?v=375`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4492,7 +4492,7 @@ window.openSilsonBaekgwaPopup = async function() {
         var load = function(src) { return new Promise(function(res) {
             var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
             document.head.appendChild(sc); }); };
-        load('./js/report.js?v=374').then(function() { return load('./js/report-excel.js?v=374'); })
+        load('./js/report.js?v=375').then(function() { return load('./js/report-excel.js?v=375'); })
         .then(function() {
             if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
             var fn = window[name];
@@ -4563,8 +4563,8 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=374').then(function() {
-        return load('./js/report-excel.js?v=374');
+    load('./js/report.js?v=375').then(function() {
+        return load('./js/report-excel.js?v=375');
     }).then(function() {
         var d3 = document.getElementById('gof-db');
         var r2 = d3 ? d3.querySelector('#report-app') : null;
