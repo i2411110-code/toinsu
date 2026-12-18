@@ -1296,7 +1296,9 @@ if (pageId === 'page-hira-medical-analysis') {
                 window.switchPrivateTab('rpt');
                 // 고객관리 잠금 모달은 고객관리 진입 시에만 띄운다 (오피스에서는 띄우지 않음)
             } else {
-                window.switchPrivateTab('db');
+                // B(가온오피스)만 승인된 경우: 오피스 화면에는 보장분석 리포트(report-app)만 있어
+                // 없는 'db' 패널로 보내면 전부 숨겨져 빈 화면이 된다. A 승인 안내를 띄운다.
+                window._showOfficeReportGate();
             }
         }
 
@@ -1458,6 +1460,12 @@ function refreshPortalTab(pageId) {
         if (typeof window.refreshNoticeTicker === 'function') window.refreshNoticeTicker();
     }
     if (pageId === 'page-recruit' && window.loadRecruitPosts) window.loadRecruitPosts();
+    if (pageId === 'page-가온 오피스' && window.GaonAccess) {
+        window.GaonAccess.check('A').then(ok => {
+            if (ok) window.switchPrivateTab('rpt');
+            else window._showOfficeReportGate();
+        });
+    }
 }
 
 // 탭 전환 기능을 예약 실행으로 바꾼 똑똑한 네비게이션
@@ -2208,17 +2216,36 @@ if (allowedUsers.includes(currentUserEmail) || allowedUsers.includes(currentUser
 //   (HTML 인라인 onclick 호출이 섞여있어 하나의 이름으로 통일)
 // ─────────────────────────────────────────────────────────────────────────────
 
+// B만 승인된 사용자가 오피스에 들어왔을 때 빈 화면 대신 A 승인 안내 표시
+window._showOfficeReportGate = function() {
+    const app = document.getElementById('report-app');
+    if (!app) return;
+    app.style.display = 'block';
+    if (app.dataset.inited) return;
+    app.innerHTML =
+        '<div style="border:1px solid rgba(127,150,190,.45);border-radius:16px;padding:28px 24px;max-width:560px;margin:24px auto;text-align:center;">' +
+        '<div style="font-size:18px;font-weight:800;margin-bottom:10px;">가온오피스 입장은 승인됐어요</div>' +
+        '<p style="font-size:14px;line-height:1.7;opacity:.85;margin:0 0 18px;">이 화면의 보장분석 리포트는 묶음 A(자료폴더 · 보장분석리포트 · 고객관리 · 심평원분석) 승인이 따로 필요해요.<br>아래 버튼으로 A 승인을 신청해 주세요.</p>' +
+        '<button type="button" id="office-req-a" style="border:0;border-radius:12px;padding:13px 22px;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-size:15px;font-weight:800;cursor:pointer;">묶음 A 승인 신청하기</button>' +
+        '</div>';
+    const btn = document.getElementById('office-req-a');
+    if (btn) btn.onclick = function() {
+        if (window.GaonAccess) window.GaonAccess.requestAccess('A');
+    };
+};
+
 // ── 가온 오피스 전용: 4탭 전환 (db / chk / rpt / cal) ──
 window.switchGaonOfficeTab = function(tab) {
     // 보장분석 리포트(rpt)는 묶음 A 승인 필요 (오피스 B 승인만으로는 열리지 않음)
     if (tab === 'rpt') {
         if (!window.GaonAccess) {
             alert('승인 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
-            tab = 'db';
+            window._showOfficeReportGate();
+            return;
         } else if (!window.GaonAccess.isAdmin()) {
             window.GaonAccess.check('A').then(ok => {
                 if (ok) window._switchGaonOfficeTabNow('rpt');
-                else { window.GaonAccess.showDenied('A'); window._switchGaonOfficeTabNow('db'); }
+                else { window._showOfficeReportGate(); }
             });
             return;
         }
