@@ -2395,7 +2395,8 @@ window._openOfficeReport = function() {
         const html = _portalHtmlCache.get('page-가온 오피스');
         if (box && html) box.innerHTML = html;
     }
-    window.switchPrivateTab('rpt');
+    if (window.switchGaonOfficeMenu) window.switchGaonOfficeMenu('db');
+    else window.switchPrivateTab('rpt');
 };
 window._showOfficeReportGate = function() {
     const app = document.getElementById('report-app');
@@ -4479,3 +4480,151 @@ window.openSilsonBaekgwaPopup = async function() {
         }
     }
 };
+
+
+// ── 가온오피스 좌측 서브메뉴 (DB 자동화 / 콜 스크립트 / 피클 AI 비서 활용) ──
+window.switchGaonOfficeMenu = function(menu) {
+    var titles = { db: 'DB 자동화', call: '콜 스크립트', pickle: '피클 AI 비서 활용' };
+    ['db', 'call', 'pickle'].forEach(function(k) {
+        var sec = document.getElementById('gof-' + k);
+        if (sec) sec.hidden = k !== menu;
+        var btn = document.getElementById('gof-btn-' + k);
+        if (btn) btn.classList.toggle('on', k === menu);
+    });
+    var t = document.getElementById('gof-title');
+    if (t) t.textContent = titles[menu] || '';
+    if (menu === 'db' && window.initRptModule) window.initRptModule();
+    if (menu === 'call') window._gofRenderCall();
+};
+
+// ── 콜 스크립트: 상담 카테고리 5개에서 시작하는 분기 카드 ──
+(function() {
+    var CATS = [
+        { id: 'peer', label: '월또래보험비교',
+          open: [['인사', '{name} 님 맞으시죠? 토스에서 전화드렸습니다.'],
+                 ['사유', '또래분들과 보험료 비교해 보고 싶다고 요청 주셔서요.'],
+                 ['훅 질문', '혹시 지금 내시는 보험료가 또래 평균보다 많은 편인지, 적은 편인지 알고 계셨어요?']],
+          check: '최근에 갱신되면서 보험료가 오른 상품은 없으셨어요? 그게 또래보다 많이 내게 되는 제일 큰 이유거든요.' },
+        { id: 'silbi', label: '실비부족',
+          open: [['인사', '{name} 님 맞으시죠? 토스에서 전화드렸습니다.'],
+                 ['사유', '실비가 부족한 것 같다고 상담 요청 주셔서요.'],
+                 ['훅 질문', '혹시 지금 실손이 몇 세대인지, 병원에 가면 본인부담이 얼마 나오는지 알고 계셨어요?']],
+          check: '최근에 병원 다니시면서 실비로 돌려받지 못한 금액이 있으셨어요?' },
+        { id: 'total', label: '종합분석',
+          open: [['인사', '{name} 님 맞으시죠? 토스에서 전화드렸습니다.'],
+                 ['사유', '보험 전체를 종합적으로 분석해 보고 싶다고 요청 주셔서요.'],
+                 ['훅 질문', '마지막으로 전체 점검받아 보신 게 언제쯤이세요?']],
+          check: '가입하신 상품 중에 같은 특약이 겹쳐 있거나, 반대로 비어 있는 보장은 없는지 확인해 보셨어요?' },
+        { id: 'lack', label: '보장부족',
+          open: [['인사', '{name} 님 맞으시죠? 토스에서 전화드렸습니다.'],
+                 ['사유', '보장이 부족한 것 같다고 상담 요청 주셔서요.'],
+                 ['훅 질문', '혹시 가족 중에 큰 병으로 고생하신 분이 계셨어요? 그 병에 대한 보장은 준비돼 있으세요?']],
+          check: '암·뇌·심장 진단비 중에 지금 얼마씩 준비돼 있는지 알고 계셨어요?' },
+        { id: 'over', label: '보장과잉',
+          open: [['인사', '{name} 님 맞으시죠? 토스에서 전화드렸습니다.'],
+                 ['사유', '보장이 과한 것 같다고 상담 요청 주셔서요.'],
+                 ['훅 질문', '혹시 같은 특약이 여러 상품에 겹쳐서 보험료를 두 번 내고 계신 건 아닌지 확인해 보셨어요?']],
+          check: '매달 보험료 총 얼마 나가시는지, 그중 줄이고 싶은 금액은 어느 정도세요?' }
+    ];
+    var MODS = [
+        { id: 'many', label: '보험 많아요', em: '많이 준비하셨네요. 그만큼 점검할 가치도 커요.', q: '최근 갱신 때 보험료가 오른 상품은 없으셨어요?' },
+        { id: 'later', label: '나중에요', em: '네, 지금 결정하실 필요는 전혀 없어요.', q: '그럼 갱신월 전에 한 번만 확인해 드릴까요, 아니면 다음 달이 편하세요?' },
+        { id: 'agent', label: '설계사 있어요', em: '담당 설계사가 계시면 든든하시겠어요.', q: '그분께 최근에 특약 중복이나 갱신 인상까지 점검받아 보셨어요?' },
+        { id: 'wrong', label: '잘못 눌렀어요', em: '그럴 수 있어요, 괜찮습니다.', q: '혹시 최근 보험료가 오르거나 실손에서 불편했던 건 없으셨어요?' },
+        { id: 'noneed', label: '필요 없어요', em: '필요 없다고 느끼실 수 있어요.', q: '혹시 가족 중 큰 병으로 고생하신 분이 계셨어요? 그 기준으로만 짧게 볼까요?' }
+    ];
+    var cat = 'peer', hist = ['open'];
+    function curCat() { return CATS.filter(function(c) { return c.id === cat; })[0]; }
+    function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function fill(t) {
+        var el = document.getElementById('gof-cname');
+        var n = (el && el.value.trim()) || 'OOO';
+        return esc(t.replace(/\{name\}/g, n));
+    }
+    function card(tag, lines) {
+        var h = '<div class="gof-card"><span class="gof-tag">' + esc(tag) + '</span>';
+        lines.forEach(function(l) {
+            h += '<div class="gof-line"><span class="k">' + esc(l[0]) + '</span><p>' + fill(l[1]) + '</p></div>';
+        });
+        return h + '</div>';
+    }
+    function react() {
+        return '<div class="gof-react">'
+            + '<button type="button" class="r-yes" data-go="interest">관심 있어요</button>'
+            + '<button type="button" class="r-busy" data-go="busy">바빠요</button>'
+            + '<button type="button" class="r-no" data-go="reject">거절해요</button></div>';
+    }
+    function renderCats() {
+        var bar = document.getElementById('gof-catbar');
+        if (!bar) return;
+        bar.innerHTML = CATS.map(function(c) {
+            return '<button type="button" class="gof-catbtn' + (c.id === cat ? ' on' : '') + '" data-cat="' + c.id + '">' + esc(c.label) + '</button>';
+        }).join('');
+        bar.querySelectorAll('[data-cat]').forEach(function(b) {
+            b.onclick = function() { cat = b.dataset.cat; hist = ['open']; render(); };
+        });
+    }
+    function render() {
+        var stage = document.getElementById('gof-stage');
+        if (!stage) return;
+        renderCats();
+        var c = curCat(), id = hist[hist.length - 1], h = '';
+        if (id === 'open') { h = card(c.label + ' · 오프닝', c.open) + react(); }
+        else if (id === 'interest') {
+            h = card(c.label + ' · 상황 확인', [['확인 질문', c.check],
+                ['이유', '정확히 보려면 지금 가입 내역이 있어야 중복이랑 부족을 나눌 수 있어요.']]) + react();
+        } else if (id === 'info') {
+            h = card('정보 요청', [['요청', '토스인슈어런스 알림톡으로 간단히 입력해 주시면 바로 확인해 드릴게요.'],
+                ['안심', '입력하신 내용으로만 비교해서, 핵심만 정리해 말씀드릴게요.']])
+                + '<div class="gof-react"><button type="button" class="r-next" data-go="close">입력했어요 · 일정 잡기</button>'
+                + '<button type="button" class="r-busy" data-go="busy">바빠요</button>'
+                + '<button type="button" class="r-no" data-go="reject">거절해요</button></div>';
+        } else if (id === 'busy') {
+            h = card('바쁨', [['공감', '바쁘신데 죄송해요. 오래 붙잡지 않을게요.'],
+                ['재질문', '딱 1분, 핵심 하나만 확인해도 될까요?'],
+                ['예약', '어려우시면 오늘 저녁과 내일 오전 중 언제가 편하세요?']])
+                + '<div class="gof-react"><button type="button" class="r-yes" data-go="interest">관심 있어요</button>'
+                + '<button type="button" class="r-next" data-go="close">재통화 시간 정함</button>'
+                + '<button type="button" class="r-no" data-go="reject">거절해요</button></div>';
+        } else if (id === 'reject') {
+            h = '<div class="gof-card"><span class="gof-tag">거절 사유</span>'
+                + '<p style="font-size:28px;font-weight:700;margin:0">고객이 뭐라고 하셨어요?</p></div>'
+                + '<div class="gof-reasons">' + MODS.map(function(m) {
+                    return '<button type="button" data-go="mod-' + m.id + '">“' + esc(m.label) + '”</button>';
+                }).join('') + '</div>';
+        } else if (id.indexOf('mod-') === 0) {
+            var m = MODS.filter(function(x) { return 'mod-' + x.id === id; })[0];
+            h = card('“' + m.label + '”', [['공감', m.em], ['재질문', m.q]]) + react();
+        } else if (id === 'close') {
+            h = card('클로징 · 일정 확정', [
+                ['제안', '자료를 보면서 설명드리면 놓치기 쉬운 부분까지 바로 확인돼요.'],
+                ['선택지', '자택이 불편하시면 편한 장소가 어디세요? 평일과 주말, 오전과 오후 중 언제가 편하세요?'],
+                ['확정', '그럼 OO일 OO요일 OO시 [장소]에서 뵙겠습니다. 하루 전에 확인 연락드릴게요.'],
+                ['마무리', '오늘도 좋은 하루 되세요.']])
+                + '<div class="gof-react"><button type="button" class="r-next" data-go="open">새 통화 시작</button>'
+                + '<button type="button" class="r-busy" data-go="busy">바빠요</button>'
+                + '<button type="button" class="r-no" data-go="reject">거절해요</button></div>';
+        }
+        stage.innerHTML = h;
+        stage.querySelectorAll('[data-go]').forEach(function(b) {
+            b.onclick = function() {
+                var go = b.dataset.go;
+                if (go === 'interest' && id === 'interest') go = 'info';
+                if (go === 'open') hist = ['open'];
+                else hist.push(go);
+                render();
+            };
+        });
+        var back = document.getElementById('gof-back');
+        if (back) {
+            back.disabled = hist.length < 2;
+            back.onclick = function() { if (hist.length > 1) { hist.pop(); render(); } };
+        }
+        var restart = document.getElementById('gof-restart');
+        if (restart) restart.onclick = function() { hist = ['open']; render(); };
+        var name = document.getElementById('gof-cname');
+        if (name) name.oninput = render;
+    }
+    window._gofRenderCall = render;
+})();
+

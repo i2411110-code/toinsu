@@ -1,7 +1,64 @@
-        <div style="display:flex; align-items:center; justify-content:flex-end; margin-bottom:14px;">
-            <button class="inline-home-btn" onclick="window.goBack()">
-                <i class="bi bi-house-door-fill"></i> 메인화면
-            </button>
-        </div>
-
-        <div id="report-app" style="display:block; padding:4px 0;"></div>
+<div class="gof-wrap">
+<aside class="gof-side">
+<div class="gof-title">가온오피스</div><p class="gof-sub">상담 업무 공간</p>
+<button type="button" class="gof-menu on" id="gof-btn-db" onclick="window.switchGaonOfficeMenu('db')"><span class="gof-mico db"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span><span>DB 자동화<small>보장분석 리포트 생성기</small></span></button>
+<button type="button" class="gof-menu" id="gof-btn-call" onclick="window.switchGaonOfficeMenu('call')"><span class="gof-mico call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><span>콜 스크립트<small>통화 중 바로 보기</small></span></button>
+<button type="button" class="gof-menu" id="gof-btn-pickle" onclick="window.switchGaonOfficeMenu('pickle')"><span class="gof-mico pickle"><svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><span>피클 AI 비서 활용<small>아직 진행중</small></span></button>
+<div class="gof-foot"><button type="button" class="gof-home" onclick="window.goBack()"><i class="bi bi-house-door-fill"></i> 메인화면</button></div>
+</aside>
+<main class="gof-main">
+<h2 class="gof-h" id="gof-title">DB 자동화</h2>
+<section id="gof-db"><div id="report-app" style="display:block;padding:4px 0;"></div></section>
+<section id="gof-call" hidden>
+<div class="gof-catbar" id="gof-catbar"></div>
+<div class="gof-namebar"><input id="gof-cname" placeholder="고객명 (예: 김민수)"></div>
+<div id="gof-stage"></div>
+<div class="gof-smallrow"><button type="button" class="gof-smallbtn" id="gof-back">← 뒤로</button><button type="button" class="gof-smallbtn" id="gof-restart">처음부터</button></div>
+</section>
+<section id="gof-pickle" hidden>
+<div class="gof-card gof-soon"><span class="gof-pill">아직 진행중</span><div class="gof-big">피클 AI 비서 활용</div>
+<p class="gof-muted">이 메뉴는 준비 중이에요. 내용이 정리되면 여기에 들어와요.</p></div>
+</section>
+</main>
+</div>
+<style>
+.gof-wrap{display:flex;gap:0;align-items:stretch;min-height:calc(100vh - 150px);--gof-card:#fff;--gof-border:#D5E0F0;--gof-text:#16283F;--gof-muted:#4E617D;--gof-in:#fff;color:var(--gof-text)}
+html.gaon-dark .gof-wrap{--gof-card:#10294E;--gof-border:#1E3E6E;--gof-text:#EAF1FC;--gof-muted:#9DB9E4;--gof-in:#0D2347}
+.gof-side{width:230px;flex:0 0 230px;background:linear-gradient(180deg,#0B2A5B,#081A36);color:#fff;border-radius:20px;padding:22px 14px;display:flex;flex-direction:column;gap:8px}
+.gof-title{font-size:19px;font-weight:900;margin:0 6px 2px}.gof-sub{font-size:12px;color:#9DB9E4;margin:0 6px 18px}
+.gof-menu{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:14px;background:transparent;color:#C9D9F2;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.gof-menu.on{background:#fff;color:#0B2A5B}.gof-menu small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:2px}
+.gof-mico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.gof-mico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gof-mico.db{background:linear-gradient(135deg,#2563EB,#06B6D4)}.gof-mico.call{background:linear-gradient(135deg,#7C3AED,#EC4899)}.gof-mico.pickle{background:linear-gradient(135deg,#059669,#84CC16)}
+.gof-foot{margin-top:auto;padding:6px}.gof-home{border:1px solid #2E5AA8;background:transparent;color:#C9D9F2;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+.gof-main{flex:1;padding:6px 0 6px 22px;min-width:0}.gof-h{margin:4px 0 16px;font-size:24px}
+.gof-card{background:var(--gof-card);border:1px solid var(--gof-border);border-radius:18px;padding:22px;margin-bottom:16px}
+.gof-muted{color:var(--gof-muted);font-size:14px;line-height:1.7}
+.gof-soon{text-align:center;padding:70px 20px}.gof-big{font-size:30px;font-weight:900;margin:14px 0 8px}
+.gof-pill{display:inline-block;background:#F59E0B;color:#422006;font-weight:800;border-radius:999px;padding:5px 16px;font-size:13px}
+#gof-call{max-width:980px;margin:0 auto}
+.gof-catbar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:900px){.gof-catbar{grid-template-columns:repeat(2,1fr)}.gof-side{width:76px;flex-basis:76px}.gof-title,.gof-sub,.gof-menu small,.gof-menu>span:last-child{display:none}.gof-main{padding-left:12px}}
+.gof-catbtn{border:1.5px solid #2E5AA8;background:var(--gof-in);color:var(--gof-text);border-radius:16px;padding:20px 10px;font-size:19px;font-weight:900;cursor:pointer;line-height:1.3;font-family:inherit}
+.gof-catbtn.on{background:#2563EB;border-color:#2563EB;color:#fff}
+.gof-namebar{margin-bottom:16px}.gof-namebar input{width:100%;box-sizing:border-box;font-size:18px;padding:16px 18px;border:1px solid var(--gof-border);background:var(--gof-in);color:var(--gof-text);border-radius:12px;font-family:inherit}
+#gof-stage .gof-card{padding:40px 42px;margin-bottom:14px}
+.gof-tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:4px 11px;background:#F59E0B;color:#422006;margin-bottom:10px}
+.gof-line{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--gof-border);padding:12px 0}
+.gof-line .k{flex:0 0 84px;font-size:14px;font-weight:800;color:#2563EB;padding-top:8px}
+html.gaon-dark .gof-line .k{color:#7FB3FF}
+.gof-line p{flex:1;margin:0;font-size:28px;line-height:1.6;font-weight:700}
+.gof-react{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.gof-react{grid-template-columns:1fr}}
+.gof-react button{border:0;border-radius:18px;padding:30px 16px;font-size:24px;font-weight:900;cursor:pointer;color:#fff;font-family:inherit}
+.gof-react .r-yes{background:#059669}.gof-react .r-busy{background:#D97706}.gof-react .r-no{background:#475569}.gof-react .r-next{background:#2563EB}
+.gof-reasons{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.gof-reasons{grid-template-columns:1fr}}
+.gof-reasons button{border:1.5px solid #2E5AA8;background:var(--gof-in);color:var(--gof-text);border-radius:18px;padding:28px 18px;font-size:23px;font-weight:900;cursor:pointer;font-family:inherit}
+.gof-reasons button:hover{border-color:#F59E0B}
+.gof-smallrow{display:flex;gap:8px;margin-top:14px}
+.gof-smallbtn{border:1px solid #2E5AA8;background:transparent;color:var(--gof-text);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.gof-smallbtn:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+</style>
