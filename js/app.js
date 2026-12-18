@@ -1253,7 +1253,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=378`;
+    let url = `components/${pageId}.html?v=379`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -2401,6 +2401,7 @@ window._openOfficeReport = function() {
 window._showOfficeReportGate = function() {
     const app = document.getElementById('report-app');
     if (!app) return;
+    app.classList.add('is-active');
     app.style.display = 'block';
     if (app.dataset.inited) return;
     app.innerHTML =
@@ -4492,7 +4493,7 @@ window.openSilsonBaekgwaPopup = async function() {
         var load = function(src) { return new Promise(function(res) {
             var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
             document.head.appendChild(sc); }); };
-        load('./js/report.js?v=378').then(function() { return load('./js/report-excel.js?v=378'); })
+        load('./js/report.js?v=379').then(function() { return load('./js/report-excel.js?v=379'); })
         .then(function() {
             if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
             var fn = window[name];
@@ -4529,6 +4530,7 @@ window._ensureOfficeReport = function() {
         ra.id = 'report-app';
         db.appendChild(ra);
     }
+    ra.classList.add('is-active'); // css/style.css #report-app:not(.is-active){display:none!important} 해제
     ra.style.display = 'block';
     // 옛 탭/캐시 HTML이라 STEP 1 카드가 없으면 정적 카드를 즉시 다시 넣는다 (빈 화면 방지)
     if (!ra.querySelector('#rptex-crm-card')) {
@@ -4563,8 +4565,8 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=378').then(function() {
-        return load('./js/report-excel.js?v=378');
+    load('./js/report.js?v=379').then(function() {
+        return load('./js/report-excel.js?v=379');
     }).then(function() {
         var d3 = document.getElementById('gof-db');
         var r2 = d3 ? d3.querySelector('#report-app') : null;
