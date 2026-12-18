@@ -3,7 +3,7 @@
 //  ✅ 배포 시마다 CACHE_VERSION 숫자만 +1 하세요
 //     → 아이콘·매니페스트 기존 사용자 기기에서도 강제 갱신됨
 // ════════════════════════════════════════════════════
-const CACHE_VERSION = 'v372';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
+const CACHE_VERSION = 'v373';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
 const CACHE_NAME    = `gaon-portal-${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -31,7 +31,9 @@ self.addEventListener('install', (event) => {
       console.log(`[SW ${CACHE_VERSION}] 핵심 파일 캐싱 중...`);
       return Promise.allSettled(
         ASSETS_TO_CACHE.map(url =>
-          cache.add(url).catch(err =>
+          fetch(url, { cache: 'reload' }).then(res => {
+            if (res.ok) return cache.put(url, res);
+          }).catch(err =>
             console.warn(`[SW] 캐싱 스킵: ${url}`, err)
           )
         )
@@ -91,18 +93,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 그 외 파일: 캐시 우선, 없으면 네트워크 후 캐시 저장
+  // 그 외 파일: 네트워크 우선 (HTML/JS/CSS/컴포넌트는 HTTP 캐시도 우회해 배포 즉시 반영)
+  const isCode = event.request.mode === 'navigate' ||
+    /\.(?:html|js|css|json)$/.test(url.pathname) ||
+    url.pathname.startsWith('/components/');
   event.respondWith(
-    fetch(event.request).catch(()=>caches.match(event.request)).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(networkRes => {
+    fetch(event.request, isCode ? { cache: 'no-store' } : undefined)
+      .then(networkRes => {
         if (event.request.method === 'GET' && networkRes.status === 200) {
           const clone = networkRes.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return networkRes;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: isCode }))
   );
 });
 

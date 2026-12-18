@@ -1574,7 +1574,20 @@
     var ua = navigator.userAgent;
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js').catch(function () {});
+            var hadController = !!navigator.serviceWorker.controller;
+            navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                reg.update().catch(function () {});
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) reg.update().catch(function () {});
+                });
+            }).catch(function () {});
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (!hadController) return;
+                var last = +(sessionStorage.getItem('gaonSwReloadAt') || 0);
+                if (Date.now() - last < 10000) return;
+                sessionStorage.setItem('gaonSwReloadAt', String(Date.now()));
+                location.reload();
+            });
         });
     }
     var isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
@@ -2500,7 +2513,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=361"></script>
-        <script src="./js/app.js?v=372" type="module"></script>
+        <script src="./js/app.js?v=373" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2580,8 +2593,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-spec.js?v=20261213-1"></script>
         <script src="./js/claim.js"></script>
         <script src="./js/claim-dashboard.js"></script>
-        <script src="./js/report.js?v=372"></script>
-        <script src="./js/report-excel.js?v=372"></script>
+        <script src="./js/report.js?v=373"></script>
+        <script src="./js/report-excel.js?v=373"></script>
         <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
@@ -5148,6 +5161,17 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
   setInterval(ensure,800);
 })();
 </script>
+<style id="gaon-side-unify-v373">
+/* v373: 고객관리·가온오피스 좌측 서브메뉴 완전 동일 (좌측 밀착, 테두리·둥근모서리 없음) */
+html body .crm-layout,html body .gof-wrap{width:100vw !important;margin-left:calc(50% - 50vw) !important;gap:0 !important;align-items:stretch !important;padding:0 !important;}
+html body .crm-layout .crm-side,html body .gof-wrap .gof-side{width:230px !important;flex:0 0 230px !important;box-sizing:border-box !important;background:linear-gradient(180deg,#0B2A5B,#081A36) !important;color:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:22px 14px !important;display:flex !important;flex-direction:column !important;gap:8px !important;min-height:calc(100vh - 150px) !important;margin:0 !important;}
+html body .crm-side-btn.active,html body .gof-menu.on{background:#2563EB !important;color:#fff !important;box-shadow:0 4px 14px rgba(37,99,235,.45) !important;}
+html body .crm-main,html body .gof-main{padding:6px 0 6px 22px !important;min-width:0 !important;}
+@media(max-width:900px){
+ html body .crm-layout .crm-side,html body .gof-wrap .gof-side{width:104px !important;flex-basis:104px !important;padding:16px 8px !important;}
+ html body .crm-main,html body .gof-main{padding:6px 0 6px 12px !important;}
+}
+</style>
 </body>
 
 

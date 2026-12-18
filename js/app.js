@@ -1253,7 +1253,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=372`;
+    let url = `components/${pageId}.html?v=373`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4492,7 +4492,7 @@ window.openSilsonBaekgwaPopup = async function() {
         var load = function(src) { return new Promise(function(res) {
             var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
             document.head.appendChild(sc); }); };
-        load('./js/report.js?v=372').then(function() { return load('./js/report-excel.js?v=372'); })
+        load('./js/report.js?v=373').then(function() { return load('./js/report-excel.js?v=373'); })
         .then(function() {
             if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
             var fn = window[name];
@@ -4535,8 +4535,8 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=372').then(function() {
-        return load('./js/report-excel.js?v=372');
+    load('./js/report.js?v=373').then(function() {
+        return load('./js/report-excel.js?v=373');
     }).then(function() {
         var r2 = document.getElementById('report-app');
         if (r2) delete r2.dataset.rptLoading;
