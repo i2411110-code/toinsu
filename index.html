@@ -4936,6 +4936,35 @@ html.gaon-dark body #mypage-modal [style*="color:#191F28"]:not(#gd-none){color:#
 html.gaon-dark body #mypage-modal input:not(#gd-none){background:#10294E !important;border-color:#1E3E6E !important;color:#F1F5F9 !important;}
 html.gaon-dark body #mypage-modal input::placeholder{color:#64748B !important;}
 </style>
+<style id="gaon-v351-css">
+/* v351: 모달 투명·토글 선택 구분·안 보이는 글씨 잔여 전부 (전수 점검 2026-12-18) */
+/* ① 모달 본문: 마이페이지 v350 방식을 .portal-modal 전체로 확장 */
+body .portal-modal .modal-body:not(#gd-none){background:#F4F7FB !important;border:1px solid #DCE6F2 !important;box-shadow:0 24px 60px rgba(15,42,82,.18) !important;}
+html.gaon-dark body .portal-modal .modal-body:not(#gd-none){background:#081A36 !important;border-color:#1E3E6E !important;color:#E8EEF8 !important;box-shadow:0 24px 60px rgba(0,0,0,.5) !important;}
+html.gaon-dark body .portal-modal .modal-body [style*="color:#191F28"]:not(#gd-none),html.gaon-dark body .portal-modal .modal-body [style*="color: #191F28"]:not(#gd-none),html.gaon-dark body .portal-modal .modal-body [style*="color:#333D4B"]:not(#gd-none){color:#E8EEF8 !important;}
+html.gaon-dark body .portal-modal .modal-body input:not(#gd-none),html.gaon-dark body .portal-modal .modal-body textarea:not(#gd-none),html.gaon-dark body .portal-modal .modal-body select:not(#gd-none){background:#10294E !important;border-color:#1E3E6E !important;color:#F1F5F9 !important;}
+html.gaon-dark body .portal-modal .modal-body input::placeholder,html.gaon-dark body .portal-modal .modal-body textarea::placeholder{color:#64748B !important;}
+/* ①+③ 오늘의 뉴스 지면: 다크에서 카드색 + 밝은 글씨 */
+html.gaon-dark body .paper-section:not(#gd-none){background:#10294E !important;border-color:#1E3E6E !important;color:#E8EEF8 !important;}
+html.gaon-dark body .paper-header:not(#gd-none){border-bottom-color:#2A4E86 !important;}
+html.gaon-dark body .paper-title:not(#gd-none){color:#F1F5F9 !important;}
+html.gaon-dark body .paper-date:not(#gd-none),html.gaon-dark body .paper-meta:not(#gd-none){color:#93A5C0 !important;}
+html.gaon-dark body .paper-body-text:not(#gd-none){color:#D7E2F2 !important;}
+html.gaon-dark body .paper-body-text strong:not(#gd-none){color:#F1F5F9 !important;}
+html.gaon-dark body .paper-content:not(#gd-none){background:#0D2347 !important;border-left-color:#2A4E86 !important;color:#E8EEF8 !important;}
+/* ② 선택 상태 구분 8종: 선택=파랑/흰 글씨, 비선택=어두운 배경 (다크) */
+html.gaon-dark body .cc-tab:not(.active):not(#gd-none),html.gaon-dark body .crm-chip:not(.on):not(#gd-none),html.gaon-dark body .dict-gen-btn:not(.active):not(#gd-none),html.gaon-dark body .h-category-btn:not(.active):not(#gd-none),html.gaon-dark body .cal-view-btn:not(.active):not(#gd-none),html.gaon-dark body .tag-btn:not(.active):not(#gd-none),html.gaon-dark body .hma-chip:not(.on):not(#gd-none){background:#0D2347 !important;border:1.5px solid #2A4E86 !important;color:#A9BEDD !important;box-shadow:none !important;}
+html.gaon-dark body .cc-tab.active:not(#gd-none),html.gaon-dark body .crm-chip.on:not(#gd-none),html.gaon-dark body .dict-gen-btn.active:not(#gd-none),html.gaon-dark body .h-category-btn.active:not(#gd-none),html.gaon-dark body .cal-view-btn.active:not(#gd-none),html.gaon-dark body .tag-btn.active:not(#gd-none),html.gaon-dark body .hma-chip.on:not(#gd-none){background:#2563EB !important;border:1.5px solid #60A5FA !important;color:#fff !important;box-shadow:0 2px 8px rgba(37,99,235,.35) !important;}
+html.gaon-dark body .cc-tabs:not(#gd-none){background:#0D2347 !important;border:1px solid #2A4E86 !important;}
+/* ② 전체메뉴 빠른메뉴 선택 표시(인라인 선택색) */
+html.gaon-dark body .wm-row .wm-arrow:not(#gd-none){background:#0D2347 !important;border:1px solid #2A4E86 !important;color:#A9BEDD !important;}
+html.gaon-dark body .wm-row .wm-arrow[style*="background:#EAF2FE"]:not(#gd-none){background:#2563EB !important;border-color:#60A5FA !important;color:#fff !important;}
+/* ③ 밝은 배경 버튼 글씨 고정 */
+html.gaon-dark body .btn-news-open:not(#gd-none){background:#FACC15 !important;color:#10294E !important;}
+html.gaon-dark body .btn-news-open i:not(#gd-none){color:#10294E !important;}
+html.gaon-dark body .navbar-mobile .logout-btn:not(#gd-none){background:#10294E !important;border:1px solid #1E3E6E !important;color:#F1F5F9 !important;}
+html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !important;color:#422006 !important;}
+</style>
 </body>
 
 
