@@ -4968,7 +4968,7 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
 
 <!-- ===== v352 메뉴 아이콘 30종 스프라이트 적용 (로드 실패 시 기존 칩 폴백) ===== -->
 <style id="gaon-v352-css">
-.gmi{display:inline-block;flex:none;background-image:url('icons/menu-icons-sprite.png?v=352');background-size:600% 500%;background-repeat:no-repeat;vertical-align:middle;}
+.gmi{display:inline-block;flex:none;background-image:url('icons/menu-icons-sprite.png?v=353');background-size:600% 500%;background-repeat:no-repeat;vertical-align:middle;}
 .gmi-host{display:inline-flex !important;align-items:center;gap:10px;}
 .gd-mi.gmi-host{justify-content:flex-start;}
 .gd-mi.gmi-host .gd-lock{margin-left:auto;}
@@ -5006,6 +5006,9 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
   function labelOf(el){
     var n=el.querySelector('.wm-card-name,.wm-name');
     if(n)return norm(n.textContent);
+    // 빠른메뉴 카드: 설명까지 붙은 전체 텍스트가 아니라 라벨 div만 추출 (v353 모바일 미교체 수정)
+    if(el.classList.contains('gd-qbig')){var q=el.querySelector(':scope > div > div');if(q)return norm(q.textContent);}
+    if(el.classList.contains('gd-qsmall')&&el.children[1])return norm(el.children[1].textContent);
     if(el.title)return norm(el.title);
     var sp=el.querySelector(':scope > span:not(.gd-lock)');
     if(sp)return norm(sp.textContent);
@@ -5066,7 +5069,7 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
     }).observe(document.documentElement,{childList:true,subtree:true});
   };
   img.onerror=function(){/* 폴백: 기존 그라데이션 칩·PNG 그대로 */};
-  img.src='icons/menu-icons-sprite.png?v=352';
+  img.src='icons/menu-icons-sprite.png?v=353';
 })();
 </script>
 </body>
