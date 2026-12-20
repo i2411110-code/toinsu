@@ -1242,8 +1242,9 @@
             전역 모달
         ================================================================ -->
         <div id="portal-global-modal" class="portal-modal" onclick="window.closePortalModal()">
-            <div class="modal-body" onclick="event.stopPropagation()">
-                <h3 style="font-size:18px; font-weight:700; margin-bottom:15px;" id="modal-title-area">종합 정보 열람</h3>
+            <div class="modal-body" onclick="event.stopPropagation()" style="position:relative;">
+                <button type="button" aria-label="닫기" onclick="window.closePortalModal()" style="position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+                <h3 style="font-size:18px; font-weight:700; margin-bottom:15px; padding-right:40px;" id="modal-title-area">종합 정보 열람</h3>
                 <div id="portal-modal-content-area" class="modal-text-view"></div>
                 <div style="display:flex; gap:10px;" id="modal-action-btn-layout"></div>
             </div>
@@ -2595,7 +2596,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=399" type="module"></script>
+        <script src="./js/app.js?v=400" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">

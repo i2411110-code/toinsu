@@ -4252,17 +4252,6 @@ window.deleteCrmSchedule = async function(id) {
 };
 
 
-// v397 챙길 고객 체크/미루기 (이 기기 저장)
-window.crmCareState = function() {
-    try { return JSON.parse(localStorage.getItem('gaonCareTodo:' + ((window._currentUser && window._currentUser.email) || '')) || '{}'); } catch (e) { return {}; }
-};
-window.crmCareSet = function(key, patch) {
-    const st = window.crmCareState(); st[key] = Object.assign({}, st[key], patch);
-    try { localStorage.setItem('gaonCareTodo:' + ((window._currentUser && window._currentUser.email) || ''), JSON.stringify(st)); } catch (e) {}
-    window.renderCrmCare();
-};
-window.crmCareKey = function(ev) { return ev.type + '|' + ev.name + '|' + crmYmd(ev.date); };
-
 window.renderCrmCare = function() {
     const cardsEl = document.getElementById('crm-care-cards');
     if (!cardsEl && !document.getElementById('crm-calendar')) return;
@@ -4289,16 +4278,10 @@ window.renderCrmCare = function() {
     });
 
     if (cardsEl) cardsEl.innerHTML = CRM_CARE_TYPES.map(t => {
-        const careSt = window.crmCareState(); const todayYmd = crmYmd(today);
         const list = all.filter(ev => ev.type === t.key && ev.date >= from && ev.date <= to)
-            .filter(ev => { const st = careSt[window.crmCareKey(ev)] || {};
-                if (st.snooze && st.snooze > todayYmd) return false;
-                if (st.done && st.done !== todayYmd) return false;
-                return true; })
             .sort((a, b) => a.date - b.date);
         const body = list.length
-            ? list.map(ev => { const key = window.crmCareKey(ev); const done = (careSt[key] || {}).done === todayYmd;
-                return `<div class="crm-care-item${done ? ' crm-care-done' : ''}"><label class="crm-care-check" onclick="event.stopPropagation()"><input type="checkbox" ${done ? 'checked' : ''} onchange="window.crmCareSet('${key.replace(/'/g, "\\'")}',{done:this.checked?'${todayYmd}':''})"></label><span class="crm-care-label" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})">${ev.label || ev.name} <span class="crm-cal-dim">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span>${ev.sub ? '<br><span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</span><button type="button" class="crm-care-postpone" onclick="event.stopPropagation();window.crmCareSet('${key.replace(/'/g, "\\'")}',{snooze:'${crmYmd(crmAddDays(today, 1))}'})">미루기</button></div>`; }).join('')
+            ? list.map(ev => `<div class="crm-care-item" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})">${ev.label || ev.name} <span class="crm-cal-dim">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span>${ev.sub ? '<br><span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`).join('')
             : '<div class="crm-cal-dim">없음</div>';
         return `<div class="crm-care-card">
             <div style="background:${t.color};color:#fff;font-weight:800;font-size:12.5px;padding:7px 10px;display:flex;justify-content:space-between;">${t.label}<span>${list.length}</span></div>
