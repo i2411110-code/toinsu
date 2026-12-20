@@ -1248,7 +1248,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=403`;
+    let url = `components/${pageId}.html?v=404`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4331,7 +4331,7 @@ window.renderCrmCare = function() {
     });
     const prevB = document.getElementById('crm-cal-prev'), nowB = document.getElementById('crm-cal-now'), nextB = document.getElementById('crm-cal-next');
     if (prevB) prevB.textContent = calView === 'week' ? '‹ 이전 주' : '‹ 이전 달';
-    if (nowB) nowB.textContent = calView === 'week' ? '이번 주' : '이번 달';
+    if (nowB) nowB.textContent = calView === 'week' ? '이번 주' : '오늘로';
     if (nextB) nextB.textContent = calView === 'week' ? '다음 주 ›' : '다음 달 ›';
     if (title) title.textContent = calMode === 'year' ? (y - 4) + '년 ~ ' + (y + 5) + '년 ▾' : y + '년 ' + (m + 1) + '월 달력 ▾';
     if (calMode === 'month') {
@@ -4482,15 +4482,19 @@ window.renderCrmCare = function() {
     const dayList = document.getElementById('crm-cal-day-list');
     const dayEvents = allVis.filter(ev => crmYmd(ev.date) === sel);
     const dayScheds = crmSchedOn(sel);
-    if (dayTitle) dayTitle.textContent = (selDate.getMonth() + 1) + '월 ' + selDate.getDate() + '일 (' + '일월화수목금토'[selDate.getDay()] + ') ' + (dayEvents.length + dayScheds.length) + '건';
+    if (dayTitle) dayTitle.textContent = (selDate.getMonth() + 1) + '월 ' + selDate.getDate() + '일 (' + '일월화수목금토'[selDate.getDay()] + ')' + (sel === crmYmd(today) ? ' · 오늘' : '');
+    const dayCnt = document.getElementById('crm-cal-day-count');
+    if (dayCnt) dayCnt.textContent = (dayEvents.length + dayScheds.length) ? (dayEvents.length + dayScheds.length) + '건' : '일정 없음';
+    const dayAdd = document.getElementById('crm-cal-day-add');
+    if (dayAdd) dayAdd.onclick = () => window.openCrmScheduleForm(null, sel);
     if (dayList) {
         const schedHtml = dayScheds.map(e => {
             const c = CRM_SCHED_COLORS[e.category] || '#2563EB';
-            return `<div class="crm-cal-dayitem" onclick="window.openCrmScheduleForm('${e.id}')"><span style="color:${c};font-weight:800;">●</span> ${crmSchedTime(e)} <b>${crmEsc(e.title)}</b> <span class="crm-cal-dim">${crmEsc(e.category || '')}${e.place ? ' · ' + crmEsc(e.place) : ''}</span></div>`;
+            return `<div class="crm-cal-dayitem" style="border-left-color:${c}" onclick="window.openCrmScheduleForm('${e.id}')"><span style="color:${c};font-weight:800;">●</span> ${crmSchedTime(e)} <b>${crmEsc(e.title)}</b> <span class="crm-cal-dim">${crmEsc(e.category || '')}${e.place ? ' · ' + crmEsc(e.place) : ''}</span></div>`;
         }).join('');
         const careHtml = dayEvents.map(ev => {
             const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
-            return `<div class="crm-cal-dayitem" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.label || ev.name}</b>${ev.sub ? ' <span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`;
+            return `<div class="crm-cal-dayitem" style="border-left-color:${t.color}" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.label || ev.name}</b>${ev.sub ? ' <span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`;
         }).join('');
         dayList.innerHTML = (schedHtml + careHtml || '이 날은 일정이 없어요.');
     }

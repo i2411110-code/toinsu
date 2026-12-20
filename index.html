@@ -2596,7 +2596,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=403" type="module"></script>
+        <script src="./js/app.js?v=404" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5778,6 +5778,18 @@ html body .portal-tabbar .portal-tab:hover:not(#gd-none){background:#EDF2FA !imp
 html body .portal-tabbar .portal-tab.active:not(#gd-none){background:#F4F7FB !important;color:#191F28 !important;font-weight:800 !important;border-color:#94A3B8 !important;box-shadow:0 -4px 14px rgba(15,23,42,.06) !important;}
 html.gaon-dark body .portal-tabbar .portal-tab:not(#gd-none){background:#10294E !important;color:#CBD5E1 !important;border:1px solid #1E3E6E !important;border-bottom:0 !important;border-radius:12px 12px 0 0 !important;}
 html.gaon-dark body .portal-tabbar .portal-tab.active:not(#gd-none){background:#081A36 !important;color:#fff !important;border-color:#3B639F !important;}
+</style>
+<style id="gaon-v404-css">
+/* 달력 미리보기 대조: 오른쪽 날짜 상세 패널 포함 */
+#office-sub-calendar-view .crm-cal-wrap{display:grid !important;grid-template-columns:minmax(0,1fr) 300px !important;gap:12px !important;align-items:start;}
+@media(max-width:900px){#office-sub-calendar-view .crm-cal-wrap{grid-template-columns:1fr !important;}}
+#office-sub-calendar-view .crm-cal-daypanel{background:var(--cal-cell-bg);border:1px solid var(--cal-border);border-radius:16px;padding:14px;color:var(--cal-text);}
+#office-sub-calendar-view .crm-cal-dayitem{border:1px solid var(--cal-border);border-left:4px solid;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px;cursor:pointer;color:var(--cal-text);line-height:1.5;}
+#crm-calendar{gap:6px !important;}
+#office-sub-calendar-view .crm-cal-cell{min-height:92px;border-radius:11px;padding:5px 7px;}
+#office-sub-calendar-view .crm-cal-cell.sel{box-shadow:0 0 0 3px rgba(37,99,235,.18);}
+#office-sub-calendar-view .crm-cal-ctl{border-radius:999px !important;padding:7px 16px !important;}
+#office-sub-calendar-view .crm-care-range{border-radius:999px !important;padding:7px 14px !important;}
 </style>
 </body>
 

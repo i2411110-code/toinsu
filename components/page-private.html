@@ -219,9 +219,12 @@
                             <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;"></div>
                             <div id="crm-cal-legend" class="crm-cal-legend" style="font-size:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;font-weight:700;"></div>
                         </div>
-                        <div>
-                            <b id="crm-cal-day-title" style="font-size:14px;"></b>
-                            <div id="crm-cal-day-list" style="margin-top:10px;font-size:13px;line-height:1.9;"></div>
+                        <div class="crm-cal-daypanel">
+                            <b id="crm-cal-day-title" style="font-size:16px;"></b>
+                            <div id="crm-cal-day-count" class="crm-cal-dim" style="font-size:12px;margin:4px 0 10px;"></div>
+                            <div id="crm-cal-day-list" style="font-size:13px;"></div>
+                            <button id="crm-cal-day-add" class="crm-cal-add" style="width:100%;margin-top:8px;">+ 이 날 일정 추가</button>
+                            <div class="crm-cal-dim" style="font-size:12.5px;margin-top:10px;line-height:1.7;">날짜 칸에 마우스를 올리면 <b>+</b>가 떠서 바로 그날 일정 등록으로 가요.</div>
                         </div>
                     </div>
                 </div>
