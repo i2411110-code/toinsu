@@ -2518,8 +2518,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=361"></script>
-        <script src="./js/app.js?v=379" type="module"></script>
+        <script src="./js/access-crypto.js?v=389"></script>
+        <script src="./js/app.js?v=389" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -3221,9 +3221,9 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
     var care=document.getElementById('gd-sum-care'),clients=document.getElementById('gd-sum-clients');
     var reg=window.globalClientRegistry||{};
     var names=Object.keys(reg);
-    if(clients){if(names.length)clients.textContent=names.length+'명';else clients.innerHTML='<i class="bi bi-lock"></i>';}
+    if(clients){clients.textContent=names.length+'명';}
     if(care){
-      if(!names.length||!window.crmCareEvents){care.innerHTML='<i class="bi bi-lock"></i>';}
+      if(!names.length||!window.crmCareEvents){care.textContent='0건';}
       else{
         var now=new Date(),from=new Date(now.getFullYear(),now.getMonth(),1),to=new Date(now.getFullYear(),now.getMonth()+1,0),cnt=0;
         names.forEach(function(n){try{window.crmCareEvents(n,reg[n]).forEach(function(ev){if(ev.date>=from&&ev.date<=to)cnt++;});}catch(e){}});
@@ -3411,7 +3411,7 @@ html.gaon-dark .gd-crm-table{background:#10294E;} html.gaon-dark .gd-crm-table t
 (function(){
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function reg(){return window.globalClientRegistry||{};}
-  function lockedHtml(){return '<div style="background:var(--gd-surface,#fff);border:1px solid var(--gd-border,#E2EAF6);border-radius:14px;padding:22px;text-align:center;color:var(--gd-muted,#71839C);"><i class="bi bi-lock"></i> 고객관리 잠금을 해제하면 여기에 표시돼요.</div>';}
+  function lockedHtml(){return '<div style="background:var(--gd-surface,#fff);border:1px solid var(--gd-border,#E2EAF6);border-radius:14px;padding:22px;text-align:center;color:var(--gd-muted,#71839C);">아직 등록된 고객이 없어요.</div>';}
   function contractsOf(d){return (d.contracts&&d.contracts.length)?d.contracts:(d.contractDate?[{insurer:d.insurer||'',product:'',joinDate:d.contractDate,premium:''}]:[]);}
   function renderCrm(kind){
     var view=document.getElementById('gd-crm-view'); if(!view)return;
@@ -3474,7 +3474,7 @@ html.gaon-dark .gd-crm-table{background:#10294E;} html.gaon-dark .gd-crm-table t
             +'<span class="gd-care-name">'+esc(c.name)+'</span><span class="gd-care-date">'+c.date+'</span>'
             +'<span class="gd-care-dday'+hot+'">'+dday+'</span></div>';
         }).join('') : '<div class="gd-day-empty">30일 안에 챙길 고객이 없어요.</div>')
-      : '<div class="gd-day-empty"><i class="bi bi-lock"></i> 고객관리 잠금을 해제하면 생일·상령일·계약 기념일이 표시돼요.</div>';
+      : '<div class="gd-day-empty">등록된 고객이 없어요.</div>';
     if(body.innerHTML!==html)body.innerHTML=html;
   }
   setInterval(function(){bindCrm();calSide();},1500);

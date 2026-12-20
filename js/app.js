@@ -280,26 +280,22 @@ async function loadUserIntegratedData(email) {
         if (docSnap.exists()) {
             const data = docSnap.data();
             window.globalClientRegistry = {};
-            if (window.GaonCrm) window.GaonCrm.setServerData(email, data);
+            if (window.GaonCrm) await window.GaonCrm.setServerData(email, data);
             // ✅ 이름 저장해두기
 window.currentUserDisplayName = data.displayName || email.split('@')[0];
             window.currentUserAffiliation = data.affiliation || '';
             window.currentUserPhone = data.phone || '';
-            window.currentUserSchedules = data.schedules || [];
-            if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = data.memo || "";
-            window.__baseSchedulesJson = JSON.stringify(window.currentUserSchedules);
-            window.__baseMemo = data.memo || "";
+            window.__baseSchedulesJson = JSON.stringify(window.currentUserSchedules || []);
+            window.__baseMemo = (window.GaonCrm && window.GaonCrm.state.memo) || "";
         } else {
             window.globalClientRegistry = {};
-            if (window.GaonCrm) window.GaonCrm.setServerData(email, {});
-            window.currentUserSchedules = [];
-            if(document.getElementById('memo-txt')) document.getElementById('memo-txt').value = "";
-            window.__baseSchedulesJson = '[]';
-            window.__baseMemo = "";
+            if (window.GaonCrm) await window.GaonCrm.setServerData(email, {});
+            window.__baseSchedulesJson = JSON.stringify(window.currentUserSchedules || []);
+            window.__baseMemo = (window.GaonCrm && window.GaonCrm.state.memo) || "";
         }
     } catch (error) {
         console.error("데이터 로드 실패:", error);
-        if (window.GaonCrm) window.GaonCrm.setLoadFailed(email);
+        if (window.GaonCrm) await window.GaonCrm.setLoadFailed(email);
     }
 }
 window.__reloadUserIntegratedData = function () {
@@ -315,60 +311,11 @@ function syncRegistryToDatabase() {
 }
 async function _syncRegistryToDatabaseOnce() {
     if(!currentUserEmail) return;
-    const docRef = doc(db, "users_portal", currentUserEmail);
-    let memoVal = document.getElementById('memo-txt') ? document.getElementById('memo-txt').value : "";
-    let schedulesVal = window.currentUserSchedules;
-    // 저장 전 서버 상태 확인: 다른 기기(PC·휴대폰) 변경을 덮어쓰지 않기 위함
-    let serverData = null;
-    try {
-        const snap = await getDoc(docRef);
-        serverData = snap.exists() ? snap.data() : {};
-    } catch (e) {
-        console.error("저장 전 서버 확인 실패:", e);
-        throw new Error('서버 확인에 실패해 저장하지 않았어요. 네트워크를 확인하고 다시 시도해 주세요.');
-    }
-    // 고객 정보를 실제로 쓰는 경우(잠금 해제/마이그레이션 대기)에만 충돌 차단. 메모·할 일만 저장할 땐 암호문을 건드리지 않음
-    if (window.GaonCrm && (window.GaonCrm.isUnlocked() || window.GaonCrm.state.plainPending) && window.GaonCrm.checkConflict(serverData)) {
-        alert('다른 기기에서 고객 정보가 변경됐어요.\n덮어쓰지 않기 위해 저장을 중단했으니, 새로고침 후 다시 입력해주세요.');
-        throw new Error('다른 기기에서 고객 정보가 변경돼 저장을 중단했어요.');
-    }
-    // 일정·메모: 이 기기에서 안 바꿨는데 서버가 바뀌었으면 서버 값을 유지
-    const serverSchedulesJson = JSON.stringify(serverData.schedules || []);
-    if (JSON.stringify(schedulesVal || []) === (window.__baseSchedulesJson || '[]')
-        && serverSchedulesJson !== (window.__baseSchedulesJson || '[]')) {
-        schedulesVal = serverData.schedules || [];
-        window.currentUserSchedules = schedulesVal;
-    }
-    if (memoVal === (window.__baseMemo || "") && (serverData.memo || "") !== (window.__baseMemo || "")) {
-        memoVal = serverData.memo || "";
-        const memoEl = document.getElementById('memo-txt');
-        if (memoEl) memoEl.value = memoVal;
-    }
-    // 고객 정보는 본인 비밀번호로 암호화한 암호문만 서버에 저장 (평문 저장 금지)
-    if (window.GaonCrm && window.GaonCrm.isUnlocked()) {
-        const enc = await window.GaonCrm.encryptCurrent();
-        await setDoc(docRef, {
-            clientRegistryEnc: enc,
-            schedules: schedulesVal,
-            memo: memoVal
-        }, { mergeFields: ['clientRegistryEnc', 'schedules', 'memo'] });
-        window.GaonCrm.markSaved(enc);
-        window.__baseSchedulesJson = JSON.stringify(schedulesVal || []);
-        window.__baseMemo = memoVal;
-        // 기존 평문 필드 삭제 (마이그레이션)
-        try { await updateDoc(docRef, { clientRegistry: deleteField() }); } catch (e) {}
-        return;
-    }
-    if (Object.keys(window.globalClientRegistry || {}).length > 0) {
-        throw new Error('고객관리 잠금 해제가 필요해요. 고객관리 메뉴에서 비밀번호를 입력해주세요.');
-    }
-    // 잠금 상태에서는 일정·메모만 저장 (고객 정보는 건드리지 않음)
-    await setDoc(docRef, {
-        schedules: schedulesVal,
-        memo: memoVal
-    }, { mergeFields: ['schedules', 'memo'] });
-    window.__baseSchedulesJson = JSON.stringify(schedulesVal || []);
-    window.__baseMemo = memoVal;
+    // 고객 정보·할 일·메모는 이 기기 브라우저에만 저장한다 (Firebase 저장 없음).
+    if (!window.GaonCrm) throw new Error('고객관리 모듈을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
+    await window.GaonCrm.saveLocal();
+    window.__baseSchedulesJson = JSON.stringify(window.currentUserSchedules || []);
+    window.__baseMemo = window.GaonCrm.state.memo || "";
 }
 
 async function updateVisitCounter(email) {
@@ -1253,7 +1200,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=379`;
+    let url = `components/${pageId}.html?v=389`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -1479,7 +1426,7 @@ window.goBack = function() {
 window.saveMemo = async function() {
     if(window.executeRegistrySync) {
         await window.executeRegistrySync();
-        alert("메모가 안전하게 클라우드에 보관되었습니다.");
+        alert("메모가 이 기기에 저장됐어요.");
     }
 }
 
@@ -2160,7 +2107,7 @@ window.importClientDB = function(event) {
             window.globalClientRegistry = JSON.parse(e.target.result);
             if(window.executeRegistrySync) {
                 window.executeRegistrySync().then(() => {
-                    alert("백업 동기화 완결.");
+                    alert("백업을 이 기기에 가져왔어요.");
                     window.renderCombinedCrmList();
                 });
             }

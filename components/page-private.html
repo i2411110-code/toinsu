@@ -1,6 +1,6 @@
 <div class="sub-page" style="display:block;">
 
-    <div style="background:linear-gradient(120deg,#0F2A52,#2563EB);color:#fff;border-radius:14px;padding:13px 18px;margin:0 0 12px;font-size:13.5px;line-height:1.6;">🔐 고객 정보는 본인 비밀번호로 암호화되어 저장돼요. 비밀번호를 잊으면 복구할 수 없으니 주기적으로 엑셀 백업을 해 주세요.</div>
+    <div style="background:linear-gradient(120deg,#0F2A52,#2563EB);color:#fff;border-radius:14px;padding:13px 18px;margin:0 0 12px;font-size:13.5px;line-height:1.6;">고객 정보는 이 기기에만 저장돼요. 다른 PC·휴대폰으로 로그인해도 따라오지 않으니 주기적으로 엑셀 백업을 해 주세요. 휴대폰으로 옮길 때는 암호화 파일 내보내기/가져오기를 쓰세요.</div>
     <div class="crm-layout">
         <!-- ── 왼쪽 메뉴 ── -->
         <nav class="crm-side">
@@ -152,6 +152,8 @@
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                         <button class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;" onclick="window.exportCrmExcel()">📥 엑셀 내보내기</button>
                         <label class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;">📤 엑셀 가져오기<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="window.importCrmExcel(event)"></label>
+                        <button class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;" onclick="window.GaonCrm&&window.GaonCrm.exportEncryptedFile()">📱 암호화 파일 내보내기</button>
+                        <label class="form-control" style="width:auto;padding:8px 14px;cursor:pointer;font-weight:700;">📱 암호화 파일 가져오기<input type="file" accept=".json,application/json" style="display:none;" onchange="window.GaonCrm&&window.GaonCrm.importEncryptedFile(event)"></label>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">

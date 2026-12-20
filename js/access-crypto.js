@@ -1,6 +1,6 @@
-// 가온 원 승인제 + 고객관리 암호화 연동 (v298: 로딩 전 설정 금지·기기 간 덮어쓰기 차단·묶음 분리 보강)
+// 가온 원 승인제 + 고객관리 기기 전용 저장 (v389)
 // - 묶음 A: 자료폴더·보장분석리포트·고객관리·심평원분석 / 묶음 B: 가온오피스
-// - 고객 정보는 본인 비밀번호로 암호화(AES-GCM + PBKDF2)해 서버에는 암호문만 저장
+// - 고객 정보는 이 기기 브라우저에만 저장, Firebase 신규 저장 없음. 모바일 연동은 암호화 파일로만
 (function () {
   'use strict';
   var ADMIN_EMAIL = 'dlsqh814@naver.com';
@@ -252,13 +252,16 @@
     groupForPage: function (p) { return PAGE_GROUP[p] || null; }
   };
 
-  // ───────────────── 고객관리 암호화 ─────────────────
+  // ───────────────── 고객관리 기기 전용 저장 (v389) ─────────────────
+  // 고객 정보·할 일·메모는 이 기기 브라우저(IndexedDB)에만 저장한다. Firebase 신규 저장 없음.
+  // 기존 서버 데이터(clientRegistry 평문 / clientRegistryEnc 암호문 / schedules / memo)는
+  // 첫 진입 때 이 기기로 이전·검증한 뒤에만 서버에서 삭제한다. 암호문은 기존 비밀번호가
+  // 있어야 풀리므로, 그 경우에만 이전용 비밀번호를 한 번 입력받는다(이후 잠금 없음).
   var crm = {
-    email: '', enc: null, plainPending: null,
-    unlocked: false, pass: null,
-    loaded: false, loadFailed: false, baseCt: null
+    email: '', loaded: false, loadFailed: false, localReady: false,
+    serverEnc: null, serverPlain: null, serverHasLocalFields: false,
+    needsMigrationPassword: false, memo: '', noticeShown: false
   };
-  function encCt(enc) { return enc && enc.ct ? enc.ct : null; }
   function b64(bytes) {
     var s = '';
     for (var i = 0; i < bytes.length; i += 0x8000) {
@@ -291,7 +294,6 @@
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  // IndexedDB 로컬 사본 (암호문만 저장)
   function idb() {
     return new Promise(function (res, rej) {
       var rq = indexedDB.open('gaon-crm', 1);
@@ -301,29 +303,135 @@
     });
   }
   async function idbSet(k, v) {
-    try {
-      var db = await idb();
-      await new Promise(function (res, rej) {
-        var tx = db.transaction('kv', 'readwrite');
-        tx.objectStore('kv').put(v, k);
-        tx.oncomplete = res; tx.onerror = function () { rej(tx.error); };
-      });
-    } catch (e) { /* 로컬 저장 실패는 치명적이지 않음 */ }
+    var db = await idb();
+    await new Promise(function (res, rej) {
+      var tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(v, k);
+      tx.oncomplete = res; tx.onerror = function () { rej(tx.error); };
+      tx.onabort = function () { rej(tx.error); };
+    });
   }
   async function idbGet(k) {
+    var db = await idb();
+    return new Promise(function (res, rej) {
+      var rq = db.transaction('kv').objectStore('kv').get(k);
+      rq.onsuccess = function () { res(rq.result || null); };
+      rq.onerror = function () { rej(rq.error); };
+    });
+  }
+  function localKey() { return 'local:' + crm.email; }
+  function countOf(reg) { return reg && typeof reg === 'object' ? Object.keys(reg).length : 0; }
+
+  function applyLocal(data) {
+    window.globalClientRegistry = (data && data.registry) || {};
+    window.currentUserSchedules = (data && data.schedules) || [];
+    crm.memo = (data && data.memo) || '';
+    var memoEl = document.getElementById('memo-txt');
+    if (memoEl) { memoEl.value = crm.memo; memoEl.dataset.gaonLocalLoaded = '1'; }
+    if (window.renderCombinedCrmList) window.renderCombinedCrmList();
+    if (window.renderSchedule) window.renderSchedule();
+  }
+  // 현재 화면 상태를 이 기기에 저장하고, 다시 읽어 건수가 맞는지 검증한다.
+  async function saveLocal() {
+    if (!crm.email) throw new Error('로그인 정보가 확인되지 않아요.');
+    if (!crm.loaded) throw new Error('고객 정보를 아직 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+    var memoEl = document.getElementById('memo-txt');
+    if (memoEl && memoEl.dataset.gaonLocalLoaded) crm.memo = memoEl.value;
+    var data = {
+      v: 2, registry: window.globalClientRegistry || {},
+      schedules: window.currentUserSchedules || [], memo: crm.memo,
+      pendingServerEnc: !!crm.needsMigrationPassword, updatedAt: Date.now()
+    };
+    await idbSet(localKey(), data);
+    var back = await idbGet(localKey());
+    if (!back || countOf(back.registry) !== countOf(data.registry)) {
+      throw new Error('이 기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
+    }
+    crm.localReady = true;
+    return data;
+  }
+  async function deleteServerLocalFields() {
+    if (!crm.serverHasLocalFields) return true;
     try {
-      var db = await idb();
-      return await new Promise(function (res, rej) {
-        var rq = db.transaction('kv').objectStore('kv').get(k);
-        rq.onsuccess = function () { res(rq.result || null); };
-        rq.onerror = function () { rej(rq.error); };
+      var m = await fs();
+      await m.updateDoc(m.doc(window.__firestoreDb, 'users_portal', crm.email), {
+        clientRegistry: m.deleteField(), clientRegistryEnc: m.deleteField(),
+        schedules: m.deleteField(), memo: m.deleteField()
       });
-    } catch (e) { return null; }
+      crm.serverHasLocalFields = false;
+      crm.serverEnc = null; crm.serverPlain = null;
+      return true;
+    } catch (e) {
+      // 이전은 끝났고 로컬 사본이 있으니 삭제는 다음 진입 때 다시 시도한다.
+      console.error('서버 고객 데이터 삭제 실패(다음 진입 때 재시도):', e);
+      return false;
+    }
+  }
+
+  async function setServerData(em, data) {
+    crm.email = em || email();
+    data = data || {};
+    crm.serverEnc = data.clientRegistryEnc || null;
+    crm.serverPlain = data.clientRegistry || null;
+    crm.serverHasLocalFields = !!(data.clientRegistry || data.clientRegistryEnc ||
+      data.schedules || data.memo);
+    var local = null;
+    try { local = await idbGet(localKey()); } catch (e) { console.error(e); }
+    var serverRegCount = countOf(crm.serverPlain);
+    if (local && local.v === 2) {
+      applyLocal(local);
+      crm.loaded = true; crm.loadFailed = false; crm.localReady = true;
+      if (crm.serverEnc && countOf(local.registry) === 0) {
+        // 이 기기는 비어 있고 서버 암호문이 남아 있으면 지우지 않고 이전을 기다린다.
+        crm.needsMigrationPassword = true;
+      } else if (crm.serverPlain && serverRegCount > 0 && countOf(local.registry) === 0) {
+        window.globalClientRegistry = crm.serverPlain;
+        await saveLocal();
+        if (window.renderCombinedCrmList) window.renderCombinedCrmList();
+        await deleteServerLocalFields();
+      } else {
+        // 로컬이 기준. 서버에 남은 옛 사본은 삭제만 시도한다.
+        crm.needsMigrationPassword = false;
+        await deleteServerLocalFields();
+      }
+      return;
+    }
+    // 이 기기에 로컬 사본이 없음: 서버에서 이전
+    var schedules = data.schedules || [], memo = data.memo || '';
+    if (crm.serverPlain || !crm.serverEnc) {
+      applyLocal({ registry: crm.serverPlain || {}, schedules: schedules, memo: memo });
+      crm.loaded = true; crm.loadFailed = false;
+      await saveLocal(); // 검증 성공 후에만 서버 삭제
+      await deleteServerLocalFields();
+    } else {
+      // 서버 암호문만 있음: 기존 비밀번호로 한 번 풀어 이전해야 한다.
+      applyLocal({ registry: {}, schedules: schedules, memo: memo });
+      crm.loaded = true; crm.loadFailed = false;
+      crm.needsMigrationPassword = true;
+      await saveLocal(); // 할 일·메모부터 로컬에 보관 (서버는 아직 지우지 않음)
+    }
+  }
+  async function setLoadFailed(em) {
+    crm.email = em || email();
+    // 서버를 못 읽어도 이 기기 사본이 있으면 그대로 쓴다. 서버 삭제는 하지 않는다.
+    var local = null;
+    try { local = await idbGet(localKey()); } catch (e) { /* 아래 처리 */ }
+    if (local && local.v === 2) {
+      applyLocal(local);
+      crm.loaded = true; crm.localReady = true; crm.loadFailed = false;
+      crm.needsMigrationPassword = !!local.pendingServerEnc;
+    } else {
+      crm.loaded = false; crm.loadFailed = true;
+    }
   }
 
   function lastBackup() {
     try { return parseInt(localStorage.getItem('gaonCrmLastBackup:' + crm.email) || '0', 10) || 0; }
     catch (e) { return 0; }
+  }
+  function backupDue() {
+    var t = lastBackup();
+    return !t || (Date.now() - t) >= 7 * 86400000;
   }
   function backupInfoHtml() {
     var t = lastBackup();
@@ -334,21 +442,68 @@
     return '마지막 백업 ' + date + (days === 0 ? ' (오늘)' : ' (' + days + '일 전)');
   }
   async function doBackup() {
-    // 마이그레이션 전(평문 대기)에도 백업 가능하게 임시로 레지스트리에 올려 내보냄
-    var temp = false;
-    if (!crm.unlocked && crm.plainPending) {
-      window.globalClientRegistry = crm.plainPending; temp = true;
-    }
-    try {
-      await window.exportCrmExcel();
-      try { localStorage.setItem('gaonCrmLastBackup:' + crm.email, String(Date.now())); } catch (e) {}
-    } finally {
-      if (temp) window.globalClientRegistry = {};
-    }
+    await window.exportCrmExcel();
+    try { localStorage.setItem('gaonCrmLastBackup:' + crm.email, String(Date.now())); } catch (e) {}
   }
 
-  var NOTICE = '고객 정보는 본인 비밀번호로 암호화되어 본인만 볼 수 있습니다. ' +
-    '비밀번호를 잊으면 복구할 수 없으니 주기적으로 엑셀 백업을 진행하세요.';
+  var NOTICE = '고객 정보는 이 기기에만 저장돼요. 다른 PC·휴대폰으로 로그인해도 따라오지 않으니, ' +
+    '기기를 바꾸거나 브라우저를 초기화하면 사라질 수 있어요. 주기적으로 엑셀 백업을 해 주세요. ' +
+    '휴대폰으로 옮길 때는 암호화 파일 내보내기/가져오기를 쓰세요.';
+
+  function passInput(id, placeholder) {
+    return '<input id="' + id + '" type="password" placeholder="' + placeholder +
+      '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly style="' + INPUT + '">';
+  }
+  function wirePassInputs(o, ids, goId) {
+    ids.forEach(function (id) {
+      var inp = o.querySelector('#' + id);
+      if (!inp) return;
+      inp.value = '';
+      var unlock = function () { inp.removeAttribute('readonly'); };
+      inp.addEventListener('focus', unlock);
+      inp.addEventListener('pointerdown', unlock);
+      inp.addEventListener('touchstart', unlock, { passive: true });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') o.querySelector('#' + goId).click();
+      });
+    });
+  }
+
+  function migrationStep() {
+    var o = modal(
+      '<div style="font-size:19px;font-weight:900;color:#0F172A;">고객 정보 이 기기로 이전</div>' +
+      '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">기존 고객 정보가 서버에 암호문으로 남아 있어요. ' +
+      '기존 고객관리 비밀번호를 한 번만 입력하면 이 기기로 옮기고 서버에서는 삭제해요. 이후에는 비밀번호 없이 바로 열려요.</p>' +
+      passInput('gc-pass', '기존 고객관리 비밀번호') +
+      '<button id="gc-go" style="' + BTN_P + '">이 기기로 이전하기</button>' +
+      '<button id="gc-cancel" style="' + BTN_S + '">나중에 하기</button>'
+    );
+    wirePassInputs(o, ['gc-pass'], 'gc-go');
+    o.querySelector('#gc-cancel').onclick = closeModal;
+    o.querySelector('#gc-go').onclick = async function () {
+      var pass = o.querySelector('#gc-pass').value;
+      if (!pass) { alert('기존 비밀번호를 입력해 주세요.'); return; }
+      try {
+        var data = await decryptObj(pass, crm.serverEnc);
+        var reg = data || {};
+        // 이전 중 이 기기에 새로 입력한 고객이 있으면 덮지 않고 합친다.
+        var cur = window.globalClientRegistry || {};
+        Object.keys(cur).forEach(function (k) { if (!reg[k]) reg[k] = cur[k]; });
+        window.globalClientRegistry = reg;
+        crm.needsMigrationPassword = false;
+        await saveLocal(); // 로컬 저장·검증 성공 후에만 서버 삭제
+        await deleteServerLocalFields();
+        if (window.renderCombinedCrmList) window.renderCombinedCrmList();
+        if (window.renderSchedule) window.renderSchedule();
+        closeModal();
+        alert('이전 완료: 고객 정보 ' + countOf(reg) + '건이 이 기기에만 저장되고 서버에서는 삭제됐어요.');
+      } catch (e) {
+        console.error(e);
+        crm.needsMigrationPassword = true;
+        alert('비밀번호가 맞지 않거나 이전에 실패했어요. 서버 데이터는 그대로 두었으니 다시 시도해 주세요.');
+      }
+    };
+  }
 
   function noticeStep() {
     var o = modal(
@@ -362,23 +517,21 @@
     o.querySelector('#gc-ok').onclick = closeModal;
   }
 
-  async function gate() {
+  function gate() {
     if (!crm.email) crm.email = email();
-    if (crm.unlocked) { noticeStep(); return; }
-    // 서버 데이터 로딩이 끝나기 전에는 비밀번호 설정·잠금 해제를 막는다.
-    // (로딩 전에는 암호문이 없는 줄 알고 빈 목록을 암호화해 기존 평문을 지울 수 있음)
+    if (crm.needsMigrationPassword && crm.serverEnc) { migrationStep(); return; }
     if (!crm.loaded) {
-      var o0 = modal(
+      var o = modal(
         '<div style="font-size:19px;font-weight:900;color:#0F172A;">고객관리 ' + (crm.loadFailed ? '불러오기 실패' : '불러오는 중') + '</div>' +
         '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">' +
         (crm.loadFailed
-          ? '서버에서 고객 정보를 불러오지 못했어요. 이 상태에서는 비밀번호 설정과 저장을 할 수 없어요. 네트워크를 확인하고 다시 시도해 주세요.'
-          : '서버에서 고객 정보를 불러오는 중이에요. 잠시 후 다시 열어주세요.') + '</p>' +
+          ? '고객 정보를 불러오지 못했어요. 기존 데이터 보호를 위해 이 상태에서는 저장할 수 없어요. 네트워크를 확인하고 다시 시도해 주세요.'
+          : '고객 정보를 불러오는 중이에요. 잠시 후 다시 열어주세요.') + '</p>' +
         '<button id="gc-retry" style="' + BTN_P + '">다시 불러오기</button>' +
         '<button id="gc-cancel" style="' + BTN_S + '">닫기</button>'
       );
-      o0.querySelector('#gc-cancel').onclick = closeModal;
-      o0.querySelector('#gc-retry').onclick = async function () {
+      o.querySelector('#gc-cancel').onclick = closeModal;
+      o.querySelector('#gc-retry').onclick = async function () {
         if (window.__reloadUserIntegratedData) {
           try { await window.__reloadUserIntegratedData(); } catch (e) { console.error(e); }
         }
@@ -386,109 +539,110 @@
       };
       return;
     }
-    if (!crm.enc) {
-      var local = await idbGet('enc:' + crm.email);
-      if (local) crm.enc = local;
-    }
-    var isSetup = !crm.enc;
-    var migrating = isSetup && crm.plainPending && Object.keys(crm.plainPending).length > 0;
+    // 잠금 없음: 바로 열리고, 백업이 오래됐을 때만 세션당 한 번 안내한다.
+    if (!crm.noticeShown && backupDue()) { crm.noticeShown = true; noticeStep(); }
+  }
+
+  // ── 모바일 연동: 암호화 파일 내보내기/가져오기 (서버를 거치지 않음) ──
+  function exportEncryptedFile() {
     var o = modal(
-      '<div style="font-size:19px;font-weight:900;color:#0F172A;">고객관리 ' + (isSetup ? '비밀번호 설정' : '잠금 해제') + '</div>' +
-      '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">' + NOTICE + '</p>' +
-      (migrating ? '<p style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;">기존 고객 정보 ' +
-        Object.keys(crm.plainPending).length + '건이 암호화되지 않은 상태로 서버에 있어요. 비밀번호를 설정하면 암호화해 다시 저장하고 기존 평문은 삭제해요. 먼저 엑셀 백업을 권장해요.</p>' +
-        '<button id="gc-backup" style="' + BTN_S + '">먼저 엑셀 백업하기</button>' : '') +
-      '<input id="gc-pass" name="gaon-crm-unlock-pass" type="password" placeholder="고객관리 비밀번호" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly style="' + INPUT + '">' +
-      (isSetup ? '<input id="gc-pass2" name="gaon-crm-unlock-pass2" type="password" placeholder="비밀번호 확인" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore readonly style="' + INPUT + '">' : '') +
-      '<p style="font-size:13px;color:#475569;margin-top:10px;">' + backupInfoHtml() + '</p>' +
-      '<button id="gc-go" style="' + BTN_P + '">' + (isSetup ? '비밀번호 설정하고 시작' : '잠금 해제') + '</button>' +
-      '<button id="gc-cancel" style="' + BTN_S + '">닫기</button>'
+      '<div style="font-size:19px;font-weight:900;color:#0F172A;">암호화 파일 내보내기</div>' +
+      '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">고객 정보 ' + countOf(window.globalClientRegistry) +
+      '건을 비밀번호로 암호화한 파일로 만들어요. 휴대폰에서 이 파일을 가져오면 같은 비밀번호로 열려요.</p>' +
+      passInput('gc-pass', '파일 비밀번호 (4자 이상)') +
+      passInput('gc-pass2', '비밀번호 확인') +
+      '<button id="gc-go" style="' + BTN_P + '">암호화 파일 만들기</button>' +
+      '<button id="gc-cancel" style="' + BTN_S + '">취소</button>'
     );
-    var bk = o.querySelector('#gc-backup');
-    if (bk) bk.onclick = async function () { await doBackup(); gate(); };
+    wirePassInputs(o, ['gc-pass', 'gc-pass2'], 'gc-go');
     o.querySelector('#gc-cancel').onclick = closeModal;
     o.querySelector('#gc-go').onclick = async function () {
       var pass = o.querySelector('#gc-pass').value;
       if (!pass || pass.length < 4) { alert('비밀번호는 4자 이상으로 정해주세요.'); return; }
+      if (pass !== o.querySelector('#gc-pass2').value) { alert('비밀번호 확인이 일치하지 않아요.'); return; }
       try {
-        if (crm.enc) {
-          var data = await decryptObj(pass, crm.enc);
-          window.globalClientRegistry = data || {};
-          crm.pass = pass; crm.unlocked = true; crm.plainPending = null;
-          await idbSet('enc:' + crm.email, crm.enc);
-        } else {
-          if (pass !== o.querySelector('#gc-pass2').value) { alert('비밀번호 확인이 일치하지 않아요.'); return; }
-          window.globalClientRegistry = crm.plainPending || {};
-          crm.pass = pass; crm.unlocked = true;
-          // 암호화 저장 + 평문 삭제 (app.js의 syncRegistryToDatabase 경유)
-          await window.executeRegistrySync();
-          crm.plainPending = null;
-        }
-        if (window.renderCombinedCrmList) window.renderCombinedCrmList();
-        if (window.renderSchedule) window.renderSchedule();
-        noticeStep();
-      } catch (e) {
-        console.error(e);
-        if (crm.enc) alert('비밀번호가 맞지 않아요. 비밀번호를 잊으면 고객 정보를 복구할 수 없어요.');
-        else { crm.unlocked = false; crm.pass = null; alert('암호화 저장에 실패했어요. 다시 시도해 주세요.'); }
-      }
+        var enc = await encryptObj(pass, {
+          registry: window.globalClientRegistry || {},
+          schedules: window.currentUserSchedules || [], memo: crm.memo
+        });
+        var blob = new Blob([JSON.stringify({
+          type: 'gaon-crm-encrypted', v: 1, exportedAt: new Date().toISOString(), enc: enc
+        })], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '가온_고객관리_연동_' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        closeModal();
+      } catch (e) { console.error(e); alert('파일 만들기에 실패했어요. 다시 시도해 주세요.'); }
     };
-    // 브라우저 자동 채우기 억제: readonly 상태로 띄우고 사용자가 직접 누를 때만 해제
-    ['#gc-pass', '#gc-pass2'].forEach(function (sel) {
-      var inp = o.querySelector(sel);
-      if (!inp) return;
-      inp.value = '';
-      var unlockInput = function () { inp.removeAttribute('readonly'); };
-      inp.addEventListener('focus', unlockInput);
-      inp.addEventListener('pointerdown', unlockInput);
-      inp.addEventListener('touchstart', unlockInput, { passive: true });
-      inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') o.querySelector('#gc-go').click();
-      });
-    });
   }
+  function importEncryptedFile(event) {
+    var file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var parsed;
+      try { parsed = JSON.parse(e.target.result); }
+      catch (err) { alert('파일 규격을 확인해 주세요.'); return; }
+      if (!parsed || parsed.type !== 'gaon-crm-encrypted' || !parsed.enc) {
+        alert('가온 고객관리 연동 파일이 아니에요.'); return;
+      }
+      var o = modal(
+        '<div style="font-size:19px;font-weight:900;color:#0F172A;">암호화 파일 가져오기</div>' +
+        '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">파일을 만들 때 정한 비밀번호를 입력하세요. ' +
+        '가져오면 이 기기의 고객 정보가 파일 내용으로 교체돼요.</p>' +
+        passInput('gc-pass', '파일 비밀번호') +
+        '<button id="gc-go" style="' + BTN_P + '">가져오기</button>' +
+        '<button id="gc-cancel" style="' + BTN_S + '">취소</button>'
+      );
+      wirePassInputs(o, ['gc-pass'], 'gc-go');
+      o.querySelector('#gc-cancel').onclick = closeModal;
+      o.querySelector('#gc-go').onclick = async function () {
+        try {
+          var data = await decryptObj(o.querySelector('#gc-pass').value, parsed.enc);
+          var reg = (data && data.registry) || {};
+          if (!confirm('고객 정보 ' + countOf(reg) + '건을 이 기기에 가져올까요?\n지금 이 기기의 고객 정보는 교체돼요.')) return;
+          applyLocal({ registry: reg, schedules: data.schedules || [], memo: data.memo || '' });
+          await saveLocal();
+          closeModal();
+          alert('가져오기 완료: 고객 정보 ' + countOf(reg) + '건이 이 기기에 저장됐어요.');
+        } catch (err) {
+          console.error(err);
+          alert('비밀번호가 맞지 않거나 파일이 손상됐어요.');
+        }
+      };
+    };
+    reader.readAsText(file);
+  }
+
+  // 메모 칸이 뒤늦게 생기면 로컬 메모를 채운다 (빈 칸 저장으로 덮는 것 방지)
+  setInterval(function () {
+    var memoEl = document.getElementById('memo-txt');
+    if (memoEl && crm.loaded && !memoEl.dataset.gaonLocalLoaded) {
+      memoEl.value = crm.memo;
+      memoEl.dataset.gaonLocalLoaded = '1';
+    }
+  }, 1000);
 
   window.GaonCrm = {
     state: crm,
-    isUnlocked: function () { return crm.unlocked; },
+    isUnlocked: function () { return crm.localReady; },
     isLoaded: function () { return crm.loaded; },
     beginLoad: function (em) {
       crm.email = em || email();
-      crm.loaded = false; crm.loadFailed = false;
+      crm.loaded = false; crm.loadFailed = false; crm.localReady = false;
+      crm.serverEnc = null; crm.serverPlain = null;
+      crm.needsMigrationPassword = false; crm.noticeShown = false;
     },
-    setLoadFailed: function (em) {
-      crm.email = em || email();
-      crm.loaded = false; crm.loadFailed = true;
-    },
-    setServerData: function (em, data) {
-      crm.email = em || email();
-      data = data || {};
-      crm.enc = data.clientRegistryEnc || null;
-      crm.plainPending = data.clientRegistry || null;
-      crm.baseCt = encCt(crm.enc);
-      crm.loaded = true; crm.loadFailed = false;
-      if (crm.enc) idbSet('enc:' + crm.email, crm.enc);
-    },
-    // 저장 직전 서버 암호문이 내가 불러온 뒤 바뀌었는지 검사 (PC·휴대폰 덮어쓰기 방지)
-    checkConflict: function (serverData) {
-      serverData = serverData || {};
-      var serverCt = encCt(serverData.clientRegistryEnc);
-      if (serverCt !== crm.baseCt) return true;
-      // 다른 기기가 먼저 마이그레이션해 평문이 사라진 경우도 충돌
-      if (!serverCt && crm.plainPending && !serverData.clientRegistry) return true;
-      return false;
-    },
-    markSaved: function (enc) { crm.baseCt = encCt(enc); },
-    // syncRegistryToDatabase가 호출: 현재 레지스트리를 암호화해 반환
-    encryptCurrent: async function () {
-      if (!crm.loaded) throw new Error('고객 정보를 아직 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
-      if (!crm.unlocked || !crm.pass) throw new Error('고객관리 잠금 해제가 필요해요.');
-      crm.enc = await encryptObj(crm.pass, window.globalClientRegistry || {});
-      await idbSet('enc:' + crm.email, crm.enc);
-      return crm.enc;
-    },
+    setLoadFailed: setLoadFailed,
+    setServerData: setServerData,
+    saveLocal: saveLocal,
     gate: gate,
     backup: doBackup,
-    _test: { encryptObj: encryptObj, decryptObj: decryptObj, state: crm }
+    exportEncryptedFile: exportEncryptedFile,
+    importEncryptedFile: importEncryptedFile,
+    _test: { encryptObj: encryptObj, decryptObj: decryptObj, state: crm, setServerData: setServerData }
   };
 })();
