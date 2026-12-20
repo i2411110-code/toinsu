@@ -1928,7 +1928,19 @@ window.crmSummaryEnsure = function() {
         grid.appendChild(aside);
     }
     const q = document.getElementById('f_search');
-    if (q) q.placeholder = '이름 · 전화 뒷자리 · 보험사 · 상품명 · 차량번호';
+    if (q) {
+        q.placeholder = '이름 · 전화 뒷자리 · 보험사 · 상품명 · 차량번호';
+        if (!document.getElementById('crm-search-wrap')) {
+            const wrap = document.createElement('div'); wrap.id = 'crm-search-wrap';
+            q.parentNode.insertBefore(wrap, q);
+            const ico = document.createElement('span'); ico.className = 'crm-search-ico';
+            ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>';
+            const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'crm-search-btn'; btn.textContent = '검색';
+            btn.onclick = () => { window.renderCombinedCrmList(); q.focus(); };
+            wrap.appendChild(ico); wrap.appendChild(q); wrap.appendChild(btn);
+            q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); window.renderCombinedCrmList(); } });
+        }
+    }
     // 정렬 버튼 선택 상태 표시
     document.querySelectorAll('#office-sub-list-view button[onclick*="sortCombinedCrm"]').forEach(b => {
         const mode = b.getAttribute('onclick').includes("'name'") ? 'name' : 'date';

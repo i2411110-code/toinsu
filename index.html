@@ -2595,7 +2595,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=398" type="module"></script>
+        <script src="./js/app.js?v=399" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5735,6 +5735,21 @@ html body .crm-main .crm-care-range.on:not(#gd-none),html body #office-sub-calen
   background:#2563EB !important;color:#FFFFFF !important;border:1.5px solid #2563EB !important;font-weight:800 !important;box-shadow:0 2px 8px rgba(37,99,235,.35) !important;}
 html body .crm-main .crm-care-range:not(.on):not(#gd-none){background:#fff !important;color:#33475F !important;border:1.5px solid #B9CBE4 !important;}
 html.gaon-dark body .crm-main .crm-care-range:not(.on):not(#gd-none){background:#10294E !important;color:#EAF1FC !important;border-color:#2A4A7F !important;}
+</style>
+<!-- v399: 고객관리 버튼 보통 굵기 + 검색창 크게/돋보기/검색 버튼 -->
+<style id="gaon-v399-css">
+#office-sub-list-view .office-box>div:first-child .form-control,
+#office-sub-list-view #f_contract,#office-sub-list-view #f_doc,
+#office-sub-list-view button[onclick*="sortCombinedCrm"]{font-weight:500 !important;}
+#crm-search-wrap{display:flex;align-items:stretch;gap:0;flex:1 1 340px;min-width:260px;max-width:560px;}
+#crm-search-wrap .crm-search-ico{display:flex;align-items:center;padding:0 4px 0 14px;background:#fff;border:1.5px solid #94A3B8;border-right:0;border-radius:12px 0 0 12px;color:#64748B;}
+#crm-search-wrap #f_search{flex:1;min-width:0;height:44px;font-size:14.5px;font-weight:500;padding:0 10px;background:#fff !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;border:1.5px solid #94A3B8 !important;border-left:0 !important;border-right:0 !important;border-radius:0 !important;outline:none;}
+#crm-search-wrap #f_search:focus{border-color:#2563EB !important;}
+#crm-search-btn{flex:none;height:44px;padding:0 20px;background:#2563EB;color:#fff;border:1.5px solid #2563EB;border-radius:0 12px 12px 0;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+#crm-search-btn:hover{background:#1D4ED8;}
+html.gaon-dark #crm-search-wrap .crm-search-ico{background:#0D2347;border-color:#3B639F;color:#9DB4D4;}
+html.gaon-dark #crm-search-wrap #f_search{background:#0D2347 !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#3B639F !important;}
+@media(max-width:768px){#crm-search-wrap{flex-basis:100%;max-width:none;}}
 </style>
 </body>
 
