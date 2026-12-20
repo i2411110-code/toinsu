@@ -1248,7 +1248,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=404`;
+    let url = `components/${pageId}.html?v=405`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4072,25 +4072,36 @@ window.crmCareEvents = function(name, d) {
 };
 
 const CRM_CARE_TYPES = [
-    { key: 'birthday', label: '생일', color: '#F97316' },
-    { key: 'sangryeong', label: '상령일', color: '#DC2626' },
-    { key: 'gamaek', label: '감액 종료', color: '#7C3AED' },
-    { key: 'myeonchaek', label: '면책 종료', color: '#0E7490' },
-    { key: 'contract1', label: '계약 1년', color: '#16A34A' },
-    { key: 'contract2', label: '계약 2년', color: '#2563EB' },
-    { key: 'carExpiry', label: '자동차 만기', color: '#0891B2' }
+    { key: 'birthday', label: '생일', color: '#EC4899' },
+    { key: 'sangryeong', label: '상령일', color: '#EAB308' },
+    { key: 'gamaek', label: '감액 종료', color: '#DC2626' },
+    { key: 'myeonchaek', label: '면책 종료', color: '#DC2626' },
+    { key: 'contract1', label: '계약 1년', color: '#DC2626' },
+    { key: 'contract2', label: '계약 2년', color: '#DC2626' },
+    { key: 'carExpiry', label: '자동차 만기', color: '#DC2626' }
 ];
+// v405 종류 뱃지 7종: 만기 뱃지가 감액·면책·계약1/2년·자동차 만기를 함께 켜고 끈다
+const CRM_CAL_BADGES = [
+    { key: 'sched:상담', label: '상담', color: '#2563EB' },
+    { key: 'sched:계약', label: '계약', color: '#16A34A' },
+    { key: 'sched:청구', label: '청구', color: '#F97316' },
+    { key: 'sched:개인', label: '개인', color: '#7C3AED' },
+    { key: 'birthday', label: '생일', color: '#EC4899' },
+    { key: 'sangryeong', label: '상령일', color: '#EAB308' },
+    { key: 'expiry', label: '만기', color: '#DC2626' }
+];
+const CRM_EXPIRY_KEYS = ['gamaek', 'myeonchaek', 'contract1', 'contract2', 'carExpiry'];
+function crmCalOffKey(type) { return CRM_EXPIRY_KEYS.includes(type) ? 'expiry' : type; }
+window._crmCareFoldOpen = false;
+window.toggleCrmCareFold = function() {
+    window._crmCareFoldOpen = !window._crmCareFoldOpen;
+    window.renderCrmCare();
+};
 
-window._crmCareRange = 'month';
 window._crmCalOff = window._crmCalOff || new Set();
 window.toggleCrmCalCat = function(k){ window._crmCalOff.has(k)?window._crmCalOff.delete(k):window._crmCalOff.add(k); window.renderCrmCare(); };
 window._crmCalCursor = null;   // {y, m}
 window._crmCalSelected = null; // 'YYYY-MM-DD'
-
-window.setCrmCareRange = function(range) {
-    window._crmCareRange = range;
-    window.renderCrmCare();
-};
 
 window.moveCrmCalendar = function(dir) {
     const now = new Date();
@@ -4147,7 +4158,7 @@ window.setCrmCalView = function(view) {
 function crmEsc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-const CRM_SCHED_COLORS = { '상담': '#2563EB', '계약': '#059669', '청구': '#7C3AED', '개인': '#64748B', '공지': '#D97706' };
+const CRM_SCHED_COLORS = { '상담': '#2563EB', '계약': '#16A34A', '청구': '#F97316', '개인': '#7C3AED', '공지': '#D97706' };
 function crmSchedAll() {
     const local = (window.GaonCrm && window.GaonCrm.getCalendarEvents) ? window.GaonCrm.getCalendarEvents() : [];
     const ids = new Set(local.map(e => e.id));
@@ -4256,18 +4267,8 @@ window.renderCrmCare = function() {
     const cardsEl = document.getElementById('crm-care-cards');
     if (!cardsEl && !document.getElementById('crm-calendar')) return;
     const today = crmDateOnly(new Date());
-    const range = window._crmCareRange || 'month';
-    let from = today, to;
-    if (range === 'today') to = today;
-    else if (range === '7') to = crmAddDays(today, 7);
-    else if (range === '30') to = crmAddDays(today, 30);
-    else { from = new Date(today.getFullYear(), today.getMonth(), 1); to = new Date(today.getFullYear(), today.getMonth() + 1, 0); }
-
-    const label = document.getElementById('crm-care-range-label');
-    if (label) label.textContent = (from.getMonth() + 1) + '/' + from.getDate() + ' ~ ' + (to.getMonth() + 1) + '/' + to.getDate();
-    document.querySelectorAll('.crm-care-range').forEach(b => {
-        b.classList.toggle('on', b.dataset.range === range);
-    });
+    const from = new Date(today.getFullYear(), today.getMonth(), 1);
+    const to = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
     const all = [];
     if (document.getElementById('crm-type-chips') && !document.getElementById('crm-type-chips').children.length) window.renderCrmTypeChips();
@@ -4277,42 +4278,30 @@ window.renderCrmCare = function() {
         window.crmCareEvents(name, d).forEach(ev => all.push(ev));
     });
 
-    // v401 미리보기: 상단 요약 3칸 + 기간 건수 + 종류 토글 칩
+    // v405 단순화: 요약 3칸·기간 칩 제거, 종류 뱃지 한 줄(누르면 그 종류만 꺼짐), 챙길 고객 한 줄 접기
     const off = window._crmCalOff || new Set();
-    const sumEl = document.getElementById('crm-cal-summary');
-    if (sumEl) {
+    const legEl = document.getElementById('crm-cal-legend');
+    if (legEl) {
+        legEl.innerHTML = CRM_CAL_BADGES.map(c =>
+            `<button type="button" class="crm-cal-lg${off.has(c.key) ? ' off' : ''}" style="--c:${c.color}" aria-pressed="${!off.has(c.key)}" title="${c.label} ${off.has(c.key) ? '켜기' : '끄기'}" onclick="window.toggleCrmCalCat('${c.key}')"><span class="crm-cal-lg-dot"></span>${c.label}</button>`).join('');
+    }
+    const allVis = all.filter(ev => !off.has(crmCalOffKey(ev.type)));
+    if (cardsEl) {
         const wkEnd = crmAddDays(today, 6);
-        const nSched = crmSchedOn(crmYmd(today)).length;
-        const nCare = all.filter(ev => crmYmd(ev.date) === crmYmd(today)).length;
-        const nWeek = all.filter(ev => (ev.type==='carExpiry'||ev.type==='sangryeong') && ev.date>=today && ev.date<=wkEnd).length;
-        sumEl.innerHTML = [['오늘 일정',nSched+'건'],['오늘 챙길 고객',nCare+'명'],['이번 주 만기·상령일',nWeek+'건']]
-            .map(([l,v])=>`<div class="crm-cal-sum"><span>${l}</span><b>${v}</b></div>`).join('');
+        const nToday = allVis.filter(ev => crmYmd(ev.date) === crmYmd(today)).length;
+        const nWeek = allVis.filter(ev => (ev.type === 'carExpiry' || ev.type === 'sangryeong') && ev.date >= today && ev.date <= wkEnd).length;
+        const foldLabel = document.getElementById('crm-care-fold-label');
+        if (foldLabel) foldLabel.textContent = '오늘 ' + nToday + '명 · 이번 주 만기·상령일 ' + nWeek + '건';
+        const foldArr = document.getElementById('crm-care-fold-arr');
+        if (foldArr) foldArr.textContent = window._crmCareFoldOpen ? '접기 ▴' : '펼치기 ▾';
+        const list = allVis.filter(ev => ev.date >= today && ev.date <= wkEnd).sort((a, b) => a.date - b.date);
+        cardsEl.style.display = window._crmCareFoldOpen ? 'block' : 'none';
+        cardsEl.innerHTML = list.length ? list.map(ev => {
+            const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
+            const when = crmYmd(ev.date) === crmYmd(today) ? '오늘' : (ev.date.getMonth() + 1) + '/' + ev.date.getDate();
+            return `<div class="crm-care-item" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · ${ev.label || ev.name} <span class="crm-cal-dim">· ${when}</span>${ev.sub ? ' <span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`;
+        }).join('') : '<div class="crm-cal-dim" style="padding:8px 0;">이번 주 챙길 고객이 없어요.</div>';
     }
-    document.querySelectorAll('.crm-care-range').forEach(b=>{
-        const r=b.dataset.range; let f=today,t2;
-        if(r==='today')t2=today; else if(r==='7')t2=crmAddDays(today,7); else if(r==='30')t2=crmAddDays(today,30);
-        else{f=new Date(today.getFullYear(),today.getMonth(),1);t2=new Date(today.getFullYear(),today.getMonth()+1,0);}
-        const n=all.filter(ev=>ev.date>=f&&ev.date<=t2).length;
-        const base={today:'오늘','7':'7일 안','30':'30일 안',month:'이번 달'}[r];
-        b.innerHTML=base+'<span class="crm-range-n">'+n+'</span>';
-    });
-    const legEl=document.getElementById('crm-cal-legend');
-    if(legEl){
-        const cats=[...Object.entries(CRM_SCHED_COLORS).filter(([k])=>k!=='공지').map(([k,c])=>({key:'sched:'+k,label:k,color:c})),
-            ...CRM_CARE_TYPES.map(t=>({key:t.key,label:t.label,color:t.color}))];
-        legEl.innerHTML=cats.map(c=>`<button type="button" class="crm-cal-lg${off.has(c.key)?' off':''}" style="--c:${c.color}" onclick="window.toggleCrmCalCat('${c.key}')">● ${c.label}</button>`).join('');
-    }
-    const allVis = all.filter(ev=>!off.has(ev.type));
-    if (cardsEl) cardsEl.innerHTML = CRM_CARE_TYPES.map(t => {
-        const list = all.filter(ev => ev.type === t.key && ev.date >= from && ev.date <= to)
-            .sort((a, b) => a.date - b.date);
-        const body = list.length
-            ? list.map(ev => `<div class="crm-care-item" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})">${ev.label || ev.name} <span class="crm-cal-dim">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span>${ev.sub ? '<br><span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`).join('')
-            : '<div class="crm-cal-dim">없음</div>';
-        return `<div class="crm-care-card">
-            <div style="background:${t.color};color:#fff;font-weight:800;font-size:12.5px;padding:7px 10px;display:flex;justify-content:space-between;">${t.label}<span>${list.length}</span></div>
-            <div class="crm-care-card-body">${body}</div></div>`;
-    }).join('');
 
     const countCal = document.getElementById('crm-count-calendar');
     if (countCal) countCal.textContent = allVis.filter(ev => ev.date >= from && ev.date <= to).length;

@@ -186,38 +186,28 @@
                 </div>
             </div>
 
-            <!-- ══ 달력 ══ -->
+            <!-- ══ 달력 (v405 단순화: 요약·기간 칩 제거, 종류 뱃지 한 줄, 챙길 고객 한 줄 접기) ══ -->
             <div id="office-sub-calendar-view" style="display:none;">
-<div id="crm-cal-summary" class="crm-cal-summary"></div>
-<div class="office-box" style="margin-bottom:16px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                        <h4 style="margin:0;"><i class="bi bi-clipboard-check" style="color:#2563EB;"></i> 챙길 고객 <span id="crm-care-range-label" style="font-size:12px;font-weight:600;"></span></h4>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button class="crm-care-range" data-range="today" onclick="window.setCrmCareRange('today')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">오늘</button>
-                            <button class="crm-care-range" data-range="7" onclick="window.setCrmCareRange('7')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">7일 안</button>
-                            <button class="crm-care-range" data-range="30" onclick="window.setCrmCareRange('30')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">30일 안</button>
-                            <button class="crm-care-range" data-range="month" onclick="window.setCrmCareRange('month')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">이번 달</button>
-                        </div>
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                    <button id="crm-cal-title" class="crm-cal-ctl-title" type="button" onclick="window.toggleCrmCalMode()" style="border:0;background:none;font-size:16px;font-weight:900;cursor:pointer;padding:4px 2px;color:#191F28;"></button>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+                        <button id="crm-cal-view-month" class="crm-cal-ctl" onclick="window.setCrmCalView('month')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">월간</button>
+                        <button id="crm-cal-view-week" class="crm-cal-ctl" onclick="window.setCrmCalView('week')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">주간 일정표</button>
+                        <button id="crm-cal-prev" class="crm-cal-ctl" onclick="window.moveCrmCalendar(-1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">‹ 이전 달</button>
+                        <button id="crm-cal-now" class="crm-cal-ctl" onclick="window.moveCrmCalendar(0)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">오늘로</button>
+                        <button id="crm-cal-next" class="crm-cal-ctl" onclick="window.moveCrmCalendar(1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">다음 달 ›</button>
+                        <button class="crm-cal-add" onclick="window.openCrmScheduleForm()" style="padding:5px 12px;border-radius:8px;border:0;background:#2563EB;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+ 일정 등록</button>
                     </div>
-                    <div id="crm-care-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;"></div>
                 </div>
-                
+                <div id="crm-cal-legend" class="crm-cal-legend crm-cal-types"></div>
+                <button type="button" id="crm-care-fold" class="crm-care-fold" onclick="window.toggleCrmCareFold()">
+                    <b>챙길 고객</b><span id="crm-care-fold-label"></span><span class="crm-care-fold-arr" id="crm-care-fold-arr">펼치기 ▾</span>
+                </button>
+                <div id="crm-care-cards" class="crm-care-list" style="display:none;"></div>
                 <div class="office-box">
                     <div class="crm-cal-wrap">
                         <div>
-                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                                <button id="crm-cal-title" class="crm-cal-ctl-title" type="button" onclick="window.toggleCrmCalMode()" style="border:0;background:none;font-size:16px;font-weight:900;cursor:pointer;padding:4px 2px;color:#191F28;"></button>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                    <button id="crm-cal-view-month" class="crm-cal-ctl" onclick="window.setCrmCalView('month')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">월간</button>
-                                    <button id="crm-cal-view-week" class="crm-cal-ctl" onclick="window.setCrmCalView('week')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">주간 일정표</button>
-                                    <button id="crm-cal-prev" class="crm-cal-ctl" onclick="window.moveCrmCalendar(-1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">‹ 이전 달</button>
-                                    <button id="crm-cal-now" class="crm-cal-ctl" onclick="window.moveCrmCalendar(0)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">이번 달</button>
-                                    <button id="crm-cal-next" class="crm-cal-ctl" onclick="window.moveCrmCalendar(1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">다음 달 ›</button>
-                                    <button class="crm-cal-add" onclick="window.openCrmScheduleForm()" style="padding:5px 12px;border-radius:8px;border:0;background:#2563EB;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+ 일정 등록</button>
-                                </div>
-                            </div>
-                            <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;"></div>
-                            <div id="crm-cal-legend" class="crm-cal-legend" style="font-size:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;font-weight:700;"></div>
+                            <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;"></div>
                         </div>
                         <div class="crm-cal-daypanel">
                             <b id="crm-cal-day-title" style="font-size:16px;"></b>

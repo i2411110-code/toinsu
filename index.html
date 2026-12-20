@@ -2596,7 +2596,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=404" type="module"></script>
+        <script src="./js/app.js?v=405" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5790,6 +5790,22 @@ html.gaon-dark body .portal-tabbar .portal-tab.active:not(#gd-none){background:#
 #office-sub-calendar-view .crm-cal-cell.sel{box-shadow:0 0 0 3px rgba(37,99,235,.18);}
 #office-sub-calendar-view .crm-cal-ctl{border-radius:999px !important;padding:7px 16px !important;}
 #office-sub-calendar-view .crm-care-range{border-radius:999px !important;padding:7px 14px !important;}
+</style>
+<style id="gaon-v405-css">
+/* v405 달력 단순화: 종류 뱃지 한 줄(색상=일정 색, 누르면 그 종류만 꺼짐) + 챙길 고객 한 줄 접기 */
+#office-sub-calendar-view .crm-cal-types{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none;}
+#office-sub-calendar-view .crm-cal-types::-webkit-scrollbar{display:none;}
+#office-sub-calendar-view .crm-cal-lg{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--c) !important;color:var(--cal-text) !important;background:color-mix(in srgb,var(--c) 14%,var(--cal-cell-bg)) !important;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+#office-sub-calendar-view .crm-cal-lg-dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;}
+#office-sub-calendar-view .crm-cal-lg.off{opacity:.4;text-decoration:line-through;background:var(--cal-cell-bg) !important;border-color:var(--cal-border) !important;}
+#office-sub-calendar-view .crm-cal-lg.off .crm-cal-lg-dot{background:var(--cal-dim);}
+#office-sub-calendar-view .crm-care-fold{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--cal-cell-bg);border:1px solid var(--cal-border);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;color:var(--cal-text);cursor:pointer;font-family:inherit;}
+#office-sub-calendar-view .crm-care-fold span{color:var(--cal-dim);}
+#office-sub-calendar-view .crm-care-fold .crm-care-fold-arr{margin-left:auto;color:#2563EB;font-weight:700;}
+html.gaon-dark #office-sub-calendar-view .crm-care-fold .crm-care-fold-arr{color:#7DD3FC;}
+#office-sub-calendar-view .crm-care-list{background:var(--cal-cell-bg);border:1px solid var(--cal-border);border-radius:12px;padding:6px 14px;margin:-6px 0 12px;font-size:13.5px;color:var(--cal-text);}
+#office-sub-calendar-view .crm-care-list .crm-care-item{padding:8px 0;border-bottom:1px solid var(--cal-border);cursor:pointer;}
+#office-sub-calendar-view .crm-care-list .crm-care-item:last-child{border-bottom:0;}
 </style>
 </body>
 
