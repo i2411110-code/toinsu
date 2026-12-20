@@ -2596,7 +2596,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=402" type="module"></script>
+        <script src="./js/app.js?v=403" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5764,17 +5764,20 @@ html.gaon-dark #crm-search-wrap #f_search{background:#0D2347 !important;color:#E
 #office-sub-calendar-view .crm-cal-plus{position:absolute;top:4px;right:5px;width:20px;height:20px;border:0;border-radius:6px;background:#2563EB;color:#fff;display:none;line-height:1;cursor:pointer;font-weight:800;}
 #office-sub-calendar-view .crm-cal-cell:hover .crm-cal-plus{display:block;}
 @media(max-width:640px){#office-sub-calendar-view .crm-cal-sum b{font-size:17px;}}
-html body .portal-tabbar .portal-tab:not(#gd-none){border:1.5px solid #B9CBE4 !important;border-radius:10px !important;background:#fff !important;color:#33475F !important;margin:3px 2px !important;}
-html body .portal-tabbar .portal-tab:hover:not(#gd-none){border-color:#2563EB !important;color:#1D4ED8 !important;background:#DBEAFE !important;}
-html body .portal-tabbar .portal-tab.active:not(#gd-none){background:#2563EB !important;color:#fff !important;border-color:#2563EB !important;font-weight:800 !important;box-shadow:0 2px 8px rgba(37,99,235,.35) !important;}
-html.gaon-dark body .portal-tabbar .portal-tab:not(#gd-none){background:#10294E !important;color:#EAF1FC !important;border-color:#2A4E86 !important;}
-html.gaon-dark body .portal-tabbar .portal-tab.active:not(#gd-none){background:#2563EB !important;color:#fff !important;border-color:#60A5FA !important;}
 </style>
 <style id="gaon-v402-css">
 #crm-search-wrap{flex:1 1 auto !important;max-width:none !important;margin-right:336px;}
 #crm-search-wrap #f_search{border-right:1.5px solid #94A3B8 !important;border-radius:0 12px 12px 0 !important;}
 html.gaon-dark #crm-search-wrap #f_search{border-right-color:#3B639F !important;}
 @media(max-width:900px){#crm-search-wrap{margin-right:0;flex-basis:100%;}}
+</style>
+<style id="gaon-v403-css">
+/* 상단 탭: 기존 다크 모양(위쪽만 둥근 탭+테두리) 그대로 밝은 모드에도 */
+html body .portal-tabbar .portal-tab:not(#gd-none){background:#E8EDF3 !important;color:#4E5968 !important;border:1px solid #C9D9F2 !important;border-bottom:0 !important;border-radius:12px 12px 0 0 !important;margin:0 !important;box-shadow:none !important;}
+html body .portal-tabbar .portal-tab:hover:not(#gd-none){background:#EDF2FA !important;color:#191F28 !important;}
+html body .portal-tabbar .portal-tab.active:not(#gd-none){background:#F4F7FB !important;color:#191F28 !important;font-weight:800 !important;border-color:#94A3B8 !important;box-shadow:0 -4px 14px rgba(15,23,42,.06) !important;}
+html.gaon-dark body .portal-tabbar .portal-tab:not(#gd-none){background:#10294E !important;color:#CBD5E1 !important;border:1px solid #1E3E6E !important;border-bottom:0 !important;border-radius:12px 12px 0 0 !important;}
+html.gaon-dark body .portal-tabbar .portal-tab.active:not(#gd-none){background:#081A36 !important;color:#fff !important;border-color:#3B639F !important;}
 </style>
 </body>
 
