@@ -1912,10 +1912,72 @@ window.resetCrmInputForm = function() {
     document.getElementById('c_document').value = "출력만";
 }
 
+
+// v397 고객관리 편의: 오른쪽 요약 패널 + 검색 확장
+window.crmSummaryEnsure = function() {
+    const tbody = document.getElementById('combined-crm-tbody');
+    if (!tbody) return null;
+    const wrap = tbody.closest('.portal-table-wrap');
+    if (!wrap) return null;
+    let grid = document.getElementById('crm-list-grid');
+    if (!grid) {
+        grid = document.createElement('div'); grid.id = 'crm-list-grid';
+        wrap.parentNode.insertBefore(grid, wrap); grid.appendChild(wrap);
+        const aside = document.createElement('aside'); aside.id = 'crm-summary-panel';
+        aside.innerHTML = '<div class="crm-sum-empty">고객을 누르면<br>여기에 요약이 떠요</div>';
+        grid.appendChild(aside);
+    }
+    const q = document.getElementById('f_search');
+    if (q) q.placeholder = '이름 · 전화 뒷자리 · 보험사 · 상품명 · 차량번호';
+    // 정렬 버튼 선택 상태 표시
+    document.querySelectorAll('#office-sub-list-view button[onclick*="sortCombinedCrm"]').forEach(b => {
+        const mode = b.getAttribute('onclick').includes("'name'") ? 'name' : 'date';
+        b.classList.toggle('crm-sort-on', (window.currentCrmSort || 'date') === mode);
+    });
+    ['f_contract','f_doc'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('crm-filter-on', el.value !== 'all'); });
+    return document.getElementById('crm-summary-panel');
+};
+window.crmSelectCustomer = function(name) {
+    window._crmSelectedCustomer = name;
+    document.querySelectorAll('#combined-crm-tbody tr').forEach(tr => tr.classList.toggle('crm-row-sel', tr.dataset.name === name));
+    const panel = window.crmSummaryEnsure(); if (!panel) return;
+    const d = (window.globalClientRegistry || {})[name]; if (!d) return;
+    const esc = window.crmCarEsc || (v => String(v ?? ''));
+    const contracts = (d.contracts && d.contracts.length) ? d.contracts
+        : (d.insurer || d.contractDate) ? [{ insurer: d.insurer || '', product: '', premium: '' }] : [];
+    const total = contracts.reduce((sum, c) => sum + (parseInt(String(c.premium || '').replace(/[^\d]/g, ''), 10) || 0), 0)
+        + (parseInt(String((d.silbi || {}).premium || '').replace(/[^\d]/g, ''), 10) || 0);
+    const insurers = [...new Set(contracts.map(c => c.insurer).filter(Boolean).concat((d.silbi || {}).insurer || []))];
+    const cars = d.carInsurances || [];
+    const carTxt = cars.length ? cars.map(car => {
+        const dd = window.crmCarDday ? window.crmCarDday(car.to) : null;
+        return esc(car.plate) + (dd === null ? '' : dd < 0 ? ' · 만기 지남' : dd === 0 ? ' · 오늘 만기' : ' · 만기 D-' + dd);
+    }).join('<br>') : '없음';
+    const urgentCar = cars.map(car => window.crmCarDday ? window.crmCarDday(car.to) : null).filter(v => v !== null && v <= 30).sort((a,b)=>a-b)[0];
+    const next = urgentCar !== undefined ? '자동차보험 만기 ' + (urgentCar < 0 ? '지남' : 'D-' + urgentCar) + ' 확인'
+        : d.document === '출력만' ? '증권 전달 약속 잡기'
+        : d.document === '출력 X' ? '증권 출력하기'
+        : d.contract === '진행중' ? (d.progress || '계약 진행 확인')
+        : (d.progress || '다음 상담 일정 확인');
+    const badge = (v, map) => '<span class="crm-status-badge" data-state="' + map + '">' + esc(v || '-') + '</span>';
+    panel.innerHTML = '<h3>' + esc(name) + '</h3><div class="crm-sum-sub">' + esc(d.customerType || '고객') + ' · ' + esc(d.phone || '-') + '</div>'
+        + '<div class="crm-sum-badges">' + badge(d.contract, d.contract === '완료' ? 'done' : 'doing') + badge(d.document, d.document === '출력만' ? 'print' : d.document === '출력 X' ? 'noprint' : 'delivered') + '</div>'
+        + '<div class="crm-sum-kv"><span>보유 계약</span><b>' + contracts.length + '건</b></div>'
+        + '<div class="crm-sum-kv"><span>월 보험료 합계</span><b>' + total.toLocaleString() + '원</b></div>'
+        + '<div class="crm-sum-kv"><span>계약 보험사</span><b>' + (insurers.map(esc).join('<br>') || '없음') + '</b></div>'
+        + '<div class="crm-sum-kv"><span>자동차보험</span><b>' + carTxt + '</b></div>'
+        + '<div class="crm-sum-kv"><span>진행 상황</span><b>' + esc(d.progress || '-') + '</b></div>'
+        + '<div class="crm-sum-next"><b>다음 할 일</b><br>' + esc(next) + '</div>'
+        + '<div class="crm-sum-btns"><button type="button" id="crm-sum-detail">상세 보기</button><button type="button" id="crm-sum-edit">수정</button></div>';
+    panel.querySelector('#crm-sum-detail').onclick = () => window.triggerPopupDetailView(name);
+    panel.querySelector('#crm-sum-edit').onclick = () => window.triggerDirectEdit(name);
+};
+
 window.renderCombinedCrmList = function() {
     if (typeof window.renderCrmCare === 'function') window.renderCrmCare();
     const tbody = document.getElementById('combined-crm-tbody');
     if (!tbody) return;
+    window.crmSummaryEnsure();
     tbody.innerHTML = '';
 
     const filterContract = document.getElementById('f_contract')?.value || 'all';
@@ -1935,11 +1997,12 @@ window.renderCombinedCrmList = function() {
         if (filterContract !== 'all' && d.contract !== filterContract) return;
         if (filterDoc      !== 'all' && d.document !== filterDoc)      return;
         if (searchKeyword) {
-            const kw = searchKeyword.replace(/\s/g, '');
-            const carHit = (d.carInsurances || []).some(car =>
-                [car.plate, car.model, car.insurer].join('').replace(/\s/g, '').includes(kw));
-            if (!name.includes(searchKeyword)
-                && !(d.phone && d.phone.includes(searchKeyword)) && !carHit) return;
+            const kw = searchKeyword.replace(/[\s-]/g, '').toLowerCase();
+            const hay = [name, d.phone, d.customerType, d.progress, d.insurer, (d.silbi || {}).insurer,
+                ...(d.contracts || []).flatMap(c => [c.insurer, c.product]),
+                ...(d.carInsurances || []).flatMap(car => [car.plate, car.model, car.insurer])]
+                .join('').replace(/[\s-]/g, '').toLowerCase();
+            if (!hay.includes(kw)) return;
         }
 
         const selStyle = (bg, fg) =>
@@ -1973,9 +2036,12 @@ window.renderCombinedCrmList = function() {
             <td><button onclick="event.stopPropagation(); window.triggerDirectEdit('${name}')"
                         class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">수정</button></td>
         `;
-        tr.onclick = () => { window.triggerPopupDetailView(name); };
+        tr.dataset.name = name;
+        if (window._crmSelectedCustomer === name) tr.classList.add('crm-row-sel');
+        tr.onclick = () => { window.crmSelectCustomer(name); };
         tbody.appendChild(tr);
     });
+    if (window._crmSelectedCustomer && (window.globalClientRegistry || {})[window._crmSelectedCustomer]) window.crmSelectCustomer(window._crmSelectedCustomer);
 }
 
 window.quickUpdateCrm = async function(name, field, value) {
@@ -4173,6 +4239,18 @@ window.deleteCrmSchedule = async function(id) {
     } catch (e) { alert('삭제에 실패했습니다: ' + e.message); }
 };
 
+
+// v397 챙길 고객 체크/미루기 (이 기기 저장)
+window.crmCareState = function() {
+    try { return JSON.parse(localStorage.getItem('gaonCareTodo:' + ((window._currentUser && window._currentUser.email) || '')) || '{}'); } catch (e) { return {}; }
+};
+window.crmCareSet = function(key, patch) {
+    const st = window.crmCareState(); st[key] = Object.assign({}, st[key], patch);
+    try { localStorage.setItem('gaonCareTodo:' + ((window._currentUser && window._currentUser.email) || ''), JSON.stringify(st)); } catch (e) {}
+    window.renderCrmCare();
+};
+window.crmCareKey = function(ev) { return ev.type + '|' + ev.name + '|' + crmYmd(ev.date); };
+
 window.renderCrmCare = function() {
     const cardsEl = document.getElementById('crm-care-cards');
     if (!cardsEl && !document.getElementById('crm-calendar')) return;
@@ -4199,10 +4277,16 @@ window.renderCrmCare = function() {
     });
 
     if (cardsEl) cardsEl.innerHTML = CRM_CARE_TYPES.map(t => {
+        const careSt = window.crmCareState(); const todayYmd = crmYmd(today);
         const list = all.filter(ev => ev.type === t.key && ev.date >= from && ev.date <= to)
-                        .sort((a, b) => a.date - b.date);
+            .filter(ev => { const st = careSt[window.crmCareKey(ev)] || {};
+                if (st.snooze && st.snooze > todayYmd) return false;
+                if (st.done && st.done !== todayYmd) return false;
+                return true; })
+            .sort((a, b) => a.date - b.date);
         const body = list.length
-            ? list.map(ev => `<div class="crm-care-item" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})">${ev.label || ev.name} <span class="crm-cal-dim">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span>${ev.sub ? '<br><span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`).join('')
+            ? list.map(ev => { const key = window.crmCareKey(ev); const done = (careSt[key] || {}).done === todayYmd;
+                return `<div class="crm-care-item${done ? ' crm-care-done' : ''}"><label class="crm-care-check" onclick="event.stopPropagation()"><input type="checkbox" ${done ? 'checked' : ''} onchange="window.crmCareSet('${key.replace(/'/g, "\\'")}',{done:this.checked?'${todayYmd}':''})"></label><span class="crm-care-label" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})">${ev.label || ev.name} <span class="crm-cal-dim">${ev.date.getMonth() + 1}/${ev.date.getDate()}</span>${ev.sub ? '<br><span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</span><button type="button" class="crm-care-postpone" onclick="event.stopPropagation();window.crmCareSet('${key.replace(/'/g, "\\'")}',{snooze:'${crmYmd(crmAddDays(today, 1))}'})">미루기</button></div>`; }).join('')
             : '<div class="crm-cal-dim">없음</div>';
         return `<div class="crm-care-card">
             <div style="background:${t.color};color:#fff;font-weight:800;font-size:12.5px;padding:7px 10px;display:flex;justify-content:space-between;">${t.label}<span>${list.length}</span></div>

@@ -2595,7 +2595,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=396" type="module"></script>
+        <script src="./js/app.js?v=397" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5656,6 +5656,79 @@ html.gaon-dark .crm-row-btn:hover{color:#7DD3FC !important;border-color:#60A5FA 
 </style>
 
 
+<style id="gaon-v397-css">
+/* v397 고객관리 편의 + 버튼 통일 + 상단 서브메뉴 구분 */
+#crm-list-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin-top:14px;}
+#crm-list-grid .portal-table-wrap{margin-top:0 !important;min-width:0;}
+#crm-summary-panel{border:1.5px solid #C9D9F2;border-radius:16px;padding:16px;background:#fff;color:#16283F;position:sticky;top:12px;}
+#crm-summary-panel h3{margin:0 0 4px;font-size:20px;color:#16283F;}
+.crm-sum-sub{color:#64748B;font-size:13px;}
+.crm-sum-empty{color:#64748B;font-size:13.5px;line-height:1.8;text-align:center;padding:28px 0;}
+.crm-sum-badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;}
+.crm-sum-kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E2E8F0;font-size:13.5px;}
+.crm-sum-kv span{color:#64748B;flex:none;} .crm-sum-kv b{text-align:right;color:#16283F;}
+.crm-sum-next{margin-top:14px;background:#FFF7ED;border:1.5px solid #F97316;border-radius:12px;padding:12px;font-size:13.5px;color:#7C2D12;}
+.crm-sum-btns{display:flex;gap:8px;margin-top:12px;}
+.crm-sum-btns button{flex:1;padding:9px;border-radius:10px;border:1.5px solid #94A3B8;background:#fff;color:#16283F;font-weight:800;cursor:pointer;font-family:inherit;}
+.crm-sum-btns button:hover{border-color:#2563EB;color:#2563EB;}
+#combined-crm-tbody tr{cursor:pointer;} #combined-crm-tbody tr.crm-row-sel td{background:#DBEAFE !important;}
+html.gaon-dark #crm-summary-panel{background:#10294E;border-color:#2A4E86;color:#EAF1FC;}
+html.gaon-dark #crm-summary-panel h3,html.gaon-dark .crm-sum-kv b{color:#EAF1FC;}
+html.gaon-dark .crm-sum-sub,html.gaon-dark .crm-sum-kv span,html.gaon-dark .crm-sum-empty{color:#9DB4D4;}
+html.gaon-dark .crm-sum-kv{border-bottom-color:#1E3E6E;}
+html.gaon-dark .crm-sum-next{background:rgba(249,115,22,.14);color:#FDBA74;}
+html.gaon-dark .crm-sum-btns button{background:#0D2347;border-color:#3B639F;color:#EAF1FC;}
+html.gaon-dark #combined-crm-tbody tr.crm-row-sel td{background:#173763 !important;}
+@media(max-width:900px){#crm-list-grid{grid-template-columns:1fr;}#crm-summary-panel{position:static;}}
+/* 챙길 고객 체크/미루기 */
+#office-sub-calendar-view .crm-care-item{display:flex;align-items:flex-start;gap:7px;padding:3px 0;}
+.crm-care-check input{width:17px;height:17px;margin-top:2px;cursor:pointer;}
+.crm-care-label{flex:1;cursor:pointer;}
+.crm-care-done .crm-care-label{opacity:.45;text-decoration:line-through;}
+.crm-care-postpone{flex:none;border:1px solid #CBD5E1;background:transparent;color:#64748B;border-radius:7px;padding:2px 8px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+html.gaon-dark .crm-care-postpone{border-color:#3B639F;color:#9DB4D4;}
+/* 고객관리 상단 버튼 통일: 엑셀/암호화 파일/필터/정렬 같은 스타일, 선택만 파랑 */
+#office-sub-list-view .office-box>div:first-child .form-control,
+#office-sub-list-view #f_contract,#office-sub-list-view #f_doc,
+#office-sub-list-view button[onclick*="sortCombinedCrm"]{
+  background:#fff !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;
+  border:1.5px solid #94A3B8 !important;border-radius:10px !important;font-weight:800 !important;font-size:13px !important;}
+#office-sub-list-view .office-box>div:first-child .form-control:hover,
+#office-sub-list-view button[onclick*="sortCombinedCrm"]:hover{border-color:#2563EB !important;color:#2563EB !important;-webkit-text-fill-color:#2563EB !important;}
+#office-sub-list-view button.crm-sort-on,#office-sub-list-view select.crm-filter-on{
+  background:#2563EB !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#2563EB !important;}
+html.gaon-dark #office-sub-list-view .office-box>div:first-child .form-control,
+html.gaon-dark #office-sub-list-view #f_contract,html.gaon-dark #office-sub-list-view #f_doc,
+html.gaon-dark #office-sub-list-view button[onclick*="sortCombinedCrm"]{
+  background:#0D2347 !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#3B639F !important;}
+html.gaon-dark #office-sub-list-view button.crm-sort-on,html.gaon-dark #office-sub-list-view select.crm-filter-on{
+  background:#2563EB !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#60A5FA !important;}
+/* 상단 서브메뉴: 패널·항목 테두리+배경 구분 (양쪽 모드) */
+html body .gd-drop:not(#gd-none),html body .nav-dropdown:not(#gd-none){
+  background:#fff !important;border:1.5px solid #94A3B8 !important;border-radius:14px !important;
+  box-shadow:0 18px 44px rgba(15,42,82,.22) !important;padding:8px !important;}
+html body .gd-drop button:not(#gd-none),html body .nav-tool-item:not(#gd-none),html body .nav-dropdown .insurer-link:not(#gd-none){
+  background:#F8FAFC !important;border:1.5px solid #C9D9F2 !important;border-radius:10px !important;color:#16283F !important;margin:2px 0;}
+html body .gd-drop button:hover:not(#gd-none),html body .nav-tool-item:hover:not(#gd-none),html body .nav-dropdown .insurer-link:hover:not(#gd-none){
+  background:#DBEAFE !important;border-color:#2563EB !important;color:#1D4ED8 !important;}
+html.gaon-dark body .gd-drop:not(#gd-none),html.gaon-dark body .nav-dropdown:not(#gd-none){
+  background:#0B2247 !important;border-color:#3B639F !important;box-shadow:0 18px 44px rgba(0,0,0,.5) !important;}
+html.gaon-dark body .gd-drop button:not(#gd-none),html.gaon-dark body .nav-tool-item:not(#gd-none),html.gaon-dark body .nav-dropdown .insurer-link:not(#gd-none){
+  background:#10294E !important;border-color:#2A4E86 !important;color:#EAF1FC !important;}
+html.gaon-dark body .gd-drop button:hover:not(#gd-none),html.gaon-dark body .nav-tool-item:hover:not(#gd-none),html.gaon-dark body .nav-dropdown .insurer-link:hover:not(#gd-none){
+  background:#173763 !important;border-color:#60A5FA !important;color:#fff !important;}
+/* 상태 칩 색 확정: 전역 밝은/다크 규칙보다 우선 */
+html body .crm-main select.crm-status-sel[data-state="done"]:not(#gd-none),html body .crm-status-badge[data-state="done"]:not(#gd-none){background:#DCFCE7 !important;color:#15803D !important;-webkit-text-fill-color:#15803D !important;border:1.5px solid #22C55E !important;}
+html body .crm-main select.crm-status-sel[data-state="doing"]:not(#gd-none),html body .crm-status-badge[data-state="doing"]:not(#gd-none){background:#FFEDD5 !important;color:#C2410C !important;-webkit-text-fill-color:#C2410C !important;border:1.5px solid #F97316 !important;}
+html body .crm-main select.crm-status-sel[data-state="print"]:not(#gd-none),html body .crm-status-badge[data-state="print"]:not(#gd-none){background:#DBEAFE !important;color:#1D4ED8 !important;-webkit-text-fill-color:#1D4ED8 !important;border:1.5px solid #3B82F6 !important;}
+html body .crm-main select.crm-status-sel[data-state="delivered"]:not(#gd-none),html body .crm-status-badge[data-state="delivered"]:not(#gd-none){background:#FEF9C3 !important;color:#A16207 !important;-webkit-text-fill-color:#A16207 !important;border:1.5px solid #EAB308 !important;}
+html body .crm-main select.crm-status-sel[data-state="noprint"]:not(#gd-none),html body .crm-status-badge[data-state="noprint"]:not(#gd-none){background:#E2E8F0 !important;color:#475569 !important;-webkit-text-fill-color:#475569 !important;border:1.5px solid #94A3B8 !important;}
+html.gaon-dark body .crm-main select.crm-status-sel[data-state="done"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="done"]:not(#gd-none){background:#14532D !important;color:#86EFAC !important;-webkit-text-fill-color:#86EFAC !important;border-color:#22C55E !important;}
+html.gaon-dark body .crm-main select.crm-status-sel[data-state="doing"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="doing"]:not(#gd-none){background:#431407 !important;color:#FDBA74 !important;-webkit-text-fill-color:#FDBA74 !important;border-color:#F97316 !important;}
+html.gaon-dark body .crm-main select.crm-status-sel[data-state="print"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="print"]:not(#gd-none){background:#172554 !important;color:#93C5FD !important;-webkit-text-fill-color:#93C5FD !important;border-color:#3B82F6 !important;}
+html.gaon-dark body .crm-main select.crm-status-sel[data-state="delivered"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="delivered"]:not(#gd-none){background:#422006 !important;color:#FDE047 !important;-webkit-text-fill-color:#FDE047 !important;border-color:#EAB308 !important;}
+html.gaon-dark body .crm-main select.crm-status-sel[data-state="noprint"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="noprint"]:not(#gd-none){background:#1E293B !important;color:#CBD5E1 !important;-webkit-text-fill-color:#CBD5E1 !important;border-color:#64748B !important;}
+</style>
 </body>
 
 
