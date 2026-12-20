@@ -1438,7 +1438,7 @@
       wrapper.innerHTML = html;
       document.body.appendChild(wrapper);
 
-      var canvas = await window.html2canvas(wrapper.firstElementChild, {
+      var canvas = await captureLightCanvas(wrapper.firstElementChild, {
         scale: 2.5,
         useCORS: true,
         backgroundColor: '#ffffff',
@@ -2823,6 +2823,19 @@ window.initRptExcelModule = function () {
   // ✅ 이미지 복사 공통 (html2canvas, 카톡 전송용)
   // ================================================================
 
+  // 고객에게 보내는 카드 이미지는 다크모드에서도 밝은 카드로 캡처한다.
+  // 전역 다크 규칙이 인라인 밝은 색을 네이비로 덮으므로 캡처 동안만 다크 클래스를 뺀다.
+  async function captureLightCanvas(el, opts) {
+    var root = document.documentElement;
+    var wasDark = root.classList.contains('gaon-dark');
+    if (wasDark) root.classList.remove('gaon-dark');
+    try {
+      return await window.html2canvas(el, opts);
+    } finally {
+      if (wasDark) root.classList.add('gaon-dark');
+    }
+  }
+
   // HTML 문자열 → 이미지로 렌더 → 클립보드 복사 (차단 시 다운로드)
   function copyHtmlAsImage(html, bg, fileName, okMsg) {
     return new Promise(async function(resolve, reject) {
@@ -2833,7 +2846,7 @@ window.initRptExcelModule = function () {
         wrapper.innerHTML = html;
         document.body.appendChild(wrapper);
 
-        var canvas = await window.html2canvas(wrapper.firstElementChild, {
+        var canvas = await captureLightCanvas(wrapper.firstElementChild, {
           scale: 2.5,
           useCORS: true,
           backgroundColor: bg,
@@ -4600,7 +4613,7 @@ if (nextBud !== curBud) {
       wrapper.innerHTML = html;
       document.body.appendChild(wrapper);
 
-      var canvas = await window.html2canvas(wrapper.firstElementChild, {
+      var canvas = await captureLightCanvas(wrapper.firstElementChild, {
         scale: 2.5,
         useCORS: true,
         backgroundColor: '#F2F4F6',

@@ -2600,7 +2600,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim.js"></script>
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js?v=383"></script>
-        <script src="./js/report-excel.js?v=383"></script>
+        <script src="./js/report-excel.js?v=387"></script>
         <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
@@ -5352,6 +5352,75 @@ function tick(){
 setInterval(tick,800);document.addEventListener('input',tick,true);document.addEventListener('change',tick,true);
 })();
 </script>
+<style id="gaon-side-light-v387">
+/* v387: 밝은 모드 왼쪽 서브메뉴(고객관리·가온오피스/보장분석 리포트)는 밝게.
+   v375 네이비 패널 규칙이 테마 구분 없이 적용돼 밝은 모드에서도 네이비였던 것 수정.
+   다크 모드는 기존 네이비 유지. */
+html:not(.gaon-dark) body .crm-layout .crm-side:not(#gd-none),html:not(.gaon-dark) body .gof-wrap .gof-side:not(#gd-none){background:#FFFFFF !important;color:#16283F !important;border-right:1px solid #E2E8F0 !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-title:not(#gd-none),html:not(.gaon-dark) body .gof-wrap .gof-side .gof-title:not(#gd-none){color:#16283F !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-sub:not(#gd-none),html:not(.gaon-dark) body .gof-wrap .gof-side .gof-sub:not(#gd-none){color:#64748B !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-btn:not(#gd-none),html:not(.gaon-dark) body .gof-wrap .gof-side .gof-menu:not(#gd-none){color:#33475F !important;background:transparent !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-btn:hover:not(#gd-none),html:not(.gaon-dark) body .gof-wrap .gof-side .gof-menu:hover:not(#gd-none){background:#EFF6FF !important;color:#1D4ED8 !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-btn.active:not(#gd-none),html:not(.gaon-dark) body .gof-wrap .gof-side .gof-menu.on:not(#gd-none){background:#2563EB !important;color:#fff !important;box-shadow:0 4px 14px rgba(37,99,235,.35) !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-badge:not(#gd-none){background:#DBEAFE !important;color:#1D4ED8 !important;}
+html:not(.gaon-dark) body .crm-layout .crm-side .crm-side-btn.active .crm-side-badge:not(#gd-none){background:rgba(255,255,255,.25) !important;color:#fff !important;}
+html.gaon-dark body #rptex-pv-scale:not(#gd-none){color:#191F28 !important;}
+/* 니즈환기 카드 미리보기도 복사본과 같은 밝은 카드로 (다크 규칙 되돌림) */
+html.gaon-dark body #rptex-pv-scale [style*="background:#001E42"]:not(#gd-none){background:#001E42 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#191F28"]:not(#gd-none){background:#191F28 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#3182F6"]:not(#gd-none){background:#3182F6 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#64748B"]:not(#gd-none){background:#64748B !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#94A3B8"]:not(#gd-none){background:#94A3B8 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#B0B8C1"]:not(#gd-none){background:#B0B8C1 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#BAD7FB"]:not(#gd-none){background:#BAD7FB !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#C7D9F5"]:not(#gd-none){background:#C7D9F5 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#D6DEE7"]:not(#gd-none){background:#D6DEE7 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#DCEBFF"]:not(#gd-none){background:#DCEBFF !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#E5E8EB"]:not(#gd-none){background:#E5E8EB !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#E8F3FF"]:not(#gd-none){background:#E8F3FF !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#EDF0F3"]:not(#gd-none){background:#EDF0F3 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#EEF1F4"]:not(#gd-none){background:#EEF1F4 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#EEF2F7"]:not(#gd-none){background:#EEF2F7 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#EFF6FF"]:not(#gd-none){background:#EFF6FF !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F04452"]:not(#gd-none){background:#F04452 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F1F5F9"]:not(#gd-none){background:#F1F5F9 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F2F4F6"]:not(#gd-none){background:#F2F4F6 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F3EEFF"]:not(#gd-none){background:#F3EEFF !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F5F9FF"]:not(#gd-none){background:#F5F9FF !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F8FAFC"]:not(#gd-none){background:#F8FAFC !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#F8FBFF"]:not(#gd-none){background:#F8FBFF !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FBBF24"]:not(#gd-none){background:#FBBF24 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FEF2F2"]:not(#gd-none){background:#FEF2F2 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FFF0F0"]:not(#gd-none){background:#FFF0F0 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FFF5F5"]:not(#gd-none){background:#FFF5F5 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FFF7E8"]:not(#gd-none){background:#FFF7E8 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FFFBEB"]:not(#gd-none){background:#FFFBEB !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FFFBF2"]:not(#gd-none){background:#FFFBF2 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#FFFCF7"]:not(#gd-none){background:#FFFCF7 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="background:#fff"]:not(#gd-none){background:#fff !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#001E42"]:not(#gd-none){color:#001E42 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#16A34A"]:not(#gd-none){color:#16A34A !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#191F28"]:not(#gd-none){color:#191F28 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#1D5FD0"]:not(#gd-none){color:#1D5FD0 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#3182F6"]:not(#gd-none){color:#3182F6 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#334155"]:not(#gd-none){color:#334155 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#4E5968"]:not(#gd-none){color:#4E5968 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#64748B"]:not(#gd-none){color:#64748B !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#6B7684"]:not(#gd-none){color:#6B7684 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#6D28D9"]:not(#gd-none){color:#6D28D9 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#7C3AED"]:not(#gd-none){color:#7C3AED !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#8B95A1"]:not(#gd-none){color:#8B95A1 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#94A3B8"]:not(#gd-none){color:#94A3B8 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#A0AAB5"]:not(#gd-none){color:#A0AAB5 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#B45309"]:not(#gd-none){color:#B45309 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#BFD4EE"]:not(#gd-none){color:#BFD4EE !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#CBD5E1"]:not(#gd-none){color:#CBD5E1 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#D97706"]:not(#gd-none){color:#D97706 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#DC2626"]:not(#gd-none){color:#DC2626 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#F04452"]:not(#gd-none){color:#F04452 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#FBBF24"]:not(#gd-none){color:#FBBF24 !important;}
+html.gaon-dark body #rptex-pv-scale [style*="color:#fff"]:not(#gd-none){color:#fff !important;}
+</style>
 </body>
 
 
