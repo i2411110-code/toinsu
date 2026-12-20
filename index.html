@@ -1791,44 +1791,51 @@
             }
 
             function filterEventsForCurrentUser(allDocs) {
-                if (_calIsAdmin) return allDocs;
+                // v394: 운영자도 남의 일정은 보지 않는다. 공지 + 본인 것만.
                 return allDocs.filter(e => (_calCurrentUser && e.uid === _calCurrentUser.uid) || e.isGlobal === true);
             }
 
         async function subscribeCalendarEvents() {
                 if (!window.__firestoreDb) { _calServerPart=[]; _calRefresh(); return; }
-                const { collection, onSnapshot, doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+                const { collection, query, where, onSnapshot, doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
                 if (_calUnsub) { _calUnsub(); _calUnsub = null; }
-                _calUnsub = onSnapshot(
-                    collection(window.__firestoreDb, 'calendarEvents'),
-                    async (snap) => {
-                        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                        // 정책: 공지(isGlobal)만 서버 공유 유지. 본인 일정(고객 관련 포함)은
-                        // 이 기기 로컬로 이전·검증한 뒤에만 서버에서 삭제한다. 실패하면 서버에 남긴다.
-                        const globals = all.filter(e => e.isGlobal === true);
-                        const own = all.filter(e => !e.isGlobal && _calCurrentUser && e.uid === _calCurrentUser.uid);
-                        _calServerPart = globals;
-                        if (own.length && window.GaonCrm && window.GaonCrm.isLoaded()) {
-                            try {
-                                const local = _calLocalList().slice();
-                                const ids = new Set(local.map(e => e.id));
-                                own.forEach(e => { if (!ids.has(e.id)) local.push({...e, isLocal:true}); });
-                                await _calSaveLocalList(local);
-                                for (const e of own) {
-                                    try { await deleteDoc(doc(window.__firestoreDb, 'calendarEvents', e.id)); }
-                                    catch (err) { console.error('[캘린더] 서버 일정 삭제 실패(로컬 사본 있음):', err); }
-                                }
-                            } catch (err) {
-                                console.error('[캘린더] 로컬 이전 실패, 서버 일정 유지:', err);
-                                _calServerPart = [...globals, ...own];
+                // v394: 전체를 받아 화면에서 거르지 않는다. 공지 조회와 본인 조회로 나눠
+                // 남의 옛 일정이 브라우저까지 내려오지 않게 한다(규칙 게시 후에도 동작).
+                const col = collection(window.__firestoreDb, 'calendarEvents');
+                let globals = [], ownAll = [], gotGlobal = false, gotOwn = !_calCurrentUser;
+                const apply = async () => {
+                    if (!gotGlobal || !gotOwn) return;
+                    const own = ownAll.filter(e => !e.isGlobal);
+                    _calServerPart = globals;
+                    if (own.length && window.GaonCrm && window.GaonCrm.isLoaded()) {
+                        try {
+                            const local = _calLocalList().slice();
+                            const ids = new Set(local.map(e => e.id));
+                            own.forEach(e => { if (!ids.has(e.id)) local.push({...e, isLocal:true}); });
+                            await _calSaveLocalList(local);
+                            for (const e of own) {
+                                try { await deleteDoc(doc(window.__firestoreDb, 'calendarEvents', e.id)); }
+                                catch (err) { console.error('[캘린더] 서버 일정 삭제 실패(로컬 사본 있음):', err); }
                             }
-                        } else if (own.length) {
+                        } catch (err) {
+                            console.error('[캘린더] 로컬 이전 실패, 서버 일정 유지:', err);
                             _calServerPart = [...globals, ...own];
                         }
-                        _calRefresh();
-                    },
-                    (err) => { console.error('[캘린더] 실시간 동기화 오류:', err); _calRefresh(); }
-                );
+                    } else if (own.length) {
+                        _calServerPart = [...globals, ...own];
+                    }
+                    _calRefresh();
+                };
+                const onErr = (err) => { console.error('[캘린더] 실시간 동기화 오류:', err); _calRefresh(); };
+                const unsubs = [
+                    onSnapshot(query(col, where('isGlobal', '==', true)),
+                        (snap) => { globals = snap.docs.map(d => ({ id: d.id, ...d.data() })); gotGlobal = true; apply(); }, onErr)
+                ];
+                if (_calCurrentUser) {
+                    unsubs.push(onSnapshot(query(col, where('uid', '==', _calCurrentUser.uid)),
+                        (snap) => { ownAll = snap.docs.map(d => ({ id: d.id, ...d.data() })); gotOwn = true; apply(); }, onErr));
+                }
+                _calUnsub = () => unsubs.forEach(u => { try { u(); } catch (e) {} });
             }
 
             // [완벽 보정] 팀 전체 모아보기 렌더링 함수
@@ -2587,8 +2594,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=393"></script>
-        <script src="./js/app.js?v=393" type="module"></script>
+        <script src="./js/access-crypto.js?v=394"></script>
+        <script src="./js/app.js?v=394" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">

@@ -1191,11 +1191,15 @@ window.ensureCrmSchedule = async function() {
     window._crmScheduleReady = true;
     try {
         if (!window.__firestoreDb || !window.__currentUserUid) return;
-        const { collection, getDocs, doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
-        const snap = await getDocs(collection(window.__firestoreDb, 'calendarEvents'));
-        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        window._crmGlobalEvents = all.filter(e => e.isGlobal === true);
-        const own = all.filter(e => !e.isGlobal && e.uid === window.__currentUserUid);
+        const { collection, query, where, getDocs, doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+        // v394: 전체를 받아 거르지 않는다. 공지 조회와 본인 조회로 나눈다.
+        const col = collection(window.__firestoreDb, 'calendarEvents');
+        const [gSnap, oSnap] = await Promise.all([
+            getDocs(query(col, where('isGlobal', '==', true))),
+            getDocs(query(col, where('uid', '==', window.__currentUserUid)))
+        ]);
+        window._crmGlobalEvents = gSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const own = oSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => !e.isGlobal);
         if (own.length && window.GaonCrm && window.GaonCrm.isLoaded()) {
             const local = (window.GaonCrm.getCalendarEvents() || []).slice();
             const ids = new Set(local.map(e => e.id));
@@ -1244,7 +1248,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=393`;
+    let url = `components/${pageId}.html?v=394`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
