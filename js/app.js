@@ -1248,7 +1248,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=407`;
+    let url = `components/${pageId}.html?v=408`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -4316,8 +4316,10 @@ window.renderCrmCare = function() {
     const calView = window._crmCalView || 'month';
     [['crm-cal-view-month', calView === 'month'], ['crm-cal-view-week', calView === 'week']].forEach(([id, on]) => {
         const b = document.getElementById(id);
-        if (b) b.classList.toggle('on', on);
+        if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     });
+    const viewToggle = document.getElementById('crm-cal-view-toggle');
+    if (viewToggle) viewToggle.dataset.view = calView;
     const prevB = document.getElementById('crm-cal-prev'), nowB = document.getElementById('crm-cal-now'), nextB = document.getElementById('crm-cal-next');
     if (prevB) prevB.textContent = calView === 'week' ? '‹ 이전 주' : '‹ 이전 달';
     if (nowB) nowB.textContent = calView === 'week' ? '이번 주' : '오늘로';
