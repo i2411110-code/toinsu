@@ -2824,16 +2824,20 @@ window.initRptExcelModule = function () {
   // ================================================================
 
   // 고객에게 보내는 카드 이미지는 다크모드에서도 밝은 카드로 캡처한다.
-  // 전역 다크 규칙이 인라인 밝은 색을 네이비로 덮으므로 캡처 동안만 다크 클래스를 뺀다.
+  // 실제 화면의 다크 클래스는 건드리지 않고(화면 번쩍임 방지),
+  // html2canvas가 만든 복제 문서에서만 다크를 빼서 밝게 찍는다.
   async function captureLightCanvas(el, opts) {
-    var root = document.documentElement;
-    var wasDark = root.classList.contains('gaon-dark');
-    if (wasDark) root.classList.remove('gaon-dark');
-    try {
-      return await window.html2canvas(el, opts);
-    } finally {
-      if (wasDark) root.classList.add('gaon-dark');
-    }
+    var o = Object.assign({}, opts || {});
+    var prevOnclone = o.onclone;
+    o.onclone = function(clonedDoc) {
+      var root = clonedDoc.documentElement;
+      root.classList.remove('gaon-dark');
+      root.style.background = '#ffffff';
+      root.style.colorScheme = 'light';
+      if (clonedDoc.body) clonedDoc.body.style.background = '#ffffff';
+      if (prevOnclone) prevOnclone(clonedDoc);
+    };
+    return await window.html2canvas(el, o);
   }
 
   // HTML 문자열 → 이미지로 렌더 → 클립보드 복사 (차단 시 다운로드)
