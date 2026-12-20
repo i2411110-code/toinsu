@@ -2596,7 +2596,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=410" type="module"></script>
+        <script src="./js/app.js?v=411" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2678,7 +2678,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js?v=383"></script>
         <script src="./js/report-excel.js?v=388"></script>
-        <script src="./js/workmenu.js?v=361"></script>
+        <script src="./js/workmenu.js?v=411"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -5863,6 +5863,17 @@ html.gaon-dark .gd-drawer [data-gd-label]::after{background:#E8EEF8;color:#10294
   paint();setInterval(paint,800);
 })();
 </script>
+<style id="gaon-v411-css">
+/* v411 빠른 메뉴 깜빡임: 등장 애니메이션 재시작 제거(호버 이동·그라데이션만 유지) */
+#quick-menu-grid>*,.gd-qbig{animation:none !important;opacity:1 !important;}
+.gd-qbig:hover{animation:gdGradFlow 2.4s ease infinite !important;}
+/* v411 도구 탭 선택 상태: 다크에서도 파란 배경+흰 글씨로 확정 */
+.wm-tool-tabs button{border:1px solid transparent !important;}
+.wm-tool-tabs button.on{background:#2563EB !important;color:#fff !important;border-color:#2563EB !important;box-shadow:0 6px 16px rgba(37,99,235,.35) !important;}
+html.gaon-dark .wm-tool-tabs button{color:#93A5C0 !important;background:transparent !important;}
+html.gaon-dark .wm-tool-tabs button:hover{color:#DBE7FB !important;background:#173763 !important;}
+html.gaon-dark .wm-tool-tabs button.on{background:#2563EB !important;color:#fff !important;border-color:#60A5FA !important;box-shadow:0 6px 18px rgba(37,99,235,.45) !important;}
+</style>
 </body>
 
 

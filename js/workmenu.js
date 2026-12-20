@@ -203,6 +203,7 @@
     let query = '';
     const search = (q) => { query = (q || '').trim(); render(); };
 
+    const setHtml = (el, html) => { if (el && el.__wmHtml !== html) { el.__wmHtml = html; el.innerHTML = html; } };
     const render = () => {
         ensureUI();
         const { hidden } = load();
@@ -220,12 +221,12 @@
             : items.filter(m => tabIds.includes(m.id));
         const tabsEl = document.getElementById('wm-tool-tabs');
         if (tabsEl) {
-            tabsEl.innerHTML = Object.keys(TOOL_TABS).map(t =>
-                `<button type="button" class="${t === toolTab && !query ? 'on' : ''}" onclick="WorkMenu.setToolTab('${t}')">${t}</button>`).join('');
+            setHtml(tabsEl, Object.keys(TOOL_TABS).map(t =>
+                `<button type="button" class="${t === toolTab && !query ? 'on' : ''}" aria-pressed="${t === toolTab && !query}" onclick="WorkMenu.setToolTab('${t}')">${t}</button>`).join(''));
         }
         const pc = document.getElementById('work-menu-grid');
         if (pc) {
-            pc.innerHTML = pcItems.length ? pcItems.map(m => `
+            let pcHtml = pcItems.length ? pcItems.map(m => `
                 <div class="wm-card" onclick="WorkMenu.go('${m.id}')">
                     <div class="wm-card-ico" style="background:${gradBg(m)}; color:white; box-shadow:0 8px 18px rgba(37,99,235,.22);">${iconHtml(m,24)}</div>
                     <div class="wm-card-text">
@@ -236,15 +237,15 @@
                 </div>`).join('')
                 : (query ? '<div class="wm-empty">검색 결과가 없어요.</div>' : empty);
             if (!query && TOOL_EXTRAS[toolTab]) {
-                pc.innerHTML += TOOL_EXTRAS[toolTab].map(x => `
+                pcHtml += TOOL_EXTRAS[toolTab].map(x => `
                 <div class="wm-card" onclick="${x.run}">
                     <div class="wm-card-ico" style="background:linear-gradient(135deg,#2563EB,#60A5FA); color:white; box-shadow:0 8px 18px rgba(37,99,235,.22);"><i class="bi ${x.icon}"></i></div>
                     <div class="wm-card-text"><div class="wm-card-name">${x.label}</div><div class="wm-card-desc">${x.desc}</div></div>
                     <span class="wm-card-go">바로가기 →</span>
                 </div>`).join('');
             }
+            setHtml(pc, pcHtml);
         }
-
         const qg = document.getElementById('quick-menu-grid');
         if (qg) {
             const qItems = ensureQuick().map(quickItem).filter(m => m && (m.id !== 'gaon-office' || officeVisible()));
@@ -255,15 +256,15 @@
                 ? `<div onclick="WorkMenu.go('${m.id}')" class="gd-qbig" style="grid-area:${AREAS[i]};background:${bigGrads[i]};border-radius:16px;padding:18px 20px;cursor:pointer;color:white;display:flex;align-items:center;gap:14px;box-sizing:border-box;min-width:0;overflow:hidden;"><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:19px;word-break:keep-all;">${m.label}</div><div style="color:rgba(255,255,255,.88);font-size:12.5px;margin-top:6px;line-height:1.5;word-break:keep-all;">${m.desc||''}</div></div>${BIG_PNG[m.id] ? `<img src="${BIG_PNG[m.id]}" alt="" style="height:104px;width:auto;max-width:46%;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));">` : `<div style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;flex:0 0 auto;">${iconHtml(m,28)}</div>`}</div>`
                 : `<div onclick="WorkMenu.go('${m.id}')" class="gd-qsmall" style="grid-area:${AREAS[i]};border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;min-width:0;"><div style="width:42px;height:42px;border-radius:13px;background:${gradBg(m)};display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(37,99,235,.22);"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg></div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;word-break:keep-all;">${m.label}</div><div style="color:#71839C;font-size:11.5px;margin-top:4px;line-height:1.45;word-break:keep-all;">${m.desc||''}</div></div>`);
             while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" class="gd-qadd" style="grid-area:${AREAS[cards.length]};border:1px dashed #C4D2E8;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;min-width:0;color:#71839C;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><div style="width:46px;height:46px;border-radius:13px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#2563EB;">+</div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;">메뉴 추가</div><div style="color:#71839C;font-size:12px;margin-top:5px;">즐겨 찾는 메뉴 등록</div></div>`);
-            qg.innerHTML = cards.join('');
+            setHtml(qg, cards.join(''));
         }
         const mo = document.getElementById('mobile-menu-grid');
         if (mo) {
-            mo.innerHTML = items.length ? items.map(m => `
+            setHtml(mo, items.length ? items.map(m => `
                 <div class="mobile-quick-item" onclick="WorkMenu.go('${m.id}')">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg>
                     <span>${m.label}</span>
-                </div>`).join('') : empty;
+                </div>`).join('') : empty);
         }
     };
 
