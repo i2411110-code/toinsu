@@ -5289,7 +5289,9 @@ html.gaon-dark body .rptex-pv-count:not(#gd-none){color:#9DB9E4 !important;}
 </style>
 
 <style id="gof-db-summary-style">
-#gof-db-summary{position:sticky;top:76px;float:right;width:272px;margin:4px 0 16px 16px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px 18px;box-sizing:border-box;z-index:5}
+#gof-db:has(>#gof-db-summary){display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px;align-items:start}
+#gof-db:has(>#gof-db-summary)>#report-app{grid-column:1;grid-row:1;min-width:0}
+#gof-db-summary{grid-column:2;grid-row:1;position:sticky;top:76px;width:auto;margin:4px 0 16px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px 18px;box-sizing:border-box}
 #gof-db-summary h4{margin:0 0 4px;font-size:15px;color:#001E42}
 #gof-db-summary .gds-sub{font-size:11px;color:#94A3B8;margin-bottom:10px}
 #gof-db-summary .gds-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #EEF2F7;font-size:13px}
@@ -5301,7 +5303,7 @@ html.gaon-dark #gof-db-summary{background:#10294E;border-color:#1E3E6E}
 html.gaon-dark #gof-db-summary h4,html.gaon-dark #gof-db-summary .gds-v{color:#EAF1FC}
 html.gaon-dark #gof-db-summary .gds-k,html.gaon-dark #gof-db-summary .gds-sub{color:#9DB9E4}
 html.gaon-dark #gof-db-summary .gds-row{border-top-color:#1E3E6E}
-@media(max-width:1100px){#gof-db-summary{float:none;width:auto;margin:0 0 16px;position:static}}
+@media(max-width:1100px){#gof-db:has(>#gof-db-summary){grid-template-columns:minmax(0,1fr)}#gof-db-summary{grid-column:1;grid-row:2;width:auto;margin:0 0 16px;position:static}}
 </style>
 <script id="gof-db-summary-script">
 (function(){
