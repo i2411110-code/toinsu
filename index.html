@@ -2595,7 +2595,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=394" type="module"></script>
+        <script src="./js/app.js?v=395" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2610,7 +2610,7 @@ html.gaon-dark #gaon-dark-toggle{background:#10294E !important;color:#F1F5F9 !im
 <script>
 (function(){try{var _gd=localStorage.getItem('gaonDark');if(_gd===null||_gd==='1')document.documentElement.classList.add('gaon-dark');}catch(e){document.documentElement.classList.add('gaon-dark');}
 function sync(){var b=document.getElementById('gaon-dark-toggle');if(!b)return;var ic=document.documentElement.classList.contains('gaon-dark')?'bi-sun':'bi-moon';if(b.dataset.icon!==ic){b.dataset.icon=ic;b.innerHTML='<i class="bi '+ic+'" aria-hidden="true"></i>';}}
-window.toggleGaonDark=function(){var on=document.documentElement.classList.toggle('gaon-dark');try{localStorage.setItem('gaonDark',on?'1':'0');}catch(e){}sync();};
+window.toggleGaonDark=function(){var on=document.documentElement.classList.toggle('gaon-dark');document.documentElement.style.colorScheme=on?'dark':'light';try{localStorage.setItem('gaonDark',on?'1':'0');}catch(e){}sync();};
 document.addEventListener('DOMContentLoaded',sync);sync();})();
 </script>
 <div id="gaon-theme-panel" style="display:none;position:fixed;top:64px;right:16px;z-index:10002;width:min(360px,calc(100vw - 32px));background:#10294E;color:#F1F5F9;border:1px solid #1E3E6E;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);">
@@ -2651,7 +2651,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
   function apply(){
     var mode='light',color='#2563EB',font='16';
     try{var _m=localStorage.getItem('gaonDark');mode=(_m===null||_m==='1')?'dark':'light';color=localStorage.getItem('gaonColor')||color;font=localStorage.getItem('gaonFont')||font;}catch(e){}
-    document.documentElement.classList.toggle('gaon-dark',mode==='dark');
+    document.documentElement.classList.toggle('gaon-dark',mode==='dark');document.documentElement.style.colorScheme=mode==='dark'?'dark':'light';
     document.documentElement.style.setProperty('--gaon-accent',color);
     document.documentElement.style.fontSize=font+'px';
     var _ar=document.getElementById('app-root');if(_ar){var _sc=parseInt(font,10)/16;_ar.style.zoom=(_sc&&_sc!==1)?String(_sc):'';}
@@ -5517,8 +5517,8 @@ html.gaon-dark body #rptex-pv-scale [style*="color:#fff"]:not(#gd-none){color:#f
 <!-- v393: 고객관리 달력 배색 전수(다크/밝은) + 주간 시간 격자 -->
 <style id="gaon-v393-css">
 /* 달력 영역 전용 변수: 인라인 흰 배경/흐린 글씨가 전역 규칙과 싸우지 않게 클래스 기반으로 확정 */
-#office-sub-calendar-view{--cal-text:#16283F;--cal-dim:#4E617D;--cal-border:#C9D9F2;--cal-btn-bg:#FFFFFF;--cal-cell-bg:#FFFFFF;--cal-head-bg:#EAF1FE;--cal-grid:#E3ECF8;--cal-today-bg:#FFF7ED;}
-html.gaon-dark #office-sub-calendar-view{--cal-text:#EAF1FC;--cal-dim:#A9BEDD;--cal-border:#2A4A7F;--cal-btn-bg:#10294E;--cal-cell-bg:#0D2347;--cal-head-bg:#10294E;--cal-grid:#1E3E6E;--cal-today-bg:#1B2F52;}
+#office-sub-calendar-view{--cal-text:#16283F;--cal-dim:#4E617D;--cal-border:#C9D9F2;--cal-btn-bg:#FFFFFF;--cal-cell-bg:#FFFFFF;--cal-head-bg:#EAF1FE;--cal-grid:#C3D4EE;--cal-today-bg:#FFF7ED;}
+html.gaon-dark #office-sub-calendar-view{--cal-text:#EAF1FC;--cal-dim:#A9BEDD;--cal-border:#2A4A7F;--cal-btn-bg:#10294E;--cal-cell-bg:#0D2347;--cal-head-bg:#10294E;--cal-grid:#2E548C;--cal-today-bg:#1B2F52;}
 #office-sub-calendar-view{color:var(--cal-text) !important;}
 #office-sub-calendar-view h4,#office-sub-calendar-view b,#office-sub-calendar-view strong{color:var(--cal-text) !important;}
 #office-sub-calendar-view .crm-cal-dim,#crm-care-range-label{color:var(--cal-dim) !important;}
@@ -5591,9 +5591,9 @@ html.gaon-dark #office-sub-calendar-view .crm-cal-chip{
   font-weight:700;color:var(--cal-dim);font-variant-numeric:tabular-nums;}
 #office-sub-calendar-view .crm-week-hour:first-child{transform:none;}
 #office-sub-calendar-view .crm-week-col{position:relative;border-left:1px solid var(--cal-grid);cursor:pointer;
-  background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,var(--cal-grid) 45px,var(--cal-grid) 46px);}
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--cal-grid) 55px,var(--cal-grid) 56px);}
 #office-sub-calendar-view .crm-week-col.today{background-color:color-mix(in srgb,#F97316 5%,transparent);
-  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,var(--cal-grid) 45px,var(--cal-grid) 46px);}
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--cal-grid) 55px,var(--cal-grid) 56px);}
 #office-sub-calendar-view .crm-week-ev{position:absolute;z-index:2;border-radius:7px;padding:3px 6px;box-sizing:border-box;
   font-size:11px;font-weight:700;line-height:1.35;overflow:hidden;cursor:pointer;
   background:color-mix(in srgb,var(--c) 16%,#FFFFFF);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,#FFFFFF);
@@ -5601,9 +5601,9 @@ html.gaon-dark #office-sub-calendar-view .crm-cal-chip{
 html.gaon-dark #office-sub-calendar-view .crm-week-ev{
   background:color-mix(in srgb,var(--c) 34%,#0D2347);color:color-mix(in srgb,var(--c) 40%,#FFFFFF);
   border-color:color-mix(in srgb,var(--c) 55%,#0D2347);border-left:3px solid var(--c);}
-#office-sub-calendar-view .crm-week-now{position:absolute;left:0;right:0;height:0;border-top:2px solid #EF4444;z-index:4;pointer-events:none;}
+#office-sub-calendar-view .crm-week-now{position:absolute;left:0;right:0;height:0;border-top:3px solid #EF4444;z-index:6;pointer-events:none;box-shadow:0 0 0 1px rgba(239,68,68,.25);}
 #office-sub-calendar-view .crm-week-now-dot{position:absolute;left:-1px;top:-5px;width:8px;height:8px;border-radius:50%;background:#EF4444;}
-#office-sub-calendar-view .crm-week-now-label{position:absolute;right:3px;top:-17px;background:#EF4444;color:#fff;
+#office-sub-calendar-view .crm-week-now-label{position:absolute;left:4px;top:-11px;white-space:nowrap;background:#EF4444;color:#fff;
   font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums;}
 @media(max-width:900px){
   #office-sub-calendar-view .crm-week-scroll{max-height:520px;}
@@ -5618,6 +5618,22 @@ html.gaon-dark .crm-sched-modal input,html.gaon-dark .crm-sched-modal select,htm
   background:#0D2347 !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#2A4A7F !important;color-scheme:dark;}
 html.gaon-dark .crm-sched-modal label{color:#A9BEDD !important;}
 </style>
+<style id="gaon-v395-css">
+/* v395: 스크롤바 전역 테마 맞춤 */
+html{color-scheme:light;scrollbar-color:#A9BEDD #EEF3FA;}
+html.gaon-dark{color-scheme:dark;scrollbar-color:#2A4A7F #081A36;}
+::-webkit-scrollbar{width:11px;height:11px;}
+::-webkit-scrollbar-track{background:#EEF3FA !important;}
+::-webkit-scrollbar-thumb{background:#A9BEDD !important;border-radius:8px;border:2px solid #EEF3FA;}
+::-webkit-scrollbar-thumb:hover{background:#7E97BC !important;}
+html.gaon-dark ::-webkit-scrollbar-track{background:#081A36 !important;}
+html.gaon-dark ::-webkit-scrollbar-thumb{background:#2A4A7F !important;border-color:#081A36;}
+html.gaon-dark ::-webkit-scrollbar-thumb:hover{background:#3B639F !important;}
+/* 주간 격자: 시간 라벨 또렷하게, 격자선 1시간 간격 전부 */
+#office-sub-calendar-view .crm-week-hour{font-size:11px;color:var(--cal-dim);}
+#office-sub-calendar-view .crm-week-gutter{background:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--cal-grid) 55px,var(--cal-grid) 56px);}
+</style>
+
 </body>
 
 

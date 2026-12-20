@@ -4244,7 +4244,7 @@ window.renderCrmCare = function() {
         const weekStart = crmAddDays(selD, -selD.getDay());
         if (title) title.textContent = (weekStart.getMonth() + 1) + '/' + weekStart.getDate() + ' ~ ' +
             (crmAddDays(weekStart, 6).getMonth() + 1) + '/' + crmAddDays(weekStart, 6).getDate() + ' 주간 일정표';
-        const H = 46; // 1시간 높이(px)
+        const H = 56; // 1시간 높이(px)
         const mins = t => { const m2 = String(t || '').slice(11, 16).match(/^(\d{2}):(\d{2})$/); return m2 ? (+m2[1]) * 60 + (+m2[2]) : null; };
         const nowD = new Date();
         const nowMin = nowD.getHours() * 60 + nowD.getMinutes();
@@ -4297,27 +4297,49 @@ window.renderCrmCare = function() {
                     <b>${crmSchedTime(v.e)}</b> ${crmEsc(v.e.title)}</div>`;
             }).join('');
             const nowLine = isToday
-                ? `<div class="crm-week-now" style="top:${nowMin / 60 * H}px;"><span class="crm-week-now-dot"></span><span class="crm-week-now-label">${nowLabel}</span></div>` : '';
+                ? `<div class="crm-week-now" style="top:${nowMin / 60 * H}px;"><span class="crm-week-now-dot"></span><span class="crm-week-now-label">지금 ${nowLabel}</span></div>` : '';
             cols += `<div class="crm-week-col${isToday ? ' today' : ''}" data-ymd="${ymd}" style="height:${24 * H}px;"
                 onclick="window.crmWeekSlotClick(event,'${ymd}')">${blocks}${nowLine}</div>`;
         }
         head += '</div>'; allday += '</div>';
         let gutter = '<div class="crm-week-gutter" style="height:' + (24 * H) + 'px;">';
-        for (let h = 0; h < 24; h++) gutter += `<div class="crm-week-hour" style="top:${h * H}px;">${String(h).padStart(2, '0')}:00</div>`;
+        for (let h = 0; h <= 24; h++) gutter += `<div class="crm-week-hour" style="top:${h * H}px;">${String(h).padStart(2, '0')}:00</div>`;
         gutter += '</div>';
         calEl.innerHTML = `<div class="crm-week-scroll"><div class="crm-week">${head}${allday}
             <div class="crm-week-body" id="crm-week-body">${gutter}${cols}</div></div></div>`;
-        // 현재 시간 위치로 스크롤 (이번 주가 보일 때만)
-        const body = document.getElementById('crm-week-body');
+        // 현재 시간 위치로 스크롤: 오늘이 보이는 주에서만, 화면에 뜬 뒤에 잡는다
+        const weekKey = crmYmd(weekStart);
+        const todayInWeek = crmYmd(today) >= weekKey && crmYmd(today) <= crmYmd(crmAddDays(weekStart, 6));
         const scroller = calEl.querySelector('.crm-week-scroll');
-        if (body && scroller) {
-            const target = Math.max(0, nowMin / 60 * H - 140);
-            requestAnimationFrame(() => { scroller.scrollTop = target; });
+        if (scroller && window._crmWeekScrolledKey !== weekKey) {
+            let tries = 0;
+            const doScroll = () => {
+                if (!scroller.isConnected || window._crmWeekScrolledKey === weekKey) return;
+                if (scroller.clientHeight < 50 && tries++ < 40) { setTimeout(doScroll, 150); return; }
+                const nowEl = scroller.querySelector('.crm-week-now');
+                if (todayInWeek && nowEl) {
+                    const bodyEl = document.getElementById('crm-week-body');
+                    const y = (bodyEl ? bodyEl.offsetTop : 0) + nowEl.offsetTop;
+                    scroller.scrollTop = Math.max(0, y - scroller.clientHeight / 2);
+                } else {
+                    scroller.scrollTop = 8 * H - 40; // 오늘 없는 주는 아침 8시부터
+                }
+                window._crmWeekScrolledKey = weekKey;
+            };
+            requestAnimationFrame(doScroll);
+            setTimeout(doScroll, 120);
         }
         if (!window._crmWeekNowTimer) {
             window._crmWeekNowTimer = setInterval(() => {
-                if (window._crmCalView === 'week' && document.getElementById('crm-week-body')) window.renderCrmCare();
-            }, 60000);
+                if (window._crmCalView !== 'week') return;
+                const el = document.querySelector('.crm-week-now');
+                if (!el) return;
+                const d = new Date();
+                if (crmYmd(d) !== el.closest('.crm-week-col')?.dataset.ymd) { window._crmWeekScrolledKey = null; window.renderCrmCare(); return; }
+                el.style.top = ((d.getHours() * 60 + d.getMinutes()) / 60 * 56) + 'px';
+                const lb = el.querySelector('.crm-week-now-label');
+                if (lb) lb.textContent = '지금 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }, 30000);
         }
     } else {
     calEl.style.gridTemplateColumns = 'repeat(7,1fr)';
