@@ -5287,6 +5287,63 @@ html.gaon-dark body .rptex-pv-body:not(#gd-none){background:#081A36 !important;}
 html.gaon-dark body .rptex-pv-count:not(#gd-none){color:#9DB9E4 !important;}
 }
 </style>
+
+<style id="gof-db-summary-style">
+#gof-db-summary{position:sticky;top:76px;float:right;width:272px;margin:4px 0 16px 16px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px 18px;box-sizing:border-box;z-index:5}
+#gof-db-summary h4{margin:0 0 4px;font-size:15px;color:#001E42}
+#gof-db-summary .gds-sub{font-size:11px;color:#94A3B8;margin-bottom:10px}
+#gof-db-summary .gds-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #EEF2F7;font-size:13px}
+#gof-db-summary .gds-k{color:#64748B;white-space:nowrap}
+#gof-db-summary .gds-v{font-weight:700;color:#191F28;text-align:right;word-break:keep-all}
+#gof-db-summary .gds-sec{margin:12px 0 2px;font-size:12px;font-weight:800;color:#3182F6}
+#gof-db-summary .gds-low{color:#E03131}
+html.gaon-dark #gof-db-summary{background:#10294E;border-color:#1E3E6E}
+html.gaon-dark #gof-db-summary h4,html.gaon-dark #gof-db-summary .gds-v{color:#EAF1FC}
+html.gaon-dark #gof-db-summary .gds-k,html.gaon-dark #gof-db-summary .gds-sub{color:#9DB9E4}
+html.gaon-dark #gof-db-summary .gds-row{border-top-color:#1E3E6E}
+@media(max-width:1100px){#gof-db-summary{float:none;width:auto;margin:0 0 16px;position:static}}
+</style>
+<script id="gof-db-summary-script">
+(function(){
+function num(t){var n=parseFloat(String(t||'').replace(/[^0-9.]/g,''));return isNaN(n)?null:n}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function rowVal(label){
+ var trs=document.querySelectorAll('#gof-db #rptex-analysis-table tbody tr');
+ for(var i=0;i<trs.length;i++){var tds=trs[i].querySelectorAll('td');
+  for(var j=0;j<tds.length;j++){if(tds[j].textContent.trim()===label){
+   var cells=[].slice.call(tds).slice(j+1).map(function(c){return c.textContent.trim()});
+   return {sum:num(cells[0]),rec:num(cells[1])};}}}
+ return null}
+function lack(label,name){
+ var r=rowVal(label);if(!r)return '<div class="gds-row"><span class="gds-k">'+name+'</span><span class="gds-v">확인 필요</span></div>';
+ if(r.rec==null)return '<div class="gds-row"><span class="gds-k">'+name+'</span><span class="gds-v">'+(r.sum?r.sum.toLocaleString()+'만원':'미가입')+'</span></div>';
+ var d=r.rec-(r.sum||0);
+ return '<div class="gds-row"><span class="gds-k">'+name+'</span><span class="gds-v'+(d>0?' gds-low':'')+'">'+(d>0?d.toLocaleString()+'만원 부족':'충족')+'</span></div>'}
+function tick(){
+ var db=document.getElementById('gof-db');if(!db)return;
+ var res=db.querySelector('#rptex-result');
+ var old=document.getElementById('gof-db-summary');
+ var show=res&&res.style.display!=='none'&&db.offsetParent!==null&&!db.hidden;
+ if(!show){if(old)old.remove();return}
+ var cat=db.querySelector('#rptex-category'),age=db.querySelector('#rptex-age'),dt=db.querySelector('#rptex-apply-dt');
+ var tot=db.querySelector('#rptex-prem-total-cell');
+ var th=db.querySelectorAll('#rptex-analysis-table thead th');
+ var contracts=th.length>5?(th.length-5)+'건':'확인 필요';
+ var html='<h4>분석 결과 요약</h4><div class="gds-sub">붙여넣은 내용에서 뽑은 값이에요</div>'
+ +'<div class="gds-row"><span class="gds-k">상담 카테고리</span><span class="gds-v">'+esc(cat?cat.value:'확인 필요')+'</span></div>'
+ +'<div class="gds-row"><span class="gds-k">보험나이</span><span class="gds-v">'+esc(age&&age.value?age.value+'세':'확인 필요')+'</span></div>'
+ +'<div class="gds-row"><span class="gds-k">신청 일시</span><span class="gds-v">'+esc(dt&&dt.value?dt.value:'확인 필요')+'</span></div>'
+ +'<div class="gds-row"><span class="gds-k">보유 계약</span><span class="gds-v">'+contracts+'</span></div>'
+ +'<div class="gds-row"><span class="gds-k">월 보험료 합계</span><span class="gds-v">'+esc(tot?tot.textContent.trim():'확인 필요')+'</span></div>'
+ +'<div class="gds-sec">보장 부족 항목</div>'
+ +lack('일반암진단','암 진단비')+lack('뇌혈관질환진단','뇌혈관 진단비')+lack('허혈성심장질환진단','심장 진단비')
+ +'<div class="gds-row"><span class="gds-k">실손 세대</span><span class="gds-v">확인 필요</span></div>';
+ if(!old){old=document.createElement('aside');old.id='gof-db-summary';db.insertBefore(old,db.firstChild)}
+ if(old.innerHTML!==html)old.innerHTML=html;
+}
+setInterval(tick,800);document.addEventListener('input',tick,true);document.addEventListener('change',tick,true);
+})();
+</script>
 </body>
 
 
