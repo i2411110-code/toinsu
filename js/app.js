@@ -1954,13 +1954,13 @@ window.renderCombinedCrmList = function() {
         tr.innerHTML = `
             <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;"><i class="bi bi-bar-chart"></i></span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;"><i class="bi bi-clipboard2-pulse"></i></span>' : ''}${(d.carInsurances || []).length ? ' <span title="자동차보험 ' + d.carInsurances.length + '대" style="font-size:11px;"><i class="bi bi-car-front"></i>' + d.carInsurances.length + '</span>' : ''}</td>
             <td onclick="event.stopPropagation()">
-                <select style="${contractStyle}" onchange="window.quickUpdateCrm('${name}','contract',this.value)">
+                <select class="crm-status-sel" data-state="${d.contract === '완료' ? 'done' : 'doing'}" style="${contractStyle}" onchange="window.quickUpdateCrm('${name}','contract',this.value)">
                     <option value="완료" ${d.contract === '완료' ? 'selected' : ''}>완료</option>
                     <option value="진행중" ${d.contract === '진행중' ? 'selected' : ''}>진행중</option>
                 </select>
             </td>
             <td onclick="event.stopPropagation()">
-                <select style="${docStyle}" onchange="window.quickUpdateCrm('${name}','document',this.value)">
+                <select class="crm-status-sel" data-state="${d.document === '출력만' ? 'print' : d.document === '출력 X' ? 'noprint' : 'delivered'}" style="${docStyle}" onchange="window.quickUpdateCrm('${name}','document',this.value)">
                     <option value="출력만" ${d.document === '출력만' ? 'selected' : ''}>출력만</option>
                     <option value="전달 완료" ${d.document === '전달 완료' ? 'selected' : ''}>전달 완료</option>
                     <option value="출력 X" ${d.document === '출력 X' ? 'selected' : ''}>출력 X</option>
@@ -1969,9 +1969,9 @@ window.renderCombinedCrmList = function() {
             <td>${d.phone || '-'}</td>
             <td style="text-align:left; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.progress || '-'}</td>
             <td><button onclick="window.triggerGodeungView(event,'${name}')"
-                        style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:white;font-size:12px;cursor:pointer;">고등</button></td>
+                        class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">고등</button></td>
             <td><button onclick="event.stopPropagation(); window.triggerDirectEdit('${name}')"
-                        style="padding:4px 8px;border-radius:6px;border:1px solid #CBD5E1;background:white;font-size:12px;cursor:pointer;">수정</button></td>
+                        class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">수정</button></td>
         `;
         tr.onclick = () => { window.triggerPopupDetailView(name); };
         tbody.appendChild(tr);
@@ -2031,6 +2031,7 @@ window.triggerPopupDetailView = function(name, tab) {
     const tabBtn = (key, label) => '<button type="button" class="crm-detail-tab" data-tab="' + key + '" onclick="window.switchCrmDetailTab(\'' + key + '\')" style="border:1px solid #CBD5E1;background:transparent;color:#64748B;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;cursor:pointer;">' + label + '</button>';
     document.getElementById('portal-modal-content-area').innerHTML =
         '<div style="display:flex;gap:8px;margin-bottom:12px;">' + tabBtn('gen', '일반 계약') + tabBtn('car', '자동차보험 ' + cars.length) + '</div>'
+        + ((d.contract||d.document)?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><span class="crm-status-badge" data-state="'+(d.contract==='완료'?'done':'doing')+'">계약 '+(d.contract||'-')+'</span><span class="crm-status-badge" data-state="'+(d.document==='출력만'?'print':d.document==='출력 X'?'noprint':'delivered')+'">증권 '+(d.document||'-')+'</span></div>':'')
         + '<div id="crm-detail-pane-gen" style="white-space:pre-wrap;text-align:left;">' + esc(`성함: ${name}
 고객 구분: ${d.customerType || ''}
 계약여부: ${d.contract || ''}
