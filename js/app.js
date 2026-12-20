@@ -4471,8 +4471,7 @@ window.renderCrmCare = function() {
             const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
             return `<div class="crm-cal-dayitem" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.label || ev.name}</b>${ev.sub ? ' <span class="crm-cal-hot">' + ev.sub + '</span>' : ''}</div>`;
         }).join('');
-        dayList.innerHTML = (schedHtml + careHtml || '이 날은 일정이 없어요.')
-            + `<div style="margin-top:10px;"><button type="button" class="crm-cal-add" onclick="window.openCrmScheduleForm(null,'${sel}')">+ 이 날 일정 등록</button></div>`;
+        dayList.innerHTML = (schedHtml + careHtml || '이 날은 일정이 없어요.');
     }
 };
 

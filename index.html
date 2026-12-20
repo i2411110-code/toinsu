@@ -2595,7 +2595,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=397" type="module"></script>
+        <script src="./js/app.js?v=398" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5728,6 +5728,13 @@ html.gaon-dark body .crm-main select.crm-status-sel[data-state="doing"]:not(#gd-
 html.gaon-dark body .crm-main select.crm-status-sel[data-state="print"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="print"]:not(#gd-none){background:#172554 !important;color:#93C5FD !important;-webkit-text-fill-color:#93C5FD !important;border-color:#3B82F6 !important;}
 html.gaon-dark body .crm-main select.crm-status-sel[data-state="delivered"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="delivered"]:not(#gd-none){background:#422006 !important;color:#FDE047 !important;-webkit-text-fill-color:#FDE047 !important;border-color:#EAB308 !important;}
 html.gaon-dark body .crm-main select.crm-status-sel[data-state="noprint"]:not(#gd-none),html.gaon-dark body .crm-status-badge[data-state="noprint"]:not(#gd-none){background:#1E293B !important;color:#CBD5E1 !important;-webkit-text-fill-color:#CBD5E1 !important;border-color:#64748B !important;}
+</style>
+<!-- v398: 달력 기간 선택 표시(밝은 모드 전역 규칙이 덮던 것) -->
+<style id="gaon-v398-css">
+html body .crm-main .crm-care-range.on:not(#gd-none),html body #office-sub-calendar-view .crm-care-range.on:not(#gd-none),html body #office-sub-calendar-view .crm-cal-ctl.on:not(#gd-none){
+  background:#2563EB !important;color:#FFFFFF !important;border:1.5px solid #2563EB !important;font-weight:800 !important;box-shadow:0 2px 8px rgba(37,99,235,.35) !important;}
+html body .crm-main .crm-care-range:not(.on):not(#gd-none){background:#fff !important;color:#33475F !important;border:1.5px solid #B9CBE4 !important;}
+html.gaon-dark body .crm-main .crm-care-range:not(.on):not(#gd-none){background:#10294E !important;color:#EAF1FC !important;border-color:#2A4A7F !important;}
 </style>
 </body>
 
