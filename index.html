@@ -2587,8 +2587,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=392"></script>
-        <script src="./js/app.js?v=392" type="module"></script>
+        <script src="./js/access-crypto.js?v=393"></script>
+        <script src="./js/app.js?v=393" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -5505,6 +5505,111 @@ html.gaon-dark body #rptex-pv-scale [style*="color:#fff"]:not(#gd-none){color:#f
   .gd-notice-line .toss-notice-tag{font-size:12px !important;}
   .gd-notice-line #notice-bar-text{font-size:14.5px !important;}
 }
+</style>
+
+<!-- v393: 고객관리 달력 배색 전수(다크/밝은) + 주간 시간 격자 -->
+<style id="gaon-v393-css">
+/* 달력 영역 전용 변수: 인라인 흰 배경/흐린 글씨가 전역 규칙과 싸우지 않게 클래스 기반으로 확정 */
+#office-sub-calendar-view{--cal-text:#16283F;--cal-dim:#4E617D;--cal-border:#C9D9F2;--cal-btn-bg:#FFFFFF;--cal-cell-bg:#FFFFFF;--cal-head-bg:#EAF1FE;--cal-grid:#E3ECF8;--cal-today-bg:#FFF7ED;}
+html.gaon-dark #office-sub-calendar-view{--cal-text:#EAF1FC;--cal-dim:#A9BEDD;--cal-border:#2A4A7F;--cal-btn-bg:#10294E;--cal-cell-bg:#0D2347;--cal-head-bg:#10294E;--cal-grid:#1E3E6E;--cal-today-bg:#1B2F52;}
+#office-sub-calendar-view{color:var(--cal-text) !important;}
+#office-sub-calendar-view h4,#office-sub-calendar-view b,#office-sub-calendar-view strong{color:var(--cal-text) !important;}
+#office-sub-calendar-view .crm-cal-dim,#crm-care-range-label{color:var(--cal-dim) !important;}
+#office-sub-calendar-view .crm-cal-hot{color:#DC2626 !important;font-weight:800;}
+html.gaon-dark #office-sub-calendar-view .crm-cal-hot{color:#F87171 !important;}
+/* 컨트롤 버튼: 월간/주간/이전·이번·다음/오늘·7일·30일·이번 달 */
+#office-sub-calendar-view .crm-cal-ctl,#office-sub-calendar-view .crm-care-range{
+  background:var(--cal-btn-bg) !important;color:var(--cal-text) !important;
+  border:1px solid var(--cal-border) !important;font-weight:700;cursor:pointer;font-family:inherit;}
+#office-sub-calendar-view .crm-cal-ctl:hover,#office-sub-calendar-view .crm-care-range:hover{border-color:#2563EB !important;color:#2563EB !important;}
+html.gaon-dark #office-sub-calendar-view .crm-cal-ctl:hover,html.gaon-dark #office-sub-calendar-view .crm-care-range:hover{color:#7DD3FC !important;border-color:#3B82F6 !important;}
+#office-sub-calendar-view .crm-cal-ctl.on,#office-sub-calendar-view .crm-care-range.on{
+  background:#2563EB !important;color:#FFFFFF !important;border-color:#2563EB !important;}
+#office-sub-calendar-view .crm-cal-ctl-title{color:var(--cal-text) !important;background:none !important;}
+#office-sub-calendar-view .crm-cal-add{background:#2563EB !important;color:#FFFFFF !important;border:0 !important;
+  padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+#office-sub-calendar-view .crm-cal-add:hover{background:#1D4ED8 !important;}
+#office-sub-calendar-view .crm-cal-legend{color:var(--cal-dim) !important;}
+/* 챙길 고객 카드 */
+#office-sub-calendar-view .crm-care-card{border:1px solid var(--cal-border);border-radius:12px;overflow:hidden;background:var(--cal-cell-bg);}
+#office-sub-calendar-view .crm-care-card-body{padding:9px 10px;font-size:12.5px;line-height:1.9;color:var(--cal-text);}
+#office-sub-calendar-view .crm-care-item{cursor:pointer;color:var(--cal-text);}
+/* 월간 달력 */
+#crm-calendar{color:var(--cal-text) !important;}
+#office-sub-calendar-view .crm-cal-dow{text-align:center;font-size:11.5px;font-weight:800;color:var(--cal-dim);padding:4px 0;}
+#office-sub-calendar-view .dow-0{color:#DC2626 !important;}
+#office-sub-calendar-view .dow-6{color:#2563EB !important;}
+html.gaon-dark #office-sub-calendar-view .dow-0{color:#F87171 !important;}
+html.gaon-dark #office-sub-calendar-view .dow-6{color:#60A5FA !important;}
+#office-sub-calendar-view .crm-cal-cell{min-height:88px;border:1px solid var(--cal-grid);border-radius:9px;
+  padding:4px 6px;cursor:pointer;font-size:12px;background:var(--cal-cell-bg);color:var(--cal-text);}
+#office-sub-calendar-view .crm-cal-cell:hover{border-color:#2563EB;}
+#office-sub-calendar-view .crm-cal-cell.today{border:2px solid #F97316;background:var(--cal-today-bg);}
+#office-sub-calendar-view .crm-cal-cell.sel{border:2px solid #2563EB;}
+#office-sub-calendar-view .crm-cal-cell.today .crm-cal-daynum{font-weight:900;color:#EA580C;}
+html.gaon-dark #office-sub-calendar-view .crm-cal-cell.today .crm-cal-daynum{color:#FB923C;}
+#office-sub-calendar-view .crm-cal-daynum{font-weight:700;}
+#office-sub-calendar-view .crm-cal-chip{margin-top:3px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);}
+html.gaon-dark #office-sub-calendar-view .crm-cal-chip{
+  background:color-mix(in srgb,var(--c) 30%,#0D2347);color:color-mix(in srgb,var(--c) 45%,#FFFFFF);}
+#office-sub-calendar-view .crm-cal-chip.click{cursor:pointer;}
+#office-sub-calendar-view .crm-cal-more{font-size:11px;color:var(--cal-dim);margin-top:2px;}
+#office-sub-calendar-view .crm-cal-pick{padding:18px 0;border-radius:12px;border:1px solid var(--cal-border);
+  background:var(--cal-btn-bg);color:var(--cal-text);font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;}
+#office-sub-calendar-view .crm-cal-pick.on{background:#2563EB;color:#FFFFFF;border-color:#2563EB;}
+#crm-cal-day-title{color:var(--cal-text) !important;}
+#crm-cal-day-list{color:var(--cal-text) !important;}
+#office-sub-calendar-view .crm-cal-dayitem{cursor:pointer;color:var(--cal-text);}
+/* 주간 시간 격자 */
+#office-sub-calendar-view .crm-week-scroll{overflow:auto;max-height:620px;border:1px solid var(--cal-border);border-radius:12px;background:var(--cal-cell-bg);}
+#office-sub-calendar-view .crm-week{min-width:780px;}
+#office-sub-calendar-view .crm-week-head,#office-sub-calendar-view .crm-week-allday,#office-sub-calendar-view .crm-week-body{
+  display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));}
+#office-sub-calendar-view .crm-week-head{position:sticky;top:0;z-index:3;background:var(--cal-head-bg);border-bottom:1px solid var(--cal-border);}
+#office-sub-calendar-view .crm-week-dayhead{padding:7px 6px;text-align:center;cursor:pointer;color:var(--cal-text);
+  border-left:1px solid var(--cal-grid);display:flex;gap:5px;align-items:center;justify-content:center;font-size:12.5px;}
+#office-sub-calendar-view .crm-week-dayhead.sel{box-shadow:inset 0 -3px 0 #2563EB;}
+#office-sub-calendar-view .crm-week-dayhead.today{background:var(--cal-today-bg);}
+#office-sub-calendar-view .crm-week-dow{font-weight:800;color:var(--cal-dim);}
+#office-sub-calendar-view .crm-week-date{font-weight:900;}
+#office-sub-calendar-view .crm-week-today-badge{background:#F97316;color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;}
+#office-sub-calendar-view .crm-week-allday{border-bottom:1px solid var(--cal-border);background:var(--cal-cell-bg);}
+#office-sub-calendar-view .crm-week-allday-label{font-size:11px;font-weight:800;color:var(--cal-dim);text-align:center;padding:6px 0;}
+#office-sub-calendar-view .crm-week-allday-cell{border-left:1px solid var(--cal-grid);padding:2px 4px 5px;min-height:14px;}
+#office-sub-calendar-view .crm-week-body{position:relative;}
+#office-sub-calendar-view .crm-week-gutter{position:relative;border-right:1px solid var(--cal-grid);}
+#office-sub-calendar-view .crm-week-hour{position:absolute;right:6px;transform:translateY(-50%);font-size:10.5px;
+  font-weight:700;color:var(--cal-dim);font-variant-numeric:tabular-nums;}
+#office-sub-calendar-view .crm-week-hour:first-child{transform:none;}
+#office-sub-calendar-view .crm-week-col{position:relative;border-left:1px solid var(--cal-grid);cursor:pointer;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,var(--cal-grid) 45px,var(--cal-grid) 46px);}
+#office-sub-calendar-view .crm-week-col.today{background-color:color-mix(in srgb,#F97316 5%,transparent);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 45px,var(--cal-grid) 45px,var(--cal-grid) 46px);}
+#office-sub-calendar-view .crm-week-ev{position:absolute;z-index:2;border-radius:7px;padding:3px 6px;box-sizing:border-box;
+  font-size:11px;font-weight:700;line-height:1.35;overflow:hidden;cursor:pointer;
+  background:color-mix(in srgb,var(--c) 16%,#FFFFFF);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,#FFFFFF);
+  border-left:3px solid var(--c);}
+html.gaon-dark #office-sub-calendar-view .crm-week-ev{
+  background:color-mix(in srgb,var(--c) 34%,#0D2347);color:color-mix(in srgb,var(--c) 40%,#FFFFFF);
+  border-color:color-mix(in srgb,var(--c) 55%,#0D2347);border-left:3px solid var(--c);}
+#office-sub-calendar-view .crm-week-now{position:absolute;left:0;right:0;height:0;border-top:2px solid #EF4444;z-index:4;pointer-events:none;}
+#office-sub-calendar-view .crm-week-now-dot{position:absolute;left:-1px;top:-5px;width:8px;height:8px;border-radius:50%;background:#EF4444;}
+#office-sub-calendar-view .crm-week-now-label{position:absolute;right:3px;top:-17px;background:#EF4444;color:#fff;
+  font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums;}
+@media(max-width:900px){
+  #office-sub-calendar-view .crm-week-scroll{max-height:520px;}
+  #office-sub-calendar-view .crm-cal-cell{min-height:64px !important;}
+}
+/* 일정 등록 모달: 양쪽 모드 모두 카드/입력 대비 확정 */
+.crm-sched-modal>div{background:#FFFFFF !important;color:#16283F !important;}
+html.gaon-dark .crm-sched-modal>div{background:#10294E !important;color:#EAF1FC !important;}
+.crm-sched-modal input,.crm-sched-modal select,.crm-sched-modal textarea{
+  background:#FFFFFF !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;border-color:#B9CBE4 !important;color-scheme:light;}
+html.gaon-dark .crm-sched-modal input,html.gaon-dark .crm-sched-modal select,html.gaon-dark .crm-sched-modal textarea{
+  background:#0D2347 !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#2A4A7F !important;color-scheme:dark;}
+html.gaon-dark .crm-sched-modal label{color:#A9BEDD !important;}
 </style>
 </body>
 

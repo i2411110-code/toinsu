@@ -190,7 +190,7 @@
             <div id="office-sub-calendar-view" style="display:none;">
 <div class="office-box" style="margin-bottom:16px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                        <h4 style="margin:0;"><i class="bi bi-clipboard-check" style="color:#2563EB;"></i> 챙길 고객 <span id="crm-care-range-label" style="font-size:12px;color:#64748B;font-weight:600;"></span></h4>
+                        <h4 style="margin:0;"><i class="bi bi-clipboard-check" style="color:#2563EB;"></i> 챙길 고객 <span id="crm-care-range-label" style="font-size:12px;font-weight:600;"></span></h4>
                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
                             <button class="crm-care-range" data-range="today" onclick="window.setCrmCareRange('today')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">오늘</button>
                             <button class="crm-care-range" data-range="7" onclick="window.setCrmCareRange('7')" style="padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">7일 안</button>
@@ -205,22 +205,22 @@
                     <div class="crm-cal-wrap">
                         <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                                <button id="crm-cal-title" type="button" onclick="window.toggleCrmCalMode()" style="border:0;background:none;font-size:16px;font-weight:900;cursor:pointer;padding:4px 2px;color:#191F28;"></button>
+                                <button id="crm-cal-title" class="crm-cal-ctl-title" type="button" onclick="window.toggleCrmCalMode()" style="border:0;background:none;font-size:16px;font-weight:900;cursor:pointer;padding:4px 2px;color:#191F28;"></button>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                    <button id="crm-cal-view-month" onclick="window.setCrmCalView('month')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">월간</button>
-                                    <button id="crm-cal-view-week" onclick="window.setCrmCalView('week')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">주간 일정표</button>
-                                    <button id="crm-cal-prev" onclick="window.moveCrmCalendar(-1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">‹ 이전 달</button>
-                                    <button id="crm-cal-now" onclick="window.moveCrmCalendar(0)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">이번 달</button>
-                                    <button id="crm-cal-next" onclick="window.moveCrmCalendar(1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">다음 달 ›</button>
-                                    <button onclick="window.openCrmScheduleForm()" style="padding:5px 12px;border-radius:8px;border:0;background:#2563EB;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+ 일정 등록</button>
+                                    <button id="crm-cal-view-month" class="crm-cal-ctl" onclick="window.setCrmCalView('month')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">월간</button>
+                                    <button id="crm-cal-view-week" class="crm-cal-ctl" onclick="window.setCrmCalView('week')" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;font-weight:700;cursor:pointer;">주간 일정표</button>
+                                    <button id="crm-cal-prev" class="crm-cal-ctl" onclick="window.moveCrmCalendar(-1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">‹ 이전 달</button>
+                                    <button id="crm-cal-now" class="crm-cal-ctl" onclick="window.moveCrmCalendar(0)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">이번 달</button>
+                                    <button id="crm-cal-next" class="crm-cal-ctl" onclick="window.moveCrmCalendar(1)" style="padding:5px 10px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-size:12px;cursor:pointer;">다음 달 ›</button>
+                                    <button class="crm-cal-add" onclick="window.openCrmScheduleForm()" style="padding:5px 12px;border-radius:8px;border:0;background:#2563EB;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">+ 일정 등록</button>
                                 </div>
                             </div>
                             <div id="crm-calendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;"></div>
-                            <div style="font-size:12px;color:#475569;margin-top:10px;display:flex;flex-wrap:wrap;gap:12px;font-weight:700;"><span><span style="color:#F97316">●</span> 생일</span><span><span style="color:#DC2626">●</span> 상령일</span><span><span style="color:#7C3AED">●</span> 감액</span><span><span style="color:#0E7490">●</span> 면책</span><span><span style="color:#16A34A">●</span> 계약 1년</span><span><span style="color:#2563EB">●</span> 계약 2년</span></div>
+                            <div class="crm-cal-legend" style="font-size:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:12px;font-weight:700;"><span><span style="color:#F97316">●</span> 생일</span><span><span style="color:#DC2626">●</span> 상령일</span><span><span style="color:#7C3AED">●</span> 감액</span><span><span style="color:#0E7490">●</span> 면책</span><span><span style="color:#16A34A">●</span> 계약 1년</span><span><span style="color:#2563EB">●</span> 계약 2년</span></div>
                         </div>
                         <div>
                             <b id="crm-cal-day-title" style="font-size:14px;"></b>
-                            <div id="crm-cal-day-list" style="margin-top:10px;font-size:13px;line-height:1.9;color:#475569;"></div>
+                            <div id="crm-cal-day-list" style="margin-top:10px;font-size:13px;line-height:1.9;"></div>
                         </div>
                     </div>
                 </div>
