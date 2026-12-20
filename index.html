@@ -1,6 +1,12 @@
 <!DOCTYPE html>
     <html lang="ko">
     <head>
+        <script>/* v385 첫 페인트 전 테마 적용 (밝음→다크 깜빡임 방지) */
+        (function(){var d=true;try{var v=localStorage.getItem('gaonDark');d=(v===null||v==='1');}catch(e){}
+        var h=document.documentElement;if(d)h.classList.add('gaon-dark');
+        h.style.background=d?'#081A36':'#F4F7FB';h.style.colorScheme=d?'dark':'light';})();
+        </script>
+        <style>html.gaon-dark body{background:#081A36;color:#F1F5F9}html:not(.gaon-dark) body{background:#F4F7FB}</style>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <title>가온 원 - 보혐 영업의 모든것</title>
