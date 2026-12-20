@@ -2313,6 +2313,32 @@ window.initRptExcelModule = function () {
     return out;
   }
 
+  // 실손 세대 판정: 실손 계약/담보의 가장 이른 시작일(없으면 계약일) 기준
+  function crmSilsonGen(parsed) {
+    var SIL = /실손|실비|의료비/;
+    var best = null;
+    parsed.contracts.forEach(function (c) {
+      if (c.status !== '정상') return;
+      var nameHit = SIL.test(String(c.name || '') + ' ' + String(c.productType || ''));
+      var dates = [];
+      (c.coverages || []).forEach(function (v) {
+        if (SIL.test(String(v.rawName || '') + ' ' + String(v.title || '')) && v.start) dates.push(v.start);
+      });
+      if (!nameHit && !dates.length) return;
+      dates.sort();
+      var d = dates[0] || c.contractDate;
+      if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      var yb = /유병자|간편/.test(String(c.name || ''));
+      if (!best || d < best.date) best = { date: d, yb: yb };
+    });
+    if (!best) return null;
+    var gen = best.date < '2009-10-01' ? '1세대'
+      : best.date < '2017-04-01' ? '2세대'
+      : best.date < '2021-07-01' ? '3세대'
+      : best.date < '2026-05-01' ? '4세대' : '5세대';
+    return { label: (best.yb ? '유병자 · ' : '') + gen + ' (' + best.date + ' 가입)', gen: gen, date: best.date, yb: best.yb };
+  }
+
     function crmToExState(parsed) {
     var cs = parsed.contracts, n = cs.length, seen = {};
     // 같은 보험사가 여러 건이어도 열 이름이 겹치지 않게 '보험사 + 상품명'으로 구성
@@ -2354,7 +2380,7 @@ window.initRptExcelModule = function () {
 
     return {
       customerName: parsed.client.name, companies: companies, rows: rows, premiumAmounts: prem,
-      gender: parsed.client.gender || '', driverStarts: crmDriverStarts(parsed),
+      gender: parsed.client.gender || '', driverStarts: crmDriverStarts(parsed), silsonGen: crmSilsonGen(parsed),
       renewalStats: ren,
       sangryeongDate: parsed.client.sangryeongDate || ''
     };
@@ -2388,6 +2414,7 @@ window.initRptExcelModule = function () {
   }
   function crmPasteReset() {
     var ta = document.getElementById('rptex-crm-text'); if (ta) ta.value = '';
+    window.__gaonDbSilson = null;
     crmShowWarn(null); crmStatus('');
   }
 
@@ -2454,6 +2481,7 @@ window.initRptExcelModule = function () {
         var ageEl = document.getElementById('rptex-age');           // 보험나이 자동 입력 (render()가 이 값을 읽음)
         if (parsed.client.insuranceAge && ageEl) ageEl.value = parsed.client.insuranceAge;
         exState = crmToExState(parsed);
+        window.__gaonDbSilson = exState.silsonGen || null;
         render();                                                    // custInfo 가 있으면 render() 안에서 함께 반영
         statusParts.push(parsed.client.name + '님 · 보험 ' + parsed.contracts.length + '건 · 보장분석 완료');
         if (!custInfo) warns.push('고객 기본정보 화면도 붙여넣으면 상담 카테고리·신청 일시가 자동으로 입력돼요.');

@@ -2593,8 +2593,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-spec.js?v=20261213-1"></script>
         <script src="./js/claim.js"></script>
         <script src="./js/claim-dashboard.js"></script>
-        <script src="./js/report.js?v=379"></script>
-        <script src="./js/report-excel.js?v=379"></script>
+        <script src="./js/report.js?v=383"></script>
+        <script src="./js/report-excel.js?v=383"></script>
         <script src="./js/workmenu.js?v=361"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
@@ -5337,7 +5337,7 @@ function tick(){
  +'<div class="gds-row"><span class="gds-k">월 보험료 합계</span><span class="gds-v">'+esc(tot?tot.textContent.trim():'확인 필요')+'</span></div>'
  +'<div class="gds-sec">보장 부족 항목</div>'
  +lack('일반암진단','암 진단비')+lack('뇌혈관질환진단','뇌혈관 진단비')+lack('허혈성심장질환진단','심장 진단비')
- +'<div class="gds-row"><span class="gds-k">실손 세대</span><span class="gds-v">확인 필요</span></div>';
+ +'<div class="gds-row"><span class="gds-k">실손 세대</span><span class="gds-v">'+esc(window.__gaonDbSilson?window.__gaonDbSilson.label:'확인 필요')+'</span></div>';
  if(!old){old=document.createElement('aside');old.id='gof-db-summary';db.insertBefore(old,db.firstChild)}
  if(old.innerHTML!==html)old.innerHTML=html;
 }
