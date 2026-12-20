@@ -1182,22 +1182,39 @@ window.openCrmCalendarPage = function() {
         if (window.ensureCrmSchedule) window.ensureCrmSchedule();
     });
 };
+window._crmGlobalEvents = window._crmGlobalEvents || [];
 window.ensureCrmSchedule = async function() {
-    const host = document.getElementById('crm-schedule-host');
-    if (!host) return;
-    if (!host.dataset.loaded) {
-        try {
-            const res = await fetch('components/page-calendar.html?v=391', { cache: 'no-cache' });
-            if (!res.ok) throw new Error('일정 화면을 찾을 수 없습니다.');
-            host.innerHTML = await res.text();
-            host.dataset.loaded = '1';
-        } catch (e) {
-            host.innerHTML = '<div style="padding:24px;text-align:center;color:#BE123C;font-weight:700;">일정을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.</div>';
-            return;
+    // 달력은 기존 고객관리 달력 그대로. 여기서는 일정 데이터만 준비한다.
+    // 본인 일정은 이 기기 로컬에만 저장하고, 서버에 남은 본인 일정은
+    // 로컬 이전·저장 성공 후에만 서버에서 삭제한다. 공지(isGlobal)만 서버 공유로 표시.
+    if (window._crmScheduleReady) { if (window.renderCrmCare) window.renderCrmCare(); return; }
+    window._crmScheduleReady = true;
+    try {
+        if (!window.__firestoreDb || !window.__currentUserUid) return;
+        const { collection, getDocs, doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+        const snap = await getDocs(collection(window.__firestoreDb, 'calendarEvents'));
+        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window._crmGlobalEvents = all.filter(e => e.isGlobal === true);
+        const own = all.filter(e => !e.isGlobal && e.uid === window.__currentUserUid);
+        if (own.length && window.GaonCrm && window.GaonCrm.isLoaded()) {
+            const local = (window.GaonCrm.getCalendarEvents() || []).slice();
+            const ids = new Set(local.map(e => e.id));
+            own.forEach(e => { if (!ids.has(e.id)) local.push({ ...e, isLocal: true }); });
+            window.GaonCrm.setCalendarEvents(local);
+            await window.GaonCrm.saveLocal();
+            for (const e of own) {
+                try { await deleteDoc(doc(window.__firestoreDb, 'calendarEvents', e.id)); }
+                catch (err) { console.error('[일정] 서버 사본 삭제 실패(로컬 사본 있음):', err); }
+            }
+        } else if (own.length) {
+            window._crmGlobalEvents = [...window._crmGlobalEvents, ...own.map(e => ({ ...e, _serverOwn: true }))];
+            window._crmScheduleReady = false;
         }
+    } catch (e) {
+        console.error('[일정] 서버 일정 확인 실패:', e);
+        window._crmScheduleReady = false;
     }
-    if (typeof window.initGaonCalendar === 'function') window.initGaonCalendar();
-    if (typeof window._renderTodoList === 'function') window._renderTodoList();
+    if (window.renderCrmCare) window.renderCrmCare();
 };
 
 window.loadComponent = async function(pageId, extraAction) {
@@ -1227,7 +1244,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=391`;
+    let url = `components/${pageId}.html?v=392`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -3994,7 +4011,12 @@ window.setCrmCareRange = function(range) {
 
 window.moveCrmCalendar = function(dir) {
     const now = new Date();
-    if (dir === 0 || !window._crmCalCursor) {
+    if (window._crmCalView === 'week') {
+        const base = dir === 0 ? now : new Date((window._crmCalSelected || crmYmd(now)) + 'T00:00:00');
+        const d = crmAddDays(base, dir * 7);
+        window._crmCalSelected = crmYmd(d);
+        window._crmCalCursor = { y: d.getFullYear(), m: d.getMonth() };
+    } else if (dir === 0 || !window._crmCalCursor) {
         window._crmCalCursor = { y: now.getFullYear(), m: now.getMonth() };
     } else {
         const d = new Date(window._crmCalCursor.y, window._crmCalCursor.m + dir, 1);
@@ -4029,6 +4051,114 @@ window.selectCrmCalDay = function(ymd) {
 function crmYmd(d) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+
+
+// ── 일정 등록/수정/삭제 (본인 일정은 이 기기 로컬에만 저장, 공지는 서버 공유 표시만) ──
+window._crmCalView = window._crmCalView || 'month'; // 'month' | 'week'
+window.setCrmCalView = function(view) {
+    window._crmCalView = view === 'week' ? 'week' : 'month';
+    window._crmCalMode = 'day';
+    if (window.ensureCrmSchedule) window.ensureCrmSchedule();
+    window.renderCrmCare();
+};
+function crmEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const CRM_SCHED_COLORS = { '상담': '#2563EB', '계약': '#059669', '청구': '#7C3AED', '개인': '#64748B', '공지': '#D97706' };
+function crmSchedAll() {
+    const local = (window.GaonCrm && window.GaonCrm.getCalendarEvents) ? window.GaonCrm.getCalendarEvents() : [];
+    const ids = new Set(local.map(e => e.id));
+    const globals = (window._crmGlobalEvents || []).filter(e => !ids.has(e.id));
+    return [...local.map(e => ({ ...e, isLocal: true })), ...globals]
+        .filter(e => e && e.start)
+        .sort((a, b) => String(a.start).localeCompare(String(b.start)));
+}
+function crmSchedOn(ymd) { return crmSchedAll().filter(e => String(e.start).slice(0, 10) === ymd); }
+function crmSchedTime(e) { const t = String(e.start).slice(11, 16); return /^\d{2}:\d{2}$/.test(t) ? t : ''; }
+async function crmSchedSaveList(list) {
+    if (!window.GaonCrm || !window.GaonCrm.isLoaded()) throw new Error('고객 정보를 아직 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+    window.GaonCrm.setCalendarEvents(list);
+    await window.GaonCrm.saveLocal();
+}
+window.openCrmScheduleForm = function(id, ymd) {
+    const ev = id ? crmSchedAll().find(e => e.id === id) : null;
+    if (ev && !ev.isLocal) { alert('공지 일정은 여기서 수정할 수 없어요.'); return; }
+    const date = ev ? String(ev.start).slice(0, 10) : (ymd || window._crmCalSelected || crmYmd(new Date()));
+    const startT = ev ? (crmSchedTime(ev) || '09:00') : '09:00';
+    const endT = ev && String(ev.end || '').slice(11, 16) ? String(ev.end).slice(11, 16) : '10:00';
+    const cat = ev ? (ev.category || '상담') : '상담';
+    let modal = document.getElementById('crm-sched-modal');
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'crm-sched-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(8,20,40,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;';
+    const inp = 'width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:9px;font-size:14px;box-sizing:border-box;background:#fff;color:#191F28;';
+    const lab = 'display:block;font-size:12px;font-weight:800;color:#475569;margin:12px 0 5px;';
+    modal.innerHTML = `<div style="background:#fff;color:#191F28;border-radius:16px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="font-size:16px;">${ev ? '일정 수정' : '일정 등록'}</b>
+            <button type="button" onclick="document.getElementById('crm-sched-modal').remove()" style="border:0;background:none;font-size:20px;cursor:pointer;color:#64748B;">✕</button>
+        </div>
+        <label style="${lab}">제목 *</label>
+        <input id="crm-sched-title" style="${inp}" value="${crmEsc(ev ? ev.title : '')}" placeholder="예: 김고객 상담">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div><label style="${lab}">날짜</label><input id="crm-sched-date" type="date" style="${inp}" value="${date}"></div>
+            <div><label style="${lab}">종류</label><select id="crm-sched-cat" style="${inp}">${['상담', '계약', '청구', '개인'].map(c => `<option ${c === cat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+            <div><label style="${lab}">시작</label><input id="crm-sched-start" type="time" style="${inp}" value="${startT}"></div>
+            <div><label style="${lab}">종료</label><input id="crm-sched-end" type="time" style="${inp}" value="${endT}"></div>
+        </div>
+        <label style="${lab}">장소</label>
+        <input id="crm-sched-place" style="${inp}" value="${crmEsc(ev ? ev.place : '')}">
+        <label style="${lab}">메모</label>
+        <textarea id="crm-sched-memo" rows="3" style="${inp}resize:vertical;">${crmEsc(ev ? ev.memo : '')}</textarea>
+        <div style="display:flex;gap:8px;margin-top:18px;">
+            ${ev ? `<button type="button" onclick="window.deleteCrmSchedule('${ev.id}')" style="padding:10px 14px;border-radius:9px;border:1px solid #FECDD3;background:#FFF1F2;color:#BE123C;font-weight:800;cursor:pointer;">삭제</button>` : ''}
+            <button type="button" onclick="document.getElementById('crm-sched-modal').remove()" style="flex:1;padding:10px;border-radius:9px;border:1px solid #CBD5E1;background:#fff;font-weight:700;cursor:pointer;">취소</button>
+            <button type="button" onclick="window.saveCrmSchedule('${ev ? ev.id : ''}')" style="flex:1;padding:10px;border-radius:9px;border:0;background:#2563EB;color:#fff;font-weight:800;cursor:pointer;">저장</button>
+        </div>
+        <div style="font-size:11.5px;color:#94A3B8;margin-top:10px;">본인 일정은 이 기기에만 저장돼요.</div>
+    </div>`;
+    modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+    document.body.appendChild(modal);
+    const t = document.getElementById('crm-sched-title'); if (t) t.focus();
+};
+window.saveCrmSchedule = async function(id) {
+    const title = (document.getElementById('crm-sched-title') || {}).value || '';
+    if (!title.trim()) { alert('제목을 입력해 주세요.'); return; }
+    const date = document.getElementById('crm-sched-date').value;
+    if (!date) { alert('날짜를 선택해 주세요.'); return; }
+    const data = {
+        title: title.trim(),
+        start: date + 'T' + (document.getElementById('crm-sched-start').value || '09:00') + ':00',
+        end: date + 'T' + (document.getElementById('crm-sched-end').value || '10:00') + ':00',
+        allDay: false, isGlobal: false, isLocal: true,
+        category: document.getElementById('crm-sched-cat').value,
+        place: document.getElementById('crm-sched-place').value.trim(),
+        memo: document.getElementById('crm-sched-memo').value.trim()
+    };
+    try {
+        const list = ((window.GaonCrm && window.GaonCrm.getCalendarEvents()) || []).slice();
+        const idx = id ? list.findIndex(e => e.id === id) : -1;
+        if (idx >= 0) list[idx] = { ...list[idx], ...data };
+        else list.push({ ...data, id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+            uid: window.__currentUserUid || '', email: window.__currentUserEmail || '' });
+        await crmSchedSaveList(list);
+        window._crmCalSelected = date;
+        const d = new Date(date + 'T00:00:00');
+        window._crmCalCursor = { y: d.getFullYear(), m: d.getMonth() };
+        document.getElementById('crm-sched-modal').remove();
+        window.renderCrmCare();
+    } catch (e) { alert('일정 저장에 실패했습니다: ' + e.message); }
+};
+window.deleteCrmSchedule = async function(id) {
+    if (!confirm('이 일정을 삭제하시겠습니까?')) return;
+    try {
+        const list = ((window.GaonCrm && window.GaonCrm.getCalendarEvents()) || []).filter(e => e.id !== id);
+        await crmSchedSaveList(list);
+        const modal = document.getElementById('crm-sched-modal'); if (modal) modal.remove();
+        window.renderCrmCare();
+    } catch (e) { alert('삭제에 실패했습니다: ' + e.message); }
+};
 
 window.renderCrmCare = function() {
     const cardsEl = document.getElementById('crm-care-cards');
@@ -4079,6 +4209,15 @@ window.renderCrmCare = function() {
     const { y, m } = window._crmCalCursor;
     const title = document.getElementById('crm-cal-title');
     const calMode = window._crmCalMode || 'day';
+    const calView = window._crmCalView || 'month';
+    [['crm-cal-view-month', calView === 'month'], ['crm-cal-view-week', calView === 'week']].forEach(([id, on]) => {
+        const b = document.getElementById(id);
+        if (b) { b.style.background = on ? '#2563EB' : '#fff'; b.style.color = on ? '#fff' : '#334155'; b.style.borderColor = on ? '#2563EB' : '#CBD5E1'; }
+    });
+    const prevB = document.getElementById('crm-cal-prev'), nowB = document.getElementById('crm-cal-now'), nextB = document.getElementById('crm-cal-next');
+    if (prevB) prevB.textContent = calView === 'week' ? '‹ 이전 주' : '‹ 이전 달';
+    if (nowB) nowB.textContent = calView === 'week' ? '이번 주' : '이번 달';
+    if (nextB) nextB.textContent = calView === 'week' ? '다음 주 ›' : '다음 달 ›';
     if (title) title.textContent = calMode === 'year' ? (y - 4) + '년 ~ ' + (y + 5) + '년 ▾' : y + '년 ' + (m + 1) + '월 달력 ▾';
     if (calMode === 'month') {
         calEl.style.gridTemplateColumns = 'repeat(4,1fr)';
@@ -4090,6 +4229,33 @@ window.renderCrmCare = function() {
         calEl.innerHTML = Array.from({ length: 10 }, (_, i) => y - 4 + i).map(v => `<button type="button" onclick="window.pickCrmCalYear(${v})" style="padding:18px 0;border-radius:12px;border:1px solid ${v === y ? '#2563EB' : '#E2E8F0'};background:${v === y ? '#2563EB' : '#fff'};color:${v === y ? '#fff' : '#191F28'};font-weight:800;font-size:15px;cursor:pointer;">${v}년</button>`).join('');
         return;
     }
+    if (calView === 'week') {
+        calEl.style.gridTemplateColumns = 'repeat(7,minmax(0,1fr))';
+        const selD = new Date((window._crmCalSelected || crmYmd(today)) + 'T00:00:00');
+        const weekStart = crmAddDays(selD, -selD.getDay());
+        if (title) title.textContent = (weekStart.getMonth() + 1) + '/' + weekStart.getDate() + ' ~ ' +
+            (crmAddDays(weekStart, 6).getMonth() + 1) + '/' + crmAddDays(weekStart, 6).getDate() + ' 주간 일정표';
+        let whtml = ['일', '월', '화', '수', '목', '금', '토'].map((w, i) =>
+            `<div style="text-align:center;font-size:11.5px;font-weight:800;color:${i === 0 ? '#DC2626' : i === 6 ? '#2563EB' : '#64748B'};padding:4px 0;">${w}</div>`).join('');
+        for (let i = 0; i < 7; i++) {
+            const date = crmAddDays(weekStart, i);
+            const ymd = crmYmd(date);
+            const care = all.filter(ev => crmYmd(ev.date) === ymd);
+            const scheds = crmSchedOn(ymd);
+            const isToday = ymd === crmYmd(today);
+            const isSel = ymd === window._crmCalSelected;
+            const items = scheds.map(e => {
+                const c = CRM_SCHED_COLORS[e.category] || '#2563EB';
+                return `<div onclick="event.stopPropagation();window.openCrmScheduleForm('${e.id}')" title="${crmEsc(e.title)}" style="margin-top:4px;font-size:11px;font-weight:700;background:${c}1A;color:${c};border-radius:6px;padding:3px 5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${crmSchedTime(e)} ${crmEsc(e.title)}</div>`;
+            }).join('') + care.map(ev => {
+                const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
+                return `<div style="margin-top:4px;font-size:11px;font-weight:700;background:${t.color}1A;color:${t.color};border-radius:6px;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.label.split(' ')[0]} ${crmEsc(ev.name)}</div>`;
+            }).join('');
+            whtml += `<div onclick="window.selectCrmCalDay('${ymd}')" style="min-height:150px;border:${isToday ? '2px solid #F97316' : isSel ? '2px solid #2563EB' : '1px solid #E2E8F0'};border-radius:9px;padding:5px 6px;cursor:pointer;font-size:12px;font-weight:${isToday ? '800' : '600'};">
+                ${date.getMonth() + 1}/${date.getDate()}<div>${items || '<div style="margin-top:4px;font-size:11px;color:#CBD5E1;">일정 없음</div>'}</div></div>`;
+        }
+        calEl.innerHTML = whtml;
+    } else {
     calEl.style.gridTemplateColumns = 'repeat(7,1fr)';
     const first = new Date(y, m, 1);
     const lastDay = new Date(y, m + 1, 0).getDate();
@@ -4106,13 +4272,16 @@ window.renderCrmCare = function() {
         const date = new Date(y, m, day);
         const ymd = crmYmd(date);
         const evs = byDay[day] || [];
-        const dots = evs.slice(0, 3).map(ev => { const t = CRM_CARE_TYPES.find(x => x.key === ev.type); return `<div style="margin-top:3px;font-size:11px;font-weight:700;background:${t.color}1A;color:${t.color};border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label.split(' ')[0]} ${ev.name}</div>`; }).join('') + (evs.length > 3 ? `<div style="font-size:11px;color:#94A3B8;margin-top:2px;">+${evs.length - 3}건 더</div>` : '');
+        const scheds = crmSchedOn(ymd);
+        const schedChips = scheds.slice(0, 2).map(e => { const c = CRM_SCHED_COLORS[e.category] || '#2563EB'; return `<div onclick="event.stopPropagation();window.openCrmScheduleForm('${e.id}')" title="${crmEsc(e.title)}" style="margin-top:3px;font-size:11px;font-weight:700;background:${c}1A;color:${c};border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;">${crmSchedTime(e)} ${crmEsc(e.title)}</div>`; }).join('') + (scheds.length > 2 ? `<div style="font-size:11px;color:#94A3B8;margin-top:2px;">일정 +${scheds.length - 2}건</div>` : '');
+        const dots = schedChips + evs.slice(0, 3).map(ev => { const t = CRM_CARE_TYPES.find(x => x.key === ev.type); return `<div style="margin-top:3px;font-size:11px;font-weight:700;background:${t.color}1A;color:${t.color};border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.label.split(' ')[0]} ${ev.name}</div>`; }).join('') + (evs.length > 3 ? `<div style="font-size:11px;color:#94A3B8;margin-top:2px;">+${evs.length - 3}건 더</div>` : '');
         const isToday = ymd === crmYmd(today);
         const isSel = ymd === window._crmCalSelected;
         html += `<div onclick="window.selectCrmCalDay('${ymd}')" style="min-height:88px;border:${isToday ? '2px solid #F97316' : isSel ? '2px solid #2563EB' : '1px solid #E2E8F0'};border-radius:9px;padding:4px 6px;cursor:pointer;font-size:12px;font-weight:${isToday ? '800' : '600'};">
             ${day}<div>${dots}</div></div>`;
     }
     calEl.innerHTML = html;
+    }
 
     // 선택한 날 목록
     const sel = window._crmCalSelected || crmYmd(today);
@@ -4120,14 +4289,19 @@ window.renderCrmCare = function() {
     const dayTitle = document.getElementById('crm-cal-day-title');
     const dayList = document.getElementById('crm-cal-day-list');
     const dayEvents = all.filter(ev => crmYmd(ev.date) === sel);
-    if (dayTitle) dayTitle.textContent = (selDate.getMonth() + 1) + '월 ' + selDate.getDate() + '일 (' + '일월화수목금토'[selDate.getDay()] + ') ' + dayEvents.length + '건';
+    const dayScheds = crmSchedOn(sel);
+    if (dayTitle) dayTitle.textContent = (selDate.getMonth() + 1) + '월 ' + selDate.getDate() + '일 (' + '일월화수목금토'[selDate.getDay()] + ') ' + (dayEvents.length + dayScheds.length) + '건';
     if (dayList) {
-        dayList.innerHTML = dayEvents.length
-            ? dayEvents.map(ev => {
-                const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
-                return `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.label || ev.name}</b>${ev.sub ? ' <span style="color:#DC2626;font-weight:800;">' + ev.sub + '</span>' : ''}</div>`;
-              }).join('')
-            : '이 날은 챙길 일이 없어요.<br>달력에서 날짜를 누르면 그날 목록이 여기 나와요.';
+        const schedHtml = dayScheds.map(e => {
+            const c = CRM_SCHED_COLORS[e.category] || '#2563EB';
+            return `<div style="cursor:pointer;" onclick="window.openCrmScheduleForm('${e.id}')"><span style="color:${c};font-weight:800;">●</span> ${crmSchedTime(e)} <b>${crmEsc(e.title)}</b> <span style="color:#94A3B8;">${crmEsc(e.category || '')}${e.place ? ' · ' + crmEsc(e.place) : ''}</span></div>`;
+        }).join('');
+        const careHtml = dayEvents.map(ev => {
+            const t = CRM_CARE_TYPES.find(x => x.key === ev.type);
+            return `<div style="cursor:pointer;" onclick="window.triggerPopupDetailView('${ev.customer || ev.name}'${ev.type === 'carExpiry' ? ",'car'" : ''})"><span style="color:${t.color};font-weight:800;">●</span> ${t.label} · <b>${ev.label || ev.name}</b>${ev.sub ? ' <span style="color:#DC2626;font-weight:800;">' + ev.sub + '</span>' : ''}</div>`;
+        }).join('');
+        dayList.innerHTML = (schedHtml + careHtml || '이 날은 일정이 없어요.')
+            + `<div style="margin-top:10px;"><button type="button" onclick="window.openCrmScheduleForm(null,'${sel}')" style="padding:7px 14px;border-radius:8px;border:0;background:#2563EB;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">+ 이 날 일정 등록</button></div>`;
     }
 };
 
