@@ -260,7 +260,7 @@
   var crm = {
     email: '', loaded: false, loadFailed: false, localReady: false,
     serverEnc: null, serverPlain: null, serverHasLocalFields: false,
-    needsMigrationPassword: false, memo: '', noticeShown: false
+    needsMigrationPassword: false, memo: '', noticeShown: false, calendarEvents: []
   };
   function b64(bytes) {
     var s = '';
@@ -325,6 +325,7 @@
   function applyLocal(data) {
     window.globalClientRegistry = (data && data.registry) || {};
     window.currentUserSchedules = (data && data.schedules) || [];
+    crm.calendarEvents = (data && data.calendarEvents) || [];
     crm.memo = (data && data.memo) || '';
     var memoEl = document.getElementById('memo-txt');
     if (memoEl) { memoEl.value = crm.memo; memoEl.dataset.gaonLocalLoaded = '1'; }
@@ -340,11 +341,13 @@
     var data = {
       v: 2, registry: window.globalClientRegistry || {},
       schedules: window.currentUserSchedules || [], memo: crm.memo,
+      calendarEvents: crm.calendarEvents || [],
       pendingServerEnc: !!crm.needsMigrationPassword, updatedAt: Date.now()
     };
     await idbSet(localKey(), data);
     var back = await idbGet(localKey());
-    if (!back || countOf(back.registry) !== countOf(data.registry)) {
+    if (!back || countOf(back.registry) !== countOf(data.registry) ||
+        (back.calendarEvents || []).length !== data.calendarEvents.length) {
       throw new Error('이 기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
     }
     crm.localReady = true;
@@ -505,15 +508,22 @@
     };
   }
 
+  function noticeHideUntil() {
+    try { return parseInt(localStorage.getItem('gaonCrmNoticeHideUntil:' + crm.email) || '0', 10) || 0; }
+    catch (e) { return 0; }
+  }
   function noticeStep() {
     var o = modal(
       '<div style="font-size:19px;font-weight:900;color:#0F172A;">고객관리 안내</div>' +
       '<p style="color:#475569;font-size:14px;line-height:1.65;margin:12px 0;">' + NOTICE + '</p>' +
       '<p style="font-size:13px;color:#475569;">' + backupInfoHtml() + '</p>' +
-      '<button id="gc-backup" style="' + BTN_S + '">엑셀 백업하기</button>' +
-      '<button id="gc-ok" style="' + BTN_P + '">확인</button>'
+      '<button id="gc-hide-day" style="' + BTN_S + '">하루 동안 띄우지 않기</button>' +
+      '<button id="gc-ok" style="' + BTN_P + '">닫기</button>'
     );
-    o.querySelector('#gc-backup').onclick = async function () { await doBackup(); noticeStep(); };
+    o.querySelector('#gc-hide-day').onclick = function () {
+      try { localStorage.setItem('gaonCrmNoticeHideUntil:' + crm.email, String(Date.now() + 86400000)); } catch (e) {}
+      closeModal();
+    };
     o.querySelector('#gc-ok').onclick = closeModal;
   }
 
@@ -539,8 +549,8 @@
       };
       return;
     }
-    // 잠금 없음: 바로 열리고, 백업이 오래됐을 때만 세션당 한 번 안내한다.
-    if (!crm.noticeShown && backupDue()) { crm.noticeShown = true; noticeStep(); }
+    // 잠금 없음: 바로 열리고, 기기 전용 안내는 진입마다 팝업(하루 숨김 선택 시 24시간 생략).
+    if (noticeHideUntil() <= Date.now()) noticeStep();
   }
 
   // ── 모바일 연동: 암호화 파일 내보내기/가져오기 (서버를 거치지 않음) ──
@@ -563,7 +573,8 @@
       try {
         var enc = await encryptObj(pass, {
           registry: window.globalClientRegistry || {},
-          schedules: window.currentUserSchedules || [], memo: crm.memo
+          schedules: window.currentUserSchedules || [], memo: crm.memo,
+          calendarEvents: crm.calendarEvents || []
         });
         var blob = new Blob([JSON.stringify({
           type: 'gaon-crm-encrypted', v: 1, exportedAt: new Date().toISOString(), enc: enc
@@ -604,7 +615,8 @@
           var data = await decryptObj(o.querySelector('#gc-pass').value, parsed.enc);
           var reg = (data && data.registry) || {};
           if (!confirm('고객 정보 ' + countOf(reg) + '건을 이 기기에 가져올까요?\n지금 이 기기의 고객 정보는 교체돼요.')) return;
-          applyLocal({ registry: reg, schedules: data.schedules || [], memo: data.memo || '' });
+          applyLocal({ registry: reg, schedules: data.schedules || [], memo: data.memo || '',
+            calendarEvents: data.calendarEvents || [] });
           await saveLocal();
           closeModal();
           alert('가져오기 완료: 고객 정보 ' + countOf(reg) + '건이 이 기기에 저장됐어요.');
@@ -639,6 +651,8 @@
     setLoadFailed: setLoadFailed,
     setServerData: setServerData,
     saveLocal: saveLocal,
+    getCalendarEvents: function () { return crm.calendarEvents || []; },
+    setCalendarEvents: function (list) { crm.calendarEvents = list || []; },
     gate: gate,
     backup: doBackup,
     exportEncryptedFile: exportEncryptedFile,

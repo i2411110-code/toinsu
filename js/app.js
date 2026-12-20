@@ -1174,7 +1174,34 @@ function closePortalTab(pageId) {
 }
 window.closePortalTab = closePortalTab;
 
+// 일정 메뉴는 고객관리 달력으로 이어진다 (기존 일정 기능은 그 안에 탑재)
+window.openCrmCalendarPage = function() {
+    return window.loadComponent('page-private', function() {
+        if (window.switchPrivateTab) window.switchPrivateTab('calendar');
+        if (window.renderCrmCare) window.renderCrmCare();
+        if (window.ensureCrmSchedule) window.ensureCrmSchedule();
+    });
+};
+window.ensureCrmSchedule = async function() {
+    const host = document.getElementById('crm-schedule-host');
+    if (!host) return;
+    if (!host.dataset.loaded) {
+        try {
+            const res = await fetch('components/page-calendar.html?v=391', { cache: 'no-cache' });
+            if (!res.ok) throw new Error('일정 화면을 찾을 수 없습니다.');
+            host.innerHTML = await res.text();
+            host.dataset.loaded = '1';
+        } catch (e) {
+            host.innerHTML = '<div style="padding:24px;text-align:center;color:#BE123C;font-weight:700;">일정을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.</div>';
+            return;
+        }
+    }
+    if (typeof window.initGaonCalendar === 'function') window.initGaonCalendar();
+    if (typeof window._renderTodoList === 'function') window._renderTodoList();
+};
+
 window.loadComponent = async function(pageId, extraAction) {
+    if (pageId === 'page-calendar') return window.openCrmCalendarPage();
     // 승인제: 묶음 A(자료폴더·보장분석·고객관리·심평원) / 묶음 B(가온오피스)
     const GROUPED_PAGES = ['page-private', 'coverage-report', 'page-hira-medical-analysis', 'page-가온 오피스'];
     if (GROUPED_PAGES.includes(pageId)) {
@@ -1200,7 +1227,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=389`;
+    let url = `components/${pageId}.html?v=391`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -1391,6 +1418,7 @@ function refreshPortalTab(pageId) {
         if (titleEl) titleEl.innerText = (window.__currentUserEmail || '') + " 전용 제어실";
         if (typeof window.renderCombinedCrmList === 'function') window.renderCombinedCrmList();
         if (typeof window.renderSchedule === 'function') window.renderSchedule();
+        if (window.GaonCrm) window.GaonCrm.gate();
     }
     if (pageId === 'page-claim-main' && typeof window.loadClaimDashboard === 'function') {
         window.loadClaimDashboard();
@@ -2435,6 +2463,7 @@ window.switchPrivateDataTab = function(tab) {
     const activeBtn = document.getElementById('btn-tab-' + tab);
     if (activeBtn) activeBtn.classList.add('active');
     if (tab === 'list' || tab === 'calendar') window.renderCombinedCrmList && window.renderCombinedCrmList();
+    if (tab === 'calendar' && window.ensureCrmSchedule) window.ensureCrmSchedule();
 };
 
 // ── 공용 라우터: HTML onclick="window.switchPrivateTab(...)" 을 모두 처리 ──
