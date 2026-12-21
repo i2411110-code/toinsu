@@ -703,7 +703,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
                     <div style="display:flex; align-items:flex-start; gap:8px;">
                         <input type="checkbox" id="privacy-terms-agree-chk" style="width:16px; height:16px; margin-top:2px; cursor:pointer;">
                         <label for="privacy-terms-agree-chk" style="font-size:13px; color:#1E3E6E; cursor:pointer; line-height:1.4; margin:0;">
-                            [필수] <span onclick="event.preventDefault(); window.toggleSignupPrivacyTerms();" style="color:#2563EB; text-decoration:underline; cursor:pointer;">개인정보 수집·이용 및 제3자 제공 동의</span>에 동의합니다.
+                            [필수] <span onclick="event.preventDefault(); window.toggleSignupPrivacyTerms();" style="color:#2563EB; text-decoration:underline; cursor:pointer;">개인정보 수집·이용 동의</span>에 동의합니다.
                         </label>
                     </div>
                     <div id="signup-privacy-terms-fulltext" style="display:none; margin-top:10px; max-height:200px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:11.5px; line-height:1.6; color:#475569; white-space:pre-wrap;"></div>
@@ -726,7 +726,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
                 <div class="auth-footer-links">
                     <a href="https://open.kakao.com/o/sZoxSRGh" target="_blank">고객센터</a>
                     <span>|</span>
-                    <a href="#" onclick="event.preventDefault(); window.toggleAuthTab('register'); window.toggleSignupPrivacyTerms();">개인정보처리방침</a>
+                    <a href="#" onclick="event.preventDefault(); window.toggleAuthTab('register'); window.toggleSignupPrivacyTerms();">개인정보 수집·이용 동의</a>
                     <span>|</span>
                     <a href="#" onclick="event.preventDefault(); window.toggleAuthTab('register'); window.toggleSignupTerms();">이용약관</a>
                 </div>
@@ -1458,7 +1458,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
                 <div id="required-privacy-terms-fulltext" style="max-height:220px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:11.5px; line-height:1.6; color:#475569; white-space:pre-wrap; margin-bottom:14px;"></div>
                 <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#1E3E6E; cursor:pointer; margin-bottom:16px;">
                     <input type="checkbox" id="required-privacy-terms-chk" style="width:16px; height:16px; cursor:pointer;">
-                    [필수] 개인정보 수집·이용 및 제3자 제공에 동의합니다.
+                    [필수] 개인정보 수집·이용에 동의합니다.
                 </label>
                 <p id="required-terms-error" style="color:#EF4444; font-size:13px; margin:0 0 10px; display:none; font-weight:600;"></p>
                 <button class="btn-action" onclick="window.submitRequiredTerms()">동의하고 계속하기</button>
@@ -1498,12 +1498,12 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
                     <div id="mypage-profile-msg" style="display:none; text-align:center; font-size:13px; font-weight:800; margin-top:12px;"></div>
                     <div class="gmp-terms">
                         <div class="gmp-trow" onclick="window.toggleMypageTerms();this.classList.toggle('open')">
-                            <div>필수 약관<small><span id="mypage-agreed-date">-</span> 동의 · 변경 불가</small></div>
+                            <div>필수 약관<small><span id="mypage-agreed-date">-</span> 동의 · 버전 <span id="mypage-terms-version">-</span> · 필수 동의 · 철회 시 이용 제한(탈퇴)</small></div>
                             <span class="gmp-chev">&#8964;</span>
                         </div>
                         <div id="mypage-terms-fulltext" class="gmp-tbody" style="display:none;"></div>
                         <div class="gmp-trow" onclick="window.toggleMypagePrivacyTerms();this.classList.toggle('open')">
-                            <div>개인정보 수집·이용 동의<small><span id="mypage-privacy-agreed-date">-</span> 동의 · 변경 불가</small></div>
+                            <div>개인정보 수집·이용 동의<small><span id="mypage-privacy-agreed-date">-</span> 동의 · 버전 <span id="mypage-privacy-version">-</span> · 필수 동의 · 철회 시 이용 제한(탈퇴)</small></div>
                             <span class="gmp-chev">&#8964;</span>
                         </div>
                         <div id="mypage-privacy-terms-fulltext" class="gmp-tbody" style="display:none;"></div>
@@ -2701,7 +2701,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=447" type="module"></script>
+        <script src="./js/app.js?v=448" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
