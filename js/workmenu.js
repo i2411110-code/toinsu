@@ -140,7 +140,51 @@
 .wm-row .wm-arrow:hover { background:#E5E8EB; }
 .wm-btn-main, .wm-btn-sub { flex:1; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:800; cursor:pointer; }
 .wm-btn-main { background:#2563EB; color:white; }
-.wm-btn-sub { background:#F2F4F6; color:#4E5968; }`;
+.wm-btn-sub { background:#F2F4F6; color:#4E5968; }
+/* v423 빠른메뉴 드래그 편집 */
+.gd-qhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px;}
+.gd-qhead h3{margin:0;font-size:17px;font-weight:900;color:#16283F;}
+html.gaon-dark .gd-qhead h3{color:#E8EEF8;}
+.gd-qeditbtn{border:1px solid #DCE6F2;background:#fff;color:#16283F;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:9px 16px;cursor:pointer;}
+.gd-qeditbtn:hover{border-color:#2563EB;color:#2563EB;}
+html.gaon-dark .gd-qeditbtn{background:#10294E;border-color:#1E3E6E;color:#E8EEF8;}
+html.gaon-dark .gd-qeditbtn:hover{border-color:#38BDF8;color:#38BDF8;}
+.gd-qeditbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #2563EB;border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:0 10px 30px rgba(37,99,235,.18);}
+html.gaon-dark .gd-qeditbar{background:#10294E;}
+.gd-qeditbar.on{display:flex;}
+.gd-qeditbar b{font-size:14px;color:#16283F;}
+html.gaon-dark .gd-qeditbar b{color:#E8EEF8;}
+.gd-qeditbar p{margin:0;color:#71839C;font-size:12.5px;flex:1;min-width:180px;line-height:1.5;}
+html.gaon-dark .gd-qeditbar p{color:#9FB3D1;}
+.gd-qbtn{border:1px solid #DCE6F2;background:#EAF1FE;color:#16283F;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:9px 15px;cursor:pointer;}
+html.gaon-dark .gd-qbtn{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
+.gd-qbtn.primary{background:linear-gradient(135deg,#2563EB,#38BDF8);border:0;color:#fff;}
+.gd-qtray{display:none;margin:-10px 0 22px;background:#fff;border:1px solid #DCE6F2;border-radius:18px;padding:16px;}
+html.gaon-dark .gd-qtray{background:#10294E;border-color:#1E3E6E;}
+.gd-qtray.on{display:block;}
+.gd-qtray.over{outline:3px solid #E11D48;outline-offset:2px;}
+.gd-qtray h4{margin:0 0 4px;font-size:15px;color:#16283F;}
+html.gaon-dark .gd-qtray h4{color:#E8EEF8;}
+.gd-qtray p{margin:0 0 12px;color:#71839C;font-size:12.5px;}
+html.gaon-dark .gd-qtray p{color:#9FB3D1;}
+.gd-qchips{display:flex;flex-wrap:wrap;gap:9px;}
+.gd-qchip{display:flex;align-items:center;gap:9px;border:1px solid #DCE6F2;background:#EAF1FE;color:#16283F;border-radius:999px;padding:7px 14px 7px 7px;font:inherit;font-weight:800;font-size:13px;cursor:grab;user-select:none;}
+html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
+.gd-qchip:active{cursor:grabbing;}
+.gd-qchip .gd-qchip-ico{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.gd-qbadge{position:absolute;top:10px;right:10px;z-index:3;border:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;cursor:pointer;padding:0;}
+.gd-qbadge.x{background:#E11D48;color:#fff;box-shadow:0 6px 14px rgba(225,29,72,.4);}
+.gd-qbadge.lock{background:rgba(8,26,54,.55);color:#fff;cursor:default;font-size:12px;}
+.gd-qhandle{position:absolute;left:10px;top:10px;z-index:3;color:#71839C;font-weight:900;letter-spacing:2px;cursor:grab;font-size:13px;}
+.gd-qbig .gd-qhandle{color:rgba(255,255,255,.85);}
+#quick-menu-grid.q-editing>*[draggable="true"]{cursor:grab;animation:wmQWiggle .28s ease-in-out infinite alternate !important;}
+#quick-menu-grid.q-editing>*:nth-child(even)[draggable="true"]{animation-delay:.14s !important;}
+@keyframes wmQWiggle{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
+@media(prefers-reduced-motion:reduce){#quick-menu-grid.q-editing>*{animation:none !important;}}
+#quick-menu-grid>*.q-over{outline:3px solid #38BDF8;outline-offset:2px;}
+.gd-qtoast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#0B2145;color:#fff;border:1px solid #2A4A7F;padding:13px 20px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:10000;box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.gd-qtoast.on{opacity:1;transform:translate(-50%,0);}
+`;
             document.head.appendChild(st);
         }
 
@@ -203,6 +247,70 @@
     let query = '';
     const search = (q) => { query = (q || '').trim(); render(); };
 
+
+    // ── v423 빠른메뉴 인라인 드래그 편집 ──
+    let qEditing = false, qDraft = null, qConf = null;
+    let qToastTimer = null;
+    const qToast = (msg) => {
+        let t = document.getElementById('gd-qtoast');
+        if (!t) { t = document.createElement('div'); t.id = 'gd-qtoast'; t.className = 'gd-qtoast'; document.body.appendChild(t); }
+        t.textContent = msg; t.classList.add('on');
+        clearTimeout(qToastTimer); qToastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+    };
+    const qPad = (arr) => { const a = [...arr]; while (a.length < 6) a.push(null); return a.slice(0, 6); };
+    const openQuickEditor = () => {
+        qConf = quickConf();
+        qDraft = qPad(ensureQuick());
+        qEditing = true;
+        render();
+        const g = document.getElementById('quick-menu-grid');
+        if (g) g.scrollIntoView({ behavior:'smooth', block:'center' });
+    };
+    const qCancel = () => { qEditing = false; qDraft = null; qConf = null; render(); qToast('편집을 취소했어요.'); };
+    const qSave = () => {
+        const c = qConf || quickConf();
+        const s = load();
+        s[c.key] = normalizeQuick((qDraft || []).filter(Boolean), c.fixed);
+        s[c.initKey] = true;
+        save(s);
+        qEditing = false; qDraft = null; qConf = null;
+        render();
+        qToast(c.key === 'quickMobile' ? '모바일 빠른 메뉴를 저장했어요.' : 'PC 빠른 메뉴를 저장했어요.');
+    };
+    const qDefault = () => { const c = qConf || quickConf(); qDraft = qPad([...c.def]); render(); qToast('기본 구성으로 되돌렸어요. 저장을 눌러야 반영돼요.'); };
+    const qAdd = (id, idx) => {
+        if (!qEditing || !qDraft || qDraft.includes(id)) return;
+        if (idx == null) idx = qDraft.indexOf(null);
+        if (idx < 0) { qToast('빠른 메뉴는 최대 6개예요. 하나 빼고 넣어주세요.'); return; }
+        if ((qConf || quickConf()).fixed.includes(qDraft[idx])) { qToast('고정 칸에는 넣을 수 없어요.'); return; }
+        qDraft[idx] = id; render();
+    };
+    const qRemove = (idx) => {
+        if (!qEditing || !qDraft) return;
+        if ((qConf || quickConf()).fixed.includes(qDraft[idx])) return;
+        qDraft[idx] = null; render();
+    };
+    const qDragStart = (e, from, val) => {
+        try { e.dataTransfer.setData('text/plain', JSON.stringify({ from, id: from === 'cand' ? val : undefined, idx: from === 'slot' ? +val : undefined })); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+    };
+    const qDragOver = (e, el) => { if (!qEditing) return; e.preventDefault(); if (el) el.classList.add(el.id === 'quick-tray' ? 'over' : 'q-over'); };
+    const qDragLeave = (el) => { if (el) el.classList.remove('over', 'q-over'); };
+    const qParseDrag = (e) => { try { return JSON.parse(e.dataTransfer.getData('text/plain')); } catch (err) { return null; } };
+    const qDropSlot = (e, target) => {
+        e.preventDefault(); qDragLeave(e.currentTarget);
+        if (!qEditing || !qDraft) return;
+        const data = qParseDrag(e); if (!data) return;
+        if ((qConf || quickConf()).fixed.includes(qDraft[target])) { qToast('고정 칸은 바꿀 수 없어요.'); return; }
+        if (data.from === 'cand') qAdd(data.id, target);
+        else if (data.from === 'slot' && data.idx !== target) { [qDraft[data.idx], qDraft[target]] = [qDraft[target], qDraft[data.idx]]; render(); }
+    };
+    const qDropTray = (e) => {
+        e.preventDefault(); qDragLeave(e.currentTarget);
+        if (!qEditing || !qDraft) return;
+        const data = qParseDrag(e); if (!data) return;
+        if (data.from === 'slot') { qRemove(data.idx); qToast('빠른 메뉴에서 뺐어요.'); }
+    };
+
     const setHtml = (el, html) => { if (el && el.__wmHtml !== html) { el.__wmHtml = html; el.innerHTML = html; } };
     const render = () => {
         ensureUI();
@@ -248,15 +356,51 @@
         }
         const qg = document.getElementById('quick-menu-grid');
         if (qg) {
-            const qItems = ensureQuick().map(quickItem).filter(m => m && (m.id !== 'gaon-office' || officeVisible()));
+            const conf = qEditing && qConf ? qConf : quickConf();
+            const slots = qEditing && qDraft ? qDraft : qPad(ensureQuick());
             const bigGrads = ['linear-gradient(130deg,#2563EB,#38BDF8)','linear-gradient(130deg,#0F2A52,#0E7490)'];
             const AREAS = ['1/1/2/2','2/1/3/2','1/2/2/3','1/3/2/4','2/2/3/3','2/3/3/4'];
             const BIG_PNG = { insure:'icons/hero-laptop.png', private:'icons/hero-robot.png' };
-            const cards = qItems.map((m,i) => i < 2
-                ? `<div onclick="WorkMenu.go('${m.id}')" class="gd-qbig" style="grid-area:${AREAS[i]};background:${bigGrads[i]};border-radius:16px;padding:18px 20px;cursor:pointer;color:white;display:flex;align-items:center;gap:14px;box-sizing:border-box;min-width:0;overflow:hidden;"><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:19px;word-break:keep-all;">${m.label}</div><div style="color:rgba(255,255,255,.88);font-size:12.5px;margin-top:6px;line-height:1.5;word-break:keep-all;">${m.desc||''}</div></div>${BIG_PNG[m.id] ? `<img src="${BIG_PNG[m.id]}" alt="" style="height:104px;width:auto;max-width:46%;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));">` : `<div style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;flex:0 0 auto;">${iconHtml(m,28)}</div>`}</div>`
-                : `<div onclick="WorkMenu.go('${m.id}')" class="gd-qsmall" style="grid-area:${AREAS[i]};border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;min-width:0;"><div style="width:42px;height:42px;border-radius:13px;background:${gradBg(m)};display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(37,99,235,.22);"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg></div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;word-break:keep-all;">${m.label}</div><div style="color:#71839C;font-size:11.5px;margin-top:4px;line-height:1.45;word-break:keep-all;">${m.desc||''}</div></div>`);
-            while (cards.length < 6) cards.push(`<div onclick="WorkMenu.openEditor()" class="gd-qadd" style="grid-area:${AREAS[cards.length]};border:1px dashed #C4D2E8;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;min-width:0;color:#71839C;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><div style="width:46px;height:46px;border-radius:13px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#2563EB;">+</div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;">메뉴 추가</div><div style="color:#71839C;font-size:12px;margin-top:5px;">즐겨 찾는 메뉴 등록</div></div>`);
+            qg.classList.toggle('q-editing', qEditing);
+            const cards = slots.map((id, i) => {
+                const dropAttrs = qEditing ? ` ondragover="WorkMenu.qDragOver(event,this)" ondragleave="WorkMenu.qDragLeave(this)" ondrop="WorkMenu.qDropSlot(event,${i})"` : '';
+                if (!id) return `<div ${qEditing ? '' : 'onclick="WorkMenu.openQuickEditor()"'} class="gd-qadd" style="grid-area:${AREAS[i]};border:1px dashed #C4D2E8;border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;min-width:0;color:#71839C;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;"${dropAttrs}><div style="width:46px;height:46px;border-radius:13px;background:#EAF1FE;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#2563EB;">+</div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;">메뉴 추가</div><div style="color:#71839C;font-size:12px;margin-top:5px;">즐겨 찾는 메뉴 등록</div></div>`;
+                const m = quickItem(id);
+                if (!m) return `<div class="gd-qadd" style="grid-area:${AREAS[i]};border:1px dashed #C4D2E8;border-radius:16px;box-sizing:border-box;min-width:0;position:relative;"${dropAttrs}></div>`;
+                const isFixed = conf.fixed.includes(id);
+                const editAttrs = qEditing && !isFixed ? ` draggable="true" ondragstart="WorkMenu.qDragStart(event,'slot',${i})"` : '';
+                const badges = qEditing
+                    ? (isFixed ? '<span class="gd-qbadge lock" title="고정 메뉴"><i class="bi bi-lock-fill"></i></span>'
+                               : `<span class="gd-qhandle">⠿</span><button type="button" class="gd-qbadge x" aria-label="${m.label} 빼기" onclick="event.stopPropagation();WorkMenu.qRemove(${i})">✕</button>`)
+                    : '';
+                const click = qEditing ? '' : `onclick="WorkMenu.go('${m.id}')" `;
+                if (i < 2) return `<div ${click}class="gd-qbig" style="grid-area:${AREAS[i]};background:${bigGrads[i]};border-radius:16px;padding:18px 20px;cursor:pointer;color:white;display:flex;align-items:center;gap:14px;box-sizing:border-box;min-width:0;overflow:hidden;position:relative;"${editAttrs}${dropAttrs}><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:19px;word-break:keep-all;">${m.label}</div><div style="color:rgba(255,255,255,.88);font-size:12.5px;margin-top:6px;line-height:1.5;word-break:keep-all;">${m.desc||''}</div></div>${BIG_PNG[m.id] ? `<img src="${BIG_PNG[m.id]}" alt="" style="height:104px;width:auto;max-width:46%;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));">` : `<div style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;flex:0 0 auto;">${iconHtml(m,28)}</div>`}${badges}</div>`;
+                return `<div ${click}class="gd-qsmall" style="grid-area:${AREAS[i]};border-radius:16px;padding:18px 16px;cursor:pointer;box-sizing:border-box;min-width:0;position:relative;"${editAttrs}${dropAttrs}><div style="width:42px;height:42px;border-radius:13px;background:${gradBg(m)};display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(37,99,235,.22);"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg></div><div style="font-weight:800;font-size:15px;margin-top:12px;color:#16283F;word-break:keep-all;">${m.label}</div><div style="color:#71839C;font-size:11.5px;margin-top:4px;line-height:1.45;word-break:keep-all;">${m.desc||''}</div>${badges}</div>`;
+            });
             setHtml(qg, cards.join(''));
+            // 편집 버튼/편집바/후보 트레이 동기화 (내용 같으면 재렌더 없음)
+            const editBtn = document.getElementById('quick-edit-btn');
+            if (editBtn) editBtn.style.display = qEditing ? 'none' : '';
+            const bar = document.getElementById('quick-editbar');
+            if (bar) {
+                bar.classList.toggle('on', qEditing);
+                if (qEditing) setHtml(bar, '<b>편집 중</b><p>후보 메뉴를 빈 칸이나 카드 위로 끌어다 놓으세요. 카드를 후보 목록으로 끌면 빠지고, 카드끼리 끌면 순서가 바뀌어요.</p><button type="button" class="gd-qbtn" onclick="WorkMenu.qDefault()">기본값</button><button type="button" class="gd-qbtn" onclick="WorkMenu.qCancel()">취소</button><button type="button" class="gd-qbtn primary" onclick="WorkMenu.qSave()">저장</button>');
+            }
+            const tray = document.getElementById('quick-tray');
+            if (tray) {
+                tray.classList.toggle('on', qEditing);
+                if (qEditing) {
+                    const used = slots.filter(Boolean);
+                    const cand = [QUICK_VIRTUAL.insure, ...visibleRegistry()].filter(m => !used.includes(m.id));
+                    setHtml(tray, '<h4>후보 메뉴</h4><p>끌어다 넣거나 탭해서 추가하세요. 카드를 여기로 끌면 빠른 메뉴에서 빠져요.</p><div class="gd-qchips">'
+                        + (cand.length ? cand.map(m => `<button type="button" class="gd-qchip" draggable="true" ondragstart="WorkMenu.qDragStart(event,'cand','${m.id}')" onclick="WorkMenu.qAdd('${m.id}')"><span class="gd-qchip-ico" style="background:${gradBg(m)};">${iconHtml(m,17)}</span>${m.label}</button>`).join('')
+                                       : '<span style="color:#71839C;font-size:13px">모든 메뉴가 들어가 있어요.</span>')
+                        + '</div>');
+                    tray.ondragover = (e) => qDragOver(e, tray);
+                    tray.ondragleave = () => qDragLeave(tray);
+                    tray.ondrop = qDropTray;
+                }
+            }
         }
         const mo = document.getElementById('mobile-menu-grid');
         if (mo) {
@@ -345,7 +489,7 @@
         if (modal) modal.classList.remove('open');
     };
 
-    window.WorkMenu = { render, setToolTab, go, toggle, move, reset, openEditor, closeEditor, search, dragStart, dropOn, toggleQuick, registry: MENU_REGISTRY };
+    window.WorkMenu = { render, setToolTab, go, toggle, move, reset, openEditor, closeEditor, search, dragStart, dropOn, toggleQuick, openQuickEditor, qAdd, qRemove, qSave, qCancel, qDefault, qDragStart, qDragOver, qDragLeave, qDropSlot, qDropTray, registry: MENU_REGISTRY };
     window.renderWorkMenu = render;
 
     // 대시보드가 innerHTML로 (다시) 그려질 때마다 자동으로 메뉴를 채움
@@ -374,7 +518,7 @@
     let lastMobileQuick = isMobileQuick();
     window.addEventListener('resize', () => {
         const now = isMobileQuick();
-        if (now !== lastMobileQuick) { lastMobileQuick = now; render(); }
+        if (now !== lastMobileQuick) { lastMobileQuick = now; if (qEditing) { qEditing = false; qDraft = null; qConf = null; } render(); }
     });
     const start = () => { ensureUI(); check(); };
     if (document.body) start();

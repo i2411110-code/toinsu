@@ -2771,7 +2771,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js?v=383"></script>
         <script src="./js/report-excel.js?v=388"></script>
-        <script src="./js/workmenu.js?v=411"></script>
+        <script src="./js/workmenu.js?v=423"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -3356,7 +3356,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
       main:function(){window.switchToMainView();},
       cal:function(){window.navTool('page-calendar');},
       memo:function(){window.navTool('page-private');},
-      quickedit:function(){if(window.WorkMenu)window.WorkMenu.openEditor();},
+      quickedit:function(){if(window.WorkMenu&&window.WorkMenu.openQuickEditor)window.WorkMenu.openQuickEditor();else if(window.WorkMenu)window.WorkMenu.openEditor();},
       theme:function(){window.openGaonTheme();},
       install:function(){if(window.__gaonOpenInstall)window.__gaonOpenInstall();else{var b=document.getElementById('pwa-banner');if(b){b.style.display='';b.classList.add('show');}else alert('브라우저 메뉴에서 홈 화면에 추가를 선택해 주세요.');}},
       mypage:function(){window.openMypageModal();},

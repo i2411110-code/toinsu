@@ -29,9 +29,12 @@
 <!-- 날씨·지수 띠 (미리보기 크기) -->
 <div class="gd-ticker"><span id="gd-tk-weather">⛅ 서울 날씨 불러오는 중</span><span id="gd-tk-kospi"></span><span id="gd-tk-kosdaq"></span><span id="gd-tk-fx"></span><span id="gd-tk-jpy"></span></div>
 
-<!-- 빠른 메뉴: 왼쪽 위아래 가로 카드 2개 + 오른쪽 2x2 -->
-<div id="quick-menu-grid" style="display:grid;grid-template-columns:minmax(360px,1.3fr) 1fr 1fr;grid-template-rows:132px 132px;gap:12px;margin:22px 0;"></div>
-<button type="button" class="quick-plus-mobile" onclick="WorkMenu.openEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
+<!-- 빠른 메뉴: 왼쪽 위아래 가로 카드 2개 + 오른쪽 2x2 (v423 제목+편집 버튼, 인라인 드래그 편집) -->
+<div class="gd-qhead"><h3>빠른 메뉴</h3><button type="button" id="quick-edit-btn" class="gd-qeditbtn" onclick="WorkMenu.openQuickEditor()">✎ 편집</button></div>
+<div id="quick-editbar" class="gd-qeditbar"></div>
+<div id="quick-menu-grid" style="display:grid;grid-template-columns:minmax(360px,1.3fr) 1fr 1fr;grid-template-rows:132px 132px;gap:12px;margin:0 0 22px;"></div>
+<div id="quick-tray" class="gd-qtray"></div>
+<button type="button" class="quick-plus-mobile" onclick="WorkMenu.openQuickEditor()" style="display:none;width:100%;padding:14px;border:1px solid #E8EDF3;border-radius:14px;background:white;font-size:22px;color:#64748B;cursor:pointer;">+</button>
 <style>@media(max-width:1100px){#quick-menu-grid{grid-template-columns:1fr 1fr !important;grid-template-rows:none !important;grid-auto-rows:132px;}#quick-menu-grid>*{grid-area:auto !important;}}@media(max-width:640px){#quick-menu-grid{grid-auto-rows:118px !important;}.quick-plus-mobile{display:none !important;}}</style>
 
 <!-- 도구 탭 (미리보기: 빠른 메뉴 바로 아래 패널) -->
