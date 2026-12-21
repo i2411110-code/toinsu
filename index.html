@@ -5828,41 +5828,6 @@ html.gaon-dark body #office-sub-calendar-view .crm-cal-view-toggle .crm-cal-ctl:
 html.gaon-dark body #office-sub-calendar-view .crm-cal-view-toggle .crm-cal-ctl.on:hover:not(#gd-none){color:#FFFFFF !important;}
 @media(prefers-reduced-motion:reduce){#office-sub-calendar-view .crm-cal-view-thumb{transition:none;}}
 </style>
-<style id="gaon-v410-css">
-/* v410 전체메뉴 오른쪽 패널: 메뉴 색상 제거(중립) + 호버 시 메뉴 이름 툴팁 */
-.gd-drawer .gd-mi-ico,.gd-drawer .gd-sc-ico{background:#EEF2F7 !important;color:#5B6B82 !important;box-shadow:none !important;}
-html.gaon-dark .gd-drawer .gd-mi-ico,html.gaon-dark .gd-drawer .gd-sc-ico{background:#1B3358 !important;color:#A9BCD6 !important;box-shadow:none !important;}
-.gd-drawer .gmi{filter:grayscale(1);opacity:.85;}
-.gd-drawer .gd-mi:hover,.gd-drawer .gd-card .gd-mi:hover,.gd-drawer .gd-items .gd-mi:hover{background:#EEF2F7 !important;color:inherit !important;}
-html.gaon-dark .gd-drawer .gd-mi:hover,html.gaon-dark .gd-drawer .gd-card .gd-mi:hover,html.gaon-dark .gd-drawer .gd-items .gd-mi:hover{background:#1B3358 !important;color:inherit !important;}
-.gd-drawer .gd-shortcuts button:hover{background:#EEF2F7 !important;}
-html.gaon-dark .gd-drawer .gd-shortcuts button:hover{background:#1B3358 !important;}
-.gd-drawer [data-gd-label]{position:relative;}
-.gd-drawer [data-gd-label]::after{content:attr(data-gd-label);position:absolute;left:8px;bottom:calc(100% + 6px);z-index:60;max-width:220px;padding:6px 10px;border-radius:8px;background:#16283F;color:#fff;font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 8px 20px rgba(15,42,82,.28);opacity:0;visibility:hidden;transform:translateY(3px);transition:opacity .15s ease,transform .15s ease,visibility .15s;pointer-events:none;}
-html.gaon-dark .gd-drawer [data-gd-label]::after{background:#E8EEF8;color:#10294E;}
-.gd-drawer [data-gd-label]:hover::after,.gd-drawer [data-gd-label]:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0);}
-</style>
-<script id="gaon-v410-js">
-(function(){
-  function labelOf(b){
-    var t=(b.getAttribute('aria-label')||b.title||'').trim();
-    if(t)return t;
-    var clone=b.cloneNode(true);
-    clone.querySelectorAll('.gd-mi-ico,.gd-sc-ico,.gmi,.gd-lock,.gd-chev,i').forEach(function(n){n.remove();});
-    return clone.textContent.replace(/\s+/g,' ').trim();
-  }
-  function paint(){
-    var drawer=document.getElementById('gd-drawer');if(!drawer)return;
-    drawer.querySelectorAll('button').forEach(function(b){
-      var label=labelOf(b);if(!label)return;
-      if(b.dataset.gdLabel!==label)b.dataset.gdLabel=label;
-      if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',label);
-      if(b.title===label)b.removeAttribute('title');
-    });
-  }
-  paint();setInterval(paint,800);
-})();
-</script>
 <style id="gaon-v411-css">
 /* v411 빠른 메뉴 깜빡임: 등장 애니메이션 재시작 제거(호버 이동·그라데이션만 유지) */
 #quick-menu-grid>*,.gd-qbig{animation:none !important;opacity:1 !important;}
@@ -5874,6 +5839,258 @@ html.gaon-dark .wm-tool-tabs button{color:#93A5C0 !important;background:transpar
 html.gaon-dark .wm-tool-tabs button:hover{color:#DBE7FB !important;background:#173763 !important;}
 html.gaon-dark .wm-tool-tabs button.on{background:#2563EB !important;color:#fff !important;border-color:#60A5FA !important;box-shadow:0 6px 18px rgba(37,99,235,.45) !important;}
 </style>
+
+<style id="gaon-v412-css">
+/* v412 오른쪽 독: 중립 배경+흑백 아이콘, 호버 이름 툴팁, 편집 */
+.gd-dock button{position:relative;background:#EEF2F7 !important;color:#5B6B82 !important;box-shadow:none !important;filter:none !important;}
+.gd-dock button:hover{background:#E2E8F0 !important;color:#16283F !important;transform:translateY(-1px);}
+html.gaon-dark .gd-dock button{background:#1B3358 !important;color:#A9BCD6 !important;}
+html.gaon-dark .gd-dock button:hover{background:#24436F !important;color:#E8EEF8 !important;}
+.gd-dock .gmi{width:34px;height:34px;filter:grayscale(1);opacity:.85;}
+.gd-dock .gdock-divider{height:1px;background:#E2EAF6;margin:4px 6px;}
+html.gaon-dark .gd-dock .gdock-divider{background:#1E3E6E;}
+.gd-dock button.gdock-edit{background:transparent !important;font-size:17px;}
+.gd-dock button.gdock-edit:hover{background:#EEF2F7 !important;}
+html.gaon-dark .gd-dock button.gdock-edit:hover{background:#1B3358 !important;}
+.gd-dock button[data-label]::after{content:attr(data-label);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(4px);z-index:10060;padding:7px 12px;border-radius:9px;background:#16283F;color:#fff;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 8px 20px rgba(15,42,82,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,transform .15s ease,visibility .15s;}
+html.gaon-dark .gd-dock button[data-label]::after{background:#E8EEF8;color:#10294E;}
+.gd-dock button[data-label]:hover::after,.gd-dock button[data-label]:focus-visible::after{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0);}
+@media(max-width:1000px){
+ .gd-dock .gdock-divider{width:1px;height:auto;margin:6px 4px;}
+ .gd-dock button[data-label]::after{right:auto;left:50%;top:auto;bottom:calc(100% + 10px);transform:translateX(-50%) translateY(4px);}
+ .gd-dock button[data-label]:hover::after,.gd-dock button[data-label]:focus-visible::after{transform:translateX(-50%) translateY(0);}
+ .gd-dock button:hover{transform:none;}
+}
+/* 편집 모달 */
+.gdock-scrim{position:fixed;inset:0;background:rgba(10,25,47,.5);display:none;align-items:center;justify-content:center;padding:18px;z-index:10070;}
+.gdock-scrim.open{display:flex;}
+.gdock-modal{background:#fff;color:#16283F;border:1px solid #E2EAF6;border-radius:20px;width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;padding:22px;box-sizing:border-box;font-family:inherit;}
+html.gaon-dark .gdock-modal{background:#10294E;color:#E8EEF8;border-color:#1E3E6E;}
+.gdock-modal h2{margin:0;font-size:18px;}
+.gdock-modal .gdock-sub{color:#71839C;font-size:12.5px;margin:6px 0 14px;line-height:1.6;}
+html.gaon-dark .gdock-modal .gdock-sub{color:#93A5C0;}
+.gdock-scroll{overflow-y:auto;flex:1;padding-right:2px;}
+.gdock-modal h4{margin:16px 0 8px;font-size:12px;color:#71839C;letter-spacing:.4px;}
+html.gaon-dark .gdock-modal h4{color:#93A5C0;}
+.gdock-modal h4:first-child{margin-top:0;}
+.gdock-count{font-weight:400;}
+.gdock-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E2EAF6;border-radius:12px;margin-bottom:6px;cursor:grab;}
+html.gaon-dark .gdock-row{border-color:#1E3E6E;}
+.gdock-row.dragging{opacity:.45;}
+.gdock-row .gmi,.gdock-add .gmi{filter:grayscale(1);opacity:.85;flex:none;}
+.gdock-row .gdock-name{flex:1;font-size:13.5px;font-weight:700;}
+.gdock-row .gdock-grip{color:#71839C;cursor:grab;font-size:15px;}
+.gdock-ctl{border:0;background:#EEF2F7;color:#16283F;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;font-family:inherit;}
+html.gaon-dark .gdock-ctl{background:#1B3358;color:#E8EEF8;}
+.gdock-ctl:hover{background:#E2E8F0;}
+html.gaon-dark .gdock-ctl:hover{background:#24436F;}
+.gdock-ctl.remove{color:#E5484D;font-weight:800;}
+.gdock-addgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.gdock-add{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px dashed #E2EAF6;border-radius:12px;background:transparent;color:#16283F;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;}
+html.gaon-dark .gdock-add{border-color:#1E3E6E;color:#E8EEF8;}
+.gdock-add:hover{border-color:#2563EB;color:#2563EB;}
+.gdock-add .gdock-plus{margin-left:auto;color:#2563EB;font-weight:900;}
+.gdock-foot{display:flex;gap:8px;margin-top:16px;}
+.gdock-foot button{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;}
+.gdock-save{background:#2563EB;color:#fff;}
+.gdock-cancel{background:#EEF2F7;color:#16283F;}
+html.gaon-dark .gdock-cancel{background:#1B3358;color:#E8EEF8;}
+.gdock-reset{flex:0 0 auto !important;background:transparent;color:#71839C;border:1px solid #E2EAF6 !important;}
+html.gaon-dark .gdock-reset{border-color:#1E3E6E !important;color:#93A5C0;}
+.gdock-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:#16283F;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;visibility:hidden;transition:.2s;z-index:10080;box-shadow:0 12px 28px rgba(15,42,82,.3);pointer-events:none;}
+.gdock-toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
+</style>
+<script id="gaon-v412-js">
+(function(){
+  /* v412 오른쪽 독 편집: 구성은 gaonDock:<계정>에 저장, 기존 6개 핸들러 유지 */
+  var ITEMS={
+    'allmenu':{label:'전체메뉴',pos:[2,5]},
+    'insure':{label:'보험사 전산',pos:[3,0]},
+    'customer-center':{label:'고객센터',pos:[1,1]},
+    'calendar':{label:'일정',pos:[1,0]},
+    'private':{label:'고객관리',pos:[2,1]},
+    'folder':{label:'자료폴더',pos:[0,3]},
+    'claim-select':{label:'청구하기',pos:[4,0]},
+    'claim-main':{label:'청구의 모든것',pos:[5,0]},
+    'coverage':{label:'보장분석 리포트',pos:[0,1]},
+    'gaon-office':{label:'가온 오피스',pos:[3,1]},
+    'medical':{label:'심평원 분석',pos:[4,3]},
+    'hospital':{label:'병원근무',pos:[4,1]},
+    'recruit':{label:'이직 컨설팅',pos:[2,3]},
+    'work-tools':{label:'업무 도구',pos:[0,5]},
+    'terms':{label:'약관조회',pos:[4,2]},
+    'precedent':{label:'보험판례',pos:[2,6]},
+    'silbi':{label:'실비계산기',pos:[1,2]},
+    'silson-baekgwa':{label:'실손 백과',pos:[2,2]},
+    'calculator':{label:'재무 계산기',pos:[3,2]}
+  };
+  var DEFAULT_DOCK=['allmenu','insure','customer-center','calendar','private','folder'];
+  var MAX=8;
+  var draft=null,dragId=null,renderedKey=null,toastTimer=null;
+  function userKey(){
+    var id='guest';
+    try{
+      id=(window._currentUser&&(window._currentUser.uid||window._currentUser.email))
+        ||(window.currentUser&&(window.currentUser.uid||window.currentUser.email))
+        ||(window.auth&&window.auth.currentUser&&window.auth.currentUser.uid)
+        ||window.currentUserId||'guest';
+    }catch(e){}
+    return 'gaonDock:'+id;
+  }
+  function loadDock(){
+    try{
+      var saved=JSON.parse(localStorage.getItem(userKey())||'null');
+      if(Array.isArray(saved)&&saved.length&&saved.every(function(id){return ITEMS[id];}))return saved.slice(0,MAX);
+    }catch(e){}
+    return DEFAULT_DOCK.slice();
+  }
+  function officeVisible(){
+    try{
+      if(window.GaonAccess&&window.GaonAccess.canSeeOffice)return window.GaonAccess.canSeeOffice();
+      return String(window.currentUserAffiliation||'').indexOf('토스')>=0;
+    }catch(e){return false;}
+  }
+  function gmi(id,size){
+    var p=ITEMS[id].pos;
+    return '<span class="gmi" aria-hidden="true" style="width:'+size+'px;height:'+size+'px;background-position:'+(p[0]*20)+'% '+(p[1]*(100/6))+'%"></span>';
+  }
+  function dockClick(id){
+    if(id==='allmenu'){window.gdPanel(true);}
+    else if(id==='insure'){window.navTool('page-insure','nonlife');}
+    else if(id==='customer-center'){window.loadComponent('page-customer-center');}
+    else if(id==='calendar'){window.navTool('page-calendar');}
+    else if(id==='private'){window.navTool('page-private');}
+    else if(id==='folder'){if(window.GaonAccess)window.GaonAccess.openFolder();else alert('승인 확인을 불러오지 못했어요.');}
+    else if(window.WorkMenu&&window.WorkMenu.go){window.WorkMenu.go(id);}
+  }
+  function renderDock(){
+    var dock=document.getElementById('gd-dock');if(!dock)return;
+    var ids=loadDock().filter(function(id){return id!=='gaon-office'||officeVisible();});
+    dock.innerHTML=ids.map(function(id){
+      return '<button type="button" data-gmi="1" data-dock-id="'+id+'" data-label="'+ITEMS[id].label+'" aria-label="'+ITEMS[id].label+'">'+gmi(id,34)+'</button>';
+    }).join('')
+    +'<div class="gdock-divider"></div>'
+    +'<button type="button" class="gdock-edit" data-gmi="1" data-label="독 메뉴 편집" aria-label="독 메뉴 편집">\u270E</button>';
+    dock.querySelectorAll('[data-dock-id]').forEach(function(b){
+      b.onclick=function(){dockClick(b.getAttribute('data-dock-id'));};
+    });
+    var edit=dock.querySelector('.gdock-edit');
+    if(edit)edit.onclick=openEditor;
+    renderedKey=userKey()+'|'+ids.join(',')+'|'+(officeVisible()?'1':'0');
+  }
+  function ensure(){
+    var dock=document.getElementById('gd-dock');if(!dock)return;
+    var ids=loadDock().filter(function(id){return id!=='gaon-office'||officeVisible();});
+    var key=userKey()+'|'+ids.join(',')+'|'+(officeVisible()?'1':'0');
+    if(key!==renderedKey||!dock.querySelector('.gdock-edit'))renderDock();
+  }
+  function toast(msg){
+    var el=document.getElementById('gdock-toast');
+    if(!el){el=document.createElement('div');el.id='gdock-toast';el.className='gdock-toast';document.body.appendChild(el);}
+    el.textContent=msg;el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){el.classList.remove('show');},2600);
+  }
+  function ensureModal(){
+    var scrim=document.getElementById('gdock-scrim');
+    if(scrim)return scrim;
+    scrim=document.createElement('div');
+    scrim.id='gdock-scrim';scrim.className='gdock-scrim';
+    scrim.innerHTML='<div class="gdock-modal" role="dialog" aria-label="오른쪽 독 메뉴 편집">'
+      +'<h2>오른쪽 독 메뉴 편집</h2>'
+      +'<p class="gdock-sub">드래그하거나 \u2191\u2193로 순서를 바꾸고, \u2715로 빼고, 아래에서 추가하세요. 저장해야 독에 반영돼요.</p>'
+      +'<div class="gdock-scroll">'
+      +'<h4>지금 독에 있는 메뉴 <span class="gdock-count" id="gdock-count"></span></h4>'
+      +'<div id="gdock-cur"></div>'
+      +'<h4>추가할 수 있는 메뉴</h4>'
+      +'<div class="gdock-addgrid" id="gdock-add"></div>'
+      +'</div>'
+      +'<div class="gdock-foot">'
+      +'<button type="button" class="gdock-reset" id="gdock-reset">기본값</button>'
+      +'<button type="button" class="gdock-cancel" id="gdock-cancel">취소</button>'
+      +'<button type="button" class="gdock-save" id="gdock-save">저장</button>'
+      +'</div></div>';
+    document.body.appendChild(scrim);
+    scrim.onclick=function(e){if(e.target===scrim)closeEditor();};
+    scrim.querySelector('#gdock-cancel').onclick=closeEditor;
+    scrim.querySelector('#gdock-reset').onclick=function(){draft=DEFAULT_DOCK.slice();renderEditor();};
+    scrim.querySelector('#gdock-save').onclick=saveDraft;
+    return scrim;
+  }
+  function openEditor(){
+    draft=loadDock();
+    ensureModal();renderEditor();
+    document.getElementById('gdock-scrim').classList.add('open');
+  }
+  function closeEditor(){
+    var scrim=document.getElementById('gdock-scrim');
+    if(scrim)scrim.classList.remove('open');
+    draft=null;
+  }
+  function renderEditor(){
+    document.getElementById('gdock-count').textContent='('+draft.length+' / 최대 '+MAX+'개)';
+    var cur=document.getElementById('gdock-cur');
+    cur.innerHTML=draft.map(function(id,i){
+      return '<div class="gdock-row" draggable="true" data-id="'+id+'">'
+        +'<span class="gdock-grip">\u2807</span>'+gmi(id,30)
+        +'<span class="gdock-name">'+ITEMS[id].label+'</span>'
+        +'<button type="button" class="gdock-ctl" data-act="up" data-i="'+i+'" aria-label="위로">\u2191</button>'
+        +'<button type="button" class="gdock-ctl" data-act="down" data-i="'+i+'" aria-label="아래로">\u2193</button>'
+        +'<button type="button" class="gdock-ctl remove" data-act="remove" data-id="'+id+'" aria-label="빼기">\u2715</button>'
+        +'</div>';
+    }).join('');
+    cur.querySelectorAll('.gdock-ctl').forEach(function(b){
+      b.onclick=function(){
+        var act=b.getAttribute('data-act');
+        if(act==='remove')removeDraft(b.getAttribute('data-id'));
+        else moveDraft(+b.getAttribute('data-i'),act==='up'?-1:1);
+      };
+    });
+    cur.querySelectorAll('.gdock-row').forEach(function(row){
+      var id=row.getAttribute('data-id');
+      row.ondragstart=function(e){dragId=id;row.classList.add('dragging');if(e.dataTransfer)e.dataTransfer.effectAllowed='move';};
+      row.ondragend=function(){row.classList.remove('dragging');};
+      row.ondragover=function(e){e.preventDefault();};
+      row.ondrop=function(e){
+        e.preventDefault();
+        if(!dragId||dragId===id)return;
+        draft=draft.filter(function(x){return x!==dragId;});
+        draft.splice(draft.indexOf(id),0,dragId);
+        dragId=null;renderEditor();
+      };
+    });
+    var rest=Object.keys(ITEMS).filter(function(id){
+      return draft.indexOf(id)<0&&(id!=='gaon-office'||officeVisible());
+    });
+    var add=document.getElementById('gdock-add');
+    add.innerHTML=rest.length?rest.map(function(id){
+      return '<button type="button" class="gdock-add" data-id="'+id+'">'+gmi(id,26)+ITEMS[id].label+'<span class="gdock-plus">+</span></button>';
+    }).join(''):'<p style="color:#71839C;font-size:13px;margin:0">추가할 메뉴가 없어요.</p>';
+    add.querySelectorAll('.gdock-add').forEach(function(b){
+      b.onclick=function(){addDraft(b.getAttribute('data-id'));};
+    });
+  }
+  function moveDraft(i,dir){
+    var j=i+dir;if(j<0||j>=draft.length)return;
+    var t=draft[i];draft[i]=draft[j];draft[j]=t;renderEditor();
+  }
+  function removeDraft(id){
+    if(draft.length<=1){toast('독에는 최소 1개는 있어야 해요');return;}
+    draft=draft.filter(function(x){return x!==id;});renderEditor();
+  }
+  function addDraft(id){
+    if(draft.length>=MAX){toast('독은 최대 '+MAX+'개까지예요. 하나 빼고 추가해 주세요');return;}
+    draft.push(id);renderEditor();
+  }
+  function saveDraft(){
+    try{localStorage.setItem(userKey(),JSON.stringify(draft));}catch(e){}
+    renderedKey=null;renderDock();closeEditor();
+    toast('저장했어요. 오른쪽 독에 바로 반영됐어요');
+  }
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeEditor();});
+  ensure();setInterval(ensure,800);
+})();
+</script>
 </body>
 
 
