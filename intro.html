@@ -1,384 +1,839 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가온 원 기능 소개</title>
-<meta name="description" content="보험 설계사를 위한 업무 공간 가온 원의 기능을 가입 전에 확인하세요.">
-<link rel="icon" href="./icons/my-logo.png">
+<title>가온 원 — 기능 소개</title>
 <style>
-*{box-sizing:border-box}:root{--navy:#0b2145;--ink:#191f28;--muted:#6b7684;--line:#e5e8eb;--bg:#fff;--soft:#f2f4f6;--blue:#2563eb;--sky:#e8f3ff}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
-button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
-.preview{position:sticky;top:0;z-index:80;background:#fff;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
-.preview .in{max-width:1140px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
-.preview b{color:var(--ink)}.preview .sp{flex:1}
-.preview button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted)}
-.preview button.on{color:var(--blue);border-color:var(--blue);font-weight:700}
-.view{display:none}.view.on{display:block}
-.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
-/* 로그인 */
-.login-page{min-height:calc(100vh - 45px);background:var(--navy);display:grid;place-items:center;padding:36px 18px;color:#eaf1fc}
-.login-box{width:min(430px,100%)}
-.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.03em;margin-bottom:22px}
-.brand i,.logo i{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal;font-size:15px}
-.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:34px 32px 28px;backdrop-filter:blur(14px)}
-.glass h1{font-size:25px;letter-spacing:-.03em;margin:0 0 6px}.glass .sub{color:#b9cbe4;font-size:14px;margin:0 0 24px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px;margin-bottom:22px}
-.tabs button{border:0;background:transparent;color:#b9cbe4;border-radius:999px;padding:10px;font-weight:700}
-.tabs button.on{background:#fff;color:var(--navy)}
-.f{margin-bottom:14px}.f label{display:block;font-size:13px;font-weight:700;color:#b9cbe4;margin-bottom:7px}
-.f input{width:100%;height:50px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;padding:0 15px;font:inherit}
-.remember{display:flex;gap:8px;font-size:13.5px;color:#b9cbe4;margin:4px 0 18px}
-.cta{width:100%;height:52px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:800}
-.kakao{width:100%;height:50px;border:0;border-radius:999px;background:#fee500;color:#191919;font-weight:800;margin-top:10px}
-.find{display:flex;justify-content:center;margin-top:18px}.find button,.login-foot button{border:0;background:none;color:#b9cbe4}
-.intro-link{margin-top:22px;text-align:center;color:#b9cbe4}.intro-link button{border:0;background:none;color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:4px}
-.login-foot{margin-top:20px;text-align:center;font-size:12.5px;color:#7e97ba}
-/* 소개 — 토스식 디자인 언어: 흰 배경, 큰 타이포, 넓은 여백, 둥근 카드 */
-header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}
-header.site .wrap{display:flex;align-items:center;gap:28px;height:64px}
-.logo{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--navy);display:flex;gap:9px;align-items:center}
-.logo i{background:var(--navy);color:#fff;border:0;width:28px;height:28px}
-nav.main{display:flex;gap:24px;font-size:15px;font-weight:600;color:#4e5968}
-.head-cta{margin-left:auto;display:flex;gap:8px}
-.btn{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;transition:.2s}
-.btn:hover{background:#e5e8eb}.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:#1d4ed8}
-.btn.big{padding:16px 30px;font-size:16px}
-.hero{padding:110px 0 90px;text-align:center;overflow:hidden}
-.hero .kicker{font-size:17px;font-weight:700;color:var(--blue);margin:0 0 22px}
-.hero h1{font-size:clamp(44px,7vw,84px);line-height:1.12;letter-spacing:-.045em;font-weight:800;margin:0 0 26px;color:var(--ink)}
-.hero h1 .dim{color:#b0b8c1}
-.hero .lead{font-size:clamp(17px,2vw,21px);color:var(--muted);line-height:1.65;margin:0 auto 40px;max-width:680px}
-.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.hero-shot{margin:72px auto 0;max-width:980px;text-align:left}
-.shot{border-radius:28px;overflow:hidden;background:var(--navy);color:#eaf1fc;box-shadow:0 32px 80px rgba(11,33,69,.22)}
-.shot-bar{height:42px;display:flex;align-items:center;gap:6px;padding:0 16px;background:#0d2750;color:#8fa8c8;font-size:12.5px}
-.shot-bar i{width:9px;height:9px;border-radius:50%;background:#33507e}.shot-bar .ex{margin-left:auto;color:#c9d9f2}
-.app-top{display:flex;gap:18px;align-items:center;padding:0 24px;height:56px;border-bottom:1px solid rgba(147,197,253,.18);font-size:13.5px;color:#9db4d6}
-.app-top b{color:#fff}.app-top .logo2{font-size:17px;font-weight:800;color:#fff}
-.app-body{padding:26px}.notice{font-size:14px;color:#c9d9f2;padding-bottom:16px}.notice b{color:#7db4ff;margin-right:10px}
-.today{background:#10294e;border:1px solid rgba(147,197,253,.2);border-radius:20px;padding:26px}
-.today h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}.today p{margin:0;color:#9db4d6;font-size:14px}
-.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-.today-grid div{background:rgba(255,255,255,.05);border-radius:16px;padding:18px}
-.today-grid small{display:block;color:#9db4d6;font-size:13px}.today-grid strong{font-size:28px;letter-spacing:-.02em}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.quick div{background:rgba(255,255,255,.05);border-radius:16px;padding:18px;font-weight:700}
-.quick small{display:block;color:#9db4d6;font-weight:500;margin-top:3px}
-section.block{padding:120px 0}
-.sec-head{margin-bottom:56px}.sec-head.center{text-align:center}
-.sec-head h2{font-size:clamp(34px,5vw,56px);line-height:1.22;letter-spacing:-.04em;font-weight:800;margin:0 0 18px}
-.sec-head h2 .dim{color:#b0b8c1}
-.sec-head p{margin:0;color:var(--muted);font-size:18px;line-height:1.65}
-.values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.value{background:var(--soft);border-radius:28px;padding:36px 32px;min-height:320px;display:flex;flex-direction:column}
-.value .ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:30px;margin-bottom:auto}
-.value h3{font-size:24px;letter-spacing:-.03em;margin:28px 0 10px}
-.value p{margin:0;color:var(--muted);font-size:16px;line-height:1.65}
-/* 고정 목업 쇼케이스 */
-.showcase{background:var(--navy);color:#fff;border-radius:0}
-.showcase .sec-head h2{color:#fff}.showcase .sec-head p{color:#9db4d6}
-.sc-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:start}
-.sc-sticky{position:sticky;top:130px}
-.sc-screen{display:none}.sc-screen.on{display:block;animation:fade .45s ease}
-@keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.sc-card{padding:44px 0;border-bottom:1px solid rgba(255,255,255,.14);opacity:.35;transition:.35s;cursor:pointer}
-.sc-card.on{opacity:1}
-.sc-card .num{font-size:14px;font-weight:800;color:#7db4ff;margin-bottom:14px}
-.sc-card h3{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.035em;line-height:1.25;margin:0 0 14px}
-.sc-card p{margin:0;color:#b9cbe4;font-size:17px;line-height:1.7}
-.badge{display:inline-block;margin-top:18px;font-size:13px;font-weight:700;padding:6px 13px;border-radius:999px;background:rgba(125,180,255,.16);color:#a8c8ff}
-.badge.lock{background:rgba(245,158,11,.16);color:#fbbf24}
-.mini{background:#10294e;border:1px solid rgba(147,197,253,.2);border-radius:24px;padding:26px;min-height:420px}
-.mini h4{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
-.mini .rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:15px 17px;margin-bottom:10px;font-size:15px}
-.mini .rowline small{color:#9db4d6;display:block;margin-top:2px}
-.chip{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
-.chip.g{background:#dcfce7;color:#15803d}.chip.o{background:#ffedd5;color:#c2410c}.chip.b{background:#dbeafe;color:#1d4ed8}.chip.y{background:#fef9c3;color:#a16207}
-.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 18px}
-.bar i{display:block;height:100%;border-radius:999px;background:#38bdf8;width:0;transition:width 1s ease}
-.sc-screen.on .bar i{width:var(--w)}
-/* 보장분석 리포트 전용 */
-.report-sec{background:#f7faff}
-.report-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
-.report-copy .kicker{font-size:16px;font-weight:800;color:var(--blue);margin:0 0 18px}
-.report-copy h2{font-size:clamp(38px,5vw,60px);line-height:1.18;letter-spacing:-.04em;margin:0 0 22px}
-.report-copy h2 .dim{color:#b0b8c1}
-.report-copy>p{color:var(--muted);font-size:18px;line-height:1.7;margin:0 0 30px}
-.report-points{display:grid;gap:0;border-top:1px solid var(--line)}
-.report-points div{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:20px 2px;border-bottom:1px solid var(--line)}
-.report-points b{font-size:17px;letter-spacing:-.02em}
-.report-points span{color:var(--blue);font-weight:900}
-.report-points p{grid-column:2;margin:-8px 0 0;color:var(--muted);font-size:15.5px;line-height:1.65}
-.report-visual{background:var(--navy);border-radius:32px;padding:28px;color:#eaf1fc;box-shadow:0 32px 80px rgba(11,33,69,.2)}
-.report-pdf{background:#fff;color:var(--ink);border-radius:20px;padding:24px;margin-bottom:14px}
-.report-pdf .file{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800}
-.report-pdf small{color:var(--muted);display:block;margin-top:4px;font-weight:500}
-.report-pdf .pdf{color:#dc2626;font-size:13px;border:1px solid #fecaca;border-radius:999px;padding:5px 10px}
-.report-arrow{text-align:center;color:#7db4ff;font-size:22px;margin:2px 0 12px}
-.report-summary{background:#10294e;border:1px solid rgba(147,197,253,.2);border-radius:20px;padding:24px}
-.report-summary h3{margin:0 0 18px;font-size:21px;letter-spacing:-.02em}
-.report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
-.report-kpis div{background:rgba(255,255,255,.05);border-radius:14px;padding:15px}
-.report-kpis small{display:block;color:#9db4d6;font-size:12.5px}.report-kpis strong{font-size:20px;letter-spacing:-.02em}
-.report-summary .bar{margin-bottom:16px}
-.report-note{margin:18px 0 0;color:#9db4d6;font-size:13.5px;line-height:1.65}
-/* 기능 목록 */
-.feats{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.feat{background:var(--soft);border-radius:28px;padding:36px}
-.feat h3{font-size:23px;letter-spacing:-.03em;margin:0 0 10px}
-.feat p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
-.feat .badge{background:#fff;color:var(--blue)}.feat .badge.lock{color:#b45309}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.card{border-radius:28px;padding:40px;background:var(--sky)}
-.card.dark{background:var(--navy);color:#fff}
-.card h3{font-size:26px;letter-spacing:-.03em;margin:0 0 14px}
-.card p{margin:0;font-size:16.5px;line-height:1.75;color:#4e5968}
-.card.dark p{color:#b9cbe4}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.step{background:var(--soft);border-radius:28px;padding:36px}
-.step .n{font-size:15px;font-weight:800;color:var(--blue);margin-bottom:44px}
-.step h3{font-size:22px;letter-spacing:-.03em;margin:0 0 10px}
-.step p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
-.final{padding:130px 0;text-align:center}
-.final h2{font-size:clamp(38px,6vw,68px);letter-spacing:-.045em;line-height:1.18;margin:0 0 22px;font-weight:800}
-.final p{color:var(--muted);font-size:19px;margin:0 0 42px}
-footer{padding:44px 0 56px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}footer nav{margin-left:auto;display:flex;gap:18px}
-footer button{border:0;background:none;color:var(--muted);padding:0}
-.main-page{min-height:calc(100vh - 45px);background:var(--navy);color:#eaf1fc;padding:28px 0 60px}
-.main-note{max-width:1140px;margin:auto;padding:0 24px}
-.main-note .tag{display:inline-block;background:rgba(34,197,94,.16);color:#4ade80;font-size:13px;font-weight:800;border-radius:999px;padding:6px 13px}
-.main-note p{color:#9db4d6}
-.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
-.rv.in{opacity:1;transform:none}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:var(--ink);color:#fff;border-radius:14px;padding:14px 22px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+*{box-sizing:border-box}:root{--bg:#050f22;--bg2:#081a36;--text:#eef4ff;--muted:#9db4d6;--line:rgba(147,197,253,.22);--card:rgba(255,255,255,.055);--blue:#2f6bff;--sky:#22d3ee;--vio:#a78bfa;--ease:cubic-bezier(.22,1,.36,1);--shadow:0 34px 90px rgba(0,0,0,.5)}
+body.light{--bg:#eef3fb;--bg2:#f7faff;--text:#0e1b31;--muted:#5a6c88;--line:rgba(37,99,235,.18);--card:rgba(255,255,255,.7);--shadow:0 30px 70px rgba(30,60,120,.16)}
+html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;transition:.3s}
+a{color:inherit;text-decoration:none}button{font:inherit}.wrap{max-width:1240px;margin:auto;padding:0 28px;position:relative;z-index:2}
+.mesh{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,var(--bg),var(--bg2) 45%,var(--bg))}
+.mesh i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 24s ease-in-out infinite alternate}
+.mesh i:nth-child(1){width:60vw;height:60vw;left:-18vw;top:-28vw;background:radial-gradient(circle,#1d4ed8,transparent 65%)}
+.mesh i:nth-child(2){width:50vw;height:50vw;right:-16vw;top:8vh;background:radial-gradient(circle,#0891b2,transparent 65%);animation-delay:-8s}
+.mesh i:nth-child(3){width:44vw;height:44vw;left:24vw;top:150vh;background:radial-gradient(circle,#7c3aed,transparent 65%);opacity:.34}
+@keyframes drift{to{transform:translate(8vw,8vh) scale(1.14)}}
+.preview-bar{position:relative;z-index:90;backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg) 74%,transparent);border-bottom:1px solid var(--line)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--blue),var(--sky),var(--vio))}
+.preview-inner{height:54px;display:flex;align-items:center;gap:8px}.preview-label{font-size:12.5px;font-weight:900;letter-spacing:.06em;color:var(--muted);margin-right:auto}
+.seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 11px;border-radius:999px;font-weight:900;font-size:12px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff}
+.nav-wrap{position:relative;z-index:80;padding-top:14px}
+.nav-pill{display:flex;align-items:center;gap:22px;padding:10px 12px 10px 20px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 58%,transparent);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:950;letter-spacing:-.04em}
+.logo-mark{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#2f6bff,#06b6d4);box-shadow:0 10px 26px rgba(47,107,255,.45)}
+.nav{display:flex;gap:22px;margin-left:auto;color:var(--muted);font-weight:800;font-size:14px}.nav a:hover{color:var(--text)}
+.btn{border:0;border-radius:999px;padding:12px 21px;font-weight:950;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{transform:translateY(-2px)}.btn.primary{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;box-shadow:0 16px 38px rgba(47,107,255,.38)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}.btn.small{padding:10px 17px;font-size:13.5px}
+.hero{padding:76px 0 64px;text-align:center}.badge{display:inline-flex;gap:9px;align-items:center;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;font-weight:900}
+.badge i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.15)}
+h1{font-size:clamp(50px,8vw,100px);line-height:1.03;letter-spacing:-.055em;margin:28px 0 24px;font-weight:950}
+h1 .line{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}h1 .line>span{display:block;transform:translateY(112%);animation:rise 1s var(--ease) forwards}
+h1 .line:nth-child(2)>span{animation-delay:.13s}@keyframes rise{to{transform:none}}
+.grad{background:linear-gradient(92deg,#60a5fa,#22d3ee,#a78bfa,#f472b6,#60a5fa);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradmove 7s linear infinite}
+@keyframes gradmove{to{background-position:240% 0}}.lead{font-size:clamp(16px,2vw,20px);line-height:1.75;color:var(--muted);max-width:760px;margin:auto}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:36px 0 20px}.cta .btn{min-height:58px;padding:0 30px;font-size:16px}
+.hero-note{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:13.5px;font-weight:800}.hero-note span:before{content:"✓";color:#22c55e;margin-right:6px}
+.ex{font-size:11px;font-weight:950;color:#fbbf24;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.35);padding:3px 8px;border-radius:999px;white-space:nowrap}
+/* ===== 실제 화면 재현 공통 ===== */
+.shot-wrap{position:relative;max-width:1120px;margin:58px auto 0;perspective:1500px}
+.shot-glow{position:absolute;inset:14% 2% -5%;background:linear-gradient(135deg,rgba(47,107,255,.5),rgba(6,182,212,.3),rgba(167,139,250,.35));filter:blur(62px);border-radius:50%}
+.tilt{position:relative;transition:transform .35s var(--ease);transform-style:preserve-3d}
+.browser{border:1px solid rgba(147,197,253,.35);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);text-align:left;background:#081a36}
+.browser-top{height:46px;display:flex;align-items:center;gap:7px;padding:0 16px;background:#0b2145;color:#9db4d6;font-size:12.5px;border-bottom:1px solid rgba(147,197,253,.18)}
+.dot{width:10px;height:10px;border-radius:50%}.url{margin-left:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#c9d9f2}
+.app{--a-bg:#081a36;--a-card:#10294e;--a-card2:#0d2347;--a-text:#eaf1fc;--a-muted:#9db4d6;--a-line:rgba(147,197,253,.24);background:var(--a-bg);color:var(--a-text);font-size:14px}
+body.light .app{--a-bg:#f4f7fb;--a-card:#fff;--a-card2:#fff;--a-text:#16233b;--a-muted:#64748b;--a-line:#dbe6f5}
+.app-top{height:58px;display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid var(--a-line);background:var(--a-bg)}
+.app-logo{font-size:20px;font-weight:950;letter-spacing:-.04em;display:flex;gap:9px;align-items:center;white-space:nowrap}
+.app-logo i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;background:linear-gradient(145deg,#2f6bff,#06b6d4)}
+.app-cats{display:flex;gap:16px;color:var(--a-muted);font-weight:800;font-size:13.5px;white-space:nowrap}.app-cats b{color:var(--a-text)}
+.app-search{margin-left:auto;width:230px;height:38px;border:1px solid var(--a-line);border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--a-muted);font-size:13px;background:var(--a-card2)}
+.app-ico{width:36px;height:36px;border-radius:50%;border:1px solid var(--a-line);display:grid;place-items:center;flex:0 0 auto}
+.app-logout{font-weight:900;font-size:13.5px;white-space:nowrap}
+.app-body{padding:20px 22px 24px;position:relative}
+.noticebar{display:flex;gap:12px;align-items:center;font-size:14.5px;padding:2px 2px 14px}.noticebar b{color:#38bdf8}.noticebar span{color:var(--a-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.noticebar em{margin-left:auto;font-style:normal;color:var(--a-muted)}
+.hero-card{border-radius:24px;padding:26px 28px;background:linear-gradient(125deg,#0b2a5b,#123a75 55%,#0e4d7a);color:#fff;position:relative;overflow:hidden}
+.hero-card:after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.45),transparent 65%)}
+.hero-card h3{font-size:25px;margin:0 0 6px;letter-spacing:-.03em;position:relative;z-index:1}.hero-card p{margin:0;color:#bcd4f5;font-size:13.5px;position:relative;z-index:1}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;position:relative;z-index:1}
+.hero-stat{background:rgba(255,255,255,.09);border:1px solid rgba(147,197,253,.3);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+.hero-stat small{display:block;color:#bcd4f5;font-weight:800;margin-bottom:7px}.hero-stat strong{font-size:27px;letter-spacing:-.03em}.hero-stat span{display:block;color:#bcd4f5;font-size:12px;margin-top:4px}
+.ticker{display:flex;gap:18px;flex-wrap:wrap;padding:14px 4px 4px;color:var(--a-muted);font-size:12.5px;font-weight:800}.ticker b{color:var(--a-text)}.up{color:#f87171}.down{color:#60a5fa}
+.quick-head{display:flex;align-items:center;gap:10px;margin:20px 2px 12px}.quick-head b{font-size:17px}.quick-head span{color:var(--a-muted);font-size:12.5px}.quick-head em{margin-left:auto;font-style:normal;color:#38bdf8;font-weight:900;font-size:13px}
+.quick-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.quick-left{display:grid;gap:12px}.quick-right{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qcard{border:1px solid var(--a-line);border-radius:20px;background:var(--a-card);padding:18px;display:flex;gap:14px;align-items:center;transition:.25s;cursor:pointer}
+.qcard:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.65)}
+.qcard.wide{min-height:104px}.qcard.sq{flex-direction:column;align-items:flex-start;min-height:104px;gap:10px}
+.qcard b{font-size:16px;display:block}.qcard small{color:var(--a-muted);line-height:1.5;display:block;margin-top:3px;font-size:12.5px}
+.mico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font-size:21px;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(0,0,0,.22)}
+.blue{background:linear-gradient(135deg,#2f6bff,#0ea5e9)}.violet{background:linear-gradient(135deg,#7c3aed,#ec4899)}.green{background:linear-gradient(135deg,#059669,#84cc16)}
+.orange{background:linear-gradient(135deg,#f97316,#f59e0b)}.pink{background:linear-gradient(135deg,#db2777,#f472b6)}.cyan{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+.tools{display:flex;gap:8px;margin-top:16px}.tool{padding:10px 18px;border-radius:999px;border:1px solid var(--a-line);font-weight:900;font-size:13px;color:var(--a-muted)}
+.tool.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.dock{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:64px;border-radius:22px;padding:10px 8px;display:grid;gap:6px;background:linear-gradient(180deg,#0b2145,#0f2a52,#173d73);box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:3}
+.dock i{height:46px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-size:19px;color:#fff;position:relative}
+.dock i.on{background:rgba(59,130,246,.4);box-shadow:0 0 0 1px rgba(125,211,252,.6),0 8px 20px rgba(37,99,235,.45)}
+.dock i:hover{background:rgba(59,130,246,.32)}
+.news-card{margin-top:14px;border:1px solid var(--a-line);border-radius:20px;background:var(--a-card);padding:18px}
+.news-card b{font-size:15px}.news-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--a-line);font-size:13.5px}.news-row:last-child{border:0;padding-bottom:0}.news-row span{color:var(--a-muted);margin-left:auto;white-space:nowrap;font-size:12px}
+/* showcase */
+.section{padding:104px 0}.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--sky);font-weight:950;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase}
+.kicker:before{content:"";width:26px;height:2px;background:linear-gradient(90deg,var(--blue),var(--sky))}
+h2{font-size:clamp(36px,5.2vw,62px);letter-spacing:-.05em;line-height:1.1;margin:16px 0;font-weight:950}
+.section-head{max-width:860px;margin-bottom:42px}.section-head p{color:var(--muted);font-size:17.5px;line-height:1.8;margin:0}
+.reveal{opacity:0;transform:translateY(46px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.reveal.left{transform:translateX(-52px)}.reveal.right{transform:translateX(52px)}.reveal.in{opacity:1;transform:none}
+.showcase{display:grid;grid-template-columns:1.18fr .82fr;gap:52px;align-items:start}
+.sticky-shot{position:relative}
+.screen-stack{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(147,197,253,.35);box-shadow:var(--shadow);min-height:560px;background:#081a36}
+.screen{position:absolute;inset:0;opacity:0;transform:translateY(34px) scale(.99);transition:.55s var(--ease);pointer-events:none}
+.screen.on{opacity:1;transform:none;pointer-events:auto;position:relative}
+.screen-dots{display:flex;gap:8px;justify-content:center;margin-top:18px}.screen-dots button{width:34px;height:6px;border:0;border-radius:99px;background:rgba(100,116,139,.4);cursor:pointer;padding:0;transition:.3s}
+.screen-dots button.on{background:linear-gradient(90deg,var(--blue),var(--sky));width:56px}
+.steps-scroll{display:grid;gap:16px}
+.step-card{border:1px solid var(--line);border-radius:28px;padding:32px;background:var(--card);backdrop-filter:blur(14px);cursor:pointer;opacity:.38;transform:translateY(10px);transition:.5s var(--ease)}
+.step-card.on{opacity:1;transform:none;border-color:rgba(56,189,248,.6)}
+.step-card .num{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:950;margin-bottom:17px}
+.step-card h3{font-size:25px;letter-spacing:-.035em;margin:0 0 10px}.step-card p{color:var(--muted);line-height:1.8;margin:0;font-size:15px}
+.tag{display:inline-block;margin-top:17px;padding:7px 12px;border-radius:999px;background:rgba(47,107,255,.15);color:#7db4ff;font-size:12px;font-weight:950}
+body.light .tag{color:#1d4ed8}.tag.lock{background:rgba(245,158,11,.15);color:#f59e0b}
+/* app sub screens */
+.sub-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}.sub-head h3{font-size:22px;margin:0;letter-spacing:-.03em}.sub-head span{color:var(--a-muted);font-size:13px}
+.pill-tabs{display:flex;gap:7px;flex-wrap:wrap}.ptab{padding:9px 16px;border-radius:999px;border:1px solid var(--a-line);font-weight:900;font-size:13px;color:var(--a-muted);background:var(--a-card)}
+.ptab.on{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;border-color:transparent}
+.searchbox{height:50px;border:1.5px solid var(--a-line);border-radius:16px;background:var(--a-card2);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--a-muted);font-size:14px;margin:14px 0}
+.ins-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.ins-card{border:1px solid var(--a-line);border-radius:18px;background:var(--a-card);padding:16px;position:relative;transition:.22s;cursor:pointer}
+.ins-card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.6)}
+.ins-logo{height:44px;border-radius:12px;display:grid;place-items:center;font-weight:950;font-size:14px;color:#fff;margin-bottom:12px;letter-spacing:-.02em}
+.ins-card b{font-size:14.5px}.ins-card small{display:block;color:var(--a-muted);margin-top:3px;font-size:12px}
+.ins-info{position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;border:1px solid var(--a-line);display:grid;place-items:center;color:var(--a-muted);font-size:13px;background:var(--a-bg)}
+.fax-chip{display:inline-block;margin-top:9px;font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;background:rgba(245,158,11,.16);color:#f59e0b}
+.account-panel{margin-top:14px;border:1px solid var(--a-line);border-radius:18px;background:var(--a-card);padding:16px}
+.account-panel b{font-size:14.5px}.account-panel p{color:var(--a-muted);font-size:12.5px;line-height:1.6;margin:6px 0 0}
+.crm-layout{display:grid;grid-template-columns:168px 1fr;gap:14px}
+.crm-side{border-radius:20px;padding:14px 10px;background:linear-gradient(180deg,#0b2a5b,#081a36);color:#c9d9f2;display:grid;gap:7px;align-content:start}
+body.light .crm-side{background:#fff;color:#16233b;border:1px solid var(--a-line)}
+.crm-side div{padding:12px 13px;border-radius:14px;font-weight:850;font-size:13.5px;display:flex;gap:9px;align-items:center}
+.crm-side div.on{background:#2563eb;color:#fff}.crm-side span{margin-left:auto;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px;font-size:11px}
+.crm-main{min-width:0}.filter-row{display:flex;gap:8px;flex-wrap:wrap}.filter-row .ptab{padding:10px 15px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+th{color:var(--a-muted);text-align:left;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--a-line)}
+td{padding:14px 12px;border-bottom:1px solid var(--a-line);vertical-align:middle}
+tr.sel td{background:rgba(37,99,235,.12)}tbody tr{transition:.18s}tbody tr:hover td{background:rgba(56,189,248,.08)}
+.pill{font-size:11.5px;font-weight:950;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.done{background:rgba(34,197,94,.17);color:#22c55e}.prog{background:rgba(245,158,11,.17);color:#f59e0b}.print{background:rgba(59,130,246,.17);color:#60a5fa}.given{background:rgba(234,179,8,.18);color:#eab308}
+.summary{margin-top:14px;border:1px solid rgba(56,189,248,.4);border-radius:18px;padding:17px;background:linear-gradient(145deg,rgba(23,61,115,.55),rgba(11,33,69,.35))}
+body.light .summary{background:#eff6ff}.summary b{font-size:16px}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:13px}
+.summary-grid small{display:block;color:var(--a-muted);font-weight:800;margin-bottom:5px}.summary-grid strong{font-size:16px}
+.claim-steps{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.cstep{padding:9px 14px;border-radius:999px;border:1px solid var(--a-line);font-size:12.5px;font-weight:900;color:var(--a-muted);background:var(--a-card)}
+.cstep.on{background:linear-gradient(135deg,#059669,#0ea5e9);color:#fff;border-color:transparent}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:12.5px;font-weight:900;color:var(--a-muted);margin-bottom:7px}
+.input{height:50px;border:1.5px solid var(--a-line);border-radius:14px;background:var(--a-card2);display:flex;align-items:center;padding:0 15px;font-size:14px}
+.input.focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}.fchip{padding:11px 16px;border-radius:999px;border:1.5px solid var(--a-line);font-weight:900;font-size:13px;background:var(--a-card)}
+.fchip.on{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;border-color:transparent}
+.dropzone{border:1.5px dashed rgba(147,197,253,.55);border-radius:16px;padding:20px;text-align:center;color:var(--a-muted);font-size:13px;line-height:1.6}
+.bigbtn{height:54px;border-radius:16px;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;display:grid;place-items:center;font-weight:950;margin-top:16px;box-shadow:0 14px 32px rgba(37,99,235,.35)}
+.cov-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}
+.cov-panel{border:1px solid var(--a-line);border-radius:20px;background:var(--a-card);padding:19px}
+.cov-panel h4{margin:0 0 14px;font-size:16px}.bar-row{margin-bottom:16px}.bar-row label{display:flex;justify-content:space-between;font-size:13px;font-weight:850;margin-bottom:8px}.bar-row label span{color:var(--a-muted)}
+.track{height:11px;border-radius:999px;background:rgba(100,116,139,.22);overflow:hidden}.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#2f6bff,#22d3ee,#a78bfa);transition:width 1.15s var(--ease) .15s}
+.screen.on .fill{width:var(--w)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--a-line);font-size:13.5px}.kv span{color:var(--a-muted)}.kv:last-child{border:0}
+/* calendar + mobile */
+.split{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:start}
+.shot-card{border:1px solid rgba(147,197,253,.35);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);background:#081a36}
+.cal-badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.cbadge{padding:7px 12px;border-radius:999px;color:#fff;font-size:12px;font-weight:950}
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%}
+.cal-grid{grid-auto-rows:1fr;align-items:stretch}
+.dow{min-width:0;text-align:center;color:var(--a-muted);font-size:12px;font-weight:900;padding:5px 0;line-height:1.4}
+.dow.sun{color:#f87171}.dow.sat{color:#60a5fa}
+.day{min-width:0;min-height:74px;height:100%;border:1px solid var(--a-line);border-radius:14px;background:var(--a-card);padding:8px;font-size:13px;font-weight:850;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:hidden}
+.day.blank{border-color:transparent;background:transparent;box-shadow:none}
+.day .dnum{display:block;line-height:1.25}
+.day.sun .dnum{color:#f87171}.day.sat .dnum{color:#60a5fa}
+.day.today{border-color:#38bdf8;box-shadow:inset 0 0 0 1px rgba(56,189,248,.55)}
+.day.sel{background:#2563eb;color:#fff;border-color:#2563eb}
+.day.sel .dnum{color:#fff}
+.day .ev{display:block;max-width:100%;font-size:10.5px;line-height:1.35;padding:3px 6px;border-radius:7px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{width:374px;max-width:100%;margin:auto;border:10px solid #0b1220;border-radius:44px;overflow:hidden;background:#081a36;box-shadow:var(--shadow);text-align:left;position:relative}
+.phone .app-body{padding:16px 16px 92px}
+.m-top{height:54px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--a-line)}
+.m-seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(100,116,139,.18);margin:14px 0}
+.m-seg div{text-align:center;padding:11px 2px;border-radius:999px;font-size:13px;font-weight:950;color:var(--a-muted)}
+.m-seg div.on{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff}
+.m-card{border:1px solid var(--a-line);border-radius:19px;background:var(--a-card);padding:16px;margin-bottom:11px}
+.m-card-top{display:flex;gap:11px;align-items:center}.avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:950;background:linear-gradient(135deg,#2f6bff,#06b6d4)}
+.m-card b{font-size:16.5px}.m-card small{color:var(--a-muted);display:block;margin-top:2px}
+.m-status{display:flex;gap:6px;margin:12px 0 9px}.m-record{font-size:13.5px;line-height:1.55}.m-meta{display:flex;justify-content:space-between;border-top:1px solid var(--a-line);margin-top:11px;padding-top:11px;color:var(--a-muted);font-size:12.5px}
+.m-dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:7px;border-radius:20px;background:linear-gradient(135deg,#0b2145,#173d73);box-shadow:0 16px 38px rgba(0,0,0,.45)}
+.m-dock i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-style:normal;color:#fff;font-size:19px}.m-dock i.on{background:rgba(59,130,246,.42)}
+/* privacy/start/final */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid var(--line);border-radius:32px;padding:38px;background:var(--card);backdrop-filter:blur(14px)}
+.panel h3{font-size:27px;margin:0 0 12px;letter-spacing:-.035em}.panel p{color:var(--muted);line-height:1.8;margin:0}
+.checks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}.checks li{display:flex;gap:12px;color:var(--muted);line-height:1.65}.checks b{color:var(--text)}
+.check{flex:0 0 25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:rgba(34,197,94,.16);color:#22c55e;font-weight:950}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.step{border:1px solid var(--line);border-radius:28px;padding:30px;background:var(--card)}
+.step .num{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;font-weight:950;margin-bottom:18px}
+.step h3{margin:0 0 9px;font-size:20px}.step p{color:var(--muted);line-height:1.75;margin:0;font-size:14.5px}
+.approval{margin-top:16px;border:1px solid rgba(245,158,11,.42);border-radius:28px;padding:28px;display:flex;gap:18px;background:linear-gradient(135deg,rgba(245,158,11,.13),rgba(47,107,255,.1))}
+.approval h3{margin:0 0 7px}.approval p{margin:0;color:var(--muted);line-height:1.8}
+.final{margin:0 0 92px;border:1px solid var(--line);border-radius:42px;padding:78px 34px;text-align:center;background:radial-gradient(660px 310px at 50% -18%,rgba(56,189,248,.4),transparent 65%),var(--card);box-shadow:var(--shadow)}
+.final h2{margin-top:0}.final p{color:var(--muted);line-height:1.8;max-width:680px;margin:auto}
+footer{border-top:1px solid var(--line);padding:32px 0 50px;color:var(--muted);font-size:13.5px;position:relative;z-index:2}
+.footer{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.footer nav{display:flex;gap:17px;margin-left:auto}.footer button{border:0;background:transparent;color:var(--muted);font-weight:800;cursor:pointer;padding:0}
+.modal-back{display:none;position:fixed;inset:0;z-index:200;background:rgba(3,10,24,.66);backdrop-filter:blur(10px);place-items:center;padding:18px}.modal-back.on{display:grid}
+.modal{width:min(450px,100%);border:1px solid var(--line);border-radius:30px;padding:34px;position:relative;background:color-mix(in srgb,var(--bg2) 86%,transparent);backdrop-filter:blur(22px);box-shadow:var(--shadow);animation:pop .4s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.modal h3{font-size:29px;margin:16px 0 8px;letter-spacing:-.04em}.modal p{color:var(--muted);line-height:1.7;margin:0 0 22px}
+.close{position:absolute;right:17px;top:17px;width:37px;height:37px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.mfield{margin-bottom:13px}.mfield label{display:block;font-size:13px;font-weight:900;color:var(--muted);margin-bottom:7px}
+.mfield input{width:100%;height:53px;border:1.5px solid var(--line);border-radius:15px;background:transparent;color:var(--text);padding:0 15px;font:inherit;outline:none}
+.modal .btn{width:100%;min-height:55px}.switch{text-align:center;color:var(--muted);margin-top:17px;font-size:14px}.switch button{border:0;background:transparent;color:var(--sky);font-weight:950;cursor:pointer}
+.terms{max-height:52vh;overflow:auto;color:var(--muted);line-height:1.8;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:27px;transform:translate(-50%,18px);z-index:300;background:#0f2a52;color:#fff;border:1px solid rgba(125,211,252,.45);border-radius:15px;padding:14px 20px;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:900px){
- nav.main{display:none}header.site{top:0}.preview .hide{display:none}
- .hero{padding:72px 0 64px}section.block{padding:80px 0}
- .values,.steps,.cols,.feats,.report-grid{grid-template-columns:1fr}
- .report-kpis{grid-template-columns:1fr 1fr}.report-visual{padding:18px}
- .value{min-height:0}.value .ico{margin-bottom:8px}
- .sc-grid{grid-template-columns:1fr;gap:8px}.sc-sticky{top:76px;z-index:2}
- .mini{min-height:0;padding:20px}.sc-card{padding:34px 0}
- .today-grid{grid-template-columns:1fr 1fr}.today-grid div:last-child{display:none}
- .quick{grid-template-columns:1fr}.app-top span:nth-child(n+4){display:none}
-}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.sc-screen.on{animation:none}.bar i{transition:none}}
+@media(max-width:1080px){.showcase{grid-template-columns:1fr}.sticky-shot{position:relative}.app-cats{display:none}.dock{display:none}}
+@media(max-width:720px){.wrap{padding:0 16px}.preview-label{display:none}.preview-inner{justify-content:flex-end}.seg button{padding:6px 8px}.nav{display:none}.nav-pill .btn.ghost{display:none}
+.hero{padding:52px 0}.section{padding:70px 0}.app-search{display:none}.hero-stats{grid-template-columns:1fr 1fr}.hero-stat:last-child{display:none}
+.quick-grid,.split,.panels,.steps3{grid-template-columns:1fr}.ins-grid{grid-template-columns:1fr 1fr}.crm-layout{grid-template-columns:1fr}.crm-side{grid-template-columns:repeat(3,1fr)}
+.crm-side div{justify-content:center;padding:11px 4px}.crm-side span{display:none}.summary-grid{grid-template-columns:1fr 1fr}.cov-grid,.form-grid{grid-template-columns:1fr}
+.cal-dow,.cal-grid{gap:4px}.day{min-height:58px;padding:6px 5px;border-radius:11px}.app-body{padding:16px}.footer nav{margin-left:0}.approval{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}.reveal{opacity:1;transform:none}h1 .line>span{transform:none}.mesh i{animation:none}}
+body.reduced *,body.reduced *:before,body.reduced *:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+body.reduced .reveal{opacity:1;transform:none}body.reduced h1 .line>span{transform:none}body.reduced .mesh i{animation:none}
 
-.view{display:block}
-
-/* v451 모바일 깨짐 수정 */
-html,body{overflow-x:clip}
+/* ===== intro-real2: flow views, no sticky cover, mobile font fix ===== */
+.view{display:none}.view.on{display:block}
 body{word-break:keep-all;overflow-wrap:break-word}
-@media(max-width:600px){
- .wrap{padding:0 18px}
- header.site .wrap{gap:10px;height:58px}
- .logo{font-size:17px;gap:7px;white-space:nowrap}
- .logo img{height:26px !important}
- .head-cta{gap:6px}
- .btn{padding:9px 14px;font-size:13.5px;white-space:nowrap}
- .btn.big{padding:14px 22px;font-size:15px}
- .hero{padding:56px 0 52px}
- .hero .kicker{font-size:14px;margin-bottom:16px}
- .hero h1{font-size:38px;line-height:1.18;margin-bottom:20px}
- .hero .lead{font-size:15.5px;line-height:1.65;margin-bottom:30px}
- .hero .lead br{display:none}
- .hero-shot{margin-top:44px}
- .shot{border-radius:20px}
- .shot-bar{height:36px;padding:0 12px;font-size:11.5px}
- .app-top{gap:12px;padding:0 16px;height:48px;font-size:12.5px;white-space:nowrap;overflow:hidden}
- .app-top .logo2{font-size:15px}
- .app-body{padding:16px}
- .notice{font-size:12.5px;padding-bottom:12px}
- .today{padding:18px;border-radius:16px}
- .today h3{font-size:18px}.today p{font-size:12.5px}
- .today-grid{gap:8px;margin-top:14px}
- .today-grid div{padding:13px}
- .today-grid small{font-size:11.5px}.today-grid strong{font-size:22px}
- .quick{gap:8px}.quick div{padding:14px;font-size:14px}
- section.block{padding:64px 0}
- .sec-head{margin-bottom:34px}
- .sec-head h2{font-size:30px;line-height:1.28;margin-bottom:14px}
- .sec-head p{font-size:15px}
- .value,.feat,.step{padding:26px 22px;border-radius:22px}
- .value .ico{width:52px;height:52px;border-radius:16px;font-size:25px}
- .value h3{font-size:20px;margin:18px 0 8px}
- .value p,.feat p,.step p{font-size:14.5px}
- .feat h3{font-size:19px}
- .sc-sticky{top:66px}
- .mini{padding:16px;border-radius:18px}
- .mini h4{font-size:16px;margin-bottom:12px}
- .mini .rowline{padding:11px 12px;font-size:13px;gap:8px;border-radius:12px}
- .mini .rowline small{font-size:11.5px}
- .chip{font-size:11px;padding:4px 8px}
- .sc-card{padding:28px 0}
- .sc-card h3{font-size:24px}
- .sc-card p{font-size:15px;line-height:1.65}
- .report-copy .kicker{font-size:14px}
- .report-copy h2{font-size:34px}
- .report-copy>p{font-size:15.5px;margin-bottom:22px}
- .report-points div{grid-template-columns:28px 1fr;padding:16px 2px}
- .report-points b{font-size:15.5px}.report-points p{font-size:14px}
- .report-visual{padding:14px;border-radius:22px}
- .report-pdf,.report-summary{padding:17px;border-radius:16px}
- .report-kpis{grid-template-columns:repeat(3,1fr);gap:7px}
- .report-kpis div{padding:11px 9px}
- .report-kpis small{font-size:11px}.report-kpis strong{font-size:16px;white-space:nowrap}
- .card{padding:26px 22px;border-radius:22px}
- .card h3{font-size:21px}.card p{font-size:14.5px}
- .step .n{margin-bottom:22px}
- .final{padding:80px 0}
- .final h2{font-size:34px}.final p{font-size:16px;margin-bottom:32px}
- footer{padding:34px 0 44px;font-size:12.5px}
- footer .wrap{gap:10px 14px}
- footer nav{margin-left:0;gap:14px;flex-wrap:wrap}
+h1,h2,h3,p,small,span,b,td,th{word-break:keep-all}
+h1{line-height:1.12;letter-spacing:-.045em}
+h1 .line{padding-bottom:.14em;margin-bottom:-.14em}
+.view:not(.on) h1 .line>span{animation:none;transform:translateY(112%)}
+section[id]{scroll-margin-top:24px}
+.login-page{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:40px 18px 56px;position:relative;z-index:2}
+.login-box{width:min(430px,100%)}
+.login-brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:950;letter-spacing:-.04em;margin-bottom:20px}
+.login-card{border:1px solid var(--line);border-radius:28px;padding:32px 30px 26px;background:var(--card);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.login-title{font-size:25px;line-height:1.25;letter-spacing:-.035em;margin:0 0 6px;font-weight:950}
+.login-sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 22px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(100,116,139,.14);margin-bottom:20px}
+.auth-tabs button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:10px 6px;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap}
+.auth-tabs button.on{background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff}
+.login-card .mfield label{color:var(--muted)}
+.login-card .mfield input{background:rgba(100,116,139,.08)}
+.remember{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13.5px;margin:2px 0 16px}
+.login-cta{width:100%;min-height:54px;font-size:15.5px}
+.kakao-btn{width:100%;min-height:52px;margin-top:10px;background:#FEE500;color:#191919;font-size:15px}
+.find-row{display:flex;justify-content:center;margin-top:16px}.find-row button{border:0;background:none;color:var(--muted);font-size:13.5px;cursor:pointer;padding:6px}
+.intro-link{margin:22px 0 0;text-align:center;color:var(--muted);font-size:14.5px;line-height:1.6}
+.intro-link button{border:0;background:none;color:var(--text);font-weight:950;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:4px 2px;font-size:14.5px}
+.login-foot{margin:16px 0 0;text-align:center;color:var(--muted);font-size:12.5px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.login-foot button{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 2px;font-size:12.5px;white-space:nowrap}
+.member-page{padding:72px 28px 90px;position:relative;z-index:2}
+.member-card{border:1px solid rgba(147,197,253,.35);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);margin:36px 0 26px}
+.report-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:center}
+.report-visual{border:1px solid rgba(147,197,253,.35);border-radius:30px;padding:26px;background:linear-gradient(150deg,#0b2a5b,#081a36 62%);box-shadow:var(--shadow);color:#eaf1fc}
+.report-pdf{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;color:#16233b;border-radius:18px;padding:20px 22px}
+.report-pdf b{font-size:16px;letter-spacing:-.02em}.report-pdf small{display:block;color:#64748b;margin-top:4px;font-size:12.5px;line-height:1.5}
+.pdf-chip{color:#dc2626;border:1px solid #fecaca;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:950;white-space:nowrap}
+.report-arrow{text-align:center;color:#7db4ff;font-size:22px;line-height:1.6}
+.report-summary{border:1px solid var(--a-line);border-radius:20px;padding:22px}
+.report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.report-kpis div{background:rgba(255,255,255,.06);border:1px solid var(--a-line);border-radius:14px;padding:14px}
+.report-kpis small{display:block;color:var(--a-muted);font-size:12px;font-weight:800;margin-bottom:5px}
+.report-kpis strong{font-size:19px;letter-spacing:-.025em;white-space:nowrap}
+.report-visual.in .report-fill,.report-visual .report-fill{width:var(--w)}
+.report-note{color:var(--a-muted);font-size:12.5px;line-height:1.65;margin:14px 0 0}
+.report-points{display:grid}
+.report-points article{display:grid;grid-template-columns:42px 1fr;gap:14px;padding:22px 2px;border-bottom:1px solid var(--line)}
+.report-points article:first-child{border-top:1px solid var(--line)}
+.report-points article>span{color:var(--sky);font-weight:950;font-size:15px;padding-top:3px}
+.report-points h3{font-size:21px;letter-spacing:-.03em;margin:0 0 7px;line-height:1.35}
+.report-points p{color:var(--muted);line-height:1.75;margin:0;font-size:15px}
+.report-points .tag{justify-self:start}
+@media(max-width:1080px){.report-grid{grid-template-columns:1fr;gap:28px}}
+@media(max-width:720px){
+ .wrap{padding:0 16px}
+ .preview-inner{height:auto;min-height:54px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap;justify-content:flex-start}
+ .preview-label{display:none}
+ .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+ .seg button{white-space:nowrap;font-size:11.5px;padding:6px 9px}
+ .nav-wrap{padding-top:10px}.nav-pill{gap:10px;padding:9px 10px 9px 16px}
+ .logo{font-size:18px}.logo-mark{width:31px;height:31px;border-radius:10px}
+ .nav-pill .btn.small{padding:9px 14px;font-size:13px;white-space:nowrap}
+ .hero{padding:46px 0 52px}
+ h1{font-size:clamp(36px,11vw,48px);line-height:1.16;letter-spacing:-.04em;margin:22px 0 18px}
+ .lead{font-size:15.5px;line-height:1.7}
+ .badge{font-size:12px;padding:7px 12px}
+ .cta{gap:9px;margin:28px 0 16px}.cta .btn{min-height:52px;padding:0 20px;font-size:15px}
+ .hero-note{gap:8px 14px;font-size:12.5px;line-height:1.6}
+ .shot-wrap{margin-top:40px}.browser{border-radius:20px}
+ .browser-top{height:40px;padding:0 12px;font-size:11.5px}.url{padding:5px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .app{font-size:13px}.app-top{height:52px;padding:0 14px;gap:10px}
+ .app-logo{font-size:17px}.app-logo i{width:28px;height:28px}
+ .app-ico{width:32px;height:32px}.app-logout{font-size:12.5px}
+ .app-body{padding:15px 14px 18px}
+ .noticebar{font-size:13px;gap:8px;padding-bottom:12px}.noticebar em{display:none}
+ .hero-card{padding:20px 18px;border-radius:20px}.hero-card h3{font-size:20px;line-height:1.35}.hero-card p{font-size:12.5px;line-height:1.6}
+ .hero-stats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+ .hero-stat{padding:12px 10px;border-radius:14px}.hero-stat:last-child{display:block}
+ .hero-stat small{font-size:11.5px;line-height:1.4}.hero-stat strong{font-size:19px;white-space:nowrap}.hero-stat span{font-size:11px;line-height:1.45}
+ .ticker{gap:8px 13px;font-size:11.5px;line-height:1.6}
+ .quick-head{flex-wrap:wrap}.quick-head b{font-size:15.5px}
+ .qcard{padding:15px;border-radius:17px}.qcard.wide,.qcard.sq{min-height:0}.qcard b{font-size:15px;line-height:1.4}.qcard small{font-size:12px}
+ .mico{width:42px;height:42px;border-radius:13px;font-size:19px}
+ .tools{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tools::-webkit-scrollbar{display:none}.tool{white-space:nowrap;padding:9px 15px}
+ .news-row{font-size:12.5px;line-height:1.55;gap:9px}
+ .section{padding:64px 0}.section-head{margin-bottom:30px}
+ h2{font-size:clamp(29px,8.6vw,38px);line-height:1.22;letter-spacing:-.04em}
+ .section-head p{font-size:15px;line-height:1.75}
+ .showcase{gap:26px}.screen-stack{min-height:0;border-radius:20px}
+ .sub-head{flex-wrap:wrap;gap:8px}.sub-head h3{font-size:19px}.sub-head span{font-size:12px}
+ .pill-tabs,.filter-row,.claim-steps,.cal-badges{flex-wrap:wrap}
+ .ptab,.cstep{font-size:12px;padding:8px 12px;white-space:nowrap}
+ .searchbox{height:46px;font-size:13px;padding:0 13px}
+ .ins-grid{grid-template-columns:1fr 1fr;gap:9px}.ins-card{padding:13px;border-radius:15px}
+ .ins-logo{height:38px;font-size:12px;padding:0 6px;text-align:center;line-height:1.3}
+ .ins-card b{font-size:13px;line-height:1.4}.ins-card small{font-size:11px;line-height:1.5}
+ .crm-side{grid-template-columns:repeat(3,1fr)}.crm-side div{font-size:12px;line-height:1.4;padding:10px 3px}
+ table{font-size:12.5px}th,td{padding:11px 8px;line-height:1.5}
+ th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}
+ .pill{font-size:11px;padding:4px 8px}
+ .summary{padding:15px}.summary-grid{gap:10px}.summary-grid strong{font-size:14.5px;line-height:1.45}
+ .input{height:47px;font-size:13.5px}.field label{font-size:12px;line-height:1.5}
+ .fchip{padding:10px 13px;font-size:12.5px;white-space:nowrap}
+ .dropzone{padding:16px;font-size:12.5px}
+ .cov-panel{padding:16px}.bar-row label{font-size:12.5px;gap:8px;line-height:1.5}
+ .kv{font-size:12.5px;line-height:1.55}
+ .step-card{padding:24px 22px;border-radius:22px;opacity:.72}
+ .step-card h3{font-size:21px;line-height:1.35}.step-card p{font-size:14px;line-height:1.75}
+ .report-visual{padding:17px;border-radius:22px}.report-pdf{padding:16px}.report-pdf b{font-size:14.5px}
+ .report-summary{padding:17px}.report-kpis{gap:8px}.report-kpis div{padding:11px 9px}
+ .report-kpis strong{font-size:15.5px}.report-kpis small{font-size:11px}
+ .report-points article{grid-template-columns:34px 1fr;padding:18px 0}
+ .report-points h3{font-size:18px}.report-points p{font-size:14px;line-height:1.7}
+ .cal-dow,.cal-grid{gap:4px}.dow{font-size:11.5px;padding:4px 0}.day{min-height:54px;padding:6px 4px;font-size:12px;border-radius:11px;gap:4px}
+ .day .ev{font-size:9.5px;padding:2px 4px}.cbadge{font-size:11px;padding:6px 9px}
+ .phone{border-width:6px;border-radius:34px}.phone .app-body{padding:14px 13px 88px}
+ .m-seg div{font-size:12px;padding:10px 1px;line-height:1.35}
+ .m-card{padding:14px}.m-card b{font-size:15.5px}.m-record{font-size:13px}.m-meta{font-size:11.5px;gap:8px}
+ .panel{padding:26px 22px;border-radius:24px}.panel h3{font-size:22px;line-height:1.35}.panel p{font-size:14.5px;line-height:1.75}
+ .checks{gap:13px}.checks li{font-size:14px;line-height:1.65}
+ .step{padding:24px 22px;border-radius:22px}.step p{font-size:14px}
+ .approval{padding:22px;border-radius:22px}.approval p{font-size:14px}
+ .final{padding:52px 20px;border-radius:28px;margin-bottom:64px}.final p{font-size:15px}
+ .login-page{padding:30px 14px 44px;min-height:0}
+ .login-brand{font-size:19px;margin-bottom:16px}
+ .login-card{padding:26px 20px 22px;border-radius:24px}
+ .login-title{font-size:22px}.login-sub{font-size:13px;margin-bottom:18px}
+ .auth-tabs button{font-size:13.5px;padding:9px 4px}
+ .mfield{margin-bottom:11px}.mfield label{font-size:12.5px}.mfield input{height:49px;font-size:14.5px;border-radius:13px}
+ .remember{font-size:13px}.login-cta{min-height:51px;font-size:15px}.kakao-btn{min-height:50px;font-size:14.5px}
+ .intro-link{font-size:13.5px}.intro-link button{font-size:13.5px}
+ .member-page{padding:48px 16px 70px}
+ .modal{padding:26px 20px;border-radius:24px}.modal h3{font-size:24px}
+ footer{padding:26px 0 40px}.footer{gap:12px;font-size:12.5px;line-height:1.6}
 }
 @media(max-width:380px){
- .wrap{padding:0 15px}
- .logo{font-size:16px}.btn{padding:8px 12px;font-size:13px}
- .hero h1{font-size:34px}
- .sec-head h2{font-size:27px}
- .report-copy h2{font-size:30px}
- .today-grid strong{font-size:20px}
- .mini .rowline{font-size:12.5px}
+ .cal-dow,.cal-grid{gap:3px}.day{min-height:50px;padding:5px 3px;font-size:11.5px;border-radius:10px}.day .ev{font-size:9px;padding:2px 3px}
+ h1{font-size:34px}.hero-stat strong{font-size:17px}
+ .ins-grid{grid-template-columns:1fr}.report-kpis{grid-template-columns:1fr 1fr}
+ .report-kpis div:last-child{grid-column:1/-1}
+ .nav-pill .btn.ghost{display:none}
+ .login-card{padding:24px 16px 20px}
 }
+
+/* ===== 보장분석 리포트 실제 모습 · 옆으로 넘기기 ===== */
+.report-book{border:1px solid rgba(147,197,253,.35);border-radius:30px;padding:20px;background:linear-gradient(150deg,#0b2a5b,#081a36 62%);box-shadow:var(--shadow);color:#eaf1fc;min-width:0}
+.report-book-head{display:flex;align-items:center;gap:10px;margin:2px 2px 14px}
+.report-book-head b{font-size:15px;letter-spacing:-.02em}
+.report-book-head span{color:var(--a-muted);font-size:12px}
+.report-page-count{margin-left:auto;font-weight:950;font-size:13px;color:#7db4ff;white-space:nowrap}
+.report-viewport{position:relative}
+.report-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:18px;outline:none}
+.report-track::-webkit-scrollbar{display:none}
+.report-page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#fff;color:#16233b;border-radius:18px;aspect-ratio:210/270;padding:26px 26px 42px;display:flex;flex-direction:column}
+.report-page:before{content:"예시 데이터 GAON ONE\A예시 데이터 GAON ONE\A예시 데이터 GAON ONE";position:absolute;left:-22%;top:18%;width:145%;transform:rotate(-28deg);font-size:30px;line-height:2.6;font-weight:950;letter-spacing:.1em;text-align:center;color:rgba(37,99,235,.17);white-space:pre;pointer-events:none;z-index:5}
+.report-page:after{content:"예시 데이터";position:absolute;right:18px;bottom:14px;font-size:10.5px;font-weight:900;color:#94a3b8;letter-spacing:.08em;z-index:3}
+.rp-head{display:flex;align-items:flex-start;gap:12px;border-bottom:3px solid #0b2145;padding-bottom:14px;position:relative;z-index:1}
+.rp-logo{width:38px;height:38px;border-radius:11px;background:#0b2145;color:#fff;display:grid;place-items:center;font-weight:950;flex:0 0 auto}
+.rp-head h3{margin:0;font-size:20px;letter-spacing:-.035em;line-height:1.25}
+.rp-head p{margin:4px 0 0;color:#64748b;font-size:11.5px;line-height:1.5}
+.rp-no{margin-left:auto;text-align:right;color:#64748b;font-size:11px;line-height:1.55;white-space:nowrap}
+.rp-no b{display:block;color:#0b2145;font-size:13px}
+.rp-body{position:relative;z-index:1;padding-top:18px;flex:1;display:flex;flex-direction:column;min-height:0}
+.rp-title{font-size:17px;letter-spacing:-.03em;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.rp-title:before{content:"";width:4px;height:19px;border-radius:99px;background:#2563eb}
+.rp-customer{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-bottom:14px}
+.rp-box{border:1px solid #dbe6f5;border-radius:14px;padding:14px;background:#f8fbff}
+.rp-box small{display:block;color:#64748b;font-size:11px;font-weight:800;margin-bottom:5px}
+.rp-box strong{font-size:17px;letter-spacing:-.025em}
+.rp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+.rp-kpi{border-radius:14px;padding:13px 12px;background:#0b2145;color:#fff}
+.rp-kpi:nth-child(2){background:#2563eb}.rp-kpi:nth-child(3){background:#0891b2}
+.rp-kpi small{display:block;color:rgba(255,255,255,.75);font-size:10.5px;font-weight:800;margin-bottom:5px}
+.rp-kpi strong{font-size:17px;letter-spacing:-.03em;white-space:nowrap}
+.rp-table{width:100%;border-collapse:collapse;font-size:12px;margin:0}
+.rp-table th{background:#eef4ff;color:#334155;text-align:left;padding:9px 8px;border:1px solid #dbe6f5;font-size:11px;line-height:1.4}
+.rp-table td{padding:10px 8px;border:1px solid #e2e8f0;line-height:1.45;vertical-align:middle;background:rgba(255,255,255,.88)}
+.rp-table td.num,.rp-table th.num{text-align:right;white-space:nowrap}
+.rp-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:950;white-space:nowrap}
+.rp-badge.red{background:#fee2e2;color:#b91c1c}.rp-badge.green{background:#dcfce7;color:#15803d}.rp-badge.blue{background:#dbeafe;color:#1d4ed8}.rp-badge.amber{background:#fef3c7;color:#b45309}
+.rp-bar-row{margin-bottom:13px}
+.rp-bar-row label{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:850;margin-bottom:6px}
+.rp-bar-row label span{color:#64748b;font-weight:700;text-align:right}
+.rp-track{height:9px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.rp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#06b6d4)}
+.rp-fill.low{background:linear-gradient(90deg,#dc2626,#f97316)}
+.rp-note{margin-top:auto;border-top:1px solid #e2e8f0;padding-top:11px;color:#64748b;font-size:10.5px;line-height:1.6}
+.rp-callout{border-radius:14px;padding:14px 15px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:12.5px;line-height:1.65;margin-bottom:12px}
+.rp-callout.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+.rp-list{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:12.5px;line-height:1.6}
+.rp-list li{display:flex;gap:9px}.rp-list li:before{content:"✓";color:#2563eb;font-weight:950}
+.report-controls{display:flex;align-items:center;gap:10px;margin-top:15px}
+.report-nav{width:44px;height:44px;border-radius:50%;border:1px solid rgba(147,197,253,.45);background:rgba(255,255,255,.08);color:#fff;font-size:22px;cursor:pointer;display:grid;place-items:center;transition:.2s;flex:0 0 auto}
+.report-nav:hover{background:rgba(59,130,246,.35)}
+.report-nav:disabled{opacity:.32;cursor:default;transform:none}
+.report-dots{display:flex;gap:7px;justify-content:center;flex:1}
+.report-dots button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(157,180,214,.45);cursor:pointer;transition:.25s}
+.report-dots button.on{width:26px;background:#38bdf8}
+.report-swipe-hint{text-align:center;color:var(--a-muted);font-size:12px;margin:10px 0 0}
+@media(max-width:720px){
+ .report-book{padding:14px;border-radius:22px}
+ .report-page{padding:19px 17px 38px;aspect-ratio:210/292;border-radius:15px}
+ .report-page:before{font-size:21px;top:20%}
+ .rp-head{padding-bottom:11px}.rp-logo{width:32px;height:32px;border-radius:9px}
+ .rp-head h3{font-size:16.5px}.rp-head p{font-size:10.5px}.rp-no{font-size:10px}.rp-no b{font-size:11.5px}
+ .rp-body{padding-top:14px}.rp-title{font-size:15px;margin-bottom:10px}
+ .rp-customer{gap:8px}.rp-box{padding:11px}.rp-box strong{font-size:14.5px}
+ .rp-kpis{gap:7px}.rp-kpi{padding:11px 9px}.rp-kpi strong{font-size:14px}
+ .rp-table{font-size:10.8px}.rp-table th,.rp-table td{padding:8px 6px}
+ .rp-bar-row{margin-bottom:11px}.rp-bar-row label{font-size:11.5px}
+ .report-nav{width:42px;height:42px}
+}
+@media(max-width:380px){
+ .report-page{padding:16px 13px 36px}
+ .rp-table th:nth-child(3),.rp-table td:nth-child(3){display:none}
+ .rp-kpi strong{font-size:13px}
+}
+
+/* ===== 보장분석 리포트 실제 입력 화면 재현 ===== */
+.cov-screen{position:relative;overflow:hidden;background:#081a36;border:1px solid rgba(147,197,253,.35);border-radius:22px;color:#eaf1fc}
+.cov-screen:before{content:"예시 데이터 GAON ONE\A예시 데이터 GAON ONE\A예시 데이터 GAON ONE\A예시 데이터 GAON ONE";position:absolute;left:-30%;top:22%;width:160%;transform:rotate(-28deg);font-size:26px;line-height:3;font-weight:950;letter-spacing:.1em;text-align:center;color:rgba(125,180,255,.16);white-space:pre;pointer-events:none;z-index:6}
+.cov-top{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#0b2145;border-bottom:1px solid rgba(147,197,253,.25)}
+.cov-top b{font-size:16px}.cov-top span{margin-left:auto;color:#9db4d6;font-size:12px}
+.cov-tabs{display:flex;gap:8px;padding:12px 16px 0}
+.cov-tab{padding:9px 14px;border:1px solid rgba(147,197,253,.35);border-bottom:0;border-radius:12px 12px 0 0;background:#0d2a52;font-size:13px;font-weight:800}
+.cov-tab.on{background:#123a73;color:#fff}
+.cov-body{padding:14px 16px 18px;display:grid;gap:14px;background:linear-gradient(180deg,#0d2a52,#081a36)}
+.cov-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cov-btn{padding:9px 13px;border-radius:11px;border:1px solid rgba(147,197,253,.4);background:#10294e;font-size:12.5px;font-weight:850}
+.cov-btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.cov-card{border:1px solid rgba(147,197,253,.28);border-radius:16px;padding:15px;background:rgba(16,41,78,.82)}
+.cov-card h4{margin:0 0 12px;font-size:15px}
+.cov-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cov-field label{display:block;color:#9db4d6;font-size:11px;font-weight:800;margin-bottom:5px}
+.cov-input{min-height:38px;display:flex;align-items:center;padding:8px 11px;border-radius:10px;background:#0a1f3f;border:1px solid rgba(147,197,253,.25);font-size:13px}
+.cov-colors{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.cov-colors i{width:26px;height:26px;border-radius:50%;border:2px solid transparent}
+.cov-colors i.on{border-color:#fff;box-shadow:0 0 0 2px #2563eb}
+.cov-check{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0}
+.cov-check b{color:#38bdf8}
+.cov-sub{color:#9db4d6;font-size:11.5px;line-height:1.55}
+.cov-drop{border:1.5px dashed rgba(125,180,255,.65);border-radius:14px;padding:16px;text-align:center;background:rgba(37,99,235,.12)}
+.cov-drop b{display:block;font-size:13.5px;margin-bottom:5px}.cov-drop span{color:#9db4d6;font-size:11.5px;line-height:1.5}
+.cov-order{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#0a1f3f;font-size:12.5px}
+.cov-order span:last-child{margin-left:auto;color:#7db4ff}
+.cov-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+.cov-table th,.cov-table td{padding:9px 8px;border-bottom:1px solid rgba(147,197,253,.18);text-align:left}
+.cov-table td:last-child{text-align:right;color:#c7d8f5}
+.cov-preview{border-radius:14px;background:#fff;color:#16233b;padding:15px}
+.cov-preview b{font-size:14px}.cov-preview p{color:#64748b;font-size:11.5px;line-height:1.6;margin:6px 0 0}
+
+/* ===== 보장분석 사용 흐름 (기능만) ===== */
+.cov-flow{display:flex;align-items:stretch;gap:8px;margin:0 0 26px;flex-wrap:wrap}
+.cov-flow div{flex:1 1 140px;display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.cov-flow b{width:28px;height:28px;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+.cov-flow span{font-weight:850;font-size:14.5px;letter-spacing:-.02em;line-height:1.35}
+.cov-flow small{display:block;color:var(--muted);font-weight:600;font-size:11.5px;margin-top:2px}
+.cov-flow i{align-self:center;color:var(--sky);font-style:normal;font-weight:950}
+.report-grid{align-items:start}
+@media(max-width:720px){.cov-flow{gap:6px}.cov-flow div{flex:1 1 42%;padding:11px 12px}.cov-flow i{display:none}.cov-flow span{font-size:13.5px}}
+@media(max-width:720px){.cov-grid{grid-template-columns:1fr}.cov-screen:before{font-size:19px}.cov-body{padding:12px}.cov-top,.cov-tabs{padding-left:12px;padding-right:12px}}
 </style></head><body>
+<div class="mesh" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<header class="site"><div class="wrap">
-<a class="logo" href="./intro.html"><img src="./icons/my-logo.png" alt="가온 원 로고" style="height:30px;width:auto">가온 원</a>
-<nav class="main"><a href="#why">왜 가온 원</a><a href="#showcase">화면으로 보기</a><a href="#report">보장분석 리포트</a><a href="#features">기능</a><a href="#start">시작 방법</a></nav>
-<div class="head-cta"><button class="btn" onclick="location.href='./?auth=login'">로그인</button><button class="btn primary" onclick="location.href='./?auth=register'">회원가입</button></div>
-</div></header>
+<div class="wrap nav-wrap"><header class="nav-pill">
+<a class="logo" href="#"><span class="logo-mark">◈</span>가온 원</a>
+<nav class="nav"><a href="#showcase">실제 화면</a><a href="#report">보장분석 리포트</a><a href="#calendar">달력·모바일</a><a href="#privacy">데이터 보관</a><a href="#start">시작 방법</a></nav>
+<button class="btn ghost small" onclick="location.href='./?auth=login'">로그인</button>
+<button class="btn primary small" onclick="location.href='./?auth=register'">회원가입</button>
+</header></div>
+
 <main>
-<section class="hero"><div class="wrap">
-<p class="kicker rv">보험 설계사를 위한 업무 공간</p>
-<h1 class="rv">전산부터 청구까지,<br><span class="dim">업무가 한곳에</span><br>모이는 곳</h1>
-<p class="lead rv">보험사 전산을 찾고, 고객을 챙기고, 청구서를 만드는 일.<br>가온 원에서는 화면을 옮겨 다니지 않아도 돼요.</p>
-<div class="hero-cta rv"><button class="btn primary big" onclick="location.href='./?auth=register'">회원가입</button><button class="btn big" onclick="location.href='./?auth=login'">로그인으로 돌아가기</button></div>
-<div class="hero-shot rv"><div class="shot">
-<div class="shot-bar"><i></i><i></i><i></i><span>gaoninsu.vercel.app</span><span class="ex">예시 데이터</span></div>
-<div class="app-top"><span class="logo2">가온 원</span><span><b>업무도구</b></span><span>보험</span><span>자료</span><span>보험사 전산 바로가기</span><span style="margin-left:auto">로그아웃</span></div>
+<section class="wrap hero">
+<span class="badge"><i></i>보험 설계사를 위한 업무 공간</span>
+<h1><span class="line"><span>가입 전에 먼저</span></span><span class="line"><span class="grad">실제 화면으로</span></span><span class="line"><span>확인하세요.</span></span></h1>
+<p class="lead">아래 화면은 실제 가온 원의 상단바·히어로·빠른메뉴와 각 업무 화면을 그대로 재현한 모습이에요. 고객 이름과 수치는 예시입니다.</p>
+<div class="cta"><button class="btn primary" onclick="location.href='./?auth=register'">무료로 가입하기 →</button><a class="btn ghost" href="#showcase">스크롤하며 둘러보기</a></div>
+<div class="hero-note"><span>고객 정보 기기 전용 저장</span><span>일부 기능 운영자 승인제</span><span>PC·모바일 사용</span></div>
+
+<div class="shot-wrap" aria-label="가온 원 메인 화면 재현">
+<div class="shot-glow"></div>
+<div class="tilt" id="tilt"><div class="browser">
+<div class="browser-top"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="url">gaoninsu.vercel.app</span><span class="ex" style="margin-left:auto">예시 데이터</span></div>
+<div class="app">
+<div class="app-top">
+<div class="app-logo"><i>◈</i>가온 원</div>
+<nav class="app-cats"><b>업무도구 ▾</b><span>보험 ▾</span><span>자료 ▾</span><span>커뮤니티 ▾</span><span>보험사 전산 바로가기 ▾</span></nav>
+<div class="app-search">⌕ 메뉴, 고객, 전산 검색...</div>
+<div class="app-ico" title="밝은/다크">☾</div><div class="app-logout">로그아웃</div>
+</div>
 <div class="app-body">
-<p class="notice"><b>공지</b>고객 정보는 내 기기에만 저장돼요 · 약관 개정 안내</p>
-<div class="today"><h3>안녕하세요, 설계사님</h3><p>오늘 일정과 챙길 고객, 처리 중인 청구를 확인하세요.</p>
-<div class="today-grid"><div><small>오늘 일정</small><strong>3건</strong></div><div><small>챙길 고객</small><strong>5명</strong></div><div><small>처리 중 청구</small><strong>2건</strong></div></div>
-<div class="quick"><div>보험사 전산<small>손해·생명 전산 바로가기</small></div><div>고객관리<small>계약·증권·만기 한눈에</small></div></div>
-</div></div></div></div>
+<div class="noticebar"><b>공지</b><span>고객 정보는 내 기기에만 저장돼요 · 약관 개정 안내</span><em>1 / 3 ›</em></div>
+<div class="hero-card">
+<h3>안녕하세요, 설계사님</h3><p>오늘 일정과 챙길 고객, 처리 중인 청구를 한눈에 확인하세요.</p>
+<div class="hero-stats">
+<div class="hero-stat"><small>오늘 일정</small><strong>3건</strong><span>상담 2 · 계약 1</span></div>
+<div class="hero-stat"><small>챙길 고객</small><strong>5명</strong><span>만기·상령일 포함</span></div>
+<div class="hero-stat"><small>처리 중 청구</small><strong>2건</strong><span>PDF 생성 완료 1건</span></div>
+</div></div>
+<div class="ticker"><span>날씨 <b>맑음 2°</b></span><span>KOSPI <b>2,612.40</b> <span class="up">▲ 0.42%</span></span><span>USD/KRW <b>1,438.20</b> <span class="down">▼ 0.11%</span></span><span>접속자 <b>12명</b></span><span>TODAY <b>48</b> · TOTAL <b>12,304</b></span></div>
+<div class="quick-head"><b>빠른 메뉴</b><span>자주 쓰는 업무를 바로 열어요</span><em>✎ 편집</em></div>
+<div class="quick-grid">
+<div class="quick-left">
+<div class="qcard wide"><span class="mico blue">▦</span><span><b>보험사 전산</b><small>손해·생명보험 전산 바로가기와 상세정보</small></span></div>
+<div class="qcard wide"><span class="mico violet">◎</span><span><b>고객관리</b><small>고객·계약·증권·만기, 기기 전용 저장</small></span></div>
+</div>
+<div class="quick-right">
+<div class="qcard sq"><span class="mico green">▤</span><span><b>청구하기</b><small>양식 작성 · PDF 생성</small></span></div>
+<div class="qcard sq"><span class="mico cyan">◈</span><span><b>보장분석 / 리포트</b><small>부족 보장 · 실손 세대</small></span></div>
+<div class="qcard sq"><span class="mico pink">♡</span><span><b>실비계산기</b><small>세대별 예상 보험금</small></span></div>
+<div class="qcard sq"><span class="mico orange">☎</span><span><b>고객센터</b><small>보험사 43곳 번호 검색</small></span></div>
+</div></div>
+<div class="tools"><span class="tool on">보험</span><span class="tool">업무</span><span class="tool">문서</span><span class="tool">뉴스</span></div>
+<div class="news-card"><b>오늘의 뉴스</b>
+<div class="news-row">보험·금융 주요 소식 제목이 여기에 표시돼요<span>오전 9:12</span></div>
+<div class="news-row">실손·보장 관련 기사 제목 예시<span>오전 8:47</span></div>
+<div class="news-row">경제 지표와 환율 관련 소식 예시<span>오전 8:20</span></div></div>
+<nav class="dock" aria-hidden="true"><i>☰</i><i class="on">▦</i><i>☎</i><i>🗓</i><i>◎</i><i>▤</i></nav>
+</div></div>
+</div></div>
+</div>
+</section>
+
+<section class="wrap section" id="showcase">
+<div class="section-head reveal"><div class="kicker">Real screens</div>
+<h2>스크롤하면,<br>실제 업무 화면이 <span class="grad">바뀝니다.</span></h2>
+<p>왼쪽은 실제 화면 재현, 오른쪽은 설명이에요. 카드를 눌러도 바로 이동합니다. 모든 고객 정보는 예시입니다.</p></div>
+<div class="showcase">
+<div class="sticky-shot reveal left">
+<div class="screen-stack" id="screenStack">
+
+<!-- 보험사 전산 -->
+<div class="screen on"><div class="app"><div class="app-body">
+<div class="sub-head"><h3>보험사 전산</h3><span>손해·생명보험 바로가기</span><span class="ex" style="margin-left:auto">예시</span></div>
+<div class="pill-tabs"><span class="ptab on">손해보험</span><span class="ptab">생명보험</span><span class="ptab">고객센터 43곳</span></div>
+<div class="searchbox">⌕ 보험사 이름 검색</div>
+<div class="ins-grid">
+<div class="ins-card"><span class="ins-info">ⓘ</span><div class="ins-logo" style="background:linear-gradient(135deg,#1d4ed8,#0ea5e9)">삼성화재</div><b>삼성화재</b><small>권장 브라우저로 열기</small></div>
+<div class="ins-card"><span class="ins-info">ⓘ</span><div class="ins-logo" style="background:linear-gradient(135deg,#7c3aed,#ec4899)">메리츠화재</div><b>메리츠화재</b><small>상세정보 · 고객센터</small></div>
+<div class="ins-card"><span class="ins-info">ⓘ</span><div class="ins-logo" style="background:linear-gradient(135deg,#059669,#84cc16)">DB손해보험</div><b>DB손해보험</b><small>자동이체 · 카드 안내</small><span class="fax-chip">가상팩스 등록 필요</span></div>
+<div class="ins-card"><span class="ins-info">ⓘ</span><div class="ins-logo" style="background:linear-gradient(135deg,#f97316,#f59e0b)">현대해상</div><b>현대해상</b><small>권장 브라우저로 열기</small></div>
+<div class="ins-card"><span class="ins-info">ⓘ</span><div class="ins-logo" style="background:linear-gradient(135deg,#0891b2,#22d3ee)">KB손해보험</div><b>KB손해보험</b><small>상세정보 · 고객센터</small></div>
+<div class="ins-card"><span class="ins-info">ⓘ</span><div class="ins-logo" style="background:linear-gradient(135deg,#db2777,#f472b6)">한화손해보험</div><b>한화손해보험</b><small>자동이체 · 카드 안내</small></div>
+</div>
+<div class="account-panel"><b>🔐 내 보험사 계정</b><p>보험사 아이디·비밀번호는 이 기기에 암호화해 보관해요. 열쇠 비밀번호를 아는 본인만 열 수 있습니다.</p></div>
+</div></div></div>
+
+<!-- 고객관리 -->
+<div class="screen"><div class="app"><div class="app-body">
+<div class="sub-head"><h3>고객관리</h3><span>기기 전용 저장</span><span class="ex" style="margin-left:auto">예시 데이터</span></div>
+<div class="crm-layout">
+<aside class="crm-side"><div>✎ 고객 정보 입력</div><div class="on">◎ 고객 관리<span>12</span></div><div>🗓 달력<span>3</span></div></aside>
+<div class="crm-main">
+<div class="filter-row"><span class="ptab on">계약 전체</span><span class="ptab">증권 전체</span><span class="ptab">이름순</span><span class="ptab">최신순</span></div>
+<div class="searchbox" style="height:46px">⌕ 이름 · 전화 뒷자리 · 보험사 · 차량번호 검색</div>
+<table><thead><tr><th>성함</th><th>계약여부</th><th>증권구분</th><th>핵심 진행기록</th><th>고등전산</th></tr></thead>
+<tbody>
+<tr class="sel"><td><b>김가온</b></td><td><span class="pill done">완료</span></td><td><span class="pill print">출력만</span></td><td>증권 전달 약속 · 자동차 만기 D-24</td><td>등록</td></tr>
+<tr><td><b>이서연</b></td><td><span class="pill prog">진행중</span></td><td><span class="pill print">출력 X</span></td><td>보장분석 상담 중 · 실비 부족 점검</td><td>등록</td></tr>
+<tr><td><b>박준호</b></td><td><span class="pill done">완료</span></td><td><span class="pill given">전달 완료</span></td><td>계약 완료 · 증권 전달 완료</td><td>등록</td></tr>
+</tbody></table>
+<div class="summary"><b>김가온 고객 요약</b>
+<div class="summary-grid">
+<div><small>보유 계약</small><strong>3건</strong></div>
+<div><small>월 보험료 합계</small><strong>87,617원</strong></div>
+<div><small>계약 보험사</small><strong>메리츠화재 외</strong></div>
+<div><small>다음 할 일</small><strong>증권 전달</strong></div>
+</div></div>
+</div></div>
+</div></div></div>
+
+<!-- 청구 -->
+<div class="screen"><div class="app"><div class="app-body">
+<div class="sub-head"><h3>청구하기</h3><span>보험사 양식 PDF 생성</span><span class="ex" style="margin-left:auto">예시</span></div>
+<div class="claim-steps"><span class="cstep">1 피보험자</span><span class="cstep on">2 사고 정보</span><span class="cstep">3 수령 계좌</span><span class="cstep">4 서명·첨부</span><span class="cstep">5 완료</span></div>
+<div class="form-grid">
+<div class="field"><label>보험사</label><div class="input focus">삼성화재</div></div>
+<div class="field"><label>사고 유형</label><div class="input">질병</div></div>
+<div class="field"><label>자동차보험 처리 여부</label><div class="input">처리 안 함</div></div>
+<div class="field"><label>보상안내 받으실 분</label><div class="input">본인</div></div>
+</div>
+<div class="field" style="margin-top:15px"><label>안내방법 (복수 선택 가능 · 모두 해제하면 안내 미신청)</label>
+<div class="chiprow"><span class="fchip on">✓ 알림톡·문자</span><span class="fchip">전화</span><span class="fchip">우편</span><span class="fchip">이메일</span><span class="fchip">팩스</span></div></div>
+<div class="dropzone" style="margin-top:15px">서명란과 첨부서류를 여기에 올려요<br>선택한 안내방법·사고 유형이 양식 해당 칸에 체크됩니다</div>
+<div class="bigbtn">청구서 PDF 생성</div>
+<p style="color:var(--a-muted);font-size:12.5px;line-height:1.6;margin:12px 0 0">PDF 생성까지 지원하며, 보험사 제출은 직접 합니다. 자동 발송은 제공하지 않아요.</p>
+</div></div></div>
+
+</div>
+<div class="screen-dots" id="screenDots"></div>
+</div>
+
+<div class="steps-scroll" id="stepsScroll">
+<article class="step-card on" data-screen="0"><div class="num blue">1</div><h3>보험사 전산, 실제 카드 그대로</h3><p>손해·생명보험 탭, 이름 검색, ⓘ 상세정보, 가상팩스 표시와 기기 암호화 계정 패널까지 실제 화면 구성 그대로예요.</p><span class="tag">가입 후 이용</span></article>
+<article class="step-card" data-screen="1"><div class="num violet">2</div><h3>고객관리 목록과 요약</h3><p>좌측 서브메뉴, 계약·증권 상태 칩, 검색과 고객 요약 패널. 고객 정보는 서버가 아닌 내 기기에만 저장돼요.</p><span class="tag lock">운영자 승인 후</span></article>
+<article class="step-card" data-screen="2"><div class="num green">3</div><h3>청구 5단계와 안내방법</h3><p>피보험자부터 서명·첨부까지 단계 칩으로 진행하고, 안내방법 복수 선택이 양식에 체크돼 PDF로 생성됩니다.</p><span class="tag">PDF 생성 · 제출은 직접</span></article>
+</div>
+</div>
+</section>
+
+
+<section class="wrap section" id="report" style="padding-top:10px">
+<div class="section-head reveal"><div class="kicker">Coverage report</div>
+<h2>입력하면,<br><span class="grad">리포트가 나와요.</span></h2>
+</div>
+<div class="cov-flow reveal" aria-label="보장분석 리포트 사용 순서">
+<div><b>1</b><span>입력</span></div><i>›</i>
+<div><b>2</b><span>미리보기</span></div><i>›</i>
+<div><b>3</b><span>저장 · 인쇄</span></div>
+</div>
+<div class="report-grid">
+<div class="report-book reveal left">
+<div class="report-book-head"><b>입력 화면</b><span class="report-page-count">예시</span></div>
+<div class="cov-screen" aria-label="보장분석 리포트 입력 화면 요약">
+<div class="cov-tabs" style="padding-top:14px"><span class="cov-tab on">보장분석 리포트</span></div>
+<div class="cov-body">
+<div class="cov-actions"><span class="cov-btn">저장 목록</span><span class="cov-btn">새로 작성</span><span class="cov-btn primary">저장</span><span class="cov-btn primary">인쇄</span></div>
+<section class="cov-card"><h4>고객 · 담당자</h4><div class="cov-grid">
+<div class="cov-field"><label>고객명</label><div class="cov-input">김가온</div></div>
+<div class="cov-field"><label>분석 기준일</label><div class="cov-input">2026-12-21</div></div>
 </div></section>
-
-<section class="block" id="why" style="padding-top:40px"><div class="wrap">
-<div class="sec-head rv"><h2>설계사의 하루를<br><span class="dim">가볍게 만드는</span> 세 가지</h2></div>
-<div class="values">
-<div class="value rv"><div class="ico" style="background:#e8f3ff">🧭</div><h3>찾지 않아도 돼요</h3><p>보험사 전산, 고객센터 번호, 자동이체 안내까지. 자주 여는 화면이 첫 화면에 모여 있어요.</p></div>
-<div class="value rv"><div class="ico" style="background:#e6f7ee">🔒</div><h3>고객 정보는 내 기기에</h3><p>고객 정보와 메모, 개인 일정은 서버가 아닌 내 기기에만 저장돼요. 운영자도 볼 수 없어요.</p></div>
-<div class="value rv"><div class="ico" style="background:#fff4e0">📄</div><h3>청구서는 PDF로 바로</h3><p>보험사 양식에 맞춰 입력하면 체크 항목까지 반영된 PDF가 만들어져요. 제출은 직접 해주세요.</p></div>
-</div></div></section>
-
-<section class="block showcase" id="showcase"><div class="wrap">
-<div class="sec-head rv"><h2>스크롤하면서<br>실제 화면을 보세요</h2><p>가입 전에 어떤 화면인지 먼저 확인할 수 있어요. 예시 데이터예요.</p></div>
-<div class="sc-grid">
-<div class="sc-sticky">
-<div class="sc-screen on" data-sc="0"><div class="mini"><h4>보험사 전산</h4>
-<div class="rowline"><span>메리츠화재<small>손해보험 · 전산 바로가기</small></span><span class="chip b">상세정보</span></div>
-<div class="rowline"><span>삼성화재<small>손해보험 · 고객센터 1588-5114</small></span><span class="chip b">상세정보</span></div>
-<div class="rowline"><span>교보생명<small>생명보험 · 자동이체 안내</small></span><span class="chip b">상세정보</span></div>
-<div class="rowline"><span>내 보험사 계정<small>이 기기에 암호화 저장</small></span><span class="chip g">잠금됨</span></div>
-</div></div>
-<div class="sc-screen" data-sc="1"><div class="mini"><h4>고객관리</h4>
-<div class="rowline"><span><b>김가온</b><small>메리츠화재 · 계약 3건</small></span><span><span class="chip g">계약 완료</span> <span class="chip b">출력만</span></span></div>
-<div class="rowline"><span><b>이서연</b><small>삼성화재 · 계약 2건</small></span><span><span class="chip o">진행중</span></span></div>
-<div class="rowline"><span><b>박준호</b><small>교보생명 · 계약 1건</small></span><span><span class="chip g">계약 완료</span> <span class="chip y">전달 완료</span></span></div>
-<div class="rowline"><span>챙길 고객<small>자동차 만기 D-24 · 증권 전달</small></span><span class="chip o">5명</span></div>
-</div></div>
-<div class="sc-screen" data-sc="2"><div class="mini"><h4>청구하기</h4>
-<div class="rowline"><span>1. 피보험자 정보</span><span class="chip g">완료</span></div>
-<div class="rowline"><span>2. 사고 정보</span><span class="chip g">완료</span></div>
-<div class="rowline"><span>3. 수령 계좌 · 안내방법<small>알림톡·문자 선택</small></span><span class="chip b">입력 중</span></div>
-<div class="rowline"><span>4. 서명 · 첨부</span><span class="chip y">대기</span></div>
-<div class="rowline"><span><b>보험사 양식 PDF 생성</b><small>체크 항목까지 반영돼요</small></span><span class="chip b">PDF</span></div>
-</div></div>
-<div class="sc-screen" data-sc="3"><div class="mini"><h4>보장분석 요약</h4>
-<div class="rowline"><span>보유 계약</span><b>3건</b></div>
-<div class="rowline"><span>월 보험료 합계</span><b>87,617원</b></div>
-<p style="margin:20px 0 4px;color:#b9cbe4;font-size:14px">암 진단비 · 9,000만원 부족</p><div class="bar" style="--w:28%"><i></i></div>
-<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">뇌혈관 진단비 · 충족</p><div class="bar" style="--w:100%"><i></i></div>
-<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">심장 진단비 · 충족</p><div class="bar" style="--w:100%"><i></i></div>
-<div class="rowline"><span>실손 세대</span><span class="chip b">3세대</span></div>
+<section class="cov-card"><h4>리포트 설정</h4>
+<div class="cov-colors"><i class="on" style="background:#2563eb"></i><i style="background:#0ea5e9"></i><i style="background:#10b981"></i><i style="background:#a855f7"></i><i style="background:#f97316"></i></div>
+<div class="cov-check"><b>☑</b> 납입 · 절감 표시</div>
+</section>
+<section class="cov-card"><h4>계약 · 보장 입력</h4>
+<div class="cov-drop"><b>보장분석지 PDF 올리기</b><span>계약 · 담보 자동 입력</span></div>
+<div class="cov-order"><span>보유 계약</span><b>4건</b><span>월 168,400원</span></div>
+</section>
 </div></div>
 </div>
-<div>
-<div class="sc-card on" data-sc="0" onclick="setSc(0)"><div class="num">01</div><h3>보험사 전산,<br>한곳에서 열어요</h3><p>손해·생명보험 전산을 찾느라 즐겨찾기를 뒤지지 않아도 돼요. 보험사별 고객센터 번호와 자동이체·카드 안내, 내 계정 보관까지 한 화면에 있어요.</p><span class="badge">가입 후 바로 이용</span></div>
-<div class="sc-card" data-sc="1" onclick="setSc(1)"><div class="num">02</div><h3>고객과 계약,<br>놓치지 않게 챙겨요</h3><p>계약 여부와 증권 상태, 자동차 만기를 한눈에 보고, 챙길 고객은 달력에서 확인해요. 카톡 내용을 붙여넣으면 기본 정보가 채워져요.</p><span class="badge lock">운영자 승인 후 이용</span></div>
-<div class="sc-card" data-sc="2" onclick="setSc(2)"><div class="num">03</div><h3>청구서, 양식에 맞게<br>PDF로 만들어요</h3><p>안내방법과 사고 유형 같은 선택 항목이 보험사 양식 체크 칸에 그대로 반영돼요. 자동 발송은 없어요. 제출은 직접 해주세요.</p><span class="badge">가입 후 바로 이용</span></div>
-<div class="sc-card" data-sc="3" onclick="setSc(3)"><div class="num">04</div><h3>보장분석 리포트,<br>PDF부터 요약까지</h3><p>보장분석 PDF를 읽어 보유 계약과 부족 보장을 정리하고, 실손 세대와 월 보험료까지 요약해요. 고객에게 보낼 멘트와 이미지도 순서대로 복사할 수 있어요.</p><span class="badge lock">운영자 승인 후 이용</span></div>
-</div>
-</div></div></section>
-
-<section class="block report-sec" id="report"><div class="wrap"><div class="report-grid">
-<div class="report-copy rv">
-<p class="kicker">보장분석 리포트</p>
-<h2>PDF 한 장으로,<br><span class="dim">부족한 보장이</span><br>또렷해져요</h2>
-<p>보장분석 PDF를 올리거나 상담 내용을 붙여넣으면, 보유 계약과 월 보험료, 부족한 보장까지 한 화면에 정리돼요. 고객에게 설명할 순서도 함께 준비할 수 있어요.</p>
-<div class="report-points">
-<div><span>01</span><b>PDF 읽기</b><p>텍스트가 선택되는 보장분석 PDF에서 계약과 담보별 가입금액을 읽어 검수할 수 있게 정리해요.</p></div>
-<div><span>02</span><b>부족 보장 확인</b><p>암·뇌혈관·심장 진단비가 권장 기준에 비해 얼마나 부족한지, 충족 여부는 어떤지 보여줘요.</p></div>
-<div><span>03</span><b>분석 결과 요약</b><p>보유 계약 수, 월 보험료 합계, 실손 세대를 요약해 상담 전에 핵심만 빠르게 확인해요.</p></div>
-<div><span>04</span><b>고객 안내 준비</b><p>인사부터 분석 이미지, 상담 질문까지 순서대로 복사해 고객에게 보낼 내용을 놓치지 않아요.</p></div>
-</div>
-<span class="badge lock">운영자 승인 후 이용</span>
-</div>
-<div class="report-visual rv">
-<div class="report-pdf"><div class="file"><span>고객 보장분석.pdf<small>텍스트가 선택되는 PDF · 예시 데이터</small></span><span class="pdf">PDF</span></div></div>
-<div class="report-arrow">↓</div>
-<div class="report-summary">
-<h3>분석 결과 요약</h3>
-<div class="report-kpis"><div><small>보유 계약</small><strong>3건</strong></div><div><small>월 보험료</small><strong>87,617원</strong></div><div><small>실손 세대</small><strong>3세대</strong></div></div>
-<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">암 진단비 · <b style="color:#fca5a5">9,000만원 부족</b></p><div class="bar" style="--w:28%"><i style="width:28%"></i></div>
-<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">뇌혈관 진단비 · 충족</p><div class="bar" style="--w:100%"><i style="width:100%"></i></div>
-<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">심장 진단비 · 충족</p><div class="bar" style="--w:100%"><i style="width:100%"></i></div>
-<p class="report-note">읽은 내용은 반영 전에 검수할 수 있어요. 실제 보장 내용은 원본 증권과 약관을 함께 확인해 주세요.</p>
+<div class="report-book reveal right">
+<div class="report-book-head"><b>완성 리포트</b><span>옆으로 넘겨 보세요</span><span class="report-page-count" id="reportPageCount">1 / 4</span></div>
+<div class="report-viewport"><div class="report-track" id="reportTrack" tabindex="0" aria-label="보장분석 리포트 페이지 넘기기">
+<article class="report-page"><div class="rp-head"><div class="rp-logo">◈</div><div><h3>보장분석 리포트</h3><p>2026-12-21 분석 기준</p></div><div class="rp-no"><b>1 / 4</b>김가온 고객</div></div><div class="rp-body"><h4 class="rp-title">표지 · 요약</h4>
+<div class="rp-customer"><div class="rp-box"><small>고객</small><strong>김가온</strong></div><div class="rp-box"><small>담당자</small><strong>이설계</strong></div></div>
+<div class="rp-kpis"><div class="rp-kpi"><small>보유 계약</small><strong>4건</strong></div><div class="rp-kpi"><small>월 보험료</small><strong>168,400원</strong></div><div class="rp-kpi"><small>실손 세대</small><strong>3세대</strong></div></div>
+<div class="rp-callout blue">현재 보험과 리모델링 후를 한 번에 비교해요.</div><p class="rp-note">예시 데이터로 만든 소개용 화면입니다.</p></div></article><article class="report-page"><div class="rp-head"><div class="rp-logo">◈</div><div><h3>보장분석 리포트</h3><p>계약별 보장 내역</p></div><div class="rp-no"><b>2 / 4</b>김가온 고객</div></div><div class="rp-body"><h4 class="rp-title">보장분석표</h4>
+<table class="rp-table"><tr><th>보험사</th><th>보험명</th><th class="num">월 보험료</th></tr>
+<tr><td>메리츠화재</td><td>종합건강보험</td><td class="num">42,300원</td></tr>
+<tr><td>KB손해보험</td><td>실손의료보험</td><td class="num">18,900원</td></tr>
+<tr><td>삼성생명</td><td>종신보험</td><td class="num">86,000원</td></tr>
+<tr><td>현대해상</td><td>운전자보험</td><td class="num">21,200원</td></tr></table><p class="rp-note">예시 데이터로 만든 소개용 화면입니다.</p></div></article><article class="report-page"><div class="rp-head"><div class="rp-logo">◈</div><div><h3>보장분석 리포트</h3><p>담보별 가입금액</p></div><div class="rp-no"><b>3 / 4</b>김가온 고객</div></div><div class="rp-body"><h4 class="rp-title">보장현황표</h4>
+<div class="rp-bar-row"><label>암 진단비 <span>3,000만원</span></label><div class="rp-track"><div class="rp-fill" style="width:60%"></div></div></div>
+<div class="rp-bar-row"><label>뇌혈관 진단비 <span>1,000만원</span></label><div class="rp-track"><div class="rp-fill low" style="width:30%"></div></div></div>
+<div class="rp-bar-row"><label>심장 진단비 <span>2,000만원</span></label><div class="rp-track"><div class="rp-fill" style="width:45%"></div></div></div>
+<div class="rp-bar-row"><label>질병사망 <span>5,000만원</span></label><div class="rp-track"><div class="rp-fill" style="width:70%"></div></div></div>
+<p><span class="rp-badge amber">뇌혈관 보완 검토</span></p><p class="rp-note">예시 데이터로 만든 소개용 화면입니다.</p></div></article><article class="report-page"><div class="rp-head"><div class="rp-logo">◈</div><div><h3>보장분석 리포트</h3><p>리모델링 전 · 후</p></div><div class="rp-no"><b>4 / 4</b>김가온 고객</div></div><div class="rp-body"><h4 class="rp-title">전후 비교제안서</h4>
+<table class="rp-table"><tr><th>구분</th><th class="num">현재</th><th class="num">리모델링 후</th></tr>
+<tr><td>월 보험료</td><td class="num">168,400원</td><td class="num">142,700원</td></tr>
+<tr><td>암 진단비</td><td class="num">3,000만원</td><td class="num">5,000만원</td></tr>
+<tr><td>뇌혈관 진단비</td><td class="num">1,000만원</td><td class="num">3,000만원</td></tr></table>
+<div class="rp-callout" style="margin-top:14px">월 25,700원 절감 · 부족 보장 보완</div><p class="rp-note">예시 데이터로 만든 소개용 화면입니다.</p></div></article>
+</div></div>
+<div class="report-controls"><button class="report-nav" id="reportPrev" aria-label="이전 페이지">‹</button><div class="report-dots" id="reportDots"></div><button class="report-nav" id="reportNext" aria-label="다음 페이지">›</button></div>
+<p class="report-swipe-hint">밀어서 넘기기 · 대각선 워터마크는 예시 표시예요</p>
 </div>
 </div>
-</div></div></section>
+</section>
+<section class="wrap section" id="calendar" style="padding-top:10px">
+<div class="section-head reveal"><div class="kicker">Calendar · Mobile</div>
+<h2>달력과 모바일도<br><span class="grad">실제 모습</span> 그대로.</h2>
+<p>종류별 색상 뱃지 달력과, 폰에서 보는 카드형 고객관리·하단 독입니다.</p></div>
+<div class="split">
+<div class="shot-card reveal left"><div class="app"><div class="app-body">
+<div class="sub-head"><h3>달력</h3><span>2026년 12월</span><span class="ex" style="margin-left:auto">예시</span></div>
+<div class="cal-badges">
+<span class="cbadge" style="background:#2563eb">상담</span><span class="cbadge" style="background:#16a34a">계약</span><span class="cbadge" style="background:#f97316">청구</span><span class="cbadge" style="background:#7c3aed">개인</span><span class="cbadge" style="background:#ec4899">생일</span><span class="cbadge" style="background:#eab308">상령일</span><span class="cbadge" style="background:#dc2626">만기</span>
+</div>
+<div class="cal-dow" id="calDow" aria-hidden="true"></div>
+<div class="cal-grid" id="calGrid"></div>
+<div class="summary" style="margin-top:16px"><b>12월 21일</b>
+<div class="kv"><span>김가온 상담</span><b>오후 2:00</b></div>
+<div class="kv"><span>챙길 고객</span><b>자동차 만기 D-24</b></div></div>
+</div></div></div>
 
-<section class="block" id="features"><div class="wrap">
-<div class="sec-head rv"><h2>그 밖에도,<br><span class="dim">매일 쓰는 도구들</span></h2></div>
-<div class="feats">
-<div class="feat rv"><h3>실손 백과 · 계산기</h3><p>1세대부터 5세대까지 차이를 비교하고, 세대별 예상 보험금을 계산해요.</p><span class="badge">가입 후 바로 이용</span></div>
-<div class="feat rv"><h3>자료 · 일정 · 메모</h3><p>업무 자료와 공지, 개인 일정과 메모를 한곳에 둬요. 개인 일정과 메모는 내 기기에만 저장돼요.</p><span class="badge">가입 후 바로 이용</span></div>
-<div class="feat rv"><h3>가온이</h3><p>쉬는 시간엔 낚시와 농장, 대전 게임으로 잠깐 쉬어가요.</p><span class="badge">가입 후 바로 이용</span></div>
-</div></div></section>
+<div class="reveal right">
+<div class="phone"><div class="app">
+<div class="m-top"><div class="app-logo" style="font-size:18px"><i style="width:29px;height:29px">◈</i>가온 원</div><div class="app-ico" style="margin-left:auto;width:33px;height:33px">☾</div><div class="app-logout" style="font-size:12.5px">로그아웃</div></div>
+<div class="app-body">
+<div style="display:flex;align-items:center;gap:9px"><b style="font-size:20px">고객관리</b><span class="ex">예시</span><span style="margin-left:auto;color:#38bdf8;font-weight:950;font-size:13px">+ 신규</span></div>
+<div class="m-seg"><div>고객 정보 입력</div><div class="on">고객 관리</div><div>달력</div></div>
+<div class="searchbox" style="height:50px;margin:0 0 13px">⌕ 이름 · 전화 · 보험사 검색</div>
+<div class="m-card"><div class="m-card-top"><span class="avatar">김</span><span><b>김가온</b><small>010-0000-0000</small></span><span style="margin-left:auto;color:var(--a-muted);font-size:20px">›</span></div>
+<div class="m-status"><span class="pill done">계약 완료</span><span class="pill print">증권 출력만</span></div>
+<div class="m-record">증권 전달 약속 · 자동차 만기 D-24</div>
+<div class="m-meta"><span>메리츠화재 · 계약 3건</span><b>고등전산 등록</b></div></div>
+<div class="m-card"><div class="m-card-top"><span class="avatar" style="background:linear-gradient(135deg,#7c3aed,#ec4899)">이</span><span><b>이서연</b><small>010-0000-0000</small></span><span style="margin-left:auto;color:var(--a-muted);font-size:20px">›</span></div>
+<div class="m-status"><span class="pill prog">진행중</span><span class="pill print">출력 X</span></div>
+<div class="m-record">보장분석 상담 중 · 실비 부족 점검</div>
+<div class="m-meta"><span>삼성화재 · 계약 2건</span><b>고등전산 등록</b></div></div>
+<nav class="m-dock" aria-hidden="true"><i>☰</i><i>▦</i><i>☎</i><i>🗓</i><i class="on">◎</i><i>▤</i></nav>
+</div></div></div>
+<p style="text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7;margin:18px 0 0">모바일 고객관리 — 상단 탭, 카드형 목록, 하단 독</p>
+</div>
+</div>
+</section>
 
-<section class="block" style="padding-top:0"><div class="wrap">
-<div class="sec-head rv"><h2>어디에 저장되는지,<br><span class="dim">가입 전에 알려드려요</span></h2></div>
-<div class="cols">
-<div class="card rv"><h3>내 기기에만 저장</h3><p>고객 정보·계약·메모·개인 일정·보험사 계정. 운영자도 볼 수 없어요. 대신 기기를 바꾸거나 브라우저 데이터를 지우면 복구할 수 없어 백업이 필요해요.</p></div>
-<div class="card dark rv"><h3>서버에 저장</h3><p>계정·동의·승인 상태, 공지 일정, 게시글·문의, 게임 닉네임·랭킹. 비밀번호는 운영자가 볼 수 없어요.</p></div>
-</div></div></section>
+<section class="wrap section" id="privacy" style="padding-top:10px">
+<div class="section-head reveal"><div class="kicker">Your data</div>
+<h2>고객 정보는 <span class="grad">내 기기</span>에,<br>계정 정보만 서버에.</h2></div>
+<div class="panels">
+<div class="panel reveal left"><h3>내 기기에만 저장</h3><p>운영자도 볼 수 없습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 복구할 수 없으니 백업이 필요해요.</p>
+<ul class="checks">
+<li><span class="check">✓</span><span><b>고객 정보·계약·메모</b><br>암호화 파일과 엑셀로 백업·이동</span></li>
+<li><span class="check">✓</span><span><b>개인 일정</b><br>공지 일정만 서버에서 공유</span></li>
+<li><span class="check">✓</span><span><b>보험사 계정</b><br>내 기기에 암호화해 보관</span></li></ul></div>
+<div class="panel reveal right"><h3>서버에 저장</h3><p>로그인과 승인, 공지와 게임 기록처럼 여러 기기에서 이어져야 하는 정보만 저장합니다.</p>
+<ul class="checks">
+<li><span class="check">✓</span><span><b>계정·동의·승인 상태</b><br>비밀번호는 운영자가 볼 수 없어요</span></li>
+<li><span class="check">✓</span><span><b>공지 일정·게시글·문의</b><br>공유가 필요한 내용만</span></li>
+<li><span class="check">✓</span><span><b>게임 닉네임·랭킹</b><br>가온이 기록 비교용</span></li></ul></div>
+</div>
+</section>
 
-<section class="block" id="start" style="padding-top:0"><div class="wrap">
-<div class="sec-head rv"><h2>시작은<br><span class="dim">이렇게 해요</span></h2></div>
-<div class="steps">
-<div class="step rv"><div class="n">1단계</div><h3>회원가입</h3><p>이메일 또는 카카오로 가입하고 필수 약관에 동의해요.</p></div>
-<div class="step rv"><div class="n">2단계</div><h3>바로 쓰는 기능</h3><p>보험사 전산, 청구 PDF, 실손 백과와 계산기를 먼저 사용해요.</p></div>
-<div class="step rv"><div class="n">3단계</div><h3>승인 후 열리는 기능</h3><p>고객관리, 보장분석은 운영자 승인 후 이용할 수 있어요.</p></div>
-</div></div></section>
+<section class="wrap section" id="start" style="padding-top:10px">
+<div class="section-head reveal"><div class="kicker">Start</div><h2>가입부터 승인까지,<br>이렇게 시작해요.</h2></div>
+<div class="steps3">
+<div class="step reveal"><div class="num">1</div><h3>회원가입</h3><p>이메일 또는 카카오로 가입하고 필수 약관에 동의합니다.</p></div>
+<div class="step reveal" style="--d:.08s"><div class="num">2</div><h3>바로 쓰는 기능</h3><p>보험사 전산, 청구 PDF, 실손 백과·계산기 등을 먼저 둘러보세요.</p></div>
+<div class="step reveal" style="--d:.16s"><div class="num">3</div><h3>승인 후 열리는 기능</h3><p>고객관리·보장분석 리포트는 운영자 승인 후 이용할 수 있어요.</p></div>
+</div>
+<div class="approval reveal"><span class="mico orange">⬢</span><div><h3>일부 기능은 운영자 승인제예요</h3>
+<p>고객 정보를 다루는 기능이라 가입만으로 바로 열리지 않습니다. 승인 전에는 해당 메뉴가 잠겨 있고, 승인 거절·해제가 가능해요.</p></div></div>
+</section>
 
-<section class="final"><div class="wrap rv">
-<h2>둘러보셨다면,<br>이제 시작해 보세요</h2>
-<p>가입 후에는 소개 페이지를 거치지 않고 메인으로 바로 들어가요.</p>
-<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary big" onclick="location.href='./?auth=register'">회원가입</button><button class="btn big" onclick="location.href='./?auth=login'">이미 계정이 있어요</button></div>
+<section class="wrap"><div class="final reveal">
+<h2>실제 화면을 봤으니,<br><span class="grad">이제 시작</span>해 보세요.</h2>
+<p>가입 전에 기능을 확인하셨다면, 가입 후에는 같은 화면에서 바로 업무를 이어갈 수 있어요.</p>
+<div class="cta" style="margin-bottom:0"><button class="btn primary" onclick="location.href='./?auth=register'">무료로 가입하기 →</button><button class="btn ghost" onclick="location.href='./?auth=login'">이미 계정이 있어요</button></div>
 </div></section>
 </main>
-<footer><div class="wrap"><b style="color:var(--ink)">가온 원</b><span>© GAON ONE. All rights reserved.</span>
-<nav><button onclick="location.href='./?terms=terms'">이용약관</button><button onclick="location.href='./?terms=privacy'">개인정보처리방침</button><button onclick="window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener')">고객센터</button></nav>
+
+<footer><div class="wrap footer"><b style="color:var(--text)">가온 원</b><span>© GAON ONE. All rights reserved.</span>
+<nav><button onclick="window.scrollTo({top:0,behavior:'smooth'})">기능 소개</button><button onclick="location.href='./?terms=terms'">이용약관</button><button onclick="location.href='./?terms=privacy'">개인정보처리방침</button><button onclick="window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener')">고객센터</button></nav>
 </div></footer>
 
-<script>function setSc(i){
- document.querySelectorAll('.sc-screen').forEach(function(e){e.classList.toggle('on',+e.dataset.sc===i)});
- document.querySelectorAll('.sc-card').forEach(function(e){e.classList.toggle('on',+e.dataset.sc===i)});
+<script>
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2800)}
+function setTheme(mode,btn){document.body.classList.toggle('light',mode==='light');btn.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===btn)})}
+function setMotion(mode,btn){document.body.classList.toggle('reduced',mode==='off');btn.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===btn)})}
+/* scroll progress + reveal */
+function onScroll(){}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.14});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+/* hero tilt + parallax */
+var tilt=document.getElementById('tilt'),shot=tilt.parentNode;
+if(matchMedia('(pointer:fine)').matches){
+ shot.addEventListener('mousemove',function(e){if(document.body.classList.contains('reduced'))return;
+  var r=shot.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  tilt.style.transform='rotateY('+(x*5)+'deg) rotateX('+(-y*4)+'deg)'});
+ shot.addEventListener('mouseleave',function(){tilt.style.transform=''});
 }
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
-var ioSc=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setSc(+e.target.dataset.sc)})},{rootMargin:'-45% 0px -45% 0px'});
-document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
-document.querySelectorAll('.sc-card').forEach(function(e){ioSc.observe(e)});
+/* showcase (no sticky: text is never covered) */
+var screens=[].slice.call(document.querySelectorAll('#screenStack .screen'));
+var cards=[].slice.call(document.querySelectorAll('#stepsScroll .step-card'));
+var dotsBox=document.getElementById('screenDots'),current=-1;
+screens.forEach(function(_,i){var b=document.createElement('button');b.setAttribute('aria-label',(i+1)+'번 화면');b.onclick=function(){setScreen(i);cards[i].scrollIntoView({behavior:document.body.classList.contains('reduced')?'auto':'smooth',block:'center'})};dotsBox.appendChild(b)});
+var dots=[].slice.call(dotsBox.children);
+function setScreen(i){if(i===current)return;current=i;
+ screens.forEach(function(s,j){s.classList.toggle('on',j===i)});
+ cards.forEach(function(c,j){c.classList.toggle('on',j===i)});
+ dots.forEach(function(d,j){d.classList.toggle('on',j===i)})}
+cards.forEach(function(c,i){c.addEventListener('click',function(){setScreen(i)})});
+var cardIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setScreen(+e.target.dataset.screen)})},{rootMargin:'-42% 0px -42% 0px'});
+cards.forEach(function(c){cardIO.observe(c)});setScreen(0);
+/* calendar */
+(function(){
+ var ev={21:['#2563eb','김가온 상담'],22:['#16a34a','이서연 계약'],24:['#ec4899','박준호 생일'],26:['#dc2626','자동차 만기'],28:['#f97316','청구 서류']};
+ var dow=['일','월','화','수','목','금','토'];
+ document.getElementById('calDow').innerHTML=dow.map(function(d,i){return '<div class="dow'+(i===0?' sun':i===6?' sat':'')+'">'+d+'</div>'}).join('');
+ var firstDow=new Date(2026,11,1).getDay();
+ var html='';
+ for(var b=0;b<firstDow;b++)html+='<div class="day blank" aria-hidden="true"></div>';
+ for(var d=1;d<=31;d++){var e=ev[d],wd=(firstDow+d-1)%7;
+  html+='<div class="day'+(wd===0?' sun':wd===6?' sat':'')+(d===21?' today sel':'')+'"><span class="dnum">'+d+'</span>'+(e?'<span class="ev" style="background:'+e[0]+'">'+e[1]+'</span>':'')+'</div>'}
+ var tail=(7-(firstDow+31)%7)%7;
+ for(var t=0;t<tail;t++)html+='<div class="day blank" aria-hidden="true"></div>';
+ document.getElementById('calGrid').innerHTML=html;
+})();
+/* 보장분석 리포트 옆으로 넘기기 */
+(function(){
+ var track=document.getElementById('reportTrack');
+ if(!track)return;
+ var pages=[].slice.call(track.querySelectorAll('.report-page'));
+ var dotsBox=document.getElementById('reportDots');
+ var count=document.getElementById('reportPageCount');
+ var prev=document.getElementById('reportPrev');
+ var next=document.getElementById('reportNext');
+ var current=0;
+ pages.forEach(function(_,i){
+  var b=document.createElement('button');
+  b.type='button';
+  b.setAttribute('aria-label','리포트 '+(i+1)+'페이지 보기');
+  b.addEventListener('click',function(){go(i)});
+  dotsBox.appendChild(b);
+ });
+ var dots=[].slice.call(dotsBox.children);
+ function render(){
+  count.textContent=(current+1)+' / '+pages.length;
+  prev.disabled=current===0;
+  next.disabled=current===pages.length-1;
+  dots.forEach(function(d,i){d.classList.toggle('on',i===current)});
+ }
+ function go(i){
+  current=Math.max(0,Math.min(pages.length-1,i));
+  var page=pages[current];
+  track.scrollTo({left:page.offsetLeft-track.offsetLeft,behavior:document.body.classList.contains('reduced')?'auto':'smooth'});
+  render();
+ }
+ prev.addEventListener('click',function(){go(current-1)});
+ next.addEventListener('click',function(){go(current+1)});
+ track.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft'){e.preventDefault();go(current-1)}
+  if(e.key==='ArrowRight'){e.preventDefault();go(current+1)}
+ });
+ var ticking=false;
+ track.addEventListener('scroll',function(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+   var center=track.scrollLeft+track.clientWidth/2;
+   var nearest=0,best=Infinity;
+   pages.forEach(function(page,i){
+    var pageCenter=(page.offsetLeft-track.offsetLeft)+page.offsetWidth/2;
+    var dist=Math.abs(pageCenter-center);
+    if(dist<best){best=dist;nearest=i}
+   });
+   current=nearest;render();ticking=false;
+  });
+ },{passive:true});
+ render();
+})();
 </script></body></html>
