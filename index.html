@@ -6642,6 +6642,13 @@ html.gaon-dark #dashboard-news-widget .gd-dash-news li{border-top-color:rgba(125
   if(window.MutationObserver){new MutationObserver(tryInit).observe(document.body,{childList:true,subtree:true});}
 })();
 </script>
+<style id="gaon-v431-css">
+/* v431: 오피스 DB 분석 결과 요약이 우측 플로팅 독(너비 64px+우측 여백 18px, z-index 9000) 아래로 들어가 가려지던 문제.
+   오피스 DB 범위만 우측 여백 98px(=독 82px+간격 16px) 확보, 7:3 그리드 유지. 독이 하단으로 가는 1000px 이하에서는 우측 여백 해제+하단 여백으로 독 위로 스크롤 가능하게. */
+#gof-db{box-sizing:border-box;padding-right:98px;}
+@media(max-width:1000px){#gof-db{padding-right:16px;padding-bottom:88px;}}
+@media(max-width:768px){#gof-db{padding-right:12px;}}
+</style>
 </body>
 
 
