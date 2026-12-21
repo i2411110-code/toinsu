@@ -278,6 +278,8 @@ window.initUiToggleGroups = function() {
 };
 
         group.querySelectorAll('.toggle-btn').forEach(btn => {
+            if (btn.dataset.toggleBound) return;
+            btn.dataset.toggleBound = '1';
             btn.addEventListener('click', () => {
                 group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
@@ -302,6 +304,8 @@ window.initUiMultiToggleGroups = function() {
             if (hiddenInput) hiddenInput.value = [...group.querySelectorAll('.toggle-btn.active')].map(b => b.dataset.val).join(',');
         };
         group.querySelectorAll('.toggle-btn').forEach(btn => {
+            if (btn.dataset.multiBound) return;   // initClaimCanvas가 두 번 호출돼도 한 번만 바인딩 (두 번 토글 방지)
+            btn.dataset.multiBound = '1';
             btn.addEventListener('click', () => { btn.classList.toggle('active'); sync(); });
         });
         sync();
