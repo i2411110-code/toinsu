@@ -25,8 +25,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         <title>가온 원 - 보혐 영업의 모든것</title>
-        <style id="gaon-v417-css">
-/* v417 로그인 글래스 head 선적용(FOUC 방지)+카드 상단 고정(중앙 정렬 위 공백 제거): 마이페이지 A안과 같은 결 (그라데이션+블러 오브, 플로팅 라벨, 알약 버튼) */
+        <style id="gaon-v418-css">
+/* v418 로그인 글래스 상단 고정 강제+자동완성 박스 제거+라벨 겹침 방지 (v417 head 선적용(FOUC 방지)+카드 상단 고정(중앙 정렬 위 공백 제거): 마이페이지 A안과 같은 결 (그라데이션+블러 오브, 플로팅 라벨, 알약 버튼) */
 html body #auth-overlay:not(#gd-none){background:linear-gradient(160deg,#DCEBFF 0%,#EEF3FF 45%,#F6F1FF 100%) !important;padding:40px 16px 24px !important;align-items:flex-start !important;justify-content:center !important;overflow-y:auto !important;box-sizing:border-box;}
 html.gaon-dark body #auth-overlay:not(#gd-none){background:linear-gradient(160deg,#0A1E42 0%,#081A36 48%,#160F36 100%) !important;}
 html body #auth-overlay .auth-box.gla:not(#gd-none){width:420px;max-width:94vw;margin:0 auto !important;padding:30px 32px 26px !important;border-radius:32px !important;position:relative;overflow:hidden;text-align:left !important;border:1px solid rgba(255,255,255,.7) !important;box-shadow:0 34px 80px rgba(10,30,70,.30) !important;background:linear-gradient(160deg,rgba(220,235,255,.75) 0%,rgba(238,243,255,.65) 42%,rgba(246,241,255,.75) 100%) !important;color:#0F1D33 !important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-sizing:border-box;}
@@ -93,6 +93,19 @@ html body #auth-overlay .gla .auth-footer-links:not(#gd-none){text-align:center;
 #auth-overlay .gla .auth-footer-links a:hover{text-decoration:underline;}
 #auth-overlay .gla .auth-footer-links span{margin:0 8px;opacity:.5;}
 @media(max-width:520px){html body #auth-overlay:not(#gd-none){padding:20px 12px 20px !important;}html body #auth-overlay .auth-box.gla:not(#gd-none){padding:26px 22px 22px !important;}html body #auth-overlay .gla .auth-title:not(#gd-none){font-size:25px !important;margin-top:16px !important;}}
+
+/* v418: 상단 고정 강제(옛 중앙 정렬·stretch 무력화) */
+html body #auth-overlay#auth-overlay:not(#gd-none){display:flex !important;align-items:flex-start !important;align-content:flex-start !important;padding-top:40px !important;}
+html body #auth-overlay#auth-overlay .auth-box.gla:not(#gd-none){align-self:flex-start !important;margin-top:0 !important;height:auto !important;max-height:none !important;flex:none !important;}
+@media(max-width:520px){html body #auth-overlay#auth-overlay:not(#gd-none){padding-top:20px !important;}}
+/* v418: 입력칸 회색 박스 제거(자동완성 배경 포함), 밑줄만 */
+html body #auth-overlay .gla .gla-fld .form-control:not(#gd-none){background:transparent !important;background-color:transparent !important;border-top:0 !important;border-left:0 !important;border-right:0 !important;border-radius:0 !important;box-shadow:none !important;}
+html body #auth-overlay .gla .gla-fld .form-control:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #EFF4FF inset !important;box-shadow:0 0 0 1000px #EFF4FF inset !important;-webkit-text-fill-color:#0F1D33 !important;caret-color:#0F1D33;transition:background-color 9999s ease-in-out 0s;}
+html.gaon-dark body #auth-overlay .gla .gla-fld .form-control:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #0C1E40 inset !important;box-shadow:0 0 0 1000px #0C1E40 inset !important;-webkit-text-fill-color:#EDF3FC !important;caret-color:#EDF3FC;}
+/* v418: 값 있음/자동완성 시 라벨 위로(JS 없이도) */
+#auth-overlay .gla .gla-fld:has(input:not(:placeholder-shown))>label,#auth-overlay .gla .gla-fld:has(input:not(:placeholder-shown)) .auth-pw-head label{top:24px !important;font-size:11.5px !important;letter-spacing:.6px;opacity:.9;color:#2563EB !important;}
+html.gaon-dark #auth-overlay .gla .gla-fld:has(input:not(:placeholder-shown))>label,html.gaon-dark #auth-overlay .gla .gla-fld:has(input:not(:placeholder-shown)) .auth-pw-head label{color:#7FB2FF !important;}
+#auth-overlay .gla .gla-fld:has(input:-webkit-autofill)>label,#auth-overlay .gla .gla-fld:has(input:-webkit-autofill) .auth-pw-head label{top:24px !important;font-size:11.5px !important;letter-spacing:.6px;opacity:.9;}
 </style>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6292,6 +6305,35 @@ html.gaon-dark body #mypage-modal.gmp .gmp-tbody:not(#gd-none){background:rgba(2
     if(e.target&&box.contains(e.target))sync();
   });
   setInterval(sync,400);sync();
+})();
+</script>
+<style id="gaon-v418-tail-css">
+html body #auth-overlay#auth-overlay:not(#gd-none){display:flex !important;align-items:flex-start !important;padding-top:40px !important;}
+html body #auth-overlay#auth-overlay .auth-box.gla:not(#gd-none){align-self:flex-start !important;margin-top:0 !important;height:auto !important;max-height:none !important;flex:none !important;}
+@media(max-width:520px){html body #auth-overlay#auth-overlay:not(#gd-none){padding-top:20px !important;}}
+html body #auth-overlay .gla .gla-fld .form-control:not(#gd-none){background:transparent !important;background-color:transparent !important;box-shadow:none !important;}
+html body #auth-overlay .gla .gla-fld .form-control:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #EFF4FF inset !important;box-shadow:0 0 0 1000px #EFF4FF inset !important;-webkit-text-fill-color:#0F1D33 !important;transition:background-color 9999s ease-in-out 0s;}
+html.gaon-dark body #auth-overlay .gla .gla-fld .form-control:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #0C1E40 inset !important;box-shadow:0 0 0 1000px #0C1E40 inset !important;-webkit-text-fill-color:#EDF3FC !important;}
+#auth-overlay .gla .gla-fld:has(input:not(:placeholder-shown))>label,#auth-overlay .gla .gla-fld:has(input:not(:placeholder-shown)) .auth-pw-head label{top:24px !important;font-size:11.5px !important;opacity:.9;}
+#auth-overlay .gla .gla-fld:has(input:-webkit-autofill)>label,#auth-overlay .gla .gla-fld:has(input:-webkit-autofill) .auth-pw-head label{top:24px !important;font-size:11.5px !important;opacity:.9;}
+</style>
+<script id="gaon-v418-js">
+(function(){
+  var o=document.getElementById('auth-overlay');if(!o)return;
+  var box=o.querySelector('.auth-box');
+  function force(){
+    o.style.setProperty('display','flex','important');
+    o.style.setProperty('align-items','flex-start','important');
+    o.style.setProperty('padding-top',(window.innerWidth<=520?20:40)+'px','important');
+    if(box){box.style.setProperty('align-self','flex-start','important');box.style.setProperty('margin-top','0','important');box.style.setProperty('height','auto','important');box.style.setProperty('max-height','none','important');}
+    o.querySelectorAll('.gla-fld').forEach(function(g){var i=g.querySelector('input');g.classList.toggle('gla-filled',!!(i&&i.value));});
+  }
+  force();
+  window.addEventListener('resize',force);
+  window.addEventListener('pageshow',force);
+  document.addEventListener('input',force);
+  document.addEventListener('change',force);
+  setInterval(force,500);
 })();
 </script>
 </body>
