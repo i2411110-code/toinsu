@@ -2688,8 +2688,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=394"></script>
-        <script src="./js/app.js?v=420" type="module"></script>
+        <script src="./js/access-crypto.js?v=425"></script>
+        <script src="./js/app.js?v=425" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -3355,7 +3355,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
     var acts={
       main:function(){window.switchToMainView();},
       cal:function(){window.navTool('page-calendar');},
-      memo:function(){window.navTool('page-private');},
+      memo:function(){if(window.openGaonMemo)window.openGaonMemo();else alert('메모장을 불러오는 중이에요. 잠시 후 다시 열어주세요.');},
       quickedit:function(){if(window.WorkMenu&&window.WorkMenu.openQuickEditor)window.WorkMenu.openQuickEditor();else if(window.WorkMenu)window.WorkMenu.openEditor();},
       theme:function(){window.openGaonTheme();},
       install:function(){if(window.__gaonOpenInstall)window.__gaonOpenInstall();else{var b=document.getElementById('pwa-banner');if(b){b.style.display='';b.classList.add('show');}else alert('브라우저 메뉴에서 홈 화면에 추가를 선택해 주세요.');}},
@@ -6439,6 +6439,124 @@ html body .navbar-pc .nav-menu-item.gd-insurer-hover .nav-dropdown::before{conte
   },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
   sync();
+})();
+</script>
+<style id="gaon-v425-css">
+/* v425 메모장: 목록+작성, 기기 전용 저장. 미리보기와 동일 배치, 밝은/다크 */
+#gaon-memo-overlay{position:fixed;inset:0;z-index:12000;background:rgba(4,18,40,.55);display:none;align-items:center;justify-content:center;padding:18px}
+#gaon-memo-overlay.on{display:flex}
+.gmemo{background:#fff;color:#16233B;border:1px solid #D6E0F0;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:300px 1fr;width:min(980px,100%);height:min(640px,92dvh);box-shadow:0 24px 60px rgba(4,18,40,.35)}
+html.gaon-dark .gmemo{background:#10294E;color:#E8F0FE;border-color:#2A4A7F}
+.gmemo-side{border-right:1px solid #E3EAF6;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+html.gaon-dark .gmemo-side{border-color:#2A4A7F}
+.gmemo-side h2{margin:0;font-size:18px}
+.gmemo-search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #D6E0F0;background:#F4F7FB;color:#16233B;box-sizing:border-box}
+html.gaon-dark .gmemo-search{background:#0B2145;color:#E8F0FE;border-color:#2A4A7F}
+.gmemo-new{background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff!important;border:0;border-radius:12px;padding:11px;font-weight:800;cursor:pointer}
+.gmemo-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.gmemo-item{text-align:left;border:1px solid transparent;background:#F4F7FB;color:inherit;border-radius:14px;padding:12px;cursor:pointer;width:100%}
+html.gaon-dark .gmemo-item{background:#0B2145}
+.gmemo-item.on{border-color:#3B82F6;background:rgba(59,130,246,.18)}
+.gmemo-item b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmemo-item span{display:block;font-size:12px;opacity:.65;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmemo-item .pin{color:#FACC15}
+.gmemo-empty{opacity:.6;font-size:13px;text-align:center;padding:24px 0}
+.gmemo-ed{padding:18px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.gmemo-top{display:flex;gap:8px;align-items:center}
+.gmemo-title{flex:1;font-size:19px;font-weight:800;border:0;background:transparent;color:inherit;outline:none;min-width:0}
+.gmemo-body{flex:1;min-height:200px;border:0;background:transparent;color:inherit;outline:none;resize:none;font-size:15px;line-height:1.7;font-family:inherit}
+.gmemo-icon{border:1px solid #D6E0F0;background:transparent;color:inherit;border-radius:10px;padding:7px 11px;cursor:pointer;font-weight:700;white-space:nowrap}
+html.gaon-dark .gmemo-icon{border-color:#2A4A7F}
+.gmemo-icon.on{color:#FACC15;border-color:#FACC15}
+.gmemo-saved{font-size:12px;opacity:.6}
+@media(max-width:700px){#gaon-memo-overlay{padding:10px}.gmemo{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:94dvh}.gmemo-side{border-right:0;border-bottom:1px solid #E3EAF6;max-height:38%}.gmemo-body{min-height:120px}}
+</style>
+<script id="gaon-v425-js">
+(function(){
+  var cur=null,timer=null,built=false;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function memos(){return (window.GaonCrm&&window.GaonCrm.getMemos)?window.GaonCrm.getMemos():[];}
+  function sorted(){return memos().slice().sort(function(a,b){return ((b.pin?1:0)-(a.pin?1:0))||((b.at||0)-(a.at||0));});}
+  function $(id){return document.getElementById(id);}
+  function build(){
+    if(built)return;built=true;
+    var o=document.createElement('div');o.id='gaon-memo-overlay';
+    o.innerHTML='<div class="gmemo" role="dialog" aria-label="메모장">'
+      +'<div class="gmemo-side"><h2>메모장</h2>'
+      +'<input class="gmemo-search" id="gmemo-q" placeholder="메모 검색">'
+      +'<button type="button" class="gmemo-new" id="gmemo-new">+ 새 메모</button>'
+      +'<div class="gmemo-list" id="gmemo-list"></div></div>'
+      +'<div class="gmemo-ed"><div class="gmemo-top">'
+      +'<input class="gmemo-title" id="gmemo-title" placeholder="제목">'
+      +'<button type="button" class="gmemo-icon" id="gmemo-pin" title="고정">📌 고정</button>'
+      +'<button type="button" class="gmemo-icon" id="gmemo-del">삭제</button>'
+      +'<button type="button" class="gmemo-icon" id="gmemo-close" aria-label="닫기">✕</button></div>'
+      +'<textarea class="gmemo-body" id="memo-txt" placeholder="여기에 적으면 자동 저장돼요."></textarea>'
+      +'<div class="gmemo-saved" id="gmemo-saved">이 기기에만 저장돼요 · 서버로 안 올라가요</div>'
+      +'</div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){if(e.target===o)close();});
+    $('gmemo-close').onclick=close;
+    $('gmemo-q').oninput=render;
+    $('gmemo-new').onclick=function(){
+      var m={id:'m'+Date.now(),title:'',body:'',pin:false,at:Date.now()};
+      memos().unshift(m);cur=m.id;save('새 메모 저장됨');render();$('gmemo-title').focus();
+    };
+    $('gmemo-pin').onclick=function(){var m=find();if(!m)return;m.pin=!m.pin;save(m.pin?'고정됨':'고정 해제됨');render();};
+    $('gmemo-del').onclick=function(){
+      var m=find();if(!m)return;
+      if(!confirm('이 메모를 삭제할까요?'))return;
+      var list=memos().filter(function(x){return x.id!==cur;});
+      window.GaonCrm.setMemos(list);
+      cur=list.length?sorted()[0].id:null;
+      save('삭제됨');render();
+    };
+    function edit(){
+      var m=find();if(!m)return;
+      m.title=$('gmemo-title').value;m.body=$('memo-txt').value;m.at=Date.now();
+      clearTimeout(timer);timer=setTimeout(function(){save();render();},400);
+    }
+    $('gmemo-title').oninput=edit;$('memo-txt').oninput=edit;
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&o.classList.contains('on'))close();});
+  }
+  function find(){return memos().find(function(x){return x.id===cur;})||null;}
+  function save(msg){
+    if(window.GaonCrm&&window.GaonCrm.setMemos)window.GaonCrm.setMemos(memos());
+    var done=function(){$('gmemo-saved').textContent=(msg||'자동 저장됨')+' · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · 이 기기에만 저장돼요';};
+    if(window.GaonCrm&&window.GaonCrm.saveLocal){
+      window.GaonCrm.saveLocal().then(done).catch(function(e){console.error(e);$('gmemo-saved').textContent='저장에 실패했어요. 잠시 후 다시 시도해 주세요.';});
+    }else done();
+  }
+  function render(){
+    var q=($('gmemo-q').value||'').trim();
+    var items=sorted().filter(function(m){return !q||((m.title||'')+(m.body||'')).indexOf(q)>-1;});
+    $('gmemo-list').innerHTML=items.length?items.map(function(m){
+      return '<button type="button" class="gmemo-item'+(m.id===cur?' on':'')+'" data-id="'+esc(m.id)+'"><b>'+(m.pin?'<span class="pin">📌</span> ':'')+esc(m.title||'제목 없음')+'</b><span>'+esc((m.body||'').split('\n')[0]||'내용 없음')+'</span><span>'+new Date(m.at||Date.now()).toLocaleDateString('ko-KR')+'</span></button>';
+    }).join(''):'<div class="gmemo-empty">메모가 없어요</div>';
+    $('gmemo-list').querySelectorAll('.gmemo-item').forEach(function(b){
+      b.onclick=function(){cur=b.dataset.id;render();};
+    });
+    var m=find();
+    var title=$('gmemo-title'),body=$('memo-txt');
+    title.disabled=body.disabled=!m;
+    if(m){
+      if(document.activeElement!==title)title.value=m.title||'';
+      if(document.activeElement!==body)body.value=m.body||'';
+      body.dataset.gaonLocalLoaded='1';
+      $('gmemo-pin').classList.toggle('on',!!m.pin);
+    }else{title.value='';body.value='';$('gmemo-pin').classList.remove('on');}
+  }
+  function close(){var o=$('gaon-memo-overlay');if(o)o.classList.remove('on');}
+  window.openGaonMemo=function(){
+    if(!window.GaonCrm||!window.GaonCrm.isLoaded||!window.GaonCrm.isLoaded()){
+      alert('메모를 불러오는 중이에요. 잠시 후 다시 열어주세요.');return;
+    }
+    build();
+    if(!find()){var s=sorted();cur=s.length?s[0].id:null;}
+    render();
+    $('gaon-memo-overlay').classList.add('on');
+  };
+  window.closeGaonMemo=close;
 })();
 </script>
 </body>

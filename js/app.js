@@ -2355,8 +2355,11 @@ window.renderSchedule = window._renderTodoList;
 window.deleteSchedule = window._deleteTodo;
 
 window.generateAiMessage = function() {
-    const purpose  = document.getElementById('msg-purpose').value;
-    const textarea = document.getElementById('memo-txt');
+    const purposeEl = document.getElementById('msg-purpose');
+    const purpose  = purposeEl ? purposeEl.value : '';
+    let textarea = document.getElementById('memo-txt');
+    if (!textarea && window.openGaonMemo) { window.openGaonMemo(); textarea = document.getElementById('memo-txt'); }
+    if (!textarea) return;
     const head     = `[토스인슈어런스 가온사업단 심현진 팀장]\n안녕하세요 고객님, 전담 매니저 심현진입니다.\n\n`;
     if(purpose === 'silbi') {
         textarea.value = head + `▶ 핵심 요약: 5세대 의료실비 개정안 적용 안내\n\n기존 실손 보장이 대대적으로 개정됨에 따라, 가장 유리한 조건으로 혜택을 선점하실 수 있도록 맞춤형 비교 리포트를 준비했습니다. 편하신 일정을 남겨주시면 조율해 드리겠습니다.`;
@@ -2367,6 +2370,7 @@ window.generateAiMessage = function() {
     } else {
         textarea.value = '';
     }
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 window.switchInsTab = function(type) {

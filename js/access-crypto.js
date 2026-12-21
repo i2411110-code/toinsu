@@ -260,7 +260,7 @@
   var crm = {
     email: '', loaded: false, loadFailed: false, localReady: false,
     serverEnc: null, serverPlain: null, serverHasLocalFields: false,
-    needsMigrationPassword: false, memo: '', noticeShown: false, calendarEvents: []
+    needsMigrationPassword: false, memo: '', memos: [], noticeShown: false, calendarEvents: []
   };
   function b64(bytes) {
     var s = '';
@@ -322,11 +322,33 @@
   function localKey() { return 'local:' + crm.email; }
   function countOf(reg) { return reg && typeof reg === 'object' ? Object.keys(reg).length : 0; }
 
+  // v425 메모장: 기존 단일 메모(crm.memo)를 첫 메모로 이어받는다. 데이터 손실 금지:
+  // memos 배열이 없고 memo 문자열만 있으면 첫 메모로 만들고, 둘 다 있는데 memo가
+  // 어느 메모 본문과도 다르면 앞에 끼워 넣는다. memos가 빈 배열이면 삭제된 상태로 존중한다.
+  function normalizeMemos(data) {
+    var raw = data && data.memos;
+    var legacy = (data && typeof data.memo === 'string') ? data.memo : '';
+    var list = null;
+    if (Array.isArray(raw)) {
+      list = raw.filter(function (m) { return m && typeof m === 'object'; }).map(function (m, i) {
+        return { id: m.id || ('m' + i + '-' + (m.at || 0)), title: String(m.title || ''),
+          body: String(m.body || ''), pin: !!m.pin, at: +m.at || Date.now() };
+      });
+      if (legacy && !list.some(function (m) { return m.body === legacy; })) {
+        list.unshift({ id: 'legacy-' + Date.now(), title: '기존 메모', body: legacy, pin: true, at: Date.now() });
+      }
+    } else if (legacy) {
+      list = [{ id: 'legacy-' + Date.now(), title: '기존 메모', body: legacy, pin: true, at: Date.now() }];
+    } else list = [];
+    return list;
+  }
+  function syncLegacyMemo() { crm.memo = crm.memos.length ? (crm.memos[0].body || '') : ''; }
   function applyLocal(data) {
     window.globalClientRegistry = (data && data.registry) || {};
     window.currentUserSchedules = (data && data.schedules) || [];
     crm.calendarEvents = (data && data.calendarEvents) || [];
-    crm.memo = (data && data.memo) || '';
+    crm.memos = normalizeMemos(data || {});
+    syncLegacyMemo();
     var memoEl = document.getElementById('memo-txt');
     if (memoEl) { memoEl.value = crm.memo; memoEl.dataset.gaonLocalLoaded = '1'; }
     if (window.renderCombinedCrmList) window.renderCombinedCrmList();
@@ -337,17 +359,21 @@
     if (!crm.email) throw new Error('로그인 정보가 확인되지 않아요.');
     if (!crm.loaded) throw new Error('고객 정보를 아직 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
     var memoEl = document.getElementById('memo-txt');
-    if (memoEl && memoEl.dataset.gaonLocalLoaded) crm.memo = memoEl.value;
+    if (!crm.memos.length && memoEl && memoEl.dataset.gaonLocalLoaded && memoEl.value) {
+      crm.memos = normalizeMemos({ memo: memoEl.value });
+    }
+    syncLegacyMemo();
     var data = {
       v: 2, registry: window.globalClientRegistry || {},
-      schedules: window.currentUserSchedules || [], memo: crm.memo,
+      schedules: window.currentUserSchedules || [], memo: crm.memo, memos: crm.memos,
       calendarEvents: crm.calendarEvents || [],
       pendingServerEnc: !!crm.needsMigrationPassword, updatedAt: Date.now()
     };
     await idbSet(localKey(), data);
     var back = await idbGet(localKey());
     if (!back || countOf(back.registry) !== countOf(data.registry) ||
-        (back.calendarEvents || []).length !== data.calendarEvents.length) {
+        (back.calendarEvents || []).length !== data.calendarEvents.length ||
+        (back.memos || []).length !== data.memos.length) {
       throw new Error('이 기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
     }
     crm.localReady = true;
@@ -573,7 +599,7 @@
       try {
         var enc = await encryptObj(pass, {
           registry: window.globalClientRegistry || {},
-          schedules: window.currentUserSchedules || [], memo: crm.memo,
+          schedules: window.currentUserSchedules || [], memo: crm.memo, memos: crm.memos,
           calendarEvents: crm.calendarEvents || []
         });
         var blob = new Blob([JSON.stringify({
@@ -615,7 +641,7 @@
           var data = await decryptObj(o.querySelector('#gc-pass').value, parsed.enc);
           var reg = (data && data.registry) || {};
           if (!confirm('고객 정보 ' + countOf(reg) + '건을 이 기기에 가져올까요?\n지금 이 기기의 고객 정보는 교체돼요.')) return;
-          applyLocal({ registry: reg, schedules: data.schedules || [], memo: data.memo || '',
+          applyLocal({ registry: reg, schedules: data.schedules || [], memo: data.memo || '', memos: data.memos,
             calendarEvents: data.calendarEvents || [] });
           await saveLocal();
           closeModal();
@@ -646,11 +672,13 @@
       crm.email = em || email();
       crm.loaded = false; crm.loadFailed = false; crm.localReady = false;
       crm.serverEnc = null; crm.serverPlain = null;
-      crm.needsMigrationPassword = false; crm.noticeShown = false;
+      crm.needsMigrationPassword = false; crm.noticeShown = false; crm.memos = []; crm.memo = '';
     },
     setLoadFailed: setLoadFailed,
     setServerData: setServerData,
     saveLocal: saveLocal,
+    getMemos: function () { return crm.memos || []; },
+    setMemos: function (list) { crm.memos = Array.isArray(list) ? list : []; syncLegacyMemo(); },
     getCalendarEvents: function () { return crm.calendarEvents || []; },
     setCalendarEvents: function (list) { crm.calendarEvents = list || []; },
     gate: gate,
