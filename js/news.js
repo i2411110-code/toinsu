@@ -320,5 +320,40 @@ if (indRefreshBtn) {
     await loadAllData('전체 뉴스');
   };
 
-  return { init };
+  /* 대시보드 오늘의 뉴스 3건 (v430): 뉴스 페이지와 같은 /api/naver-news 재사용.
+     데이터 없으면 칸 숨김, 확정 전에는 표시하지 않아 공백/자리 예약 없음 */
+  const initDashboard = async () => {
+    const el = document.getElementById('dashboard-news-widget');
+    if (!el || el.dataset.gaonNewsDone) return;
+    el.dataset.gaonNewsDone = '1';
+    el.style.display = 'none';
+    const items = (await api.news('보험 금융 경제', 3)).filter(i => i && clean(i.title || '').trim()).slice(0, 3);
+    if (!items.length) return;
+    const go = () => { if (window.switchToNewsView) window.switchToNewsView(); };
+    const card = document.createElement('section');
+    card.className = 'gd-dash-news';
+    const h = document.createElement('h2');
+    const ht = document.createElement('span'); ht.textContent = '오늘의 뉴스';
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'gd-dash-news-more'; more.textContent = '더보기 ›';
+    more.addEventListener('click', go);
+    h.append(ht, more); card.appendChild(h);
+    const ul = document.createElement('ul');
+    items.forEach(item => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'gd-dash-news-item';
+      const t = document.createElement('span'); t.className = 'gd-dash-news-title'; t.textContent = clean(item.title);
+      const time = document.createElement('time');
+      const d = new Date(item.pubDate);
+      time.textContent = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+      b.append(t, time); b.addEventListener('click', go);
+      li.appendChild(b); ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    el.replaceChildren(card);
+    el.style.display = '';
+  };
+
+  return { init, initDashboard };
 })();
