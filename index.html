@@ -6933,6 +6933,58 @@ html:not(.gaon-dark) #claim-list-modal-body,
 html:not(.gaon-dark) #claim-list-modal-body div{color:#16233B!important}
 }
 </style>
+<style id="gaon-v441-claim-light-css">
+/* v441: 청구 밝은 모드 아이콘·대비 전수 개선(다크 무변경).
+   원인: 파스텔 아이콘 배경(#EEF2FF 등)+연한 보조색이 밝은 유리 카드 위에 겹쳐 아이콘·보조 글씨가 묻힘.
+   밝은 모드에서만 아이콘을 진한 그라데이션+흰 글리프로, 보조 글씨·테두리·칩·플레이스홀더를 진하게 고정. */
+@media screen{
+html:not(.gaon-dark) .claim-glass .toss-menu-icon{color:#fff!important;background:linear-gradient(135deg,#1D4ED8,#0284C7)!important;box-shadow:0 8px 18px rgba(37,99,235,.35)}
+html:not(.gaon-dark) .claim-glass .toss-menu-item:nth-child(2) .toss-menu-icon{background:linear-gradient(135deg,#4338CA,#2563EB)!important}
+html:not(.gaon-dark) .claim-glass .toss-menu-item:nth-child(3) .toss-menu-icon{background:linear-gradient(135deg,#15803D,#16A34A)!important}
+html:not(.gaon-dark) .claim-glass .toss-menu-item:nth-child(4) .toss-menu-icon{background:linear-gradient(135deg,#0369A1,#1D4ED8)!important}
+html:not(.gaon-dark) .claim-glass .toss-menu-icon i{color:#fff!important}
+html:not(.gaon-dark) .claim-glass .toss-menu-item{border-color:#C3D4EE!important;background:#fff!important;box-shadow:0 2px 10px rgba(37,99,235,.08)}
+html:not(.gaon-dark) .claim-glass .toss-hero,html:not(.gaon-dark) .claim-glass .toss-card,html:not(.gaon-dark) .claim-glass .card{border-color:#B9CDEA!important}
+html:not(.gaon-dark) .claim-glass .toss-hero-tag{color:#1D4ED8!important;opacity:1}
+html:not(.gaon-dark) .claim-glass .toss-hero-sub,html:not(.gaon-dark) .claim-glass .toss-hero-date{color:#3D5170!important;opacity:1}
+html:not(.gaon-dark) .claim-glass .toss-status-box{background:#E3EDFB!important;border:1px solid #C3D4EE}
+html:not(.gaon-dark) .claim-glass .toss-status-label{color:#3D5170!important;opacity:1}
+html:not(.gaon-dark) .claim-glass .toss-empty{color:#3D5170!important}
+html:not(.gaon-dark) .claim-glass .toss-empty i{color:#2563EB!important}
+html:not(.gaon-dark) .claim-glass .claim-recent-row,html:not(.gaon-dark) .claim-glass .claim-list-row{background:#EFF4FC!important;border-color:#C3D4EE!important}
+html:not(.gaon-dark) .claim-status-chip.done{background:#DCFCE7!important;color:#166534!important;border:1px solid #86EFAC}
+html:not(.gaon-dark) .claim-status-chip.draft{background:#FEF9C3!important;color:#854D0E!important;border:1px solid #FDE047}
+html:not(.gaon-dark) .claim-glass .claim-need-chip{background:#FEE2E2!important;color:#B91C1C!important;border:1px solid #FCA5A5}
+html:not(.gaon-dark) .claim-glass .claim-need-note,html:not(.gaon-dark) .claim-glass .claim-ins-empty{color:#3D5170!important;opacity:1}
+html:not(.gaon-dark) .claim-glass .claim-pills{background:#DCE7F5}
+html:not(.gaon-dark) .claim-glass .claim-pills .form-toggle-btn{color:#24344D!important}
+html:not(.gaon-dark) .claim-glass .claim-pills .form-toggle-btn.active{color:#fff!important}
+html:not(.gaon-dark) .claim-glass .claim-ins-search{border-color:#9DB9E4;color:#16233B!important}
+html:not(.gaon-dark) .claim-glass .claim-ins-search::placeholder{color:#54677F!important;-webkit-text-fill-color:#54677F}
+html:not(.gaon-dark) .claim-glass .ins-select-card{background:#fff!important;border:1px solid #C3D4EE!important;box-shadow:0 2px 10px rgba(37,99,235,.08)}
+html:not(.gaon-dark) .claim-glass .ins-select-card img{background:#fff;border:1px solid #D8E4F5;box-shadow:0 1px 6px rgba(22,35,59,.12)}
+html:not(.gaon-dark) .claim-glass .ins-select-card div{color:#24344D!important}
+html:not(.gaon-dark) .claim-glass .claim-step-label{background:#DCE7F5;color:#24344D!important}
+html:not(.gaon-dark) .claim-glass .card-title .icon-box{background:linear-gradient(135deg,#1D4ED8,#0284C7)!important;color:#fff!important}
+html:not(.gaon-dark) .claim-glass .card-title.pink .icon-box{background:linear-gradient(135deg,#E11D48,#F43F5E)!important}
+html:not(.gaon-dark) .claim-glass .card-title.orange .icon-box{background:linear-gradient(135deg,#EA580C,#F97316)!important}
+html:not(.gaon-dark) .claim-glass .card-title.purple .icon-box{background:linear-gradient(135deg,#7C3AED,#8B5CF6)!important}
+html:not(.gaon-dark) .claim-glass .card-title .icon-box i{color:#fff!important}
+html:not(.gaon-dark) .claim-glass .form-label{color:#24344D!important}
+html:not(.gaon-dark) .claim-glass .input-base{border-color:#9DB9E4!important}
+html:not(.gaon-dark) .claim-glass .input-base::placeholder{color:#54677F!important;-webkit-text-fill-color:#54677F}
+html:not(.gaon-dark) .claim-glass .btn-group{background:#DCE7F5!important}
+html:not(.gaon-dark) .claim-glass .toggle-btn{color:#24344D!important}
+html:not(.gaon-dark) .claim-glass .toggle-btn.active{color:#fff!important}
+html:not(.gaon-dark) .claim-glass .sign-box,html:not(.gaon-dark) .claim-glass .upload-box{border-color:#7FA8E0!important;background:#EFF4FC!important}
+html:not(.gaon-dark) .claim-glass .sign-placeholder,html:not(.gaon-dark) .claim-glass .doc-list li{color:#3D5170!important}
+html:not(.gaon-dark) .claim-glass .sign-placeholder i,html:not(.gaon-dark) .claim-glass .upload-box i{color:#1D4ED8!important}
+html:not(.gaon-dark) .claim-glass .retry-btn{color:#1D4ED8!important}
+html:not(.gaon-dark) .claim-glass .file-item{color:#24344D!important;border-color:#C3D4EE!important}
+html:not(.gaon-dark) .claim-glass #btn-claim-prev,html:not(.gaon-dark) .claim-glass #btn-save-draft,html:not(.gaon-dark) .claim-glass #btn-claim-preview{border-color:#7FA8E0!important;color:#1D4ED8!important;background:#fff!important}
+html:not(.gaon-dark) #claim-list-modal>div{border:1px solid #C3D4EE}
+}
+</style>
 <script id="gaon-v438-js">
 /* v438: 보험사 검색 필터(신규) + 알약 탭 썸 이동. 기존 switchClaimTab/selectClaimCompany 로직 무변경. */
 (function(){
