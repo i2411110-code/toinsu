@@ -490,9 +490,22 @@ window.toggleAuthTab = function(mode) {
     }
 }
 
+function gaonAuthErrorText(error, kind) {
+    const code = (error && error.code) || '';
+    if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password')
+        return "❌ 아이디 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요.";
+    if (code === 'auth/invalid-email') return "❌ 이메일 형식이 올바르지 않아요.";
+    if (code === 'auth/user-disabled') return "❌ 사용이 중지된 계정이에요. 고객센터에 문의해 주세요.";
+    if (code === 'auth/too-many-requests') return "❌ 로그인 시도가 너무 많아 잠시 막혔어요. 잠시 후 다시 시도해 주세요.";
+    if (code === 'auth/network-request-failed') return "❌ 네트워크 연결을 확인하고 다시 시도해 주세요.";
+    if (code === 'auth/email-already-in-use') return "❌ 이미 가입된 이메일이에요. 로그인해 주세요.";
+    if (code === 'auth/weak-password') return "❌ 비밀번호는 6자리 이상으로 정해 주세요.";
+    return "❌ " + kind + "에 실패했어요. 잠시 후 다시 시도해 주세요.";
+}
+
 window.handleAuthSubmit = function() {
     const email = document.getElementById('auth-email').value.trim();
-    const password = document.getElementById('auth-password').value;
+    const password = document.getElementById('auth-password').value.trim();
     const errorMsg = document.getElementById('auth-error-msg');
     const saveEmailChk = document.getElementById('save-email-chk');
     const shouldSave = saveEmailChk ? saveEmailChk.checked : false;
@@ -514,11 +527,11 @@ window.handleAuthSubmit = function() {
                 document.getElementById('auth-overlay').style.display = 'none'; 
             })
             .catch((error) => {
-                errorMsg.innerText = "❌ 로그인 실패: " + error.message;
+                errorMsg.innerText = gaonAuthErrorText(error, "로그인");
                 errorMsg.style.display = "block";
             });
     } else {
-        const passwordConfirm = document.getElementById('auth-password-confirm').value;
+        const passwordConfirm = document.getElementById('auth-password-confirm').value.trim();
         const inviteCode = document.getElementById('auth-invite-code').value.trim();
         const termsChk = document.getElementById('terms-agree-chk');
         
@@ -565,7 +578,7 @@ window.handleAuthSubmit = function() {
                 document.getElementById('auth-overlay').style.display = 'none';
             })
             .catch((error) => { 
-                errorMsg.innerText = "❌ 가입 실패: " + error.message; 
+                errorMsg.innerText = gaonAuthErrorText(error, "가입");
                 errorMsg.style.display = "block"; 
             });
     }
@@ -637,6 +650,9 @@ async function proceedAfterAuth(user) {
 }
 
 onAuthStateChanged(auth, async (user) => {
+    window.__authResolved = true;
+    const _al = document.getElementById('auth-loading');
+    if (_al) _al.style.display = 'none';
     if (user) {
         try {
             const snap = await getDoc(doc(db, "users_portal", user.email));
@@ -670,8 +686,9 @@ onAuthStateChanged(auth, async (user) => {
     } else {
         document.getElementById('auth-overlay').style.display = 'flex';
         const savedEmail = localStorage.getItem('gaonSavedEmail');
-        if(savedEmail && document.getElementById('auth-email')) {
-            document.getElementById('auth-email').value = savedEmail;
+        const emailInput = document.getElementById('auth-email');
+        if(savedEmail && emailInput && !emailInput.value.trim()) {
+            emailInput.value = savedEmail;
             const chkBox = document.getElementById('save-email-chk');
             if(chkBox) chkBox.checked = true;
         }
