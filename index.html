@@ -3874,9 +3874,14 @@ html.gaon-dark .gd-avatar{background:#10294E;color:#A9C6F5;}
 .gd-pname{font-size:16.5px;font-weight:800;line-height:1.35;word-break:keep-all;}
 .gd-pname .gd-paff{color:#71839C;font-weight:600;font-size:13.5px;}
 html.gaon-dark .gd-pname .gd-paff{color:#93A5C0;}
-.gd-mypage-btn{margin-top:7px;background:#fff;border:1px solid #DCE6F2;color:#33475F;font-size:12.5px;font-weight:700;border-radius:9px;padding:6px 12px;cursor:pointer;font-family:inherit;}
-.gd-mypage-btn:hover{border-color:#2563EB;color:#2563EB;}
-html.gaon-dark .gd-mypage-btn{background:#10294E;border-color:#1E3E6E;color:#DBE7FB;}
+.gd-prof-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:nowrap;}
+.gd-prof-btn{display:inline-flex !important;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 13px;background:transparent !important;border:1px solid #DCE6F2 !important;box-shadow:none !important;color:#33475F !important;font-size:13px;font-weight:800;line-height:1;border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;flex:none;transition:background .15s,border-color .15s,color .15s;}
+.gd-prof-btn:hover{background:rgba(37,99,235,.08) !important;border-color:#2563EB !important;color:#2563EB !important;}
+html.gaon-dark .gd-prof-btn{border-color:#1E3E6E !important;color:#DBE7FB !important;}
+html.gaon-dark .gd-prof-btn:hover{background:rgba(125,211,252,.14) !important;border-color:#7DD3FC !important;color:#7DD3FC !important;}
+.gd-prof-btn .gmi{width:20px !important;height:20px !important;flex:none;}
+.gd-prof-btn .bi{font-size:17px;line-height:1;}
+@media(max-width:520px){.gd-prof-btn{height:34px;padding:0 10px;font-size:12.5px;gap:5px;}.gd-prof-btn .gmi{width:18px !important;height:18px !important;}}
 .gd-dbody{padding:0;}
 .gd-card{background:#fff;border-radius:16px;padding:16px 16px 10px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,42,82,.04);}
 html.gaon-dark .gd-card{background:#10294E;box-shadow:none;}
@@ -3929,18 +3934,19 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     var cs=document.createElement('button');cs.type='button';cs.className='gd-cs-emoji';cs.innerHTML='🎧<span>고객센터</span>';
     cs.title='사이트 고객센터(커뮤니티)';cs.setAttribute('aria-label','사이트 고객센터');
     cs.onclick=function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');};
-    actions.appendChild(cs);top.appendChild(actions);
+    top.appendChild(actions);
     /* 옛 네이비 헤더 제거 (시간 칩은 상단 바로 이동) */
     var head=drawer.querySelector('.gd-dhead');
     var chip=document.getElementById('session-timer-chip');
-    if(chip)actions.insertBefore(chip,cs);
-    var dv=document.createElement('span');dv.className='gd-cs-divider';dv.setAttribute('aria-hidden','true');actions.insertBefore(dv,cs);
+    if(chip)actions.appendChild(chip);
     if(head)head.remove();
     /* 프로필: 아바타 + 이름/소속 + 마이페이지 */
     var prof=document.createElement('div');prof.className='gd-profile';
-    prof.innerHTML='<div class="gd-avatar" id="gd-avatar"><i class="bi bi-person"></i></div><div><div class="gd-pname" id="gd-pname">로그인해 주세요</div>'
-      +'<button type="button" class="gd-mypage-btn" id="gd-mypage-btn">마이페이지</button></div>';
+    prof.innerHTML='<div class="gd-avatar" id="gd-avatar"><i class="bi bi-person"></i></div><div style="flex:1;min-width:0"><div class="gd-pname" id="gd-pname">로그인해 주세요</div>'
+      +'<div class="gd-prof-btns"><button type="button" class="gd-prof-btn" id="gd-mypage-btn"><i class="bi bi-person"></i><span>마이페이지</span></button></div></div>';
     top.after(prof);
+    cs.className='gd-prof-btn gd-cs-emoji';
+    prof.querySelector('.gd-prof-btns').appendChild(cs);
     prof.querySelector('#gd-mypage-btn').onclick=function(){window.gdPanel(false);if(window.openMypageModal)window.openMypageModal();};
     /* 바로가기 카드 3개 아이콘 */
     var scIcons={'main':'bi-house','cal':'bi-calendar3','memo':'bi-journal-text'};
