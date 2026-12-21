@@ -2701,7 +2701,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=427" type="module"></script>
+        <script src="./js/app.js?v=438" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2779,8 +2779,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-coords.js"></script>
         <script src="./js/claim-form-map.js?v=20261203-5"></script>
         <script src="./js/claim-spec.js?v=20261213-1"></script>
-        <script src="./js/claim.js"></script>
-        <script src="./js/claim-dashboard.js"></script>
+        <script src="./js/claim.js?v=438"></script>
+        <script src="./js/claim-dashboard.js?v=438"></script>
         <script src="./js/report.js?v=383"></script>
         <script src="./js/report-excel.js?v=436"></script>
         <script src="./js/workmenu.js?v=427"></script>
@@ -6759,6 +6759,161 @@ html.gaon-dark #gof-db-summary .gds-chip.info{background:rgba(56,189,248,.18);co
 @media(max-width:768px){#gof-db.gds-on>#gof-db-summary{position:static!important;top:auto;align-self:auto}}
 }
 </style>
+<style id="gaon-v438-css">
+/* v438: 청구의 모든것·청구하기 글래스(미리보기 claim-modern-20261221 값). 겉모습만, 항목·저장·발송·id 무변경.
+   오브는 배경 radial-gradient로 그려 흐름에 쌓이지 않음. 허브 메인화면 버튼 제거(사용자 지시). */
+@media screen{
+.claim-glass{color:#16233B}
+html.gaon-dark .claim-glass{color:#EAF1FC!important;background:transparent!important}
+.claim-glass .toss-hero,.claim-glass .toss-card,.claim-glass .card{position:relative;border-radius:20px!important;
+ background:radial-gradient(circle 230px at calc(100% + 45px) -25px,rgba(56,189,248,.35),transparent 65%),linear-gradient(145deg,rgba(255,255,255,.94),rgba(232,240,255,.9))!important;
+ border:1px solid rgba(37,99,235,.2)!important;box-shadow:0 14px 34px rgba(37,99,235,.14)!important;backdrop-filter:blur(8px)}
+html.gaon-dark .claim-glass .toss-hero,html.gaon-dark .claim-glass .toss-card,html.gaon-dark .claim-glass .card{
+ background:radial-gradient(circle 230px at calc(100% + 45px) -25px,rgba(56,189,248,.45),transparent 65%),linear-gradient(145deg,rgba(23,61,115,.85),rgba(11,33,69,.92))!important;
+ border-color:rgba(147,197,253,.28)!important;box-shadow:0 18px 40px rgba(4,18,40,.35)!important;color:#EAF1FC!important}
+.claim-glass .toss-hero{padding:22px!important;margin-bottom:16px}
+.claim-glass .toss-hero-tag{font-size:11.5px!important;font-weight:800;letter-spacing:.14em;opacity:.65;text-transform:uppercase}
+.claim-glass .toss-hero-title{font-size:24px!important;font-weight:900!important;letter-spacing:-.03em;margin:6px 0 4px}
+.claim-glass .toss-hero-sub,.claim-glass .toss-hero-date{font-size:13px;opacity:.72}
+.claim-glass .toss-home-btn{position:absolute;top:18px;right:18px;border:1px solid rgba(147,197,253,.45)!important;background:rgba(37,99,235,.14)!important;color:inherit!important;border-radius:999px!important;padding:8px 14px!important;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.claim-glass .toss-home-btn:hover{background:rgba(37,99,235,.3)!important;border-color:#38BDF8!important;transform:translateY(-1px)}
+/* 허브 메뉴 */
+.claim-glass .toss-menu-item{border-radius:18px!important;padding:20px 8px!important;border:1px solid rgba(147,197,253,.22)!important;background:rgba(255,255,255,.8)!important;transition:.15s}
+html.gaon-dark .claim-glass .toss-menu-item{background:rgba(125,211,252,.07)!important}
+.claim-glass .toss-menu-item:hover{border-color:#38BDF8!important;background:rgba(37,99,235,.18)!important;transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,99,235,.3)}
+.claim-glass .toss-menu-icon{width:48px!important;height:48px!important;border-radius:15px!important;font-size:21px!important;color:#fff!important;background:linear-gradient(135deg,#2563EB,#0EA5E9)!important}
+.claim-glass .toss-menu-item:nth-child(2) .toss-menu-icon{background:linear-gradient(135deg,#4F46E5,#38BDF8)!important}
+.claim-glass .toss-menu-item:nth-child(3) .toss-menu-icon{background:linear-gradient(135deg,#16A34A,#4ADE80)!important}
+.claim-glass .toss-menu-item:nth-child(4) .toss-menu-icon{background:linear-gradient(135deg,#0EA5E9,#2563EB)!important}
+.claim-glass .toss-menu-item span{font-size:14px!important;font-weight:800!important;color:inherit!important}
+html.gaon-dark .claim-glass .toss-menu-item span{color:#EAF1FC!important}
+/* 현황·최근 */
+.claim-glass .toss-card{padding:22px!important;margin-bottom:16px}
+.claim-glass .toss-card-title{font-size:17px!important;font-weight:800;color:inherit!important}
+html.gaon-dark .claim-glass .toss-card-title{color:#EAF1FC!important}
+.claim-glass .toss-link{color:#2563EB!important;font-weight:800}
+html.gaon-dark .claim-glass .toss-link{color:#38BDF8!important}
+.claim-glass .toss-link:hover{text-decoration:underline}
+.claim-glass .toss-status-box{border-radius:16px!important;padding:18px 8px!important;background:#F1F6FE!important;border:1px solid transparent;transition:.15s;cursor:pointer}
+html.gaon-dark .claim-glass .toss-status-box{background:rgba(125,211,252,.09)!important}
+.claim-glass .toss-status-box:hover{border-color:#38BDF8;background:rgba(37,99,235,.18)!important;transform:translateY(-1px)}
+.claim-glass .toss-status-num{font-size:26px!important;font-weight:900!important;letter-spacing:-.03em;color:inherit!important}
+html.gaon-dark .claim-glass .toss-status-num{color:#EAF1FC!important}
+.claim-glass .toss-status-label{font-size:12px;opacity:.7;font-weight:700}
+.claim-glass .claim-recent-row,.claim-glass .claim-list-row{border-radius:14px!important;padding:13px 15px!important;margin-bottom:8px;background:#F8FAFC!important;border:1px solid transparent!important;transition:.15s}
+html.gaon-dark .claim-glass .claim-recent-row,html.gaon-dark .claim-glass .claim-list-row{background:rgba(125,211,252,.07)!important}
+.claim-glass .claim-recent-row:hover,.claim-glass .claim-list-row:hover{border-color:#38BDF8!important;transform:translateY(-1px)}
+html.gaon-dark .claim-glass .claim-recent-row div,html.gaon-dark .claim-glass .claim-list-row div{color:#EAF1FC!important}
+.claim-status-chip{display:inline-block;font-size:11.5px!important;font-weight:800;padding:5px 10px!important;border-radius:999px!important}
+.claim-status-chip.done{background:#F0FDF4!important;color:#15803D!important}
+.claim-status-chip.draft{background:#FEFCE8!important;color:#A16207!important}
+html.gaon-dark .claim-status-chip.done{background:rgba(22,163,74,.2)!important;color:#4ADE80!important}
+html.gaon-dark .claim-status-chip.draft{background:rgba(234,179,8,.2)!important;color:#FACC15!important}
+html.gaon-dark #claim-list-modal>div{background:linear-gradient(145deg,rgba(23,61,115,.97),rgba(11,33,69,.98))!important;color:#EAF1FC!important;border:1px solid rgba(147,197,253,.28)}
+html.gaon-dark #claim-list-modal-title{color:#EAF1FC!important}
+/* 보험사 선택 알약 탭 */
+.claim-glass .claim-pills{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:#E8EEF6;border-radius:999px;padding:4px;margin:16px 0 12px}
+html.gaon-dark .claim-glass .claim-pills{background:rgba(125,211,252,.12)}
+.claim-glass .claim-pill-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:linear-gradient(135deg,#2563EB,#0EA5E9);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:0 6px 16px rgba(37,99,235,.4);pointer-events:none}
+.claim-glass .claim-pills .form-toggle-btn{position:relative;z-index:1;border:0!important;background:transparent!important;color:inherit!important;font-size:14px;font-weight:800;padding:11px 4px!important;border-radius:999px!important;cursor:pointer;transition:.15s;box-shadow:none!important}
+.claim-glass .claim-pills .form-toggle-btn:hover{color:#38BDF8!important}
+.claim-glass .claim-pills .form-toggle-btn.active{color:#fff!important}
+.claim-glass .claim-need-note{font-size:12.5px;opacity:.85;margin:0 0 12px;line-height:1.6}
+.claim-glass .claim-need-chip{display:inline-block;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#FEF2F2;color:#DC2626}
+html.gaon-dark .claim-glass .claim-need-chip{background:rgba(220,38,38,.18);color:#F87171}
+.claim-glass .claim-ins-search{width:100%;padding:14px 18px;border-radius:999px;border:1px solid rgba(37,99,235,.35);background:#fff;color:inherit;font-size:14px;font-family:inherit;outline:none;transition:.15s;margin-bottom:14px;box-sizing:border-box}
+html.gaon-dark .claim-glass .claim-ins-search{background:rgba(8,26,54,.5);border-color:rgba(147,197,253,.4);color:#EAF1FC}
+.claim-glass .claim-ins-search:focus{border-color:#38BDF8;box-shadow:0 0 0 4px rgba(56,189,248,.2)}
+.claim-glass .claim-ins-empty{text-align:center;opacity:.6;padding:34px 0;font-size:14px}
+.claim-glass .ins-grid-container{gap:10px!important}
+.claim-glass .ins-select-card{border-radius:16px!important;padding:18px 10px!important;background:rgba(255,255,255,.85)!important;transition:.15s}
+html.gaon-dark .claim-glass .ins-select-card{background:rgba(125,211,252,.06)!important}
+.claim-glass .ins-select-card:hover{border-color:#38BDF8!important;background:rgba(37,99,235,.18)!important;transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,99,235,.3)}
+.claim-glass .ins-select-card img{background:rgba(255,255,255,.94);border-radius:10px;padding:4px 8px;box-sizing:content-box}
+html.gaon-dark .claim-glass .ins-select-card div{color:#EAF1FC!important}
+.claim-glass .claim-bottom-bar{background:transparent!important;border-top:0!important;box-shadow:none!important}
+.claim-glass #next-step-btn{border-radius:999px!important;padding:16px!important;background:linear-gradient(135deg,#2563EB,#0EA5E9)!important;color:#fff!important;box-shadow:0 8px 20px rgba(37,99,235,.35);transition:.15s}
+.claim-glass #next-step-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.claim-glass #next-step-btn:disabled{background:#E5E8EB!important;color:#8B95A1!important;box-shadow:none;cursor:not-allowed}
+html.gaon-dark .claim-glass #next-step-btn:disabled{background:rgba(125,211,252,.15)!important;color:#94A3B8!important}
+/* 청구서 작성 */
+.claim-glass.app-container{background:transparent!important}
+.claim-glass .claim-wifi{border-radius:14px;margin-bottom:4px;background:rgba(37,99,235,.1)!important;color:#2563EB!important}
+html.gaon-dark .claim-glass .claim-wifi{background:rgba(56,189,248,.14)!important;color:#7DD3FC!important}
+.claim-glass .claim-step-bar{height:8px!important;border-radius:99px!important}
+.claim-glass .claim-step-label{font-size:12.5px!important;font-weight:800;padding:8px 10px;border-radius:999px;background:#EEF2F7;transition:.15s;white-space:nowrap}
+html.gaon-dark .claim-glass .claim-step-label{background:rgba(125,211,252,.12)}
+.claim-glass .card{margin:16px 0!important;padding:22px!important}
+.claim-glass .card-title{color:inherit!important;font-weight:800}
+html.gaon-dark .claim-glass .card-title{color:#EAF1FC!important}
+.claim-glass .card-title .icon-box{border-radius:12px!important;width:32px!important;height:32px!important}
+.claim-glass .form-label{font-size:12.5px!important;font-weight:800!important;opacity:.85;color:inherit!important}
+html.gaon-dark .claim-glass .form-label{color:#EAF1FC!important}
+.claim-glass .input-base{padding:13px 15px!important;border-radius:13px!important;border:1px solid rgba(37,99,235,.3)!important;background:#fff!important;color:#16233B!important;transition:.15s}
+html.gaon-dark .claim-glass .input-base{background:rgba(8,26,54,.5)!important;border-color:rgba(147,197,253,.35)!important;color:#EAF1FC!important}
+.claim-glass .input-base:focus{border-color:#38BDF8!important;box-shadow:0 0 0 4px rgba(56,189,248,.2);outline:none}
+.claim-glass .btn-group{background:#E8EEF6!important;border-radius:14px!important;padding:4px!important;gap:6px!important}
+html.gaon-dark .claim-glass .btn-group{background:rgba(125,211,252,.12)!important}
+.claim-glass .toggle-btn{padding:12px!important;border-radius:12px!important;border:1px solid transparent!important;font-weight:800!important;transition:.15s;color:inherit!important}
+.claim-glass .toggle-btn:hover{border-color:#38BDF8!important;background:rgba(37,99,235,.16)!important}
+.claim-glass .toggle-btn.active{background:linear-gradient(135deg,#2563EB,#0EA5E9)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+.claim-glass .sign-box{border:1.5px dashed rgba(37,99,235,.5)!important;border-radius:16px!important;background:rgba(37,99,235,.06)!important;transition:.15s}
+html.gaon-dark .claim-glass .sign-box{border-color:rgba(147,197,253,.55)!important;background:rgba(8,26,54,.4)!important}
+.claim-glass .sign-box:hover{border-color:#38BDF8!important;background:rgba(37,99,235,.12)!important}
+.claim-glass .upload-box{border:1.5px dashed rgba(37,99,235,.5)!important;border-radius:16px!important;padding:28px 18px!important;background:rgba(37,99,235,.07)!important;transition:.15s}
+html.gaon-dark .claim-glass .upload-box{border-color:rgba(147,197,253,.55)!important}
+.claim-glass .upload-box:hover{border-color:#38BDF8!important;background:rgba(37,99,235,.16)!important;transform:translateY(-1px)}
+.claim-glass .doc-list{border-radius:14px!important;background:#F8FAFC!important}
+html.gaon-dark .claim-glass .doc-list{background:rgba(125,211,252,.07)!important}
+html.gaon-dark .claim-glass .doc-list li{color:#CBD5E1!important}
+.claim-glass .file-input-label{border-radius:999px!important;padding:12px 20px!important;background:linear-gradient(135deg,#2563EB,#0EA5E9)!important;box-shadow:0 8px 20px rgba(37,99,235,.35);transition:.15s}
+.claim-glass .file-input-label:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.claim-glass .file-item{border-radius:12px!important}
+html.gaon-dark .claim-glass .file-item{background:rgba(125,211,252,.08)!important;border-color:rgba(147,197,253,.25)!important;color:#EAF1FC!important}
+.claim-glass .btn-action{border-radius:999px!important;padding:14px 18px!important;font-weight:800!important;transition:.15s;cursor:pointer}
+.claim-glass .btn-action:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.claim-glass #btn-claim-next,.claim-glass #btn-claim-download{background:linear-gradient(135deg,#2563EB,#0EA5E9)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.claim-glass #btn-claim-prev,.claim-glass #btn-save-draft,.claim-glass #btn-claim-preview{background:transparent!important;color:inherit!important;border:1px solid rgba(147,197,253,.5)!important}
+html.gaon-dark .claim-glass #btn-claim-prev,html.gaon-dark .claim-glass #btn-save-draft,html.gaon-dark .claim-glass #btn-claim-preview{color:#EAF1FC!important}
+.claim-glass #btn-claim-prev:hover,.claim-glass #btn-save-draft:hover,.claim-glass #btn-claim-preview:hover{background:rgba(37,99,235,.16)!important;border-color:#38BDF8!important}
+@media(max-width:640px){
+ .claim-glass .toss-menu-grid{grid-template-columns:repeat(2,1fr)!important}
+ .claim-glass .ins-grid-container{grid-template-columns:repeat(2,1fr)!important}
+ .claim-glass .toss-hero-title{font-size:20px!important}
+ .claim-glass .claim-step-label{font-size:11px!important;padding:6px 7px}
+}
+}
+</style>
+<script id="gaon-v438-js">
+/* v438: 보험사 검색 필터(신규) + 알약 탭 썸 이동. 기존 switchClaimTab/selectClaimCompany 로직 무변경. */
+(function(){
+  window.claimInsSearch=function(q){
+    q=(q||'').trim();
+    var visible=0;
+    document.querySelectorAll('.claim-glass .ins-grid-container').forEach(function(grid){
+      if(grid.style.display==='none')return;
+      grid.querySelectorAll('.ins-select-card').forEach(function(card){
+        var name=card.textContent||'';
+        var show=!q||name.indexOf(q)>-1;
+        card.style.display=show?'':'none';
+        if(show)visible++;
+      });
+    });
+    var empty=document.getElementById('claim-ins-empty');
+    if(empty)empty.style.display=(q&&visible===0)?'block':'none';
+  };
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest&&e.target.closest('.claim-glass .claim-pills .form-toggle-btn');
+    if(!btn)return;
+    var pills=btn.parentElement,thumb=pills.querySelector('.claim-pill-thumb');
+    var idx=Array.prototype.indexOf.call(pills.querySelectorAll('.form-toggle-btn'),btn);
+    if(thumb&&idx>=0)thumb.style.transform='translateX('+(idx*100)+'%)';
+    var search=document.getElementById('claim-ins-search');
+    if(search&&search.value)setTimeout(function(){window.claimInsSearch(search.value);},0);
+  });
+})();
+</script>
+
 </body>
 
 

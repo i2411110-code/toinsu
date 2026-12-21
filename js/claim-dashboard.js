@@ -68,9 +68,9 @@ function fmtClaimDate(isoStr) {
 // ─── 상태 배지 HTML ───
 function statusBadge(status) {
     if (status === 'sent') {
-        return '<span style="background:#F0FDF4; color:#16A34A; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">발송완료</span>';
+        return '<span class="claim-status-chip done" style="background:#F0FDF4; color:#16A34A; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">발송완료</span>';
     }
-    return '<span style="background:#FFF7ED; color:#EA580C; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">임시저장</span>';
+    return '<span class="claim-status-chip draft" style="background:#FFF7ED; color:#EA580C; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">임시저장</span>';
 }
 
 // ==========================================
@@ -151,7 +151,7 @@ function _renderRecentClaims(records) {
     // 최신순 최대 5개
     const recent = records.slice(0, 5);
     container.innerHTML = recent.map(r => `
-        <div onclick="window.openClaimRecord('${r.id}', '${r.status}')"
+        <div class="claim-recent-row" onclick="window.openClaimRecord('${r.id}', '${r.status}')"
              style="display:flex; align-items:center; justify-content:space-between;
                     padding:14px 0; border-bottom:1px solid #F2F4F6; cursor:pointer;
                     transition: background 0.15s;"
@@ -263,7 +263,7 @@ window.showClaimList = async function(filterStatus) {
             </div>`;
     } else {
         body.innerHTML = filtered.map(r => `
-            <div onclick="window.openClaimRecord('${r.id}', '${r.status}'); window.closeClaimListModal();"
+            <div class="claim-list-row" onclick="window.openClaimRecord('${r.id}', '${r.status}'); window.closeClaimListModal();"
                  style="display:flex; align-items:center; justify-content:space-between;
                         padding:20px 18px; margin-bottom:10px; background:#F8FAFC;
                         border-radius:14px; cursor:pointer; border:1px solid #F2F4F6;">

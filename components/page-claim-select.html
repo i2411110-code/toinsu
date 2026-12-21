@@ -1,4 +1,4 @@
-<div class="sub-page toss" style="display:block; padding: 0; background:transparent; box-shadow:none; padding-bottom:80px;">
+<div class="sub-page toss claim-glass" style="display:block; padding: 0; background:transparent; box-shadow:none; padding-bottom:80px;">
 
     <!-- 상단 헤더 -->
     <div class="toss-hero" style="background:linear-gradient(115deg, #081A42 0%, #123B8F 55%, #1D4ED8 100%);">
@@ -11,13 +11,15 @@
     </div>
 
     <div style="padding: 15px 20px;">
-        <div style="display: flex; background: #F2F4F6; padding: 4px; border-radius: 12px; margin-bottom: 15px;">
+        <div class="claim-pills"><span class="claim-pill-thumb" aria-hidden="true"></span>
             <button class="form-toggle-btn active" onclick="window.switchClaimTab(this, 'claim-grid-nonlife')" style="flex: 1; padding: 12px; border:1px solid #2563EB; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:white; color:#2563EB; box-shadow:0 2px 4px rgba(0,0,0,0.05);">손해보험</button>
             <button class="form-toggle-btn" onclick="window.switchClaimTab(this, 'claim-grid-life')" style="flex: 1; padding: 12px; border:none; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:transparent; color:#8B95A1;">생명보험</button>
             <button class="form-toggle-btn" onclick="window.switchClaimTab(this, 'grid-liability')" style="flex: 1; padding: 12px; border:none; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; background:transparent; color:#8B95A1;">배상책임</button>
         </div>
 
-        <p style="font-size:11px; color:#8B95A1; margin-bottom:15px;"><span style="color:#FF6B6B;">●</span> 가상팩스 등록이 필요한 보험사</p>
+        <p class="claim-need-note"><span class="claim-need-chip">가상팩스 등록 필요</span> 표시는 고객센터를 통해 가상번호 등록이 먼저 필요한 보험사예요.</p>
+        <input type="search" id="claim-ins-search" class="claim-ins-search" placeholder="보험사 이름 검색 (예: 삼성, 메리츠)" autocomplete="off" oninput="window.claimInsSearch && window.claimInsSearch(this.value)">
+        <div id="claim-ins-empty" class="claim-ins-empty" style="display:none;">검색 결과가 없어요.</div>
 
         <div id="claim-grid-nonlife" class="ins-grid-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
              <div class="ins-select-card" onclick="window.selectClaimCompany(this, '현대해상')" style="background:white; border:1px solid #E5E8EB; border-radius:12px; padding:15px 5px; text-align:center; cursor:pointer; transition:all 0.2s; position:relative;">
@@ -218,7 +220,7 @@
 
     </div>
 
-    <div style="position:sticky; bottom:75px; background:white; padding:15px 20px; border-top:1px solid #F2F4F6; z-index:100; box-shadow: 0 -4px 12px rgba(0,0,0,0.03);">
+    <div class="claim-bottom-bar" style="position:sticky; bottom:75px; background:white; padding:15px 20px; border-top:1px solid #F2F4F6; z-index:100; box-shadow: 0 -4px 12px rgba(0,0,0,0.03);">
         <button id="next-step-btn" disabled style="width:100%; padding:16px; background:#E5E8EB; color:#8B95A1; border:none; border-radius:12px; font-size:16px; font-weight:800; cursor:not-allowed; transition:all 0.2s;">보험사를 선택해주세요</button>
     </div>
 

@@ -1512,7 +1512,9 @@ window.claimStepShow = function(step) {
         el.style.background = Number(el.dataset.stepBar) <= window._claimStep ? '#2563EB' : '#DCE3ED';
     });
     document.querySelectorAll('[data-step-label]').forEach(el => {
-        el.style.color = Number(el.dataset.stepLabel) === window._claimStep ? '#2563EB' : '#94A3B8';
+        const cur = Number(el.dataset.stepLabel) === window._claimStep;
+        el.style.color = cur ? '#fff' : '';
+        el.style.background = cur ? 'linear-gradient(135deg,#2563EB,#0EA5E9)' : '';
     });
     const prev = document.getElementById('btn-claim-prev');
     const next = document.getElementById('btn-claim-next');
