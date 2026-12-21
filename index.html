@@ -6389,6 +6389,49 @@ html.gaon-dark body #auth-overlay .gla .gla-fld .form-control:-webkit-autofill{-
   });
 })();
 </script>
+<style id="gaon-v422-css">
+/* v422: 보험사 전산 바로가기도 카테고리처럼 호버로 열림. 패널 위쪽 투명 브리지로 틈 이동 시 닫힘 방지 */
+@media (hover:hover) and (pointer:fine){
+  .navbar-pc .nav-menu-item.gd-insurer-hover:hover>.nav-menu-btn{color:#2563EB;background:#F1F5F9;}
+  .navbar-pc .nav-menu-item.gd-insurer-hover:hover>.nav-menu-btn .bi-chevron-down{transform:rotate(180deg);}
+}
+html body .navbar-pc .nav-menu-item.gd-insurer-hover .nav-dropdown::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:14px;}
+</style>
+<script id="gaon-v422-js">
+(function(){
+  /* v422: 보험사 전산 바로가기 호버 열림(다른 카테고리와 동일) + 클릭 고정 토글(모바일/터치 유지) */
+  var dd=document.getElementById('nav-dd-insurer'); if(!dd)return;
+  var item=dd.closest?dd.closest('.nav-menu-item'):dd.parentElement; if(!item)return;
+  var btn=item.querySelector('.nav-menu-btn'); if(!btn)return;
+  item.classList.add('gd-insurer-hover');
+  var pinned=false;
+  function hoverCapable(){return !window.matchMedia||window.matchMedia('(hover:hover) and (pointer:fine)').matches;}
+  function sync(){btn.setAttribute('aria-expanded',dd.classList.contains('show')?'true':'false');}
+  function open(){document.querySelectorAll('.gd-cat.open').forEach(function(x){x.classList.remove('open');});
+    document.querySelectorAll('.nav-dropdown.show').forEach(function(d){if(d!==dd)d.classList.remove('show');});
+    dd.classList.add('show');btn.classList.add('open');sync();}
+  function close(){pinned=false;dd.classList.remove('show');btn.classList.remove('open');sync();}
+  item.addEventListener('mouseenter',function(){if(hoverCapable())open();});
+  item.addEventListener('mouseleave',function(){if(hoverCapable()&&!pinned)close();});
+  item.addEventListener('focusin',function(){open();});
+  item.addEventListener('focusout',function(e){if(!pinned&&!item.contains(e.relatedTarget))close();});
+  /* 클릭: 호버로 열린 상태면 고정, 고정 상태면 닫기. 터치 기기는 기존 toggleNavDropdown 그대로 */
+  btn.addEventListener('click',function(e){
+    if(!hoverCapable())return;
+    if(pinned){e.stopPropagation();close();}
+    else if(dd.classList.contains('show')){e.stopPropagation();pinned=true;sync();}
+    else{pinned=true;}
+  },true);
+  /* 다른 메뉴 호버/클릭, 패널 안 항목 클릭, 바깥 클릭, Esc 시 닫힘+고정 해제 (v421 닫기와 동기화) */
+  document.addEventListener('mouseover',function(e){if(e.target.closest&&e.target.closest('.gd-cat'))close();},true);
+  document.addEventListener('click',function(e){
+    if(btn.contains(e.target))return;
+    if(dd.contains(e.target)||!item.contains(e.target))close();
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  sync();
+})();
+</script>
 </body>
 
 
