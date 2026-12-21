@@ -2701,7 +2701,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=446" type="module"></script>
+        <script src="./js/app.js?v=447" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7254,8 +7254,8 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
  html body .crm-glass #combined-crm-tbody td:nth-child(6):not(#gd-none){grid-area:godeung !important;}
  html body .crm-glass #combined-crm-tbody td:nth-child(7):not(#gd-none){grid-area:edit !important;}
  html body .crm-glass #combined-crm-tbody tr::after{content:attr(data-meta);grid-area:meta;font-size:13.5px;opacity:.85;border-top:1px solid rgba(100,116,139,.25);padding-top:12px;}
- html body .crm-glass #combined-crm-tbody .crm-status-sel:not(#gd-none){min-height:36px !important;font-size:13px !important;padding:6px 10px !important;border-radius:999px !important;}
- html body .crm-glass #combined-crm-tbody .crm-row-btn:not(#gd-none){min-height:36px !important;font-size:13px !important;padding:6px 12px !important;}
+ html body .crm-glass #combined-crm-tbody .crm-status-sel:not(#gd-none):not(#gd-none2){min-height:36px !important;font-size:13px !important;padding:6px 10px !important;border-radius:999px !important;}
+ html body .crm-glass #combined-crm-tbody .crm-row-btn:not(#gd-none):not(#gd-none2){min-height:36px !important;font-size:13px !important;padding:6px 12px !important;}
  html body .crm-glass #crm-summary-panel:not(#gd-none){margin-top:4px !important;font-size:15px !important;}
  html body .crm-glass .crm-main input:not([type="checkbox"]):not([type="file"]):not(#gd-none),html body .crm-glass .crm-main select:not(#gd-none){min-height:52px !important;font-size:16px !important;}
  html body .crm-glass .crm-main textarea:not(#gd-none){font-size:16px !important;min-height:64px !important;}
@@ -7264,6 +7264,70 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
  html body .crm-glass #office-sub-calendar-view .crm-cal-wrap:not(#gd-none){grid-template-columns:minmax(0,1fr) !important;}
  html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:not(#gd-none),html body .crm-glass #office-sub-calendar-view .crm-cal-add:not(#gd-none){min-height:44px !important;font-size:14px !important;padding:10px 14px !important;}
  html body .crm-glass #office-sub-calendar-view .crm-cal-cell:not(#gd-none){min-height:64px !important;font-size:15px !important;}
+}
+</style>
+
+<style id="gaon-v447-css">
+/* v447: 고객관리 모바일(900 이하) 밸런스 — 폰트 축소+칸 배분 재조정. PC·로직 무변경.
+   제목20/섹션15/본문·입력15/라벨13/보조12.5, 입력48, 라벨 위, 짧은 항목 2열, 칩 알약 균등. */
+@media(max-width:900px){
+ /* 상단 탭 3개 균등 (입력 탭 포함) */
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){padding:12px 12px 4px !important;gap:4px !important;}
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn:not(#gd-none):not(#gd-none2){flex:1 1 0 !important;width:auto !important;min-width:0 !important;min-height:44px !important;height:auto !important;justify-content:center !important;align-items:center !important;font-size:13.5px !important;font-weight:900 !important;padding:11px 2px !important;border-radius:999px !important;white-space:nowrap !important;word-break:keep-all !important;}
+ html body .crm-glass #btn-tab-input.crm-side-btn:not(#gd-none):not(#gd-none2){display:flex !important;}
+ html body .crm-glass .crm-side-btn .crm-mico:not(#gd-none),html body .crm-glass .crm-side-btn .crm-side-badge:not(#gd-none),html body .crm-glass .crm-side-btn small:not(#gd-none){display:none !important;}
+ /* 본문 기본 크기 체계 */
+ html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding:12px 12px 96px !important;font-size:15px !important;box-sizing:border-box !important;}
+ html body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){padding:16px !important;border-radius:18px !important;margin-bottom:12px !important;}
+ html body .crm-glass .crm-main h3:not(#gd-none){font-size:20px !important;}
+ html body .crm-glass .crm-main h4:not(#gd-none){font-size:15px !important;margin-bottom:13px !important;}
+ html body .crm-glass .crm-main label:not(#gd-none){font-size:13px !important;word-break:keep-all !important;}
+ html body .crm-glass .crm-main small:not(#gd-none){font-size:12.5px !important;}
+ /* 입력 폼: 1열 쌓기 + 짧은 항목 2열 균등, 라벨 위 */
+ html body .crm-glass .crm-input-wrap:not(#gd-none):not(#gd-none2){grid-template-columns:minmax(0,1fr) !important;gap:12px !important;}
+ html body .crm-glass .crm-input-wrap>div:last-child:not(#gd-none){position:static !important;}
+ html body .crm-glass .crm-form-grid4:not(#gd-none):not(#gd-none2),html body .crm-glass .crm-form-grid:not(#gd-none):not(#gd-none2){grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px 10px !important;}
+ html body .crm-glass .crm-form-grid4 .form-group:not(#gd-none),html body .crm-glass .crm-form-grid .form-group:not(#gd-none){margin:0 !important;min-width:0 !important;}
+ html body .crm-glass .crm-form-grid4 .form-group[style*="span 2"]:not(#gd-none),html body .crm-glass .crm-form-grid .form-group[style*="span 2"]:not(#gd-none){grid-column:1 / -1 !important;}
+ html body .crm-glass .crm-form-grid4 label:not(#gd-none),html body .crm-glass .crm-form-grid label:not(#gd-none){display:block !important;font-size:13px !important;font-weight:800 !important;margin-bottom:6px !important;word-break:keep-all !important;}
+ html body .crm-glass .crm-main input:not([type="checkbox"]):not([type="file"]):not(#gd-none):not(#gd-none2),html body .crm-glass .crm-main select:not(#gd-none):not(#gd-none2){height:48px !important;min-height:48px !important;font-size:15px !important;padding:0 13px !important;width:100% !important;min-width:0 !important;box-sizing:border-box !important;border-radius:13px !important;}
+ html body .crm-glass .crm-main textarea:not(#gd-none):not(#gd-none2){font-size:15px !important;min-height:64px !important;padding:12px 13px !important;width:100% !important;box-sizing:border-box !important;border-radius:13px !important;}
+ html body .crm-glass .crm-main input[type="checkbox"]:not(#gd-none){width:18px !important;height:18px !important;flex:none !important;}
+ /* 주소 검색 버튼·파일 드롭존 */
+ html body .crm-glass #office-sub-input-view button[onclick*="openCrmAddressSearch"]:not(#gd-none){height:48px !important;font-size:13.5px !important;padding:0 14px !important;border-radius:13px !important;white-space:nowrap !important;flex:none !important;}
+ html body .crm-glass .crm-drop:not(#gd-none):not(#gd-none2){min-height:0 !important;padding:13px 10px !important;border-radius:14px !important;}
+ html body .crm-glass .crm-drop .crm-drop-icon:not(#gd-none){font-size:18px !important;}
+ html body .crm-glass .crm-drop b:not(#gd-none){font-size:13px !important;word-break:keep-all !important;}
+ html body .crm-glass .crm-drop small:not(#gd-none){font-size:11.5px !important;word-break:keep-all !important;}
+ /* 칩: 원형 폐기, 알약 균등·줄바꿈 없음. 계약/증권/운전 그룹은 세로로 쌓기 */
+ html body .crm-glass #office-sub-input-view div:has(> .form-group > .crm-chips[data-target="c_contract"]):not(#gd-none){grid-template-columns:minmax(0,1fr) !important;gap:13px !important;}
+ html body .crm-glass .crm-chips:not(#gd-none){display:flex !important;gap:7px !important;flex-wrap:wrap !important;}
+ html body .crm-glass .crm-chip:not(#gd-none):not(#gd-none2){min-height:40px !important;height:auto !important;width:auto !important;font-size:13.5px !important;font-weight:800 !important;padding:10px 15px !important;border-radius:999px !important;white-space:nowrap !important;word-break:keep-all !important;line-height:1.2 !important;}
+ html body .crm-glass #crm-type-chips:not(#gd-none){gap:7px !important;}
+ /* 주 버튼 */
+ html body .crm-glass .crm-main .btn-action:not(#gd-none):not(#gd-none2){min-height:52px !important;font-size:15px !important;font-weight:900 !important;padding:14px !important;border-radius:15px !important;}
+ /* 계약 행 */
+ html body .crm-glass .crm-contract-row:not(#gd-none){grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;}
+ html body .crm-glass .crm-contract-row input:not(#gd-none),html body .crm-glass .crm-contract-row select:not(#gd-none){height:48px !important;font-size:14px !important;padding:0 10px !important;}
+ /* 목록: 같은 크기 체계 */
+ html body .crm-glass #crm-search-wrap #f_search:not(#gd-none):not(#gd-none2){height:50px !important;min-height:50px !important;font-size:15px !important;}
+ html body .crm-glass #office-sub-list-view #f_contract:not(#gd-none),html body .crm-glass #office-sub-list-view #f_doc:not(#gd-none),html body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:not(#gd-none){height:42px !important;min-height:42px !important;font-size:13.5px !important;padding:8px 4px !important;}
+ html body .crm-glass #office-sub-list-view .office-box>div:first-child .form-control:not(#gd-none){min-height:48px !important;font-size:13.5px !important;}
+ html body .crm-glass #combined-crm-tbody tr:not(#gd-none){padding:15px !important;margin-bottom:10px !important;border-radius:18px !important;gap:7px 6px !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(1):not(#gd-none){font-size:16.5px !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(4):not(#gd-none){font-size:13px !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(5):not(#gd-none){font-size:14px !important;line-height:1.5 !important;}
+ html body .crm-glass #combined-crm-tbody tr::after{font-size:12.5px !important;padding-top:10px;}
+ html body .crm-glass #combined-crm-tbody .crm-status-sel:not(#gd-none):not(#gd-none2){min-height:32px !important;height:32px !important;font-size:12px !important;padding:5px 10px !important;width:auto !important;}
+ html body .crm-glass #combined-crm-tbody .crm-row-btn:not(#gd-none):not(#gd-none2){min-height:32px !important;font-size:12px !important;padding:5px 10px !important;}
+ html body .crm-glass #crm-summary-panel:not(#gd-none){font-size:14px !important;}
+ /* 달력: 같은 크기 체계 */
+ html body .crm-glass #crm-cal-title:not(#gd-none){font-size:17px !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:not(#gd-none),html body .crm-glass #office-sub-calendar-view .crm-cal-add:not(#gd-none){min-height:40px !important;font-size:13px !important;padding:8px 12px !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-cell:not(#gd-none),html body .crm-glass #crm-calendar>div:not(#gd-none){min-height:56px !important;font-size:13.5px !important;padding:6px 4px !important;}
+ html body .crm-glass #crm-cal-day-title:not(#gd-none){font-size:15px !important;}
+ html body .crm-glass #crm-cal-day-list:not(#gd-none){font-size:14px !important;}
+ html body .crm-glass .crm-cal-legend:not(#gd-none){font-size:12.5px !important;}
 }
 </style>
 </body>
