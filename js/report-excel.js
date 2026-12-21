@@ -589,7 +589,7 @@
           var s = lowItems.filter(function(r){ return r.cat === '3대진단'; }).map(function(r){ return r.label; });
           var has = lowItems.find(function(r){ return r.cat === '3대진단' && r.customerSum > 0; });
           return { emoji: has ? '🟠':'🔴', title:'암·뇌·심장 진단비 부족',
-            body:'3대 질환 진단비가 권장 기준보다 부족합니다.\n(부족 항목: ' + s.join(', ') + ')\n진단 후 최소 6개월 이상의 생활비 공백을 감당할 수 있는 수준으로 보강이 필요합니다.' };
+            body:'3대 질환 진단비가 권장 기준보다 부족합니다.\n(부족 항목: ' + s.join(', ') + ')\n진단 후 치료 기간의 생활비 부담까지 함께 고려해 보완 여부를 살펴볼 필요가 있습니다.' };
         }
       },
       { test: function() { return lowItems.some(function(r){ return r.cat === '수술비'; }); },
@@ -657,11 +657,11 @@
   // ─── 상담 카테고리별 AI 지시 힌트 ───
   function categoryHint(category) {
     var map = {
-      '또래월보험비교': '고객은 자신과 비슷한 나이·상황의 또래들과 비교했을 때 본인의 보험료·보장 수준이 어느 위치에 있는지를 가장 궁금해합니다. 반드시 "또래 대비" 관점(보험료 수준, 보장 공백)을 첫 번째 인사이트에서 다루고, "또래들은 보통 이런데 고객님은 어떻다"는 식으로 비교 궁금증을 자극하세요.',
-      '실비부족': '고객은 실손의료비 보장이 충분한지를 걱정하며 신청했습니다. 실비(질병/상해 입원·통원·처방조제) 관련 항목을 반드시 첫 번째 인사이트로 다루고, 실제 진료비 부담과 연결해 위기감을 조성하세요.',
-      '종합분석': '고객은 본인의 전체 보험 구성을 폭넓게 점검받고 싶어합니다. 보험료 수준과 보장 공백을 균형 있게 다루되, 가장 심각한 리스크를 첫 번째로 배치하세요.',
-      '보장부족': '고객은 특정 보장이 부족하지 않은지 걱정하며 신청했습니다. 부족항목요약 중 가장 치명적인 항목(진단비·수술비 등 고액 지출 관련)을 첫 번째 인사이트로 다루세요.',
-      '보장과잉': '고객은 보험료를 너무 많이 내고 있는 건 아닌지 걱정하며 신청했습니다. 과잉항목요약과 보험사별 중복 가입 여부를 첫 번째 인사이트로 다루고, 절약 가능성을 구체적으로 암시하세요.',
+      '또래월보험비교': '고객은 자신과 비슷한 나이·상황의 또래들과 비교했을 때 본인의 보험료·보장 수준이 어느 위치에 있는지를 가장 궁금해합니다. 반드시 "또래 대비" 관점(보험료 수준, 보장 공백)을 첫 번째 인사이트에서 다루고, "또래들은 보통 이런데 고객님은 어떻다"는 식으로 비교 관점으로 차분히 설명하세요.',
+      '실비부족': '고객은 실손의료비 보장이 충분한지를 걱정하며 신청했습니다. 실비(질병/상해 입원·통원·처방조제) 관련 항목을 반드시 첫 번째 인사이트로 다루고, 실제 진료비 부담과 연결해 차분히 설명하세요. 불안감을 과장하지 마세요.',
+      '종합분석': '고객은 본인의 전체 보험 구성을 폭넓게 점검받고 싶어합니다. 보험료 수준과 보장 공백을 균형 있게 다루되, 가장 먼저 확인할 항목을 첫 번째로 배치하세요.',
+      '보장부족': '고객은 특정 보장이 부족하지 않은지 걱정하며 신청했습니다. 부족항목요약 중 우선순위가 높은 항목(진단비·수술비 등 고액 지출 관련)을 첫 번째 인사이트로 다루세요.',
+      '보장과잉': '고객은 보험료를 너무 많이 내고 있는 건 아닌지 걱정하며 신청했습니다. 과잉항목요약과 보험사별 중복 가입 여부를 첫 번째 인사이트로 다루고, 조정 시 보장 변화까지 함께 설명하세요. 절감이 확정된 것처럼 말하지 마세요.',
     };
     return map[category] || map['종합분석'];
   }
@@ -682,7 +682,7 @@
     '   "고객님과 비슷한 또래는 평균 OOO원대의 보험료를 납입하고 계십니다" 형태로 실제 숫자를 채워 문장을 완성하세요.',
     '   이 숫자는 반드시 전달받은 데이터값을 그대로 사용하고 임의로 만들어내지 마세요.',
     '   제목이나 내용에 고객이 궁금해할 법한 질문형 뉘앙스(예: "~하지 않으셨나요?", "~괜찮으신가요?")를',
-    '   자연스럽게 녹여 궁금증을 유발하세요. 단, 물음표로 끝나는 문장은 남발하지 말고 1문장 이내로 제한.',
+    '   자연스럽게 녹이세요. 단, 물음표로 끝나는 문장은 남발하지 말고 1문장 이내로 제한.',
     '2. 나머지 2개 항목은 전체보장항목과 보험사별 데이터를 종합 분석하여 선정.',
     '   단순 부족항목 나열이 아닌, 아래 관점에서 고객에게 실질적으로 중요한 항목을 우선:',
     '   - 중복 가입 여부 (동일 보장을 여러 보험사에서 가입 → 실제 지급은 비례 보상)',
@@ -700,7 +700,7 @@
     '   예) "암 진단비 부족", "실손의료비 한도 부족", "수술비 미가입", "월 보험료 과다"',
     '4. body: 2~3문장, 간결하게.',
     '   - 무조건적 칭찬 금지. 보완이 필요한 이유를 데이터 근거로 제시.',
-    '   - 고객이 추가 상담을 받고 싶어지도록 자연스럽게 궁금증 유발.',
+    '   - 고객이 판단할 수 있도록 근거와 선택지를 차분히 제시.',
     '   - 단정적 의학·법률 주장 금지, 일반적 안내 수준으로 작성.',
     '   - 띄어쓰기 활용해 가독성 있게.',
     '',
@@ -748,8 +748,8 @@
 
     return {
       고객나이: gState.age || 40,
-      상담카테고리: gState.category || '또래월보험비교',
-      상담요청_배경: categoryHint(gState.category || '또래월보험비교'),
+      상담카테고리: gState.category || '종합분석',
+      상담요청_배경: categoryHint(gState.category || '종합분석'),
       또래평균월납보험료: getPeerAvgPremium(gState.age || 40).toLocaleString() + '원',
       가입보험사수: companies.length,
       가입보험사목록: companies,
@@ -994,39 +994,88 @@
   // 4) 필수보장 이미지 첨부 → 5) 상담안내/질문 → 6) AI 니즈환기 멘트
   // ================================================================
 
-  // STEP 1. 인사 멘트 (고객 정보 화면에서 읽은 '상담 목적' 원문이 있으면 그대로 사용)
+  // 카테고리 고객용 표현·약속 3줄·질문 첫 줄 (개선안 문구)
+  var CATEGORY_PURPOSE = {
+    '또래월보험비교': '또래 월 보험료 비교',
+    '실비부족': '실비 보장 점검',
+    '종합분석': '보험 종합 점검',
+    '보장부족': '보장 부족 점검',
+    '보장과잉': '보험료 과잉 점검'
+  };
+  var CATEGORY_PROMISE = {
+    '또래월보험비교': '▪ 또래 평균과 내 보험료·보장 수준 비교\n▪ 보험료 대비 보장이 비어 있는 곳 확인\n▪ 유지할 부분과 조정할 부분 구분',
+    '실비부족': '▪ 실비 한도와 실제 진료비 부담 확인\n▪ 입원·통원·처방 중 비어 있는 부분 확인\n▪ 유지할 부분과 보완할 부분 구분',
+    '종합분석': '▪ 보험료 수준과 보장 구성 함께 확인\n▪ 부족하거나 겹치는 보장 확인\n▪ 유지할 부분과 조정할 부분 구분',
+    '보장부족': '▪ 큰 병·수술처럼 목돈 드는 항목의 공백 확인\n▪ 지금 보장으로 감당 가능한 범위 확인\n▪ 우선 채울 부분과 그대로 둘 부분 구분',
+    '보장과잉': '▪ 겹치는 보장과 보험료 부담 확인\n▪ 줄여도 되는 부분과 지켜야 할 부분 구분\n▪ 조정 시 보장 변화까지 함께 확인'
+  };
+  var CATEGORY_ASK = {
+    '또래월보험비교': '또래와 비교해 보시니, 어떤 부분이 가장 궁금하셨어요?',
+    '실비부족': '실비 쪽에서 지금 가장 걸리는 부분이 있으셨어요?',
+    '종합분석': '보시면서 어떤 부분이 가장 궁금하셨어요?',
+    '보장부족': '보장 쪽에서 지금 가장 걱정되는 부분이 있으셨어요?',
+    '보장과잉': '보험료 쪽에서 지금 가장 걸리는 부분이 있으셨어요?'
+  };
+  function flowMissing(state) {
+    var miss = [];
+    if (!state || !state.categoryConfirmed || !CATEGORY_PURPOSE[state.category]) miss.push('상담 카테고리');
+    if (!state || !String(state.applyDateTime || '').trim()) miss.push('신청 일시');
+    return miss;
+  }
+  function refreshFlowWarn() {
+    var el = document.getElementById('rptex-meta-warn');
+    if (!el) return;
+    var miss = flowMissing(gState);
+    if (!gState || !miss.length) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.style.display = 'block';
+    el.textContent = '⚠ ' + miss.join(' · ') + '이(가) 비어 있어요. 고객 기본정보 화면을 붙여넣거나 위에서 직접 입력해 주세요. 입력 전에는 인사·신청내역·상담 질문 멘트를 복사할 수 없어요.';
+  }
+
+  // STEP 1. 인사 멘트
   function buildGreetingMsg(state) {
     var name = state.customerName || '고객';
-    var category = state.purposeLabel || state.category || '보험 점검';
+    var purpose = CATEGORY_PURPOSE[state.category] || '보험 점검';
     var advisorName = getCurrentAdvisorName();
+    var who = (advisorName && advisorName !== '어드바이저')
+      ? advisorName + ' 어드바이저입니다.' : '어드바이저입니다.';
     var lines = [];
-    lines.push('안녕하세요 ' + name + '님');
+    lines.push('안녕하세요, ' + name + '님.');
+    lines.push('토스 앱으로 신청하신 ' + purpose + ' 상담을 맡은 ' + who);
     lines.push('');
-    lines.push('토스 앱을 통해 신청하신 \'' + category + '\' 상담을 도와드릴 ' + advisorName + ' 어드바이저 입니다.');
-    lines.push('');
-    lines.push('상담 진행에 앞서 안심하시고 질의응답 하실 수 있도록 당사 명함 함께 첨부해드립니다.');
+    lines.push(loadBizCard()
+      ? '먼저 제 명함을 함께 보내드립니다. 궁금한 점은 편하게 물어보세요.'
+      : '궁금한 점은 편하게 물어보세요.');
     return lines.join('\n');
   }
 
-  // STEP 3. 신청 내역 체크 멘트 (신청 일시 필요)
+  // STEP 3. 신청 내역 체크 멘트 (신청 일시·카테고리 없으면 지어내지 않음)
   function buildTimeCheckMsg(state) {
-    var applyDT = state.applyDateTime || formatKoreanDateTime();
+    var applyDT = String(state.applyDateTime || '').trim();
+    var promise = CATEGORY_PROMISE[state.category] || CATEGORY_PROMISE['종합분석'];
     var lines = [];
-    lines.push(applyDT + '에 신청하신 보험 내역을 살펴봤어요. 🔍');
+    lines.push(applyDT
+      ? applyDT + '에 신청하신 내역을 확인했어요.'
+      : '⚠ 신청 일시를 입력하면 이 멘트가 완성돼요.');
+    lines.push('아래 세 가지를 중심으로 살펴봤습니다.');
     lines.push('');
-    lines.push('소중한 보험료가 허투루 쓰이지 않게,');
-    lines.push('딱 3가지만 확실하게 짚어드릴게요.');
+    promise.split('\n').forEach(function (l) { lines.push(l); });
     lines.push('');
-    lines.push('▪ 매달 낭비되는 보험료 잡아내기');
-    lines.push('▪ 내 나이에 꼭 필요한 핵심 보장 체크');
-    lines.push('▪ 유지할지, 조정할지 명쾌한 결론');
+    lines.push('먼저 핵심만 담은 이미지 한 장을 보내드릴게요.');
     return lines.join('\n');
+  }
+
+  // ② 이미지 전송 후 한 줄 멘트
+  function buildImgFollowMsg(state) {
+    var name = (state && state.customerName) || '고객';
+    var rec = null;
+    for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].recommended) { rec = IMG_JOBS[i]; break; }
+    var topic = rec ? rec.title : (CATEGORY_PURPOSE[state && state.category] || '보장 점검');
+    return '이미지에서 ' + topic + ' 부분이 ' + name + '님께 가장 중요한 지점이라 먼저 보내드려요. 천천히 보시고 궁금한 점 알려주세요.';
   }
 
   // STEP 5. 상담 안내 & 질문 멘트 — 상담 카테고리별 맞춤 + 회신 편의 안내
   var CATEGORY_QUESTION_META = {
     '실비부족': {
-      hook: '실비 보장을 짚어드리기 전에, 질문 하나만 드릴게요!\n실비 관련해서 지금 가장 걸리는 부분이 뭔가요?',
       options: [
         '실비 한도가 부족한 건 아닌지 걱정돼요',
         '병원비를 실제로 얼마나 돌려받을 수 있는지 궁금해요',
@@ -1034,7 +1083,6 @@
       ],
     },
     '보장부족': {
-      hook: '보장 공백을 짚어드리기 전에, 질문 하나만 드릴게요!\n지금 보험에서 가장 걱정되는 부분이 뭔가요?',
       options: [
         '암·뇌·심장 같은 큰 병 진단비가 부족한 건 아닌지 걱정돼요',
         '수술비·입원비처럼 목돈 드는 항목이 빠진 건 아닌지 궁금해요',
@@ -1042,7 +1090,6 @@
       ],
     },
     '보장과잉': {
-      hook: '보험료 절감 포인트를 짚어드리기 전에, 질문 하나만 드릴게요!\n지금 보험료에 대해 어떤 생각이 가장 먼저 드시나요?',
       options: [
         '보험료를 너무 많이 내고 있는 건 아닌지 걱정돼요',
         '같은 보장을 여러 번 중복 가입한 건 아닌지 궁금해요',
@@ -1050,7 +1097,6 @@
       ],
     },
     '또래월보험비교': {
-      hook: '또래 비교 결과를 안내해 드리기 전에, 질문 하나만 드릴게요!\n또래 대비 내 보험, 뭐가 제일 궁금하세요?',
       options: [
         '또래들보다 보험료를 더 내고 있는 건 아닌지 궁금해요',
         '또래들은 어떤 보장을 채워놨는지 궁금해요',
@@ -1058,7 +1104,6 @@
       ],
     },
     '종합분석': {
-      hook: '분석 결과를 준비하기 전에 질문을 하나 드릴게요.\n지금 내 보험에 대해 어떤 생각이 가장 먼저 드시나요?',
       options: [
         '매달 나가는 보험료가 너무 부담돼요',
         '나중에 아플 때 제대로 보장받을 수 있을지 불안해요',
@@ -1069,49 +1114,20 @@
 
   function buildQuestionMsg(category) {
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
+    var ask = CATEGORY_ASK[category] || CATEGORY_ASK['종합분석'];
     var lines = [];
-
-    // 상담 질문 안내
-    lines.push('보내드린 보험 분석 내용을 바탕으로 조금 더 자세히 안내드리기 위해 질문 하나만 드릴게요!');
-
-    // 카테고리별 질문
-    meta.hook.split('\n').forEach(function(l) {
-        lines.push(l);
-    });
-
+    lines.push(ask);
     lines.push('');
-
-    // 선택 항목
     lines.push('1️⃣ ' + meta.options[0]);
     lines.push('2️⃣ ' + meta.options[1]);
     lines.push('3️⃣ ' + meta.options[2]);
-
+    lines.push('4️⃣ 지금은 괜찮아요 / 나중에 볼게요');
     lines.push('');
-
-    // 답변 유도
-    lines.push('번호만 편하게 답장해주셔도 충분해요! (예: 2)');
-
-    lines.push('');
-
-    // 후속 안내
-    lines.push('답장 주신 내용을 참고해서 보내드린 분석 자료와 함께 핵심만 짚어드리겠습니다.');
-
-    lines.push('');
-
-    // 전화 상담 안내
-    lines.push('답변을 주시면 2~3일 이내에 직접 전화드려 자세히 안내해 드릴게요. 📞');
-
-    lines.push('');
-
-    lines.push('카카오톡 상담이 더 편하시다면 편하게 말씀해 주세요.');
-
-    lines.push('');
-
-    // 상담 가능 시간
-    lines.push('상담 가능 시간: 평일 오전 10시 ~ 오후 8시');
-
+    lines.push('번호만 답장해 주셔도 돼요. 답장 주신 방향으로 핵심만 정리해 드릴게요.');
+    lines.push('전화와 카카오톡 중 편하신 쪽을 알려주시면 그쪽으로 이어가겠습니다.');
+    lines.push('(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)');
     return lines.join('\n');
-}
+  }
 
   // STEP 6. AI 니즈환기 멘트 (앞 단계에서 인사·상담안내를 이미 보냈으므로
   // 여기서는 보장 분석 상세 + 종합의견 + 마무리 인사만 담는다)
@@ -1143,11 +1159,9 @@
     lines.push('💡 어드바이저의 종합 분석 의견');
     lines.push(opinion);
     lines.push('');
-    lines.push('✅ ' + name + '님 지금 발견된 보장의 문제점을 가장 현명하게 해결하는 방법은 "비교"해보는 것입니다.');
-    lines.push('✅ 토스에서는 국내 34개 보험사의 상품을 한눈에 비교 분석해 드릴 수 있어요.');
-    lines.push('✅ 비교해 보시고, 그때 가서 "아, 이게 맞다"고 판단되시면 추가로 이야기를 나누셔도 늦지 않습니다.');
-    lines.push('');
-    lines.push('더 이상 아까운 보험료가 낭비되지 않도록 가장 빠른 길을 안내 드리겠습니다.');
+    lines.push('✅ ' + name + '님, 유지할 부분과 조정할 부분을 구분하려면 지금 보장과의 비교가 도움이 됩니다.');
+    lines.push('✅ 토스에서는 국내 34개 보험사의 상품을 한눈에 비교해 보실 수 있어요.');
+    lines.push('✅ 비교해 보신 뒤 필요하다고 판단되시면 그때 추가로 이야기를 나누셔도 늦지 않습니다.');
     lines.push('감사합니다.');
     return lines.join('\n');
   }
@@ -1160,8 +1174,8 @@
     if (greetEl) greetEl.value = buildGreetingMsg(gState);
 
     var dtInput = document.getElementById('rptex-apply-dt');
-    if (dtInput && !dtInput.value) dtInput.value = gState.applyDateTime || formatKoreanDateTime();
-    gState.applyDateTime = (dtInput && dtInput.value) || gState.applyDateTime || formatKoreanDateTime();
+    if (dtInput && dtInput.value) gState.applyDateTime = dtInput.value;
+    refreshFlowWarn();
 
     var timeEl = document.getElementById('rptex-flow-time');
     if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
@@ -1170,6 +1184,8 @@
     if (qEl) qEl.value = buildQuestionMsg(gState.category);
 
     refreshMsg();
+    var imgEl = document.getElementById('rptex-flow-imgmsg');
+    if (imgEl && !imgEl.dataset.dirty) imgEl.value = buildImgFollowMsg(gState);
   }
 
   // ─── 내부 상태 ───
@@ -1602,6 +1618,7 @@ window.initRptExcelModule = function () {
       + '</select></div>'
       + '<div class="rptex-meta-item"><label class="rptex-meta-label">상담 카테고리</label>'
       + '<select id="rptex-category" class="rptex-meta-input" style="width:160px;">'
+      + '<option value="">선택해 주세요</option>'
       + '<option value="또래월보험비교">또래월보험비교</option>'
       + '<option value="실비부족">실비부족</option>'
       + '<option value="종합분석">종합분석</option>'
@@ -1612,7 +1629,9 @@ window.initRptExcelModule = function () {
       + '<input type="text" id="rptex-apply-dt" class="rptex-meta-input" style="width:230px;" placeholder="예) 2026-07-01 (수) 오후 4시 24분"></div>'
       + '<div class="rptex-meta-item"><label class="rptex-meta-label" id="rptex-living-label" title="경각심 이미지의 ‘생활비 환산’ 기준 (고객 나이에 맞는 연령대 평균이 자동 입력돼요. 직접 고치면 그 값을 사용해요)">월 생활비(만원)</label>'
       + '<input type="number" id="rptex-living" class="rptex-meta-input" value="' + LIVING_COST_MAN + '" min="50" max="2000" style="width:80px;"></div>'
-      + '</div></div>'
+      + '</div>'
+      + '<div id="rptex-meta-warn" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-size:12.5px;font-weight:600;line-height:1.6;"></div>'
+      + '</div>'
 
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
       + '<div class="rptex-flow-wrap">'
@@ -1621,14 +1640,14 @@ window.initRptExcelModule = function () {
       + '<button type="button" class="rptex-tab active" data-tab="1" onclick="window.rptExSwitchTab(1)">① 인사·신청내역</button>'
       + '<button type="button" class="rptex-tab" data-tab="2" onclick="window.rptExSwitchTab(2)">② 분석 이미지</button>'
       + '<button type="button" class="rptex-tab" data-tab="3" onclick="window.rptExSwitchTab(3)">③ 상담 질문</button>'
-      + '<button type="button" class="rptex-tab" data-tab="4" onclick="window.rptExSwitchTab(4)">④ 추가 자료</button>'
+      + '<button type="button" class="rptex-tab" data-tab="4" onclick="window.rptExSwitchTab(4)">④ 추가 자료 (검수·편집)</button>'
       + '</div>'
 
       /* 탭 1: 인사 + 신청 내역 체크 */
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-1">'
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">1</span>인사 멘트</div>'
-      + '<textarea id="rptex-flow-greet" class="rptex-flow-ta" readonly></textarea>'
+      + '<textarea id="rptex-flow-greet" class="rptex-flow-ta"></textarea>'
       + '<div class="rptex-flow-actions">'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-greet\')"><i class="bi bi-clipboard-check"></i> 멘트 복사</button>'
       + '<span class="rptex-flow-note">① 멘트 붙여넣기 → ② 아래 명함 복사 후 붙여넣기 순서로 보내세요.</span>'
@@ -1640,7 +1659,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">2</span>신청 내역 체크 멘트</div>'
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "신청 일시" 값을 기준으로 멘트가 생성됩니다.</div>'
-      + '<textarea id="rptex-flow-time" class="rptex-flow-ta" readonly></textarea>'
+      + '<textarea id="rptex-flow-time" class="rptex-flow-ta"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-time\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(2)">다음: 분석 이미지 →</button></div>'
@@ -1649,9 +1668,12 @@ window.initRptExcelModule = function () {
       /* 탭 2: 분석 이미지 (니즈환기 카드 / 필수 보장) */
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-2" style="display:none;">'
       + '<div class="rptex-flow-step">'
-      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">3</span>니즈환기 카드 첨부 <span class="rptex-flow-sub">— ⭐ 추천 카드 한 장부터</span></div>'
-      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 카테고리별로 나눠 둔 이미지예요. 한 번에 여러 장보다 가장 부족한 항목(⭐ 추천) 한 장을 먼저 복사 → 붙여넣기 하세요. 부족/미가입 항목은 크게, 적정/충분 항목은 ‘잘 준비되어 있어요’로 자동 정리돼요.</div>'
+      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">3</span>니즈환기 카드 첨부 <span class="rptex-flow-sub">— 발송용 · ⭐ 추천 카드 한 장부터 · 아래 필수보장과 택1</span></div>'
+      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 발송용 이미지예요. 카테고리별로 나눠 둔 이미지 중 ⭐ 추천 한 장을 먼저 복사 → 붙여넣기 하세요. 아래 필수보장 이미지와 둘 다 보내지 말고 하나만 선택하세요(택1). 부족/미가입 항목은 크게, 적정/충분 항목은 ‘잘 준비되어 있어요’로 자동 정리돼요.</div>'
       + '<div id="rptex-img-jobs"></div>'
+      + '<div style="margin-top:12px;"><div class="rptex-flow-note" style="display:block;margin-bottom:6px;">💬 이미지 전송 후 한 줄 멘트 (추천 카드 주제가 자동으로 들어가요 · 직접 수정 가능)</div>'
+      + '<textarea id="rptex-flow-imgmsg" class="rptex-flow-ta" style="min-height:64px;" oninput="this.dataset.dirty=\'1\'"></textarea>'
+      + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-imgmsg\')"><i class="bi bi-clipboard-check"></i> 한 줄 멘트 복사</button></div></div>'
       + '<details class="rptex-legacy"><summary>전체 한 장 이미지 (길어서 카톡에서 잘릴 수 있어요)</summary>'
       + '<div class="rptex-flow-actions">'
       + '<select id="rptex-img-mode" class="rptex-meta-input" style="width:230px;">'
@@ -1661,8 +1683,8 @@ window.initRptExcelModule = function () {
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" id="rptex-img-copy-btn" onclick="window.rptExCopyTableImage()"><i class="bi bi-image"></i> 분석표 이미지 복사</button>'
       + '</div></details></div>'
       + '<div class="rptex-flow-step">'
-      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">4</span>필수 보장 분석 첨부 <span class="rptex-flow-sub">— 니즈환기 카드 대신 보내도 돼요</span></div>'
-      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 필수보장 이미지를 복사해서 전송하세요.</div>'
+      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">4</span>필수 보장 분석 첨부 <span class="rptex-flow-sub">— 발송용 · 위 니즈환기 카드와 택1</span></div>'
+      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위 니즈환기 카드와 둘 중 하나만 선택해(택1) 복사해서 전송하세요. ④의 필수 보장 분석은 같은 데이터의 검수·편집용이에요.</div>'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" id="rptex-ess-img-copy-btn" onclick="window.rptExCopyEssentialImage()"><i class="bi bi-image"></i> 필수보장 이미지 복사</button>'
       + '</div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(3)">다음: 상담 질문 →</button></div>'
@@ -1672,17 +1694,27 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-3" style="display:none;">'
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">5</span>상담 질문 멘트</div>'
-      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "상담 카테고리" 선택값에 맞춰 멘트가 자동으로 바뀝니다.<br>📞 답장이 없으면 2~3일 뒤 직접 전화로 이어가세요.</div>'
-      + '<textarea id="rptex-flow-q" class="rptex-flow-ta" readonly></textarea>'
+      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "상담 카테고리" 선택값에 맞춰 멘트가 자동으로 바뀝니다. 전화·카카오톡은 고객이 고르게 안내했어요.<br>📞 답장이 없으면 예고 없는 전화 대신 카카오톡으로 한 번 더 안내하세요.</div>'
+      + '<textarea id="rptex-flow-q" class="rptex-flow-ta"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-q\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
+      + '<div class="rptex-flow-step">'
+      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">6</span>결론 멘트 (AI 니즈환기) <span class="rptex-flow-sub">— 고객 반응 확인 후 필요할 때 전송</span></div>'
+      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 ①에서 약속한 유지·조정 구분을 정리한 결론이에요. 생성 후 직접 다듬어 복사하세요.</div>'
+      + '<textarea id="rptex-msg-output" class="rptex-flow-ta" style="min-height:220px;" placeholder="아래 [AI 멘트 생성]을 누르면 결론 멘트가 여기에 생성돼요."></textarea>'
+      + '<div class="rptex-flow-actions">'
+      + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" id="rptex-ai-gen-btn" onclick="window.rptExGenerateAIMessage()"><i class="bi bi-stars"></i> AI 멘트 생성</button>'
+      + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyMsg()"><i class="bi bi-clipboard-check"></i> 결론 멘트 복사</button>'
+      + '</div></div>'
+      + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(4)">다음: 추가 자료 →</button></div>'
       + '</div>'
 
-      /* 탭 4: 추가 자료 (AI 니즈환기 멘트) */
+      /* 탭 4: 추가 자료 (검수·편집 + 선택 첨부) */
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-4" style="display:none;">'
+      + '<div class="rptex-flow-note" style="display:block;margin-bottom:12px;">🔎 아래 보장 분석표·보험사별 보험료·필수 보장 분석은 <b>검수·편집용</b>이에요. 발송 이미지는 ② 분석 이미지 탭에서 복사하세요. 연령대별 가이드는 선택 첨부(발송용)예요.</div>'
       /* ── 접이식 검수 ① 보장 분석표 ── */
       + '<details class="rptex-sec">'
-      + '<summary>📊 보장 분석표 <span class="rptex-sec-badge" id="rptex-sec-table-badge"></span></summary>'
+      + '<summary>📊 보장 분석표 (검수·편집) <span class="rptex-sec-badge" id="rptex-sec-table-badge"></span></summary>'
       + '<div class="rptex-sec-body">'
       + '<p id="rptex-summary" style="font-size:12.5px;color:#3182F6;font-weight:600;margin:0 0 8px;"></p>'
       + '<p class="rptex-sec-note">상태 클릭: 상태 전환 · 합산금액 클릭: 직접 수정 · 보험료: 클릭하여 수정</p>'
@@ -1692,7 +1724,7 @@ window.initRptExcelModule = function () {
 
       /* ── 접이식 검수 ② 보험사별 월납 보험료 ── */
       + '<details class="rptex-sec">'
-      + '<summary>💰 보험사별 월납 보험료 <span class="rptex-sec-badge" id="rptex-sec-prem-badge"></span></summary>'
+      + '<summary>💰 보험사별 월납 보험료 (검수·편집) <span class="rptex-sec-badge" id="rptex-sec-prem-badge"></span></summary>'
       + '<div class="rptex-sec-body">'
       + '<p class="rptex-sec-note">CRM 자동 파싱 · 직접 수정 가능</p>'
       + '<table style="border-collapse:collapse;width:100%;font-size:13px;">'
@@ -1712,14 +1744,14 @@ window.initRptExcelModule = function () {
 
       /* ── 접이식 검수 ③ 필수 보장 분석 ── */
       + '<details class="rptex-sec">'
-      + '<summary>✅ 필수 보장 분석 <span class="rptex-sec-badge">실비 · 3대진단 · 항암 · 운전자</span></summary>'
+      + '<summary>✅ 필수 보장 분석 (검수·편집) <span class="rptex-sec-badge">실비 · 3대진단 · 항암 · 운전자</span></summary>'
       + '<div class="rptex-sec-body">' + getEssentialHTML() + '</div>'
       + '</details>'
 
       /* ── ✅ 연령대별 적정 보험료 가이드 (하단 + 토글, 선택 첨부) ── */
       + '<div class="rptex-ageguide-wrap">'
       + '<button class="rptex-ageguide-toggle" id="rptex-ageguide-toggle-btn" onclick="window.rptExToggleAgeGuide()">'
-      + '<span class="rptex-ageguide-plus">+</span> 연령대별 적정 보험료 가이드 <span class="rptex-ageguide-toggle-sub">(선택 첨부 · 참고용)</span>'
+      + '<span class="rptex-ageguide-plus">+</span> 연령대별 적정 보험료 가이드 <span class="rptex-ageguide-toggle-sub">(발송용 · 선택 첨부 · 참고용)</span>'
       + '</button>'
       + '<div class="rptex-ageguide-body" id="rptex-ageguide-body" style="display:none;">'
       + '<div id="rptex-ageguide-table"></div>'
@@ -2425,7 +2457,7 @@ window.initRptExcelModule = function () {
     var catEl = document.getElementById('rptex-category');
     var dtEl  = document.getElementById('rptex-apply-dt');
     if (custInfo.age) { gState.age = custInfo.age; if (ageEl) ageEl.value = custInfo.age; }
-    if (custInfo.category) { gState.category = custInfo.category; if (catEl) catEl.value = custInfo.category; }
+    if (custInfo.category) { gState.category = custInfo.category; gState.categoryConfirmed = true; if (catEl) catEl.value = custInfo.category; }
     gState.purposeLabel = custInfo.purpose || '';
     if (custInfo.applyDateTime) { gState.applyDateTime = custInfo.applyDateTime; if (dtEl) dtEl.value = custInfo.applyDateTime; }
     syncLivingToAge(false);
@@ -2529,10 +2561,8 @@ window.initRptExcelModule = function () {
 
     // 고객 기본정보 화면에서 읽은 값이 같은 고객이면 나이·상담 카테고리·신청 일시를 자동 적용
     var ci = (custInfo && custInfo.name === customerName) ? custInfo : null;
-    if (ci) {
-      if (ci.age && ageEl0) ageEl0.value = ci.age;
-      if (ci.category && catEl0) catEl0.value = ci.category;
-    }
+    if (catEl0) catEl0.value = (ci && ci.category) ? ci.category : '';
+    if (ci && ci.age && ageEl0) ageEl0.value = ci.age;
     if (genEl0) genEl0.value = genderCode(exState.gender);
 
     // 새 고객 데이터가 로드될 때마다 필수 보장 카드는 템플릿에서 새로 복제
@@ -2544,7 +2574,8 @@ window.initRptExcelModule = function () {
       customerName: customerName || '고객',
       age: Number((ageEl0 && ageEl0.value) || 40) || 40,
       gender: genEl0 ? genEl0.value : '',
-      category: (catEl0 && catEl0.value) || '또래월보험비교',
+      category: (ci && ci.category) || '',
+      categoryConfirmed: !!(ci && ci.category),
       purposeLabel: ci ? (ci.purpose || '') : '',
       premiums: companies.map(function(name, i){
         return { name: name, amount: premiumAmounts[i] || 0 };
@@ -2553,7 +2584,7 @@ window.initRptExcelModule = function () {
       excessItems: rows.filter(function(r){ return r.status === 'excess'; }),
       aiContent: null,
       essentialGroups: ESSENTIAL_GROUPS,
-      applyDateTime: (ci && ci.applyDateTime) || formatKoreanDateTime(new Date()),
+      applyDateTime: (ci && ci.applyDateTime) || '',
     };
 
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
@@ -2567,7 +2598,9 @@ window.initRptExcelModule = function () {
     if (ageGuideBody && ageGuideBody.style.display !== 'none') renderAgeGuideTable();
 
     var dtInputInit = document.getElementById('rptex-apply-dt');
-    if (dtInputInit) dtInputInit.value = gState.applyDateTime;
+    if (dtInputInit) dtInputInit.value = gState.applyDateTime || '';
+    var imgMsgInit = document.getElementById('rptex-flow-imgmsg');
+    if (imgMsgInit) delete imgMsgInit.dataset.dirty;
 
     refreshFlowMessages();   // (내부에서 refreshMsg → 카테고리별 이미지 목록도 갱신)
 
@@ -2585,11 +2618,12 @@ window.initRptExcelModule = function () {
       if (body && body.style.display !== 'none') renderAgeGuideTable();
     };
     if (genEl) genEl.onchange = function() { gState.gender = this.value; renderImageJobs(); };
-    if (catEl) catEl.onchange = function() { gState.category = this.value; gState.purposeLabel = ''; refreshFlowMessages(); };
+    if (catEl) catEl.onchange = function() { gState.category = this.value; gState.categoryConfirmed = !!this.value; gState.purposeLabel = ''; var im = document.getElementById('rptex-flow-imgmsg'); if (im) delete im.dataset.dirty; refreshFlowMessages(); };
     if (dtEl) dtEl.oninput = function() {
       gState.applyDateTime = this.value;
       var timeEl = document.getElementById('rptex-flow-time');
       if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
+      refreshFlowWarn();
     };
     if (livEl) livEl.oninput = function() { livingManual = true; renderImageJobs(); };
   }
@@ -2810,6 +2844,11 @@ window.initRptExcelModule = function () {
   window.rptExCopyFlow = function(id) {
     var el = document.getElementById(id);
     if (!el || !el.value) return showToast('복사할 내용이 없습니다.');
+    if (id === 'rptex-flow-greet' || id === 'rptex-flow-time' || id === 'rptex-flow-q') {
+      var miss = flowMissing(gState);
+      var need = (id === 'rptex-flow-time') ? miss : miss.filter(function (m) { return m === '상담 카테고리'; });
+      if (need.length) { refreshFlowWarn(); return showToast('⚠ ' + need.join(' · ') + '을(를) 먼저 입력해 주세요.\n입력 전에는 이 멘트를 복사할 수 없어요.'); }
+    }
     navigator.clipboard.writeText(el.value)
       .then(function(){ showToast('✅ 복사되었습니다. 카톡에 붙여넣기 하세요.'); })
       .catch(function(){ el.select(); document.execCommand('copy'); showToast('✅ 복사 완료'); });
@@ -3015,7 +3054,7 @@ window.initRptExcelModule = function () {
 
     // 판정 문구
     var verdict;
-    if (sum <= 0) verdict = '미가입 — 진단 즉시 생활비 공백이 시작돼요';
+    if (sum <= 0) verdict = '미가입 — 진단 시 생활비 부담이 커질 수 있어요';
     else if (covered === 0) verdict = esc(stages[0].label) + ' 기간(' + monthsLabel(stages[0].end) + ')도 채우지 못해요';
     else if (covered < stages.length) verdict = esc(stages[covered - 1].label) + '(~' + monthsLabel(stages[covered - 1].end) + ')까지는 버티지만, ' + esc(stages[covered].label) + ' 구간에서 부족해요';
     else verdict = monthsLabel(total) + ' 동안의 생활비를 충당할 수 있는 수준이에요';
@@ -4251,19 +4290,29 @@ if (nextBud !== curBud) {
 
     if (!peerFirst) { IMG_JOBS.push(peerJob); IMG_JOBS.push(healthyJob); IMG_JOBS.push(renJob); }
 
-    // ⭐ 추천: 암·뇌·심장·실비 중 부족/미가입이 가장 많은 카드 1장을 맨 위로
+    // ⭐ 추천: 카테고리 기준으로 1장을 맨 위로
+    // 보장과잉·또래 고객에게 부족(암 등) 카드를 추천하지 않고 보험료 비교 카드를 우선한다.
     function needScore(labels) {
       return labels.reduce(function (n, lb) {
         var s = rowState(lb).status;
         return n + (s === 'unregistered' ? 2 : s === 'low' ? 1 : 0);
       }, 0);
     }
+    var cat = gState.category || '';
     var scoreByFile = {
       'cancer-cost.png':  needScore(RISK_CFG.cancer.rows.map(function (d) { return d[0]; })),
       'brain.png':   needScore(RISK_CFG.brain.rows.map(function (d) { return d[0]; })),
       'heart.png':   needScore(RISK_CFG.heart.rows.map(function (d) { return d[0]; })),
-      'medical.png': needScore(MED_CFG.rows.slice(0, 4).map(function (d) { return d[0]; })) + (gState.category === '실비부족' ? 3 : 0),
+      'medical.png': needScore(MED_CFG.rows.slice(0, 4).map(function (d) { return d[0]; })),
+      'peer.png': 0, 'healthy.png': 0, 'renewal.png': 0
     };
+    if (cat === '실비부족') scoreByFile['medical.png'] += 100;
+    if (cat === '보장과잉' || cat === '또래월보험비교') {
+      scoreByFile['peer.png'] = 100;
+      scoreByFile['healthy.png'] = 60;
+      scoreByFile['renewal.png'] = 40;
+      scoreByFile['cancer-cost.png'] = scoreByFile['brain.png'] = scoreByFile['heart.png'] = scoreByFile['medical.png'] = 0;
+    }
     var bestIdx = -1, bestScore = 0;
     IMG_JOBS.forEach(function (j, i) {
       var sc = scoreByFile[j.file];
@@ -4281,7 +4330,7 @@ if (nextBud !== curBud) {
     if (!wrap) return;
     buildImageJobs();
     wrap.innerHTML = IMG_JOBS.map(function (j, i) {
-      return '<div class="rptex-job' + (j.risk ? ' rptex-job-risk' : '') + '">'
+      return '<div class="rptex-job' + (j.risk ? ' rptex-job-risk' : '') + (j.recommended ? ' rptex-job-rec' : '') + '">'
         + '<div class="rptex-job-ico">' + j.icon + '</div>'
         + '<div class="rptex-job-main"><div class="rptex-job-title">' + (j.recommended ? '<span class="rptex-job-recbadge">⭐ 추천</span>' : '') + esc(j.title) + (j.risk ? '<span class="rptex-job-tag">' + esc(j.tag || '상태별 맞춤') + '</span>' : '') + '</div>'
         + '<div class="rptex-job-desc">' + esc(j.desc) + '</div></div>'
@@ -4667,7 +4716,7 @@ if (nextBud !== curBud) {
     var modeEl = document.getElementById('rptex-img-mode'); if (modeEl) modeEl.selectedIndex = 0;
 
     // 이전 고객의 멘트/표가 남지 않도록 비우기
-    ['rptex-flow-greet', 'rptex-flow-time', 'rptex-flow-q', 'rptex-msg-output'].forEach(function(id) {
+    ['rptex-flow-greet', 'rptex-flow-time', 'rptex-flow-q', 'rptex-flow-imgmsg', 'rptex-msg-output'].forEach(function(id) {
       var el = document.getElementById(id); if (el) el.value = '';
     });
     var tbl = document.getElementById('rptex-table'); if (tbl) tbl.innerHTML = '';
@@ -4675,6 +4724,8 @@ if (nextBud !== curBud) {
     var jobs = document.getElementById('rptex-img-jobs'); if (jobs) jobs.innerHTML = '';
     var loading = document.getElementById('rptex-ai-loading'); if (loading) loading.style.display = 'none';
     var msgTa = document.getElementById('rptex-msg-output'); if (msgTa) msgTa.style.display = '';
+    var imgMsg = document.getElementById('rptex-flow-imgmsg'); if (imgMsg) delete imgMsg.dataset.dirty;
+    var metaWarn = document.getElementById('rptex-meta-warn'); if (metaWarn) { metaWarn.style.display = 'none'; metaWarn.textContent = ''; }
 
     var ageGuideBody = document.getElementById('rptex-ageguide-body');
     var ageGuideBtn  = document.getElementById('rptex-ageguide-toggle-btn');
