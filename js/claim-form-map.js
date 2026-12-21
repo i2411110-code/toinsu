@@ -114,7 +114,29 @@
                 if (item.needsReview===true) continue;
                 const label=norm(item.label || item.v || '');
                 if (!label || label.includes('동의') || label.includes('개인신용정보') || label.includes('고유식별정보') || label.includes('민감정보')) continue;
-                const selected=[fd.accidentType,fd.accountType].filter(Boolean).some(v=>norm(v)===label);
+                // 선택 항목 전체를 양식 체크박스 라벨과 대조 (동의류는 위에서 제외)
+                const notifyMethods = fd.notifyMethods === undefined || fd.notifyMethods === null
+                    ? ['sms']
+                    : (Array.isArray(fd.notifyMethods) ? fd.notifyMethods : String(fd.notifyMethods).split(',').map(v => v.trim()).filter(Boolean));
+                const methodLabels = { sms: ['문자', '알림톡', 'sms', '스마트안내', '모바일안내장'], call: ['전화', '유선'], mail: ['우편', '서면'], email: ['이메일', 'email', '전자우편'], fax: ['팩스', 'fax'] };
+                const wanted = new Set();
+                if (fd.accidentType) {
+                    wanted.add(norm(fd.accidentType));
+                    if (fd.accidentType.includes('상해') || fd.accidentType.includes('교통')) wanted.add('재해');
+                    if (fd.accidentType.includes('교통')) { wanted.add('교통'); wanted.add('교통상해'); wanted.add('재해교통'); }
+                    if (fd.accidentType.includes('상해')) wanted.add('일반상해');
+                }
+                if (fd.accountType) {
+                    wanted.add(norm(fd.accountType));
+                    if (fd.accountType === '자동이체') wanted.add('자동이체계좌');
+                    if (fd.accountType === '일반') { wanted.add('송금'); wanted.add('은행수령'); }
+                }
+                if (fd.compensationRecipient === '보험설계사') { wanted.add('보험설계사'); wanted.add('설계사'); wanted.add('담당설계사'); }
+                else if (fd.compensationRecipient) { wanted.add('보험청구인'); wanted.add('청구인'); wanted.add('본인'); wanted.add('피보험자'); }
+                notifyMethods.forEach(m => (methodLabels[m] || []).forEach(l => wanted.add(norm(l))));
+                if (!notifyMethods.length) ['미신청', '거부', '신청하지않음', '안내거부'].forEach(l => wanted.add(norm(l)));
+                if (fd.sameAsInsured === '예') { wanted.add('피보험자와동일'); wanted.add('동일'); }
+                const selected = wanted.has(label);
                 if (!selected) continue;
                 const x=Number(item.x),y=Number(item.y),w=Number(item.w),h=Number(item.h);
                 if (![x,y,w,h].every(Number.isFinite)||x<0||y<0||x+w>size.width+1||y+h>size.height+1) continue;

@@ -274,6 +274,18 @@
         </div>
         <input type="hidden" id="form-compensation-recipient" value="보험청구인">
     </div>
+
+    <div class="form-group">
+        <label class="form-label">안내방법 <span style="font-weight:500; color:#8B95A1;">(복수 선택 가능 · 모두 해제하면 안내 미신청)</span></label>
+        <div class="btn-group ui-multi-toggle" data-target="form-notify-methods" style="flex-wrap:wrap;">
+            <button type="button" class="toggle-btn active" data-val="sms">알림톡·문자</button>
+            <button type="button" class="toggle-btn" data-val="call">전화</button>
+            <button type="button" class="toggle-btn" data-val="mail">우편</button>
+            <button type="button" class="toggle-btn" data-val="email">이메일</button>
+            <button type="button" class="toggle-btn" data-val="fax">팩스</button>
+        </div>
+        <input type="hidden" id="form-notify-methods" value="sms">
+    </div>
 </div>
 
     <div class="card" data-claim-step="4">

@@ -175,6 +175,7 @@ window.initClaimCanvas = function() {
     });
 
     window.initUiToggleGroups();
+    window.initUiMultiToggleGroups();
 
     window.claimAttachments = [];
     window._renderClaimFileList();
@@ -293,6 +294,28 @@ window.initUiToggleGroups = function() {
     });
 };
 
+// 안내방법 등 복수 선택 토글 (.ui-multi-toggle) — hidden input에 쉼표로 저장
+window.initUiMultiToggleGroups = function() {
+    document.querySelectorAll('.ui-multi-toggle').forEach(group => {
+        const hiddenInput = group.dataset.target ? document.getElementById(group.dataset.target) : null;
+        const sync = () => {
+            if (hiddenInput) hiddenInput.value = [...group.querySelectorAll('.toggle-btn.active')].map(b => b.dataset.val).join(',');
+        };
+        group.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => { btn.classList.toggle('active'); sync(); });
+        });
+        sync();
+    });
+};
+
+function setMultiToggleGroupValue(targetId, values) {
+    const list = Array.isArray(values) ? values : String(values || '').split(',').map(v => v.trim()).filter(Boolean);
+    const hiddenInput = document.getElementById(targetId);
+    if (hiddenInput) hiddenInput.value = list.join(',');
+    const group = document.querySelector(`.ui-multi-toggle[data-target="${targetId}"]`);
+    if (group) group.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.toggle('active', list.includes(btn.dataset.val)));
+}
+
 function setToggleGroupValue(targetId, value) {
     const hiddenInput = document.getElementById(targetId);
     if (hiddenInput) hiddenInput.value = value;
@@ -308,7 +331,7 @@ function setToggleGroupValue(targetId, value) {
     const showWhen      = group.dataset.showWhen;
     if (showTargetId) {
         const showEl = document.getElementById(showTargetId);
-        if (showEl) showEl.style.display = (value === showWhen) ? 'block' : 'none';
+        if (showEl) showEl.style.display = showWhen.split(',').includes(value) ? 'block' : 'none';
     }
 }
 
@@ -409,6 +432,8 @@ function collectFormData() {
     const contractorJumin      = (contractorJuminFront + contractorJuminBack).replace(/[^0-9]/g, '').trim();
 
     const compensationRecipient = (document.getElementById('form-compensation-recipient')?.value || '보험청구인').trim();
+    const notifyMethods = (document.getElementById('form-notify-methods')?.value ?? 'sms')
+        .split(',').map(v => v.trim()).filter(Boolean);
 
     const accountType  = (document.getElementById('form-account-type')?.value || '일반').trim();
     const bankName      = (document.getElementById('form-bank-name')?.value    || '').trim();
@@ -427,7 +452,7 @@ function collectFormData() {
     return {
         insuredName, phone, content, treatDate, jumin, accidentType, job, address, bankName, account,
         insuredUnder14, sameAsInsured, contractorName, contractorPhone, contractorJumin,
-        compensationRecipient, accountType, accountHolder,
+        compensationRecipient, notifyMethods, accountType, accountHolder,
         diseaseInfo, accidentPlace, hospitalName,
         autoInsuranceYn, autoInsuranceCompany, autoInsuranceContact, vehicleNumber,
     };
@@ -670,6 +695,7 @@ window.saveDraft = async function() {
             contractorPhone:  fd.contractorPhone,
             contractorJumin:  fd.contractorJumin,
             compensationRecipient: fd.compensationRecipient,
+            notifyMethods: fd.notifyMethods,
             signDataUrl:            signDataUrl,
             contractorSignDataUrl:  contractorSignDataUrl,
             agentSignDataUrl:       agentSignDataUrl,
@@ -755,6 +781,7 @@ window._restoreDraftToForm = async function(draftId) {
         }
 
         if (d.compensationRecipient) setToggleGroupValue('form-compensation-recipient', d.compensationRecipient);
+        if (d.notifyMethods !== undefined) setMultiToggleGroupValue('form-notify-methods', d.notifyMethods);
 
         if (d.accountType) setToggleGroupValue('form-account-type', d.accountType);
         if (d.bankName)    setVal('form-bank-name', d.bankName);

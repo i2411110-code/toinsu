@@ -83,10 +83,10 @@
   //  jumin2Len / claimantJumin2Len : 주민번호 뒷자리를 앞에서 N자리만 기입 (나머지가 ***** 로 인쇄된 양식)
   const GENERIC_OPTS = {
     dongyanglife: { jumin2Len: 1, claimantJumin2Len: 1 },
-    chubblife: { extraChecks: ['koreaResident.yes', 'notifyMethod.sms'] },   // 추가
-    aialife:   { extraChecks: ['nationality.korea', 'notifyMethod.sms'] },   // 추가
+    chubblife: { extraChecks: ['koreaResident.yes'] },   // 추가
+    aialife:   { extraChecks: ['nationality.korea'] },   // 추가
     fubonlife: { skipSelfRelation: true, extraChecks: ['claimScope.all'] },  // 푸본현대생명
-    imlife:    { extraChecks: ['notifyMethod.sms'] },                        // iM라이프
+    imlife:    {},                        // iM라이프
     kyobolife: { trafficAsInjury: true },                                    // 교보생명: 교통사고 박스 없음 → '재해'로 체크
     lina:      {},                                                           // 라이나손보(처브)
     linalife:  { trafficAsInjury: true, extraChecks: ['claimScope.all'] },   // 라이나생명: '모든 유지계약 심사·지급 요청'
@@ -96,7 +96,7 @@
     nhlife:         { trafficAsInjury: true, extraChecks: ['beneficialOwner.yes', 'claimScope.all'] },  // NH농협생명
     miraeassetlife: { extraChecks: ['beneficialOwner.yes'] },                                           // 미래에셋생명
     nh:             { trafficAsInjury: true },                                                          // NH농협손해보험
-    heungkuklife:   { skipSelfRelation: true, extraChecks: ['beneficialOwner.yes', 'claimScope.all', 'progressMsg.agree'] },  // 흥국생명: 본인은 체크박스로 표시, 실제소유자 '예', 전체청구, 진행과정 문자 안내 동의
+    heungkuklife:   { skipSelfRelation: true, extraChecks: ['beneficialOwner.yes', 'claimScope.all'] },  // 흥국생명: 본인은 체크박스로 표시, 실제소유자 '예', 전체청구, 진행과정 문자 안내 동의
   };
 
   /* ---------- 3) 폼 입력값 → spec 키 변환 (보험사별) ---------- */
@@ -137,14 +137,54 @@
     if (at.includes('상해')) C.add('accidentType.injury');
     if (isTraffic) C.add('accidentType.traffic');
 
+    // ── 선택 항목 → 양식 체크 칸 (전 보험사 공통, spec에 없는 키는 render가 무시) ──
+    // 계좌 유형
+    if (fd.accountType === '자동이체') C.add('autoDebit');
+    if (fd.accountType === '일반') { C.add('receiveMethod.transfer'); C.add('directDeposit'); }
+    // 계약자 동일여부
+    if (fd.sameAsInsured === '예') C.add('contractorSame');
+    // 보상안내 받으실 분
+    const notifyAgent = fd.compensationRecipient === '보험설계사';
+    if (notifyAgent) {
+      C.add('notifyTarget.other');
+      put('notifyOtherName', ctx.agentName); put('notifyOtherRelation', '담당설계사');
+    } else {
+      C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
+      if (usesBen) C.add('notifyTarget.beneficiary');
+    }
+    // 안내방법 (복수 선택; 구버전 데이터는 문자 기본, 빈 배열 = 미신청)
+    const notifyMethods = fd.notifyMethods === undefined || fd.notifyMethods === null
+      ? ['sms']
+      : (Array.isArray(fd.notifyMethods) ? fd.notifyMethods : String(fd.notifyMethods).split(',').map(v => v.trim()).filter(Boolean));
+    const nm = m => notifyMethods.includes(m);
+    if (nm('sms')) {
+      ['notifyMethod.sms', 'adjustNotify.sms', 'delayNotice.mobile', 'payNotice.mobile',
+       'progressSms.yes', 'smsConsent.agree', 'progressMsg.agree',
+       'notify.progress.apply', 'notify.payDetail.apply', 'notify.payDiagnosis.apply'].forEach(k => C.add(k));
+    }
+    if (nm('call')) {
+      C.add('notifyMethod.call'); C.add('notifyMethod.tel');
+      if (nm('sms')) { C.add('delayNotice.callMobile'); C.add('payNotice.callMobile'); }
+    }
+    if (nm('mail')) ['notifyMethod.mail', 'notifyOther.mail', 'adjustNotify.mail', 'reviewNotify.mail', 'delayNotice.post', 'payNotice.post'].forEach(k => C.add(k));
+    if (nm('email')) ['notifyMethod.email', 'notifyOther.email', 'adjustNotify.email', 'reviewNotify.email', 'delayNotice.email', 'payNotice.email'].forEach(k => C.add(k));
+    if (nm('fax')) { C.add('notifyMethod.fax'); C.add('notifyOther.fax'); }
+    if (!notifyMethods.length) {
+      ['notifyMethod.none', 'notifyMethod.refuse', 'notifyMethod.reject', 'adjustNotify.none', 'reviewNotify.none',
+       'delayNotice.none', 'progressNotify.none', 'progressNotify.reject', 'progressSms.no', 'progressMsg.disagree',
+       'notify.progress.none', 'notify.payDetail.none', 'notify.payDiagnosis.none', 'notifyNone'].forEach(k => C.add(k));
+    }
+    // 설계사 안내 신청 여부 (수신인이 설계사 + 문자 선택 시)
+    if (notifyAgent && nm('sms')) ['designerSms.yes', 'agentMsg.agree', 'notify.fp.apply'].forEach(k => C.add(k));
+    else ['designerSms.no', 'agentMsg.disagree', 'notify.fp.none'].forEach(k => C.add(k));
+
     if (fileKey === 'hyundai') {
       if (fd.accountType === '자동이체') C.add('autoDebit');
       put('jumin1', j.slice(0, 6)); put('jumin2', j.slice(6));
       if (usesBen) { put('contractorJumin1', cj.slice(0, 6)); put('contractorJumin2', cj.slice(6)); }
       const ph = splitPhone(usesBen ? fd.contractorPhone : fd.phone);
       put('phone1', ph[0]); put('phone2', ph[1]); put('phone3', ph[2]);
-      put('notifyName', effName);
-      C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
+      put('notifyName', notifyAgent ? ctx.agentName : effName);
       put('signerName', effName); sign('sign', mainPad);
       ['unique', 'sensitive', 'credit'].forEach(n => C.add('consent.' + n + '.agree'));
       put('agreeYear', yyyy); put('agreeMonth', mm); put('agreeDay', dd);
@@ -162,8 +202,6 @@
         const parts = String(fd.autoInsuranceContact || '').split('/');
         put('autoInsuranceContact1', parts[0]); put('autoInsuranceContact2', parts.slice(1).join('/'));
       }
-      if (fd.compensationRecipient === '보험설계사') { C.add('notifyTarget.other'); put('notifyOtherName', ctx.agentName); put('notifyOtherRelation', '담당설계사'); }
-      else C.add(fd.sameAsInsured === '예' ? 'notifyTarget.insured' : 'notifyTarget.contractor');
       if (fd.accountType === '자동이체') C.add('autoDebit');
       ['unique', 'sensitive', 'credit'].forEach(n => C.add('consent.' + n + '.agree'));
       put('agreeYear2', yy); put('agreeMonth', mm); put('agreeDay', dd);
@@ -232,12 +270,8 @@
         put('autoInsuranceContact1', parts[0]); put('autoInsuranceContact2', parts.slice(1).join('/'));
       }
 
-      // 체크
-      if (fd.accountType === '자동이체') C.add('autoDebit');
-      if (fd.accountType) C.add('receiveMethod.transfer');
-      C.add(usesBen ? 'notifyTarget.contractor' : 'notifyTarget.insured');
-      C.add('notifyMethod.sms');                              // 알림톡(문자) 안내 — 한화손보 등
-      if (fd.email) C.add('notifyMethod.email');
+      // 체크 (계좌 유형·보상안내 수신인·안내방법은 위 공통 매핑에서 처리)
+      if (notifyAgent) put('notifyName', ctx.agentName);
       if (fileKey === 'hanalife') C.add('claimScope.all');    // 하나생명: 전체 청구
       C.add('consent.*.agree');                               // 모든 동의서 "동의함" (render 가 확장)
       // 피보험자/수익자 칸이 따로 있는 동의서(라이나생명): 수익자가 다른 사람이면 수익자 칸도 체크 (같으면 피보험자 칸만)
