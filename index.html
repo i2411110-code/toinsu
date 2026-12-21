@@ -1363,49 +1363,49 @@
             </div>
         </div>
 
-        <!-- 마이페이지 모달 -->
-        <div id="mypage-modal" class="portal-modal" style="z-index: 4200; display: none;" onclick="window.closeMypageModal()">
-            <div class="modal-body" style="max-width: 480px; width: 90%; padding: 0; background:white; border-radius:16px; overflow:hidden;" onclick="event.stopPropagation()">
-                <div style="background:#10294E; color:white; padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
-                    <div style="font-size:16px; font-weight:700;"><i class="bi bi-person-circle"></i> 마이페이지</div>
-                    <button onclick="window.closeMypageModal()" style="background:none; border:none; color:white; font-size:22px; cursor:pointer;">&times;</button>
-                </div>
-                <div style="padding:20px; max-height:70vh; overflow-y:auto;">
-                    <div style="font-size:14px; font-weight:800; color:#191F28; margin-bottom:10px;">프로필 정보</div>
-                    <div class="mypage-field"><label>이메일</label><div id="mypage-email">-</div></div>
-                    <div class="mypage-field"><label>이름</label><div id="mypage-name">-</div></div>
-                    <div class="mypage-field">
-                        <label>소속</label>
-                        <input id="mypage-affiliation-input" type="text" placeholder="소속 보험대리점/법인명"
-                               style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #E5E8EB; border-radius:8px; font-size:14px; font-weight:600; color:#191F28; font-family:inherit;">
+        <!-- 마이페이지 모달 (v414 A안 미니멀 글래스) -->
+        <div id="mypage-modal" class="portal-modal gmp" style="z-index: 4200; display: none;" onclick="window.closeMypageModal()">
+            <div class="modal-body gmp-card" onclick="event.stopPropagation()">
+                <div class="gmp-orb gmp-o1"></div><div class="gmp-orb gmp-o2"></div><div class="gmp-orb gmp-o3"></div>
+                <button type="button" class="gmp-x" aria-label="닫기" onclick="window.closeMypageModal()">&times;</button>
+                <div class="gmp-in">
+                    <div class="gmp-ring"><div id="mypage-avatar-initial">가</div></div>
+                    <div class="gmp-nm" id="mypage-hero-name">-</div>
+                    <div class="gmp-af" id="mypage-hero-aff"></div>
+                    <div class="gmp-badges">
+                        <span class="gmp-bdg" id="mypage-badge-a"><i></i>업무 승인 확인 중</span>
+                        <span class="gmp-bdg" id="mypage-badge-b"><i></i>가온오피스 승인 확인 중</span>
                     </div>
-                    <div class="mypage-field">
-                        <label>휴대폰 번호</label>
-                        <input id="mypage-phone-input" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"
-                               oninput="this.value = window.formatPhoneInput(this.value)"
-                               style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #E5E8EB; border-radius:8px; font-size:14px; font-weight:600; color:#191F28; font-family:inherit;">
+                    <div class="gmp-list">
+                        <div class="gmp-li"><span>이메일</span><b id="mypage-email">-</b></div>
+                        <div class="gmp-li"><span>이름</span><b id="mypage-name">-</b></div>
                     </div>
-                    <button class="btn-action" style="width:100%;" onclick="window.saveMypageProfile()">소속·휴대폰 저장</button>
-                    <div id="mypage-profile-msg" style="display:none; font-size:12.5px; font-weight:600; margin-top:8px;"></div>
-
-                    <div style="font-size:14px; font-weight:800; color:#191F28; margin:20px 0 10px;">약관 동의</div>
-                    <div style="font-size:12px; color:#8B95A1; margin-bottom:8px;">가입 시 동의: <span id="mypage-agreed-date">-</span></div>
-                    <div class="mypage-terms-row" onclick="window.toggleMypageTerms()">
-                        <span style="font-weight:700; color:#191F28; font-size:13px;">필수 약관 <span style="color:#94A3B8; font-weight:500;">(변경 불가)</span></span>
-                        <i class="bi bi-chevron-down"></i>
+                    <div class="gmp-fld">
+                        <input id="mypage-affiliation-input" type="text" placeholder=" " autocomplete="organization">
+                        <label for="mypage-affiliation-input">소속</label>
                     </div>
-                    <div id="mypage-terms-fulltext" style="display:none; margin-top:8px; max-height:220px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:11.5px; line-height:1.6; color:#475569; white-space:pre-wrap;"></div>
-
-                    <div style="font-size:12px; color:#8B95A1; margin:12px 0 8px;">개인정보 동의: <span id="mypage-privacy-agreed-date">-</span></div>
-                    <div class="mypage-terms-row" onclick="window.toggleMypagePrivacyTerms()">
-                        <span style="font-weight:700; color:#191F28; font-size:13px;">개인정보 수집·이용 동의 <span style="color:#94A3B8; font-weight:500;">(변경 불가)</span></span>
-                        <i class="bi bi-chevron-down"></i>
+                    <div class="gmp-fld">
+                        <input id="mypage-phone-input" type="tel" inputmode="numeric" maxlength="13" placeholder=" "
+                               oninput="this.value = window.formatPhoneInput(this.value)" autocomplete="tel">
+                        <label for="mypage-phone-input">휴대폰 번호</label>
                     </div>
-                    <div id="mypage-privacy-terms-fulltext" style="display:none; margin-top:8px; max-height:220px; overflow-y:auto; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; font-size:11.5px; line-height:1.6; color:#475569; white-space:pre-wrap;"></div>
-
-                    <div style="margin-top:24px; padding-top:16px; border-top:1px solid #F1F5F9; text-align:center;">
-                        <button type="button" class="btn-action" style="width:100%;background:#F1F5F9;color:#1E3E6E;margin-bottom:14px;" onclick="window.handleLogout()">로그아웃</button><br>
-                        <span onclick="window.openWithdrawModal()" style="font-size:12.5px; color:#94A3B8; cursor:pointer; text-decoration:underline;">회원 탈퇴</span>
+                    <button type="button" class="gmp-save" onclick="window.saveMypageProfile()">저장하기</button>
+                    <div id="mypage-profile-msg" style="display:none; text-align:center; font-size:13px; font-weight:800; margin-top:12px;"></div>
+                    <div class="gmp-terms">
+                        <div class="gmp-trow" onclick="window.toggleMypageTerms();this.classList.toggle('open')">
+                            <div>필수 약관<small><span id="mypage-agreed-date">-</span> 동의 · 변경 불가</small></div>
+                            <span class="gmp-chev">&#8964;</span>
+                        </div>
+                        <div id="mypage-terms-fulltext" class="gmp-tbody" style="display:none;"></div>
+                        <div class="gmp-trow" onclick="window.toggleMypagePrivacyTerms();this.classList.toggle('open')">
+                            <div>개인정보 수집·이용 동의<small><span id="mypage-privacy-agreed-date">-</span> 동의 · 변경 불가</small></div>
+                            <span class="gmp-chev">&#8964;</span>
+                        </div>
+                        <div id="mypage-privacy-terms-fulltext" class="gmp-tbody" style="display:none;"></div>
+                    </div>
+                    <div class="gmp-foot">
+                        <button type="button" class="gmp-logout" onclick="window.handleLogout()">로그아웃</button><br>
+                        <button type="button" class="gmp-withdraw" onclick="window.openWithdrawModal()">회원 탈퇴</button>
                     </div>
                 </div>
             </div>
@@ -6087,6 +6087,99 @@ html.gaon-dark .gdock-reset{border-color:#1E3E6E !important;color:#93A5C0;}
   }
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeEditor();});
   ensure();setInterval(ensure,800);
+})();
+</script>
+<style id="gaon-v414-css">
+/* v414 마이페이지 A안 미니멀 글래스: 그라데이션+블러 오브, 링 아바타, 큰 이름, 구분선 리스트, 밑줄 플로팅 라벨 */
+html body #mypage-modal.gmp:not(#gd-none){background:rgba(8,20,38,.45) !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+html body #mypage-modal.gmp .modal-body.gmp-card:not(#gd-none){width:400px;max-width:94vw;max-height:92dvh;overflow-y:auto;overflow-x:hidden;padding:0;border-radius:32px;position:relative;border:0 !important;box-shadow:0 34px 80px rgba(10,30,70,.30) !important;background:linear-gradient(160deg,#DCEBFF 0%,#EEF3FF 42%,#F6F1FF 100%) !important;color:#0F1D33 !important;scrollbar-width:none;}
+html body #mypage-modal.gmp .gmp-card::-webkit-scrollbar{display:none;}
+html.gaon-dark body #mypage-modal.gmp .modal-body.gmp-card:not(#gd-none){background:linear-gradient(160deg,#0A1E42 0%,#081A36 48%,#160F36 100%) !important;color:#EDF3FC !important;box-shadow:0 34px 80px rgba(0,0,0,.55) !important;}
+#mypage-modal .gmp-orb{position:absolute;border-radius:50%;filter:blur(46px);pointer-events:none;}
+#mypage-modal .gmp-o1{width:230px;height:230px;background:rgba(59,130,246,.55);top:-90px;right:-60px;}
+#mypage-modal .gmp-o2{width:190px;height:190px;background:rgba(167,139,250,.50);top:150px;left:-90px;}
+#mypage-modal .gmp-o3{width:150px;height:150px;background:rgba(45,212,191,.35);bottom:-60px;right:-30px;}
+html.gaon-dark #mypage-modal .gmp-o1{background:rgba(37,99,235,.65);}
+html.gaon-dark #mypage-modal .gmp-o2{background:rgba(124,58,237,.55);}
+#mypage-modal .gmp-x{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;font-size:17px;line-height:1;background:rgba(127,150,185,.18);color:inherit;backdrop-filter:blur(8px);z-index:2;}
+#mypage-modal .gmp-in{position:relative;padding:38px 30px 26px;}
+#mypage-modal .gmp-ring{width:96px;height:96px;border-radius:50%;padding:4px;background:conic-gradient(from 210deg,#2563EB,#38BDF8,#A78BFA,#2563EB);margin-bottom:18px;box-shadow:0 16px 36px rgba(37,99,235,.40);box-sizing:border-box;}
+#mypage-modal .gmp-ring>div{width:100%;height:100%;border-radius:50%;background:linear-gradient(145deg,#1D4ED8,#3B82F6);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.85);box-sizing:border-box;}
+html.gaon-dark #mypage-modal .gmp-ring>div{border-color:#0B2145;}
+#mypage-modal .gmp-nm{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.1;word-break:keep-all;}
+#mypage-modal .gmp-af{font-size:14.5px;opacity:.62;margin-top:5px;font-weight:600;min-height:20px;}
+#mypage-modal .gmp-badges{display:flex;gap:7px;margin:16px 0 6px;flex-wrap:wrap;}
+#mypage-modal .gmp-bdg{font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(10px);}
+html.gaon-dark #mypage-modal .gmp-bdg{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);}
+#mypage-modal .gmp-bdg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#94A3B8;margin-right:6px;}
+#mypage-modal .gmp-bdg.ok i{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.22);}
+#mypage-modal .gmp-bdg.wait i{background:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.22);}
+#mypage-modal .gmp-list{margin-top:22px;border-top:1px solid rgba(90,120,170,.22);}
+#mypage-modal .gmp-li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:15px 2px;border-bottom:1px solid rgba(90,120,170,.22);font-size:14.5px;}
+#mypage-modal .gmp-li span{opacity:.52;font-weight:700;font-size:12.5px;letter-spacing:.4px;flex:none;}
+#mypage-modal .gmp-li b{font-weight:700;text-align:right;word-break:break-all;}
+#mypage-modal .gmp-fld{position:relative;margin-top:26px;}
+html body #mypage-modal.gmp .gmp-fld input:not(#gd-none){width:100%;box-sizing:border-box;background:transparent !important;border:0 !important;border-bottom:1.5px solid rgba(90,120,170,.35) !important;border-radius:0 !important;padding:20px 2px 9px;font-size:16px;font-weight:700;color:inherit !important;outline:none;box-shadow:none !important;font-family:inherit;}
+#mypage-modal .gmp-fld label{position:absolute;left:2px;top:20px;font-size:15px;font-weight:600;opacity:.45;pointer-events:none;transition:.18s;}
+#mypage-modal .gmp-fld input:focus+label,#mypage-modal .gmp-fld input:not(:placeholder-shown)+label{top:0;font-size:11.5px;letter-spacing:.6px;opacity:.85;color:#2563EB;}
+html.gaon-dark #mypage-modal .gmp-fld input:focus+label,html.gaon-dark #mypage-modal .gmp-fld input:not(:placeholder-shown)+label{color:#7FB2FF;}
+#mypage-modal .gmp-fld::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,#2563EB,#7C3AED);transition:.25s;}
+#mypage-modal .gmp-fld:focus-within::after{width:100%;}
+#mypage-modal .gmp-save{width:100%;margin-top:30px;padding:16px;border:0;border-radius:999px;background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 16px 34px rgba(79,70,229,.42);transition:.18s;font-family:inherit;}
+#mypage-modal .gmp-save:hover{transform:translateY(-1px);box-shadow:0 20px 40px rgba(79,70,229,.5);}
+#mypage-modal .gmp-save:active{transform:scale(.985);}
+#mypage-modal .gmp-terms{margin-top:26px;}
+#mypage-modal .gmp-trow{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;cursor:pointer;font-size:14px;font-weight:700;}
+#mypage-modal .gmp-trow small{display:block;opacity:.5;font-weight:600;font-size:11.5px;margin-top:2px;}
+#mypage-modal .gmp-chev{opacity:.4;transition:.2s;font-size:18px;line-height:1;}
+#mypage-modal .gmp-trow.open .gmp-chev{transform:rotate(180deg);}
+html body #mypage-modal.gmp .gmp-tbody:not(#gd-none){font-size:12.5px;line-height:1.75;opacity:.85;background:rgba(255,255,255,.5) !important;border:0 !important;border-radius:16px;padding:14px 16px;margin:2px 0 10px;backdrop-filter:blur(8px);max-height:220px;overflow-y:auto;white-space:pre-wrap;color:inherit !important;}
+html.gaon-dark body #mypage-modal.gmp .gmp-tbody:not(#gd-none){background:rgba(255,255,255,.06) !important;}
+#mypage-modal .gmp-foot{text-align:center;margin-top:22px;}
+#mypage-modal .gmp-logout{background:none;border:0;font-size:14px;font-weight:700;opacity:.6;cursor:pointer;color:inherit;padding:8px 18px;font-family:inherit;}
+#mypage-modal .gmp-logout:hover{opacity:1;color:#EF4444;}
+#mypage-modal .gmp-withdraw{font-size:12px;opacity:.45;text-decoration:underline;cursor:pointer;background:none;border:0;color:inherit;padding:4px;font-family:inherit;}
+@media(max-width:520px){#mypage-modal .gmp-in{padding:32px 22px 22px;}#mypage-modal .gmp-nm{font-size:28px;}}
+</style>
+<script id="gaon-v414-js">
+/* v414 마이페이지 글래스: 히어로 이름·소속·아바타·승인 뱃지를 기존 데이터로 채움 (저장 로직 변경 없음) */
+(function(){
+  function $(id){return document.getElementById(id);}
+  function sync(){
+    var modal=$('mypage-modal');if(!modal||modal.style.display==='none')return;
+    var nameEl=$('mypage-name');var name=(nameEl&&(nameEl.innerText||nameEl.textContent))||'';
+    name=name.trim();
+    if(name&&name!=='-'){
+      var hero=$('mypage-hero-name');if(hero&&hero.textContent!==name)hero.textContent=name;
+      var av=$('mypage-avatar-initial');var ch=name.charAt(0);
+      if(av&&av.textContent!==ch)av.textContent=ch;
+    }
+    var affIn=$('mypage-affiliation-input');
+    var aff=affIn?affIn.value.trim():'';
+    var heroAff=$('mypage-hero-aff');
+    if(heroAff&&heroAff.textContent!==aff)heroAff.textContent=aff;
+  }
+  function badge(id,label,ok){
+    var el=$(id);if(!el)return;
+    el.className='gmp-bdg '+(ok?'ok':'wait');
+    el.innerHTML='<i></i>'+label+(ok?' 승인 완료':' 승인 대기');
+  }
+  var badgeFor='';
+  function badges(){
+    var modal=$('mypage-modal');if(!modal||modal.style.display==='none')return;
+    var email=window.__currentUserEmail||'';
+    if(!email||badgeFor===email)return;
+    if(!(window.GaonAccess&&window.GaonAccess.check))return;
+    badgeFor=email;
+    window.GaonAccess.check('A').then(function(ok){badge('mypage-badge-a','업무',!!ok);}).catch(function(){badge('mypage-badge-a','업무',false);});
+    window.GaonAccess.check('B').then(function(ok){badge('mypage-badge-b','가온오피스',!!ok);}).catch(function(){badge('mypage-badge-b','가온오피스',false);});
+  }
+  function tick(){sync();badges();}
+  setInterval(tick,500);
+  document.addEventListener('input',function(e){
+    if(e.target&&e.target.id==='mypage-affiliation-input')sync();
+  });
+  window.addEventListener('gaon-profile-updated',function(){setTimeout(sync,50);});
 })();
 </script>
 </body>
