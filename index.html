@@ -6750,6 +6750,15 @@ html.gaon-dark #gof-db-summary .gds-chip.info{background:rgba(56,189,248,.18);co
 @media(max-width:640px){#gof-db #report-app .rptex-tab{font-size:12px!important;padding:10px 2px!important}#gof-db #report-app .rpt-card,#gof-db #report-app .rptex-seq,#gof-db-summary{padding:18px!important}}
 }
 </style>
+<style id="gaon-v437-css">
+/* v437: 분석 결과 요약 스크롤 따라오기. v436 글래스 규칙의 position:relative가 기존 sticky(top:76px)를 덮어 안 따라오던 문제.
+   상단 바 최소 높이 62px + 간격 16px = top:78px. 그리드 align-items:start라 align-self:start로 행 안에서 이동 가능.
+   모바일(요약 아래 쌓임, 768px 이하)은 sticky 해제. */
+@media screen{
+#gof-db.gds-on>#gof-db-summary{position:sticky!important;top:78px;align-self:start}
+@media(max-width:768px){#gof-db.gds-on>#gof-db-summary{position:static!important;top:auto;align-self:auto}}
+}
+</style>
 </body>
 
 
