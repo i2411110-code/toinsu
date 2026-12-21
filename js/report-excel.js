@@ -551,330 +551,6 @@
     return y + '-' + pad2(m) + '-' + pad2(day) + ' (' + dow + ') ' + ampm + ' ' + h12 + '시 ' + min + '분';
   }
 
-// ─── 규칙 기반 폴백 로직 (AI 호출 실패 시 사용) ───
-  function buildItemsFallback(lowItems, age, total, level, category, excessItems) {
-    var out = [];
-    excessItems = excessItems || [];
-
-    // 카테고리별 우선 규칙 — 있으면 무조건 첫 번째로 추가
-    var categoryRule = null;
-    if (category === '실비부족' && lowItems.some(function(r){ return r.cat === '실비'; })) {
-      var s0 = lowItems.filter(function(r){ return r.cat === '실비'; }).map(function(r){ return r.label; });
-      categoryRule = { emoji:'🔴', title:'실손의료비, 지금 상태로 괜찮으신가요?',
-        body:'요청하신 실비 점검 결과, 보장 한도가 권장 기준에 못 미칩니다.\n(부족 항목: ' + s0.join(', ') + ')\n실비는 실제 진료비를 직접 돌려받는 항목이라 한도 부족 시 자비 부담이 커집니다.' };
-    } else if (category === '보장과잉' && excessItems.length) {
-      var s1 = excessItems.slice(0, 3).map(function(r){ return r.label; });
-      categoryRule = { emoji:'🟠', title:'혹시 같은 보장을 여러 번 가입하고 계신 건 아닐까요?',
-        body:'요청하신 보험료 점검 결과 일부 항목이 권장 기준보다 과도하게 높습니다.\n(해당 항목: ' + s1.join(', ') + ')\n중복 보장은 사고 시 비례보상되어 실제 받는 금액은 생각보다 적을 수 있습니다.' };
-    } else if (category === '보장부족' && lowItems.length) {
-      var s2 = lowItems.slice(0, 3).map(function(r){ return r.label; });
-      categoryRule = { emoji:'🔴', title:'가장 큰 리스크부터 짚어드릴게요',
-        body:'요청하신 보장 점검 결과, 다음 항목이 권장 기준 대비 부족합니다.\n(부족 항목: ' + s2.join(', ') + ')\n특히 진단비·수술비처럼 목돈이 드는 항목의 공백은 우선 채워두시는 게 좋습니다.' };
-    } else if (category === '또래월보험비교') {
-      categoryRule = { emoji:'🟡', title: age + '세 또래들은 보통 얼마를 낼까요?',
-        body:'현재 월 ' + total.toLocaleString() + '원은 ' + age + '세 기준 ' + level.label + ' 수준입니다.\n또래 대비 보험료 수준뿐 아니라 보장 구성도 함께 비교해볼 필요가 있습니다.' };
-    }
-    if (categoryRule) out.push(categoryRule);
-
-    var RULES = [
-      { test: function() { return lowItems.some(function(r){ return r.cat === '실비'; }); },
-        build: function() {
-          var s = lowItems.filter(function(r){ return r.cat === '실비'; }).map(function(r){ return r.label; });
-          return { emoji:'🔴', title:'실손의료비(실비) 한도 부족',
-            body:'현재 실비 보장 한도가 권장 기준에 미치지 못합니다.\n(부족 항목: ' + s.join(', ') + ')\n실비는 실제 진료비를 직접 돌려받는 항목으로,\n한도 부족 시 자비 부담이 커집니다.' };
-        }
-      },
-      { test: function() { return lowItems.some(function(r){ return r.cat === '3대진단'; }); },
-        build: function() {
-          var s = lowItems.filter(function(r){ return r.cat === '3대진단'; }).map(function(r){ return r.label; });
-          var has = lowItems.find(function(r){ return r.cat === '3대진단' && r.customerSum > 0; });
-          return { emoji: has ? '🟠':'🔴', title:'암·뇌·심장 진단비 부족',
-            body:'3대 질환 진단비가 권장 기준보다 부족합니다.\n(부족 항목: ' + s.join(', ') + ')\n진단 후 치료 기간의 생활비 부담까지 함께 고려해 보완 여부를 살펴볼 필요가 있습니다.' };
-        }
-      },
-      { test: function() { return lowItems.some(function(r){ return r.cat === '수술비'; }); },
-        build: function() {
-          var s = lowItems.filter(function(r){ return r.cat === '수술비'; }).map(function(r){ return r.label; });
-          var z = lowItems.filter(function(r){ return r.cat === '수술비'; }).every(function(r){ return r.customerSum === 0; });
-          return { emoji: z ? '🔴':'🟠', title: z ? '수술비 전 항목 미가입':'수술비 보장 부족',
-            body:'수술비 보장이 부족합니다.\n(부족 항목: ' + s.join(', ') + ')\n수술 1회당 비급여 부담은 평균 100~500만원 수준으로\n실비만으로는 전액 커버가 어렵습니다.' };
-        }
-      },
-      { test: function() { return lowItems.some(function(r){ return r.cat === '입원일당'; }); },
-        build: function() { return { emoji:'🟠', title:'입원 중 생활비 지원금 미가입',
-          body:'입원일당 보장이 없어 장기 입원 시 고정 생활비가 그대로 지출됩니다.\n1일 3만원 수준의 소액 입원일당으로도 실질적인 도움이 됩니다.' }; }
-      },
-      { test: function() { return lowItems.some(function(r){ return r.cat === '사망' && r.label === '질병사망'; }); },
-        build: function() { return { emoji:'🔴', title:'질병사망 보험금 미가입',
-          body:'질병으로 인한 사망 시 지급되는 보험금이 없습니다.\n가족의 생계 유지를 위한 최소 준비금으로 보강을 권장드립니다.' }; }
-      },
-      { test: function() { return lowItems.some(function(r){ return r.cat === '운전자'; }); },
-        build: function() { return { emoji:'🟠', title:'운전자 보장(벌금·합의금) 미가입',
-          body:'교통사고 발생 시 벌금·합의금·변호사비용을 보장하는 운전자 담보가 미가입 상태입니다.\n적은 보험료로 큰 리스크를 대비할 수 있습니다.' }; }
-      },
-      { test: function() { return lowItems.some(function(r){ return r.cat === '치아'; }); },
-        build: function() { return { emoji:'🟡', title:'치과 치료비 보장 없음',
-          body:'치아 보존·보철 치료 보장이 없습니다.\n임플란트·크라운 시 1개당 100만원 이상 실비 외 추가 지출이 발생할 수 있습니다.' }; }
-      },
-      { test: function() { return level.label === '과다' || level.label === '다소 높음'; },
-        build: function() { return { emoji: level.label==='과다'?'🔴':'🟠',
-          title:'월납 보험료 ' + level.label + ' — 비용 효율 점검 필요',
-          body:'현재 월 ' + total.toLocaleString() + '원은 ' + age + '세 기준 ' + level.label + ' 수준입니다.\n중복·불필요 특약을 정리하고 핵심 보장을 강화하는 리모델링 상담을 권장드립니다.' }; }
-      },
-    ];
-    for (var i = 0; i < RULES.length; i++) {
-      if (out.length >= 3) break;
-      if (RULES[i].test()) out.push(RULES[i].build());
-    }
-    while (out.length < 3) {
-      out.push({ emoji:'🟢', title:'전반적인 보장 구성 유지',
-        body:'현재 가입된 보험의 갱신 일정과 한도를 주기적으로 확인하여\n변화하는 생활 환경에 맞게 조율해두시는 것을 권장드립니다.' });
-    }
-    return out;
-  }
-
-  function buildOpinionFallback(name, age, total, level, lowItems, items, category) {
-    var catNote = {
-      '또래월보험비교': ' 특히 또래 대비 보험료·보장 수준을 함께 짚어드렸습니다.',
-      '실비부족': ' 요청하신 실비 보장 점검 결과를 우선적으로 반영했습니다.',
-      '보장과잉': ' 요청하신 보험료 절감 가능성을 중심으로 살펴봤습니다.',
-      '보장부족': ' 요청하신 보장 공백을 우선순위로 짚어드렸습니다.',
-      '종합분석': ''
-    }[category] || '';
-    var cats = [];
-    lowItems.forEach(function(r){ if (cats.indexOf(r.cat) === -1) cats.push(r.cat); });
-    var catStr = cats.join('·') || '없음';
-    var critical = items.filter(function(i){ return i.emoji === '🔴'; }).length;
-    if (critical >= 2)
-      return name + '님은 현재 월 ' + total.toLocaleString() + '원을 납입 중이시지만, ' + catStr + ' 등 핵심 보장에 다수의 공백이 확인됩니다. 보험료 부담은 있으나 정작 큰 사고·질환 발생 시 실질 보전이 어려운 구조입니다. 우선순위가 높은 항목부터 최소 비용으로 채우는 방향으로 상담을 진행해 드리겠습니다.';
-    if (level.label === '과다' || level.label === '다소 높음')
-      return name + '님의 총 월납 보험료(' + total.toLocaleString() + '원)는 ' + age + '세 기준 ' + level.label + ' 수준입니다. ' + (catStr.length > 2 ? catStr + ' 보장이 미흡하여 ' : '') + '비용 대비 보장 효율이 떨어질 수 있습니다. 중복·불필요 특약을 정리하고 핵심 보장을 보강하는 리모델링 상담을 권장드립니다.';
-    if (level.label === '부족')
-      return name + '님은 ' + age + '세 기준 보험료 납입이 상대적으로 적은 편입니다. 현재 보장 공백(' + catStr + ')을 소액으로 효율적으로 채울 수 있는 구조가 있어, 추가 부담을 최소화하면서 핵심 보장을 확보하는 방향으로 안내드리겠습니다.';
-    return name + '님은 전반적으로 ' + level.label + ' 수준의 보험료를 납입 중이시나, ' + (catStr.length > 2 ? catStr + ' 영역에서 ' : '일부 항목에서 ') + '보장 공백이 발견되었습니다.' + catNote + ' 현재 구조를 유지하면서 핵심 공백만 효율적으로 보완하는 방향으로 상담드리겠습니다.';
-  }
-
-  // ─── 상담 카테고리별 AI 지시 힌트 ───
-  function categoryHint(category) {
-    var map = {
-      '또래월보험비교': '고객은 자신과 비슷한 나이·상황의 또래들과 비교했을 때 본인의 보험료·보장 수준이 어느 위치에 있는지를 가장 궁금해합니다. 반드시 "또래 대비" 관점(보험료 수준, 보장 공백)을 첫 번째 인사이트에서 다루고, "또래들은 보통 이런데 고객님은 어떻다"는 식으로 비교 관점으로 차분히 설명하세요.',
-      '실비부족': '고객은 실손의료비 보장이 충분한지를 걱정하며 신청했습니다. 실비(질병/상해 입원·통원·처방조제) 관련 항목을 반드시 첫 번째 인사이트로 다루고, 실제 진료비 부담과 연결해 차분히 설명하세요. 불안감을 과장하지 마세요.',
-      '종합분석': '고객은 본인의 전체 보험 구성을 폭넓게 점검받고 싶어합니다. 보험료 수준과 보장 공백을 균형 있게 다루되, 가장 먼저 확인할 항목을 첫 번째로 배치하세요.',
-      '보장부족': '고객은 특정 보장이 부족하지 않은지 걱정하며 신청했습니다. 부족항목요약 중 우선순위가 높은 항목(진단비·수술비 등 고액 지출 관련)을 첫 번째 인사이트로 다루세요.',
-      '보장과잉': '고객은 보험료를 너무 많이 내고 있는 건 아닌지 걱정하며 신청했습니다. 과잉항목요약과 보험사별 중복 가입 여부를 첫 번째 인사이트로 다루고, 조정 시 보장 변화까지 함께 설명하세요. 절감이 확정된 것처럼 말하지 마세요.',
-    };
-    return map[category] || map['종합분석'];
-  }
-
-  // ─── AI 멘트 작성 가이드 ───
-  var AI_SYSTEM_PROMPT = [
-    '당신은 보험 어드바이저(심현진)를 보조해 고객에게 보낼 카카오톡 보장분석 멘트의 핵심 부분을 작성하는 전문 작성자입니다.',
-    '전달받은 고객 보장 데이터(JSON)를 분석하여, 반드시 아래 JSON 형식으로만 응답하세요.',
-    'JSON 외 설명, 인사말, 코드블록(```) 절대 포함 금지.',
-    '',
-    '응답 형식 (정확히 이 구조):',
-    '{"items":[{"emoji":"이모지","title":"제목","body":"내용"}, ...3개],"opinion":"종합의견"}',
-    '',
-    '[ items 작성 규칙 ]',
-    '1. 전달받은 "상담요청_배경" 문구를 반드시 참고하여, items의 첫 번째 항목(1번)은',
-    '   고객이 신청한 상담카테고리와 직접적으로 관련된 내용으로 작성하세요.',
-    '   상담카테고리가 "또래월보험비교"인 경우, 전달받은 "또래평균월납보험료" 값을 반드시 그대로 인용해',
-    '   "고객님과 비슷한 또래는 평균 OOO원대의 보험료를 납입하고 계십니다" 형태로 실제 숫자를 채워 문장을 완성하세요.',
-    '   이 숫자는 반드시 전달받은 데이터값을 그대로 사용하고 임의로 만들어내지 마세요.',
-    '   제목이나 내용에 고객이 궁금해할 법한 질문형 뉘앙스(예: "~하지 않으셨나요?", "~괜찮으신가요?")를',
-    '   자연스럽게 녹이세요. 단, 물음표로 끝나는 문장은 남발하지 말고 1문장 이내로 제한.',
-    '2. 나머지 2개 항목은 전체보장항목과 보험사별 데이터를 종합 분석하여 선정.',
-    '   단순 부족항목 나열이 아닌, 아래 관점에서 고객에게 실질적으로 중요한 항목을 우선:',
-    '   - 중복 가입 여부 (동일 보장을 여러 보험사에서 가입 → 실제 지급은 비례 보상)',
-    '   - 보험료 대비 보장 효율 (보험료는 높은데 핵심 보장이 부족한 구조)',
-    '   - 갱신형 위험 (나이 들수록 보험료 급등 가능성)',
-    '   - 미가입이거나 권장 대비 현저히 부족한 핵심 보장',
-    '   부족항목이 없으면 보험료 과다/중복/비효율 관점으로 채움.',
-    '2. emoji 기준:',
-    '   🔴 미가입이거나 권장기준 대비 50% 미만 → 매우 위험',
-    '   🟠 권장기준 대비 50~80% 수준 → 다소 부족',
-    '   🟡 권장기준 대비 80~99% 수준 → 경미한 보완 필요',
-    '   🟢 권장기준 이상 또는 유지 권장 → 양호',
-    '3. title: "방패·보호막·울타리" 같은 추상적 비유 절대 금지.',
-    '   고객이 바로 이해할 수 있는 보장 명칭 사용.',
-    '   예) "암 진단비 부족", "실손의료비 한도 부족", "수술비 미가입", "월 보험료 과다"',
-    '4. body: 2~3문장, 간결하게.',
-    '   - 무조건적 칭찬 금지. 보완이 필요한 이유를 데이터 근거로 제시.',
-    '   - 고객이 판단할 수 있도록 근거와 선택지를 차분히 제시.',
-    '   - 단정적 의학·법률 주장 금지, 일반적 안내 수준으로 작성.',
-    '   - 띄어쓰기 활용해 가독성 있게.',
-    '',
-    '[ opinion 작성 규칙 ]',
-    '5. items 3개와 보험료 수준을 종합한 2~4문장 총평.',
-    '   보험료 수준(부족/적정/다소높음/과다)과 보장 공백을 함께 언급.',
-    '   마지막 문장은 추가 상담 필요성으로 자연스럽게 연결.',
-    '',
-    '[ 공통 규칙 ]',
-    '6. 모든 문장 한국어 존댓말.',
-    '7. 숫자·사실은 반드시 전달받은 데이터 기반. 데이터에 없는 내용 임의 추가 금지.',
-    '8. 금액 단위 절대 규칙: 데이터의 "_만원"이 붙은 필드값은 이미 "만원" 단위입니다.',
-    '   예) 고객보장합산_만원: 5000 → 반드시 "5,000만원"이라고 표기하세요. "500만원"처럼 자릿수를 절대 바꾸지 마세요.',
-    '   원 단위로 환산하거나 나누거나 곱하는 등의 임의 변환을 절대 하지 마세요. 데이터에 있는 숫자를 그대로, 단위만 "만원"을 붙여 사용하세요.',
-    '   억원 단위로 바꾸지 말고("1억원" 금지) 항상 "만원" 단위 그대로 표기하세요(예: 10000 → "10,000만원").',
-  ].join('\n');
-
-  function buildAIPayload() {
-    var rows = exState.rows || [];
-    var companies = exState.companies || [];
-    var lowItems = rows.filter(function(r){ return r.status === 'low'; });
-    var excessItems = rows.filter(function(r){ return r.status === 'excess'; });
-    var total = gState.premiums.reduce(function(s,p){ return s+(p.amount||0); }, 0);
-    var level = evalLevel(gState.age || 40, total);
-
-    var premiumDetail = gState.premiums.map(function(p) {
-      return { 보험사: p.name, 월납보험료_원: p.amount };
-    });
-
-    var allItems = rows.map(function(r) {
-      var detail = {
-        대분류: r.cat,
-        소분류: r.label,
-        고객보장합산: r.customerSum ? (r.customerSum.toLocaleString() + '만원') : '0만원',
-        권장기준: r.recommend !== undefined ? (r.recommend.toLocaleString() + '만원') : null,
-        상태: (ROW_STATUS_META[r.status] || {}).label || r.status
-      };
-      if (r.perProduct && companies.length > 0) {
-        var byCompany = {};
-        companies.forEach(function(c, i) { if (r.perProduct[i]) byCompany[c] = r.perProduct[i]; });
-        if (Object.keys(byCompany).length > 0) detail.보험사별_만원 = byCompany;
-      }
-      return detail;
-    });
-
-    return {
-      고객나이: gState.age || 40,
-      상담카테고리: gState.category || '종합분석',
-      상담요청_배경: categoryHint(gState.category || '종합분석'),
-      또래평균월납보험료: getPeerAvgPremium(gState.age || 40).toLocaleString() + '원',
-      가입보험사수: companies.length,
-      가입보험사목록: companies,
-      보험사별월납보험료: premiumDetail,
-      월납보험료합계_원: total,
-      연령대비보험료수준: level.label,
-      전체보장항목: allItems,
-      부족항목요약: lowItems.map(function(r){
-        return {
-          대분류: r.cat, 소분류: r.label,
-          고객보장합산: r.customerSum ? (r.customerSum.toLocaleString() + '만원') : '0만원',
-          권장기준: r.recommend !== undefined ? (r.recommend.toLocaleString() + '만원') : null
-        };
-      }),
-      과잉항목요약: excessItems.map(function(r){
-        return {
-          대분류: r.cat, 소분류: r.label,
-          고객보장합산: r.customerSum ? (r.customerSum.toLocaleString() + '만원') : '0만원',
-          권장기준: r.recommend !== undefined ? (r.recommend.toLocaleString() + '만원') : null
-        };
-      }),
-    };
-  }
-
-  // ─── 백엔드 프록시 엔드포인트 ───
-  var AI_PROXY_ENDPOINT = '/api/generate-message';
-
-  // ─── AI 응답 텍스트에서 JSON 블록만 안전하게 추출 ───
-  function extractJSON(raw) {
-    var text = String(raw || '');
-    // 코드펜스 제거
-    text = text.replace(/```json/gi, '').replace(/```/g, '');
-    var start = text.indexOf('{');
-    var end = text.lastIndexOf('}');
-    if (start === -1 || end === -1 || end <= start) {
-      throw new Error('응답에서 JSON 블록을 찾을 수 없습니다.');
-    }
-    var jsonStr = text.slice(start, end + 1);
-    return JSON.parse(jsonStr);
-  }
-
-  // ─── AI 호출 1회 시도 (성공 시 파싱된 객체 반환, 실패 시 throw) ───
-  async function attemptAIGeneration() {
-    var payload = buildAIPayload();
-    var fullPrompt = AI_SYSTEM_PROMPT + '\n\n고객 보장 데이터:\n' + JSON.stringify(payload);
-
-    var resp = await fetch(AI_PROXY_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: fullPrompt }),
-    });
-
-    if (!resp.ok) {
-      var errBody = await resp.text();
-      throw new Error('서버 응답 오류 (' + resp.status + '): ' + errBody);
-    }
-
-    var data = await resp.json();
-    if (data.error) throw new Error(data.error);
-    if (!data.text) throw new Error('응답에서 텍스트를 찾을 수 없습니다.');
-
-    var parsed = extractJSON(data.text);
-    if (!parsed.items || parsed.items.length < 1 || !parsed.opinion) {
-      throw new Error('AI 응답 형식 오류');
-    }
-    return parsed;
-  }
-
-  // ─── AI 호출 + 결과를 textarea에 반영 (백엔드 프록시 경유, 1회 자동 재시도 포함) ───
-  window.rptExGenerateAIMessage = async function() {
-    if (!gState) return;
-    var btn = document.getElementById('rptex-ai-gen-btn');
-    var ta  = document.getElementById('rptex-msg-output');
-
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="bi bi-stars"></i> AI 분석 중...'; }
-
-    if (ta) { ta.style.display = 'none'; }
-    var loadingEl = document.getElementById('rptex-ai-loading');
-    if (!loadingEl) {
-      loadingEl = document.createElement('div');
-      loadingEl.id = 'rptex-ai-loading';
-      loadingEl.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:280px;border:1.5px solid #E2E8F0;border-radius:10px;background:#F8FAFC;';
-      loadingEl.innerHTML = '<div class="rptex-ai-dots"><span></span><span></span><span></span></div>'
-        + '<div style="font-size:13px;color:#64748B;font-weight:600;" id="rptex-ai-loading-text">🤖 보장 데이터 분석 중...</div>';
-      if (ta && ta.parentNode) ta.parentNode.insertBefore(loadingEl, ta);
-    } else {
-      loadingEl.style.display = 'flex';
-    }
-    var loadingMsgs = ['🤖 보장 데이터 분석 중...', '📊 부족 항목 검토 중...', '✍️ 멘트 작성 중...', '🔍 보험료 수준 비교 중...'];
-    var msgIdx = 0;
-    var loadingTextEl = document.getElementById('rptex-ai-loading-text');
-    var loadingInterval = setInterval(function() {
-      msgIdx = (msgIdx + 1) % loadingMsgs.length;
-      if (loadingTextEl) loadingTextEl.textContent = loadingMsgs[msgIdx];
-    }, 900);
-
-    var parsed = null;
-    var failed = false;
-    try {
-      parsed = await attemptAIGeneration();
-    } catch (firstErr) {
-      console.warn('AI 1차 시도 실패 — 자동 재시도합니다.', firstErr);
-      try {
-        parsed = await attemptAIGeneration();
-      } catch (secondErr) {
-        console.error('AI 2차 시도도 실패했습니다.', secondErr);
-        parsed = null;
-        failed = true;
-      }
-    }
-    gState.aiContent = parsed;
-
-    clearInterval(loadingInterval);
-    if (loadingEl) loadingEl.style.display = 'none';
-    if (ta) ta.style.display = '';
-
-    if (failed) {
-      // 기본 멘트(규칙기반 폴백)는 사용하지 않음. 실패 사실만 안내.
-      if (ta) ta.value = '⚠️ AI 멘트 생성에 실패했습니다. 잠시 후 [AI 멘트 재생성] 버튼을 다시 눌러주세요.';
-    } else {
-      refreshMsg();
-    }
-    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-stars"></i> AI 멘트 생성'; }
-  };
-
   // ─── 로그인한 어드바이저 이름 가져오기 ───
   function getCurrentAdvisorName() {
     if (window.currentUserDisplayName && window.currentUserDisplayName.trim()) {
@@ -989,9 +665,9 @@
   };
 
   // ================================================================
-  // ✅ 카톡 발송 순서(6단계) 멘트 빌더
+  // ✅ 카톡 발송 순서 멘트 빌더
   // 1) 인사 → 2) 분석표 이미지 첨부 → 3) 신청내역 체크 →
-  // 4) 필수보장 이미지 첨부 → 5) 상담안내/질문 → 6) AI 니즈환기 멘트
+  // 4) 필수보장 이미지 첨부 → 5) 상담안내/질문
   // ================================================================
 
   // 카테고리 고객용 표현·약속 3줄·질문 첫 줄 (개선안 문구)
@@ -1129,44 +805,7 @@
     return lines.join('\n');
   }
 
-  // STEP 6. AI 니즈환기 멘트 (앞 단계에서 인사·상담안내를 이미 보냈으므로
-  // 여기서는 보장 분석 상세 + 종합의견 + 마무리 인사만 담는다)
-  function makeMsg(state) {
-    var name     = state.customerName || '고객';
-    var age      = state.age || 40;
-    var premiums = state.premiums || [];
-    var lowItems = state.lowItems || [];
-    var total    = premiums.reduce(function(s, p){ return s + (p.amount || 0); }, 0);
-    var level    = evalLevel(age, total);
-
-    var items, opinion;
-    if (state.aiContent && Array.isArray(state.aiContent.items) && state.aiContent.items.length) {
-      items = state.aiContent.items;
-      opinion = state.aiContent.opinion || '';
-    } else {
-      items = buildItemsFallback(lowItems, age, total, level, state.category, state.excessItems);
-      opinion = buildOpinionFallback(name, age, total, level, lowItems, items, state.category);
-    }
-
-    var lines = [];
-    lines.push('[ 보장 분석 ]');
-    items.forEach(function(it, i) {
-      lines.push((i+1) + '. ' + it.emoji + ' ' + it.title);
-      String(it.body || '').split('\n').forEach(function(l){ lines.push('   ' + l); });
-      if (i < items.length - 1) lines.push('');
-    });
-    lines.push('');
-    lines.push('💡 어드바이저의 종합 분석 의견');
-    lines.push(opinion);
-    lines.push('');
-    lines.push('✅ ' + name + '님, 유지할 부분과 조정할 부분을 구분하려면 지금 보장과의 비교가 도움이 됩니다.');
-    lines.push('✅ 토스에서는 국내 34개 보험사의 상품을 한눈에 비교해 보실 수 있어요.');
-    lines.push('✅ 비교해 보신 뒤 필요하다고 판단되시면 그때 추가로 이야기를 나누셔도 늦지 않습니다.');
-    lines.push('감사합니다.');
-    return lines.join('\n');
-  }
-
-  // ─── 발송 순서 1/3/5단계 멘트를 화면에 갱신 (+ 6단계는 refreshMsg에 위임) ───
+  // ─── 발송 순서 1/3/5단계 멘트를 화면에 갱신  ───
   function refreshFlowMessages() {
     if (!gState) return;
     renderBizCard();
@@ -1698,14 +1337,6 @@ window.initRptExcelModule = function () {
       + '<textarea id="rptex-flow-q" class="rptex-flow-ta"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-q\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
-      + '<div class="rptex-flow-step">'
-      + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">6</span>결론 멘트 (AI 니즈환기) <span class="rptex-flow-sub">— 고객 반응 확인 후 필요할 때 전송</span></div>'
-      + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 ①에서 약속한 유지·조정 구분을 정리한 결론이에요. 생성 후 직접 다듬어 복사하세요.</div>'
-      + '<textarea id="rptex-msg-output" class="rptex-flow-ta" style="min-height:220px;" placeholder="아래 [AI 멘트 생성]을 누르면 결론 멘트가 여기에 생성돼요."></textarea>'
-      + '<div class="rptex-flow-actions">'
-      + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" id="rptex-ai-gen-btn" onclick="window.rptExGenerateAIMessage()"><i class="bi bi-stars"></i> AI 멘트 생성</button>'
-      + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyMsg()"><i class="bi bi-clipboard-check"></i> 결론 멘트 복사</button>'
-      + '</div></div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(4)">다음: 추가 자료 →</button></div>'
       + '</div>'
 
@@ -1808,11 +1439,6 @@ window.initRptExcelModule = function () {
       '.rptex-meta-input{padding:7px 10px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:13px;font-family:"Noto Sans KR",sans-serif;outline:none;}',
       '.rptex-meta-input:focus{border-color:#3182F6;}',
       '.lv-ok{color:#16A34A;} .lv-warn{color:#D97706;} .lv-over{color:#DC2626;} .lv-low{color:#DC2626;}',
-      '.rptex-ai-dots{display:flex;gap:8px;align-items:center;}',
-      '.rptex-ai-dots span{width:10px;height:10px;border-radius:50%;background:#3182F6;animation:rptex-bounce 1.2s infinite ease-in-out;}',
-      '.rptex-ai-dots span:nth-child(1){animation-delay:0s;}',
-      '.rptex-ai-dots span:nth-child(2){animation-delay:0.2s;}',
-      '.rptex-ai-dots span:nth-child(3){animation-delay:0.4s;}',
       '@keyframes rptex-bounce{0%,80%,100%{transform:scale(0.6);opacity:.4;}40%{transform:scale(1.1);opacity:1;}}',
       /* ── 필수 보장 분석 카드 ── */
       '.rptex-ess-card{background:#fff;border:1px solid #EDF0F3;border-radius:28px;padding:32px 28px;margin-bottom:20px;box-shadow:0 4px 30px rgba(0,0,0,0.02);}',
@@ -2582,7 +2208,6 @@ window.initRptExcelModule = function () {
       }),
       lowItems: lowItems,
       excessItems: rows.filter(function(r){ return r.status === 'excess'; }),
-      aiContent: null,
       essentialGroups: ESSENTIAL_GROUPS,
       applyDateTime: (ci && ci.applyDateTime) || '',
     };
@@ -2830,14 +2455,10 @@ window.initRptExcelModule = function () {
     if (lEl) { lEl.textContent = level.emoji + ' ' + level.label; lEl.className = level.cls; }
   }
 
-  // ─── 텍스트영역 갱신: AI 결과가 있을 때만 멘트를 표시. 없으면 빈칸 유지 ───
+  // ─── 요약 바·이미지 목록 갱신 ───
   function refreshMsg() {
     refreshSumBar();
     renderImageJobs();   // 상태/금액이 바뀔 때마다 2단계 카테고리별 이미지 목록도 최신화
-    var ta = document.getElementById('rptex-msg-output');
-    if (!ta || !gState) return;
-    if (!gState.aiContent) { ta.value = ''; return; }
-    ta.value = makeMsg(gState);
   }
 
   // ─── 발송 순서 단계별 텍스트 공통 복사 함수 ───
@@ -2854,9 +2475,6 @@ window.initRptExcelModule = function () {
       .catch(function(){ el.select(); document.execCommand('copy'); showToast('✅ 복사 완료'); });
   };
 
-  window.rptExCopyMsg = function() {
-    window.rptExCopyFlow('rptex-msg-output');
-  };
 
   // ================================================================
   // ✅ 이미지 복사 공통 (html2canvas, 카톡 전송용)
@@ -4716,14 +4334,12 @@ if (nextBud !== curBud) {
     var modeEl = document.getElementById('rptex-img-mode'); if (modeEl) modeEl.selectedIndex = 0;
 
     // 이전 고객의 멘트/표가 남지 않도록 비우기
-    ['rptex-flow-greet', 'rptex-flow-time', 'rptex-flow-q', 'rptex-flow-imgmsg', 'rptex-msg-output'].forEach(function(id) {
+    ['rptex-flow-greet', 'rptex-flow-time', 'rptex-flow-q', 'rptex-flow-imgmsg'].forEach(function(id) {
       var el = document.getElementById(id); if (el) el.value = '';
     });
     var tbl = document.getElementById('rptex-table'); if (tbl) tbl.innerHTML = '';
     var ptb = document.getElementById('rptex-premium-tbody'); if (ptb) ptb.innerHTML = '';
     var jobs = document.getElementById('rptex-img-jobs'); if (jobs) jobs.innerHTML = '';
-    var loading = document.getElementById('rptex-ai-loading'); if (loading) loading.style.display = 'none';
-    var msgTa = document.getElementById('rptex-msg-output'); if (msgTa) msgTa.style.display = '';
     var imgMsg = document.getElementById('rptex-flow-imgmsg'); if (imgMsg) delete imgMsg.dataset.dirty;
     var metaWarn = document.getElementById('rptex-meta-warn'); if (metaWarn) { metaWarn.style.display = 'none'; metaWarn.textContent = ''; }
 
