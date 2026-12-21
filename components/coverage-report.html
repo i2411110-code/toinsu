@@ -936,7 +936,7 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
      2) 담보명을 이 화면의 보장 항목(GROUPS)에 매핑 → 검수 화면에서 확인·수정
      3) [계약으로 반영] → 가입설계서는 '리모델링 후' 탭, 보장분석지는 '현재 보험' 탭에 새 계약으로 추가
      ※ 보험사 서식마다 달라 100% 자동은 어려워요. 직접 고른 매핑은 이 브라우저에 기억해요. */
-  const PDFJS_VER = '3.11.174', PDF_MAX_PAGES = 60, PDF_LEARN = 'gaon.crPdfAlias.v1';
+  const PDFJS_VER = '4.10.38', PDF_MAX_PAGES = 60, PDF_LEARN = 'gaon.crPdfAlias.v1';
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('스크립트를 불러오지 못했어요: ' + src)); document.head.appendChild(s); });
   const GID = {};
   GROUPS.forEach(([g, fs], gi) => fs.forEach((f, fi) => { if (!GID[g + '|' + f]) GID[g + '|' + f] = gi + '-' + fi; }));
@@ -1543,14 +1543,19 @@ ${S.memo ? `<p style="font-size:13px;line-height:1.6;white-space:pre-wrap">${esc
   })();
 
   // ── PDF 읽기 (pdf.js) ──
+  let pdfLibPromise = null;
   async function pdfLoadLib() {
-    let lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
-    if (!lib) {
-      await loadScript(window.GAON_PDFJS_LIB || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.min.js'));
-      lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+    // 심평원(4.10.38 모듈)과 전역 pdfjsLib를 공유하므로 버전을 통일하고,
+    // 다른 화면이 workerSrc를 덮었어도 매번 같은 버전으로 되돌린다.
+    if (!pdfLibPromise) {
+      pdfLibPromise = (window.GAON_PDFJS_LIB
+        ? loadScript(window.GAON_PDFJS_LIB).then(() => window.pdfjsLib || window['pdfjs-dist/build/pdf'])
+        : import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.min.mjs')
+      ).catch(e => { pdfLibPromise = null; throw e; });
     }
+    const lib = await pdfLibPromise;
     if (!lib) throw new Error('PDF.js를 불러오지 못했어요. (네트워크 확인)');
-    lib.GlobalWorkerOptions.workerSrc = window.GAON_PDFJS_WORKER || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.worker.min.js');
+    lib.GlobalWorkerOptions.workerSrc = window.GAON_PDFJS_WORKER || ('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.worker.min.mjs');
     return lib;
   }
   async function pdfExtract(file, maxPages) {

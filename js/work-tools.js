@@ -6,8 +6,8 @@
 (() => {
 const CDN = {
   pdflib: ['https://cdn.jsdelivr.net/npm/pdf-lib-plus-encrypt@1.1.1/dist/pdf-lib.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'],
-  pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs',
+  worker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs',
   qr: 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'
 };
 const CSS = `
@@ -65,7 +65,8 @@ const getEncLib = async () => {
   try { await js(CDN.pdflib[0]); encLib = window.PDFLib; } finally { window.PDFLib = prev; }
   return encLib;
 };
-const getPdfJs = async () => { if (!window.pdfjsLib) await js(CDN.pdfjs); if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.worker; return pdfjsLib; };
+let pdfJsPromise = null;
+const getPdfJs = async () => { if (!pdfJsPromise) pdfJsPromise = import(CDN.pdfjs).catch(e => { pdfJsPromise = null; throw e; }); const lib = await pdfJsPromise; lib.GlobalWorkerOptions.workerSrc = CDN.worker; return lib; };
 const save = (b, n) => { const u = URL.createObjectURL(b); el('a', { href: u, download: n }).click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); };
 const toBlob = (c, t = 'image/png', q = .92) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('이미지를 저장하지 못했습니다')), t, q));
 const pdfBlob = async d => new Blob([await d.save()], { type: 'application/pdf' });

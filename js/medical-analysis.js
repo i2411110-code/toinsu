@@ -273,7 +273,7 @@
       });
       pdfjsPromise.catch(() => { pdfjsPromise = null; });
     }
-    return pdfjsPromise;
+    return pdfjsPromise.then((pdfjs) => { pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/" + PDFJS_VERSION + "/pdf.worker.min.mjs"; return pdfjs; });
   }
 
   function askPass(name, wrong) {
