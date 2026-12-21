@@ -611,6 +611,7 @@
         + '</div>'
       : '<div class="rptex-flow-note" style="display:block;margin-bottom:8px;">등록된 명함이 없어요. 한 번만 등록해 두면 계속 쓸 수 있어요.</div>'
         + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExPickBizCard()"><i class="bi bi-upload"></i> 내 명함 등록</button>';
+    if (typeof renderSeq === 'function') renderSeq();
   }
 
   window.rptExPickBizCard = function () {
@@ -642,8 +643,10 @@
 
   window.rptExCopyBizCard = function () {
     var url = loadBizCard();
-    if (!url) return showToast('먼저 명함을 등록해 주세요.');
+    if (!url) { showToast('먼저 명함을 등록해 주세요.'); return Promise.resolve(false); }
+    return new Promise(function (resolve) {
     var img = new Image();
+    img.onerror = function () { showToast('명함 이미지를 읽지 못했어요.'); resolve(false); };
     img.onload = function () {
       var c = document.createElement('canvas');
       c.width = img.width; c.height = img.height;
@@ -652,16 +655,19 @@
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           showToast('✅ 명함 이미지가 복사되었습니다!\n카카오톡 채팅창에 붙여넣기(Ctrl+V) 하세요.');
+          resolve(true);
         } catch (e) {
           var a = document.createElement('a');
           a.href = c.toDataURL('image/png');
           a.download = '명함.png';
           a.click();
           alert('📥 클립보드 복사가 차단되어 이미지를 다운로드했습니다.\n카카오톡에 직접 첨부해주세요.');
+          resolve(false);
         }
       }, 'image/png');
     };
     img.src = url;
+    });
   };
 
   // ================================================================
@@ -825,6 +831,7 @@
     refreshMsg();
     var imgEl = document.getElementById('rptex-flow-imgmsg');
     if (imgEl && !imgEl.dataset.dirty) imgEl.value = buildImgFollowMsg(gState);
+    if (typeof renderSeq === 'function') renderSeq();
   }
 
   // ─── 내부 상태 ───
@@ -1274,7 +1281,8 @@ window.initRptExcelModule = function () {
 
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
       + '<div class="rptex-flow-wrap">'
-      + '<div class="rptex-flow-title">📤 카톡 발송 순서 <span class="rptex-flow-sub">— 탭을 눌러 단계별로 복사해서 보내주세요</span></div>'
+      + '<div class="rptex-flow-title">📤 카톡 발송 순서 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
+      + '<div class="rptex-seq" id="rptex-seq"></div>'
       + '<div class="rptex-tabbar" id="rptex-tabbar">'
       + '<button type="button" class="rptex-tab active" data-tab="1" onclick="window.rptExSwitchTab(1)">① 인사·신청내역</button>'
       + '<button type="button" class="rptex-tab" data-tab="2" onclick="window.rptExSwitchTab(2)">② 분석 이미지</button>'
@@ -1286,7 +1294,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-1">'
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">1</span>인사 멘트</div>'
-      + '<textarea id="rptex-flow-greet" class="rptex-flow-ta"></textarea>'
+      + '<textarea id="rptex-flow-greet" class="rptex-flow-ta" oninput="window.rptExSeqRefresh()"></textarea>'
       + '<div class="rptex-flow-actions">'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-greet\')"><i class="bi bi-clipboard-check"></i> 멘트 복사</button>'
       + '<span class="rptex-flow-note">① 멘트 붙여넣기 → ② 아래 명함 복사 후 붙여넣기 순서로 보내세요.</span>'
@@ -1298,7 +1306,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">2</span>신청 내역 체크 멘트</div>'
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "신청 일시" 값을 기준으로 멘트가 생성됩니다.</div>'
-      + '<textarea id="rptex-flow-time" class="rptex-flow-ta"></textarea>'
+      + '<textarea id="rptex-flow-time" class="rptex-flow-ta" oninput="window.rptExSeqRefresh()"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-time\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(2)">다음: 분석 이미지 →</button></div>'
@@ -1311,7 +1319,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 발송용 이미지예요. 카테고리별로 나눠 둔 이미지 중 ⭐ 추천 한 장을 먼저 복사 → 붙여넣기 하세요. 아래 필수보장 이미지와 둘 다 보내지 말고 하나만 선택하세요(택1). 부족/미가입 항목은 크게, 적정/충분 항목은 ‘잘 준비되어 있어요’로 자동 정리돼요.</div>'
       + '<div id="rptex-img-jobs"></div>'
       + '<div style="margin-top:12px;"><div class="rptex-flow-note" style="display:block;margin-bottom:6px;">💬 이미지 전송 후 한 줄 멘트 (추천 카드 주제가 자동으로 들어가요 · 직접 수정 가능)</div>'
-      + '<textarea id="rptex-flow-imgmsg" class="rptex-flow-ta" style="min-height:64px;" oninput="this.dataset.dirty=\'1\'"></textarea>'
+      + '<textarea id="rptex-flow-imgmsg" class="rptex-flow-ta" style="min-height:64px;" oninput="this.dataset.dirty=\'1\';window.rptExSeqRefresh()"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-imgmsg\')"><i class="bi bi-clipboard-check"></i> 한 줄 멘트 복사</button></div></div>'
       + '<details class="rptex-legacy"><summary>전체 한 장 이미지 (길어서 카톡에서 잘릴 수 있어요)</summary>'
       + '<div class="rptex-flow-actions">'
@@ -1334,7 +1342,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">5</span>상담 질문 멘트</div>'
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "상담 카테고리" 선택값에 맞춰 멘트가 자동으로 바뀝니다. 전화·카카오톡은 고객이 고르게 안내했어요.<br>📞 답장이 없으면 예고 없는 전화 대신 카카오톡으로 한 번 더 안내하세요.</div>'
-      + '<textarea id="rptex-flow-q" class="rptex-flow-ta"></textarea>'
+      + '<textarea id="rptex-flow-q" class="rptex-flow-ta" oninput="window.rptExSeqRefresh()"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-q\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(4)">다음: 추가 자료 →</button></div>'
@@ -1534,6 +1542,43 @@ window.initRptExcelModule = function () {
       '.rptex-ageguide-hl{background:#EFF6FF;}',
       '.rptex-ageguide-tag{display:inline-block;font-size:9.5px;font-weight:700;color:#3182F6;background:#DCEBFF;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:middle;}',
       '.rptex-card-wrap{margin-top:14px;padding-top:14px;border-top:1px dashed #E2E8F0;}',
+      /* ── 순서대로 복사 모드 ── */
+      '.rptex-seq{background:#fff;border:1.5px solid #E2E8F0;border-radius:16px;padding:20px;margin-bottom:14px;}',
+      '.rptex-seq-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:16px;font-weight:800;color:#191F28;}',
+      '.rptex-seq-count{font-size:12.5px;font-weight:600;color:#64748B;}',
+      '.rptex-seq-bar{height:8px;border-radius:99px;background:#E2E8F0;margin:14px 0 18px;overflow:hidden;}',
+      '.rptex-seq-bar i{display:block;height:100%;background:#2563EB;border-radius:99px;transition:width .3s;}',
+      '.rptex-seq-cols{display:grid;grid-template-columns:250px 1fr;gap:18px;}',
+      '@media(max-width:700px){.rptex-seq-cols{grid-template-columns:1fr;}.rptex-seq{padding:16px;}}',
+      '.rptex-seq-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}',
+      '.rptex-seq-steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:13.5px;cursor:pointer;border:1px solid transparent;color:#334155;}',
+      '.rptex-seq-steps li .ic{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#EEF2F7;}',
+      '.rptex-seq-steps li.cur{border-color:#2563EB;background:rgba(37,99,235,.08);font-weight:700;}',
+      '.rptex-seq-steps li.cur .ic{background:#2563EB;color:#fff;}',
+      '.rptex-seq-steps li.done{opacity:.75;}',
+      '.rptex-seq-steps li.done .ic{background:#16A34A;color:#fff;}',
+      '.rptex-seq-steps li.skip{opacity:.5;}',
+      '.rptex-seq-steps li.skip .ic{background:#64748B;color:#fff;}',
+      '.rptex-seq-steps li .tag{margin-left:auto;font-size:11px;color:#94A3B8;white-space:nowrap;}',
+      '.rptex-seq-now{font-size:13px;color:#64748B;margin-bottom:6px;}',
+      '.rptex-seq-now b{color:#2563EB;}',
+      '.rptex-seq-preview{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;min-height:190px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:keep-all;color:#334155;box-sizing:border-box;}',
+      '.rptex-seq-preview .cap{font-size:11.5px;color:#94A3B8;margin-bottom:8px;white-space:normal;}',
+      '.rptex-seq-preview img{max-width:340px;width:100%;border:1px solid #E2E8F0;border-radius:10px;display:block;}',
+      '.rptex-seq-choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}',
+      '.rptex-seq-choice button{border:1.5px solid #BAD7FB;background:#F8FBFF;color:#3182F6;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
+      '.rptex-seq-choice button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
+      '.rptex-seq-guide{margin-top:12px;font-size:13px;line-height:1.65;padding:11px 14px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;color:#334155;}',
+      '.rptex-seq-big{width:100%;margin-top:16px;padding:17px;font-size:17px;font-weight:800;border-radius:14px;background:#2563EB;border:1px solid #2563EB;color:#fff;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
+      '.rptex-seq-big:hover{background:#1D4ED8;}',
+      '.rptex-seq-big:disabled{opacity:.55;cursor:default;}',
+      '.rptex-seq-subbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}',
+      '.rptex-seq-subbtns button{flex:1;min-width:100px;border:1px solid #CBD5E1;background:transparent;color:#334155;border-radius:999px;padding:9px 15px;font-size:13.5px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
+      '.rptex-seq-subbtns button:disabled{opacity:.4;cursor:default;}',
+      '.rptex-seq-done{text-align:center;padding:26px 10px;}',
+      '.rptex-seq-done .ck{width:58px;height:58px;border-radius:50%;background:#16A34A;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}',
+      '.rptex-seq-done h2{margin:0 0 8px;font-size:20px;color:#191F28;}',
+      '.rptex-seq-done p{color:#64748B;font-size:14px;line-height:1.65;margin:0 0 18px;}',
     ].join('');
     document.head.appendChild(s);
   }
@@ -2227,6 +2272,7 @@ window.initRptExcelModule = function () {
     var imgMsgInit = document.getElementById('rptex-flow-imgmsg');
     if (imgMsgInit) delete imgMsgInit.dataset.dirty;
 
+    seqReset();
     refreshFlowMessages();   // (내부에서 refreshMsg → 카테고리별 이미지 목록도 갱신)
 
     // on* 속성 방식으로 등록 → 고객을 여러 번 분석해도 리스너가 중복 쌓이지 않음
@@ -2248,7 +2294,7 @@ window.initRptExcelModule = function () {
       gState.applyDateTime = this.value;
       var timeEl = document.getElementById('rptex-flow-time');
       if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
-      refreshFlowWarn();
+      refreshFlowWarn(); renderSeq();
     };
     if (livEl) livEl.oninput = function() { livingManual = true; renderImageJobs(); };
   }
@@ -2464,15 +2510,18 @@ window.initRptExcelModule = function () {
   // ─── 발송 순서 단계별 텍스트 공통 복사 함수 ───
   window.rptExCopyFlow = function(id) {
     var el = document.getElementById(id);
-    if (!el || !el.value) return showToast('복사할 내용이 없습니다.');
+    if (!el || !el.value) { showToast('복사할 내용이 없습니다.'); return Promise.resolve(false); }
     if (id === 'rptex-flow-greet' || id === 'rptex-flow-time' || id === 'rptex-flow-q') {
       var miss = flowMissing(gState);
       var need = (id === 'rptex-flow-time') ? miss : miss.filter(function (m) { return m === '상담 카테고리'; });
-      if (need.length) { refreshFlowWarn(); return showToast('⚠ ' + need.join(' · ') + '을(를) 먼저 입력해 주세요.\n입력 전에는 이 멘트를 복사할 수 없어요.'); }
+      if (need.length) { refreshFlowWarn(); showToast('⚠ ' + need.join(' · ') + '을(를) 먼저 입력해 주세요.\n입력 전에는 이 멘트를 복사할 수 없어요.'); return Promise.resolve(false); }
     }
-    navigator.clipboard.writeText(el.value)
-      .then(function(){ showToast('✅ 복사되었습니다. 카톡에 붙여넣기 하세요.'); })
-      .catch(function(){ el.select(); document.execCommand('copy'); showToast('✅ 복사 완료'); });
+    return navigator.clipboard.writeText(el.value)
+      .then(function(){ showToast('✅ 복사되었습니다. 카톡에 붙여넣기 하세요.'); return true; })
+      .catch(function(){
+        try { el.select(); if (document.execCommand('copy')) { showToast('✅ 복사 완료'); return true; } } catch (e) {}
+        showToast('복사에 실패했어요. 멘트를 직접 선택해 복사해 주세요.'); return false;
+      });
   };
 
 
@@ -2522,14 +2571,15 @@ window.initRptExcelModule = function () {
               new ClipboardItem({ 'image/png': blob })
             ]);
             showToast(okMsg);
+            resolve(true);
           } catch(e) {
             var a = document.createElement('a');
             a.href = canvas.toDataURL('image/png');
             a.download = fileName;
             a.click();
             alert('📥 클립보드 복사가 차단되어 이미지를 다운로드했습니다.\n다운로드된 이미지를 카카오톡에 첨부해주세요.');
+            resolve(false);
           }
-          resolve();
         }, 'image/png');
       } catch (err) {
         if (wrapper && wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
@@ -3960,21 +4010,25 @@ if (nextBud !== curBud) {
 
   window.rptExCopyImageJob = async function (i) {
     var job = IMG_JOBS[i];
-    if (!job || !gState) return alert('분석표가 없습니다.');
+    if (!job || !gState) { alert('분석표가 없습니다.'); return false; }
     var btn = document.getElementById('rptex-job-btn-' + i);
     if (btn) { btn.textContent = '⏳ 생성 중...'; btn.disabled = true; }
     try {
       if (!window.html2canvas) {
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
       }
-      await copyHtmlAsImage(job.build(), '#F2F4F6', job.file || '보장분석.png',
+      var ok = await copyHtmlAsImage(job.build(), '#F2F4F6', job.file || '보장분석.png',
         '✅ ' + job.title + ' 이미지가 복사되었습니다!\n카카오톡 채팅창에 바로 붙여넣기(Ctrl+V) 하세요.');
+      btn = document.getElementById('rptex-job-btn-' + i);
+      if (btn) { btn.innerHTML = '<i class="bi bi-image"></i> 이미지 복사'; btn.disabled = false; }
+      return ok !== false;
     } catch (err) {
       console.error(err);
       alert('이미지 생성 실패: ' + err.message);
     }
     btn = document.getElementById('rptex-job-btn-' + i);
     if (btn) { btn.innerHTML = '<i class="bi bi-image"></i> 이미지 복사'; btn.disabled = false; }
+    return false;
   };
 
     // ─── 니즈환기 카드 미리보기 (모달) ───
@@ -4240,7 +4294,7 @@ if (nextBud !== curBud) {
 
   // ─── 필수 보장 분석 카드 → 이미지 복사 (카톡 전송용) ───
   window.rptExCopyEssentialImage = async function() {
-    if (!gState) return alert('먼저 토스 CRM 화면을 붙여넣어 분석해주세요.');
+    if (!gState) { alert('먼저 토스 CRM 화면을 붙여넣어 분석해주세요.'); return false; }
 
     var btn = document.getElementById('rptex-ess-img-copy-btn');
     if (btn) { btn.innerHTML = '⏳ 이미지 생성 중...'; btn.disabled = true; }
@@ -4292,26 +4346,31 @@ if (nextBud !== curBud) {
       });
       document.body.removeChild(wrapper);
 
-      canvas.toBlob(async function(blob) {
-        try {
-          await navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob })
-          ]);
-          showToast('✅ 필수 보장 분석 이미지가 복사되었습니다!\n카카오톡 채팅창에 바로 붙여넣기(Ctrl+V) 하세요.');
-        } catch(e) {
-          var a = document.createElement('a');
-          a.href = canvas.toDataURL('image/png');
-          a.download = '필수보장분석.png';
-          a.click();
-          alert('📥 클립보드 복사가 차단되어 이미지를 다운로드했습니다.\n다운로드된 이미지를 카카오톡에 첨부해주세요.');
-        }
-        if (btn) { btn.innerHTML = '<i class="bi bi-image"></i> 필수보장 이미지 복사'; btn.disabled = false; }
-      }, 'image/png');
-
+      var ok = await new Promise(function (resolve) {
+        canvas.toBlob(async function(blob) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            showToast('✅ 필수 보장 분석 이미지가 복사되었습니다!\n카카오톡 채팅창에 바로 붙여넣기(Ctrl+V) 하세요.');
+            resolve(true);
+          } catch(e) {
+            var a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = '필수보장분석.png';
+            a.click();
+            alert('📥 클립보드 복사가 차단되어 이미지를 다운로드했습니다.\n다운로드된 이미지를 카카오톡에 첨부해주세요.');
+            resolve(false);
+          }
+        }, 'image/png');
+      });
+      if (btn) { btn.innerHTML = '<i class="bi bi-image"></i> 필수보장 이미지 복사'; btn.disabled = false; }
+      return ok;
     } catch(err) {
       console.error(err);
       alert('이미지 생성 실패: ' + err.message);
       if (btn) { btn.innerHTML = '<i class="bi bi-image"></i> 필수보장 이미지 복사'; btn.disabled = false; }
+      return false;
     }
   };
 
@@ -4348,6 +4407,7 @@ if (nextBud !== curBud) {
     if (ageGuideBody) ageGuideBody.style.display = 'none';
     if (ageGuideBtn) ageGuideBtn.classList.remove('open');
 
+    seqReset();
     crmPasteReset();
     window.rptExSwitchTab(1, true);
     setCrmCollapsed(false);
@@ -4356,6 +4416,116 @@ if (nextBud !== curBud) {
     var card = document.getElementById('rptex-crm-card');
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     var ta = document.getElementById('rptex-crm-text'); if (ta) ta.focus();
+  };
+
+  // ================================================================
+  // ✅ 순서대로 복사 모드 (발송 전용 · 기존 탭은 수정·검수용으로 유지)
+  // ================================================================
+  var seq = { idx: 0, state: {}, busy: false, imgChoice: 'rec' };
+  function seqReset() { seq = { idx: 0, state: {}, busy: false, imgChoice: 'rec' }; renderSeq(); }
+  function seqSteps() {
+    var list = [
+      { id: 'greet', label: '① 인사 멘트', kind: 'text', ta: 'rptex-flow-greet' },
+      { id: 'card', label: '명함 이미지', kind: 'card' },
+      { id: 'time', label: '① 신청내역 멘트', kind: 'text', ta: 'rptex-flow-time' },
+      { id: 'img', label: '② 추천 분석 이미지', kind: 'img' },
+      { id: 'line', label: '② 한 줄 멘트', kind: 'text', ta: 'rptex-flow-imgmsg' },
+      { id: 'q', label: '③ 상담 질문', kind: 'text', ta: 'rptex-flow-q' }
+    ];
+    return list.filter(function (s) { return s.id !== 'card' || !!loadBizCard(); });
+  }
+  function seqRecIdx() {
+    for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].recommended) return i;
+    return IMG_JOBS.length ? 0 : -1;
+  }
+  function seqPreviewHtml(s) {
+    if (s.kind === 'text') {
+      var el = document.getElementById(s.ta);
+      return '<div class="cap">복사될 내용 · 아래 탭에서 수정하면 여기도 바로 반영돼요</div>' + esc(el ? el.value : '');
+    }
+    if (s.kind === 'card') {
+      return '<div class="cap">복사될 이미지 · 등록된 내 명함</div><img src="' + loadBizCard() + '" alt="내 명함">';
+    }
+    var rec = IMG_JOBS[seqRecIdx()];
+    var choice = '<div class="rptex-seq-choice">'
+      + '<button type="button" class="' + (seq.imgChoice === 'rec' ? 'on' : '') + '" onclick="window.rptExSeqImgChoice(\'rec\')">⭐ 추천 카드</button>'
+      + '<button type="button" class="' + (seq.imgChoice === 'ess' ? 'on' : '') + '" onclick="window.rptExSeqImgChoice(\'ess\')">필수보장 (택1)</button></div>';
+    if (seq.imgChoice === 'ess') {
+      return choice + '<div class="cap">복사될 이미지 · 필수 보장 분석 (실비 · 3대진단 · 항암 · 운전자)</div>'
+        + '필수보장 이미지 한 장이 복사돼요. 추천 카드와 둘 다 보내지 말고 하나만 선택하세요.';
+    }
+    return choice + '<div class="cap">복사될 이미지 · ⭐ 추천 카드 (필수보장으로 바꿔 보낼 수도 있어요)</div>'
+      + (rec ? (rec.icon + ' <b>' + esc(rec.title) + '</b>\n' + esc(rec.desc || '')) : '추천 이미지가 아직 없어요. 분석이 끝났는지 확인해 주세요.');
+  }
+  function renderSeq() {
+    var box = document.getElementById('rptex-seq');
+    if (!box) return;
+    var list = seqSteps();
+    if (seq.idx > list.length) seq.idx = list.length;
+    if (seq.idx < 0) seq.idx = 0;
+    var doneCount = list.filter(function (s) { return seq.state[s.id]; }).length;
+    var pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
+    var stepsHtml = list.map(function (s, i) {
+      var st = seq.state[s.id];
+      var cls = st === 'done' ? 'done' : st === 'skip' ? 'skip' : (i === seq.idx ? 'cur' : '');
+      var ic = st === 'done' ? '✓' : st === 'skip' ? '–' : (i + 1);
+      var tag = st === 'done' ? '복사 완료' : st === 'skip' ? '건너뜀' : (i === seq.idx ? '지금 복사할 차례' : '대기');
+      return '<li class="' + cls + '" onclick="window.rptExSeqJump(' + i + ')"><span class="ic">' + ic + '</span>' + s.label + '<span class="tag">' + tag + '</span></li>';
+    }).join('');
+    var main;
+    if (seq.idx >= list.length) {
+      var skipped = list.filter(function (s) { return seq.state[s.id] === 'skip'; }).length;
+      main = '<div class="rptex-seq-done"><div class="ck">✓</div><h2>전송 완료</h2>'
+        + '<p>' + list.length + '단계 중 ' + (list.length - skipped) + '개를 복사했어요' + (skipped ? ' · ' + skipped + '개 건너뜀' : '') + '.<br>다음 고객은 초기화 후 새 분석을 붙여넣으면 순서가 처음부터 시작돼요.</p>'
+        + '<button type="button" class="rptex-seq-big" style="max-width:340px;" onclick="window.rptExReset()">다음 고객으로 초기화</button></div>';
+    } else {
+      var s = list[seq.idx];
+      main = '<div class="rptex-seq-now">지금 복사할 차례 · <b>' + (seq.idx + 1) + ' / ' + list.length + ' ' + s.label + '</b></div>'
+        + '<div class="rptex-seq-preview">' + seqPreviewHtml(s) + '</div>'
+        + '<div class="rptex-seq-guide">버튼을 누르면 이 내용이 클립보드에 들어가요. <b>카카오톡 채팅창에 붙여넣기(Ctrl+V)</b>로 보낸 뒤 돌아와서 또 누르면 다음 순서가 복사돼요.</div>'
+        + '<button type="button" class="rptex-seq-big" id="rptex-seq-big" onclick="window.rptExSeqCopy()" ' + (seq.busy ? 'disabled' : '') + '>'
+        + (seq.busy ? '⏳ 생성 중...' : '다음 복사 · ' + s.label) + '</button>'
+        + '<div class="rptex-seq-subbtns"><button type="button" onclick="window.rptExSeqPrev()" ' + (seq.idx === 0 || seq.busy ? 'disabled' : '') + '>← 이전 단계</button>'
+        + '<button type="button" onclick="window.rptExSeqSkip()" ' + (seq.busy ? 'disabled' : '') + '>건너뛰기</button>'
+        + '<button type="button" onclick="window.rptExSeqRestart()" ' + (seq.busy ? 'disabled' : '') + '>처음부터</button></div>';
+    }
+    box.innerHTML = '<div class="rptex-seq-title"><span>📤 순서대로 복사</span>'
+      + '<span class="rptex-seq-count">' + (seq.idx >= list.length ? '완료' : (seq.idx + 1) + ' / ' + list.length + ' 단계') + '</span></div>'
+      + '<div class="rptex-seq-bar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="rptex-seq-cols"><ol class="rptex-seq-steps">' + stepsHtml + '</ol><div>' + main + '</div></div>';
+  }
+  window.rptExSeqRefresh = function () { renderSeq(); };
+  window.rptExSeqJump = function (i) { if (!seq.busy) { seq.idx = i; renderSeq(); } };
+  window.rptExSeqPrev = function () {
+    if (seq.busy || seq.idx <= 0) return;
+    seq.idx--; delete seq.state[seqSteps()[seq.idx].id]; renderSeq();
+  };
+  window.rptExSeqSkip = function () {
+    if (seq.busy) return;
+    var list = seqSteps(); if (seq.idx >= list.length) return;
+    seq.state[list[seq.idx].id] = 'skip'; seq.idx++; renderSeq();
+  };
+  window.rptExSeqRestart = function () { if (!seq.busy) { seqReset(); showToast('처음부터 다시 시작해요'); } };
+  window.rptExSeqImgChoice = function (v) { seq.imgChoice = v; renderSeq(); };
+  window.rptExSeqCopy = async function () {
+    if (seq.busy) return;
+    var list = seqSteps(); if (seq.idx >= list.length) return;
+    var s = list[seq.idx];
+    seq.busy = true; renderSeq();
+    var ok = false;
+    try {
+      if (s.kind === 'text') ok = await window.rptExCopyFlow(s.ta);
+      else if (s.kind === 'card') ok = await window.rptExCopyBizCard();
+      else if (seq.imgChoice === 'ess') ok = await window.rptExCopyEssentialImage();
+      else {
+        var ri = seqRecIdx();
+        ok = ri >= 0 ? await window.rptExCopyImageJob(ri) : false;
+        if (ri < 0) showToast('추천 이미지가 없어요. 분석이 끝났는지 확인해 주세요.');
+      }
+    } catch (e) { console.error(e); ok = false; }
+    seq.busy = false;
+    if (ok) { seq.state[s.id] = 'done'; seq.idx++; }
+    renderSeq();
   };
 
   function esc(str) {
