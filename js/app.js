@@ -1267,7 +1267,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=442`;
+    let url = `components/${pageId}.html?v=443`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';

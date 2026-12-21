@@ -2701,7 +2701,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=442" type="module"></script>
+        <script src="./js/app.js?v=443" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7027,6 +7027,192 @@ html:not(.gaon-dark) body .claim-glass .toss-menu-grid .toss-menu-item:nth-child
 html:not(.gaon-dark) body .claim-glass .toss-menu-grid .toss-menu-item:nth-child(4) .toss-menu-icon:not(#gd-none){background:linear-gradient(135deg,#0369A1,#1D4ED8)!important}
 html:not(.gaon-dark) body .claim-glass .toss-menu-icon i:not(#gd-none){color:#fff!important;opacity:1!important}
 html:not(.gaon-dark) body .claim-glass .ins-select-card img:not(#gd-none){background:transparent!important;border:none!important;box-shadow:none!important}
+}
+</style>
+
+<!-- v443: 고객관리 글래스 (목록·요약·상세 섹션·달력 겉모습만, 배치/로직 무변경) -->
+<style id="gaon-v443-crm-glass-css">
+/* 유리 카드: 목록/달력 박스 + 입력·상세 섹션 (전역 투명 규칙보다 특이도 상향) */
+html body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){
+  background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.66)) !important;
+  border:1px solid rgba(255,255,255,.85) !important;border-radius:22px !important;
+  box-shadow:0 18px 44px rgba(30,64,175,.13),inset 0 1px 0 rgba(255,255,255,.9) !important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#16283F !important;}
+html.gaon-dark body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){
+  background:linear-gradient(150deg,rgba(37,74,140,.42),rgba(16,41,78,.72)) !important;
+  border-color:rgba(147,197,253,.28) !important;
+  box-shadow:0 18px 44px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14) !important;color:#EAF1FC !important;}
+html body .crm-glass .crm-main h3:not(#gd-none),html body .crm-glass .crm-main h4:not(#gd-none){color:#16283F !important;letter-spacing:-.02em;}
+html.gaon-dark body .crm-glass .crm-main h3:not(#gd-none),html.gaon-dark body .crm-glass .crm-main h4:not(#gd-none){color:#EAF1FC !important;}
+/* 검색·필터·정렬·엑셀/파일 버튼: 알약 유리 */
+html body .crm-glass #crm-search-wrap:not(#gd-none){border-radius:999px;}
+html body .crm-glass #crm-search-wrap .crm-search-ico:not(#gd-none){
+  background:rgba(255,255,255,.85) !important;border:1.5px solid #B9CBE4 !important;border-right:0 !important;
+  border-radius:999px 0 0 999px !important;color:#47617F !important;}
+html body .crm-glass #crm-search-wrap #f_search:not(#gd-none){
+  background:rgba(255,255,255,.85) !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;
+  border:1.5px solid #B9CBE4 !important;border-left:0 !important;border-radius:0 999px 999px 0 !important;}
+html body .crm-glass #crm-search-wrap #f_search::placeholder{color:#64748B !important;-webkit-text-fill-color:#64748B !important;opacity:1;}
+html body .crm-glass #crm-search-wrap:focus-within .crm-search-ico:not(#gd-none),
+html body .crm-glass #crm-search-wrap #f_search:focus:not(#gd-none){border-color:#2563EB !important;box-shadow:0 0 0 3px rgba(37,99,235,.18);}
+html.gaon-dark body .crm-glass #crm-search-wrap .crm-search-ico:not(#gd-none){
+  background:rgba(13,35,71,.85) !important;border-color:#3B639F !important;color:#A9BEDD !important;}
+html.gaon-dark body .crm-glass #crm-search-wrap #f_search:not(#gd-none){
+  background:rgba(13,35,71,.85) !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#3B639F !important;}
+html.gaon-dark body .crm-glass #crm-search-wrap #f_search::placeholder{color:#9DB4D4 !important;-webkit-text-fill-color:#9DB4D4 !important;}
+html body .crm-glass #office-sub-list-view .office-box>div:first-child .form-control:not(#gd-none),
+html body .crm-glass #office-sub-list-view #f_contract:not(#gd-none),
+html body .crm-glass #office-sub-list-view #f_doc:not(#gd-none),
+html body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:not(#gd-none){
+  background:rgba(255,255,255,.82) !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;
+  border:1.5px solid #B9CBE4 !important;border-radius:999px !important;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,border-color .15s,color .15s;}
+html body .crm-glass #office-sub-list-view .office-box>div:first-child .form-control:hover:not(#gd-none),
+html body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:hover:not(#gd-none){
+  border-color:#2563EB !important;color:#1D4ED8 !important;-webkit-text-fill-color:#1D4ED8 !important;
+  transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.16);}
+html body .crm-glass #office-sub-list-view button.crm-sort-on:not(#gd-none),
+html body .crm-glass #office-sub-list-view select.crm-filter-on:not(#gd-none){
+  background:linear-gradient(135deg,#3B82F6,#2563EB) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;
+  border-color:#2563EB !important;box-shadow:0 8px 20px rgba(37,99,235,.32);}
+html.gaon-dark body .crm-glass #office-sub-list-view .office-box>div:first-child .form-control:not(#gd-none),
+html.gaon-dark body .crm-glass #office-sub-list-view #f_contract:not(#gd-none),
+html.gaon-dark body .crm-glass #office-sub-list-view #f_doc:not(#gd-none),
+html.gaon-dark body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:not(#gd-none){
+  background:rgba(13,35,71,.85) !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#3B639F !important;}
+html.gaon-dark body .crm-glass #office-sub-list-view .office-box>div:first-child .form-control:hover:not(#gd-none),
+html.gaon-dark body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:hover:not(#gd-none){
+  border-color:#60A5FA !important;color:#BFDBFE !important;-webkit-text-fill-color:#BFDBFE !important;}
+html.gaon-dark body .crm-glass #office-sub-list-view button.crm-sort-on:not(#gd-none),
+html.gaon-dark body .crm-glass #office-sub-list-view select.crm-filter-on:not(#gd-none){
+  background:linear-gradient(135deg,#3B82F6,#2563EB) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#60A5FA !important;}
+html body .crm-glass #office-sub-list-view select option{background:#fff;color:#16283F;}
+html.gaon-dark body .crm-glass #office-sub-list-view select option{background:#0D2347;color:#EAF1FC;}
+/* 목록 표 */
+html body .crm-glass .portal-table-wrap:not(#gd-none){border-radius:16px;}
+html body .crm-glass table.portal-table:not(#gd-none){border-collapse:separate !important;border-spacing:0;}
+html body .crm-glass table.portal-table thead th:not(#gd-none){
+  background:rgba(219,234,254,.75) !important;color:#33475F !important;border-bottom:1px solid #C9D9F2 !important;
+  font-size:12px !important;letter-spacing:.02em;}
+html body .crm-glass table.portal-table tbody td:not(#gd-none){
+  background:transparent !important;color:#16283F !important;border-bottom:1px solid rgba(148,184,230,.28) !important;}
+html body .crm-glass #combined-crm-tbody tr{transition:background .15s;}
+html body .crm-glass #combined-crm-tbody tr:hover td:not(#gd-none){background:rgba(219,234,254,.55) !important;}
+html body .crm-glass #combined-crm-tbody tr.crm-row-sel td:not(#gd-none){
+  background:linear-gradient(90deg,rgba(59,130,246,.20),rgba(59,130,246,.10)) !important;
+  box-shadow:inset 0 1px 0 rgba(37,99,235,.35),inset 0 -1px 0 rgba(37,99,235,.35);}
+html.gaon-dark body .crm-glass table.portal-table thead th:not(#gd-none){
+  background:rgba(23,55,99,.85) !important;color:#A9BEDD !important;border-bottom-color:#2A4E86 !important;}
+html.gaon-dark body .crm-glass table.portal-table tbody td:not(#gd-none){
+  color:#EAF1FC !important;border-bottom-color:rgba(59,99,159,.35) !important;}
+html.gaon-dark body .crm-glass #combined-crm-tbody tr:hover td:not(#gd-none){background:rgba(37,74,140,.45) !important;}
+html.gaon-dark body .crm-glass #combined-crm-tbody tr.crm-row-sel td:not(#gd-none){
+  background:linear-gradient(90deg,rgba(59,130,246,.38),rgba(59,130,246,.18)) !important;}
+html body .crm-glass .crm-row-btn:not(#gd-none){border-radius:999px !important;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,color .15s;}
+html body .crm-glass .crm-row-btn:hover:not(#gd-none){transform:translateY(-1px);box-shadow:0 6px 14px rgba(37,99,235,.18);}
+/* 오른쪽 요약 유리 */
+html body .crm-glass #crm-summary-panel:not(#gd-none){
+  background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,255,255,.68)) !important;
+  border:1px solid rgba(255,255,255,.9) !important;border-radius:20px !important;color:#16283F !important;
+  box-shadow:0 18px 40px rgba(30,64,175,.14),inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html body .crm-glass #crm-summary-panel h3:not(#gd-none){color:#16283F !important;}
+html body .crm-glass .crm-sum-sub:not(#gd-none),html body .crm-glass .crm-sum-empty:not(#gd-none),
+html body .crm-glass .crm-sum-kv span:not(#gd-none){color:#47617F !important;}
+html body .crm-glass .crm-sum-kv:not(#gd-none){background:rgba(255,255,255,.55);border:1px solid rgba(185,203,228,.7);
+  border-radius:12px;padding:10px 12px !important;margin-top:8px;}
+html body .crm-glass .crm-sum-kv b:not(#gd-none){color:#16283F !important;}
+html body .crm-glass .crm-sum-next:not(#gd-none){border-radius:14px !important;}
+html body .crm-glass .crm-sum-btns button:not(#gd-none){border-radius:999px !important;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,border-color .15s,color .15s;}
+html body .crm-glass .crm-sum-btns button:hover:not(#gd-none){transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.18);}
+html.gaon-dark body .crm-glass #crm-summary-panel:not(#gd-none){
+  background:linear-gradient(160deg,rgba(37,74,140,.5),rgba(16,41,78,.78)) !important;
+  border-color:rgba(147,197,253,.3) !important;color:#EAF1FC !important;
+  box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.15) !important;}
+html.gaon-dark body .crm-glass #crm-summary-panel h3:not(#gd-none),
+html.gaon-dark body .crm-glass .crm-sum-kv b:not(#gd-none){color:#EAF1FC !important;}
+html.gaon-dark body .crm-glass .crm-sum-sub:not(#gd-none),html.gaon-dark body .crm-glass .crm-sum-empty:not(#gd-none),
+html.gaon-dark body .crm-glass .crm-sum-kv span:not(#gd-none){color:#A9BEDD !important;}
+html.gaon-dark body .crm-glass .crm-sum-kv:not(#gd-none){background:rgba(13,35,71,.55);border-color:rgba(59,99,159,.55);}
+/* 입력·상세 섹션: 라벨/입력/칩/드롭존/주 버튼 */
+html body .crm-glass .crm-main label:not(#gd-none){color:#33475F !important;}
+html.gaon-dark body .crm-glass .crm-main label:not(#gd-none){color:#A9BEDD !important;}
+html body .crm-glass .crm-main input:not([type="checkbox"]):not([type="file"]):not(#gd-none),
+html body .crm-glass .crm-main select:not(.crm-status-sel):not(#gd-none),
+html body .crm-glass .crm-main textarea:not(#gd-none){
+  background:rgba(255,255,255,.88) !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;
+  border:1.5px solid #B9CBE4 !important;border-radius:13px !important;outline:none;
+  transition:border-color .15s,box-shadow .15s;}
+html body .crm-glass .crm-main input::placeholder,html body .crm-glass .crm-main textarea::placeholder{
+  color:#64748B !important;-webkit-text-fill-color:#64748B !important;opacity:1;}
+html body .crm-glass .crm-main input:focus:not(#gd-none),html body .crm-glass .crm-main select:focus:not(#gd-none),
+html body .crm-glass .crm-main textarea:focus:not(#gd-none){
+  border-color:#2563EB !important;box-shadow:0 0 0 3px rgba(37,99,235,.18) !important;}
+html.gaon-dark body .crm-glass .crm-main input:not([type="checkbox"]):not([type="file"]):not(#gd-none),
+html.gaon-dark body .crm-glass .crm-main select:not(.crm-status-sel):not(#gd-none),
+html.gaon-dark body .crm-glass .crm-main textarea:not(#gd-none){
+  background:rgba(13,35,71,.88) !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#3B639F !important;}
+html.gaon-dark body .crm-glass .crm-main input::placeholder,html.gaon-dark body .crm-glass .crm-main textarea::placeholder{
+  color:#9DB4D4 !important;-webkit-text-fill-color:#9DB4D4 !important;}
+html body .crm-glass .crm-chip:not(#gd-none){border-radius:999px !important;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,border-color .15s,background .15s,color .15s;}
+html body .crm-glass .crm-chip:hover:not(#gd-none){transform:translateY(-1px);box-shadow:0 6px 14px rgba(37,99,235,.16);}
+html body .crm-glass .crm-drop:not(#gd-none){border:1.5px dashed #7FA8DC !important;border-radius:14px !important;
+  background:rgba(219,234,254,.45) !important;color:#33475F !important;cursor:pointer;}
+html body .crm-glass .crm-drop:hover:not(#gd-none){border-color:#2563EB !important;background:rgba(219,234,254,.75) !important;}
+html.gaon-dark body .crm-glass .crm-drop:not(#gd-none){border-color:#3B82F6 !important;
+  background:rgba(37,74,140,.35) !important;color:#BFDBFE !important;}
+html body .crm-glass .crm-main .btn-action:not(#gd-none){border-radius:999px !important;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,filter .15s;}
+html body .crm-glass .crm-main .btn-action:hover:not(#gd-none){transform:translateY(-1px);
+  box-shadow:0 10px 22px rgba(37,99,235,.28);filter:brightness(1.05);}
+html body .crm-glass .crm-main button:focus-visible:not(#gd-none),
+html body .crm-glass .crm-main input:focus-visible:not(#gd-none),
+html body .crm-glass .crm-main select:focus-visible:not(#gd-none){
+  outline:3px solid rgba(37,99,235,.45) !important;outline-offset:2px;}
+/* 상세 모달 탭 (모달은 컴포넌트 밖이라 전용 클래스만) */
+html body #portal-modal-content-area .crm-detail-tab:not(#gd-none){border-radius:999px !important;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,border-color .15s,color .15s,background .15s;}
+html body #portal-modal-content-area .crm-detail-tab:hover:not(#gd-none){transform:translateY(-1px);
+  border-color:#2563EB !important;color:#1D4ED8 !important;box-shadow:0 6px 14px rgba(37,99,235,.16);}
+html.gaon-dark body #portal-modal-content-area .crm-detail-tab:hover:not(#gd-none){color:#BFDBFE !important;border-color:#60A5FA !important;}
+/* 달력: 컨트롤 알약 + 셀/우측 패널/챙길 고객 유리 (배치·격자 무변경) */
+html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:not(#gd-none),
+html body .crm-glass #office-sub-calendar-view .crm-care-range:not(#gd-none){
+  border-radius:999px !important;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,color .15s,background .15s;}
+html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:hover:not(#gd-none),
+html body .crm-glass #office-sub-calendar-view .crm-care-range:hover:not(#gd-none){
+  transform:translateY(-1px);box-shadow:0 6px 14px rgba(37,99,235,.16);}
+html body .crm-glass #office-sub-calendar-view .crm-cal-add:not(#gd-none){
+  background:linear-gradient(135deg,#3B82F6,#2563EB) !important;color:#fff !important;border-radius:999px !important;
+  box-shadow:0 8px 20px rgba(37,99,235,.3);cursor:pointer;transition:transform .15s,box-shadow .15s;}
+html body .crm-glass #office-sub-calendar-view .crm-cal-add:hover:not(#gd-none){transform:translateY(-1px);
+  box-shadow:0 10px 24px rgba(37,99,235,.38);}
+html body .crm-glass #office-sub-calendar-view .crm-cal-types button:not(#gd-none),
+html body .crm-glass #office-sub-calendar-view .crm-cal-legend button:not(#gd-none){
+  border-radius:999px !important;cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .15s;}
+html body .crm-glass #office-sub-calendar-view .crm-cal-types button:hover:not(#gd-none),
+html body .crm-glass #office-sub-calendar-view .crm-cal-legend button:hover:not(#gd-none){
+  transform:translateY(-1px);box-shadow:0 6px 14px rgba(30,64,175,.16);}
+html body .crm-glass #office-sub-calendar-view .crm-cal-cell:not(#gd-none){border-radius:13px !important;
+  transition:border-color .15s,box-shadow .15s,transform .15s;}
+html body .crm-glass #office-sub-calendar-view .crm-cal-cell:hover:not(#gd-none){
+  box-shadow:0 8px 18px rgba(37,99,235,.14);}
+html body .crm-glass #office-sub-calendar-view .crm-cal-daypanel:not(#gd-none),
+html body .crm-glass #office-sub-calendar-view .crm-care-card:not(#gd-none){
+  background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.62)) !important;
+  border:1px solid rgba(185,203,228,.85) !important;border-radius:16px !important;color:#16283F !important;
+  box-shadow:0 12px 30px rgba(30,64,175,.11),inset 0 1px 0 rgba(255,255,255,.9) !important;}
+html.gaon-dark body .crm-glass #office-sub-calendar-view .crm-cal-daypanel:not(#gd-none),
+html.gaon-dark body .crm-glass #office-sub-calendar-view .crm-care-card:not(#gd-none){
+  background:linear-gradient(160deg,rgba(37,74,140,.45),rgba(16,41,78,.72)) !important;
+  border-color:rgba(147,197,253,.28) !important;color:#EAF1FC !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.13) !important;}
+html body .crm-glass #office-sub-calendar-view .crm-week-scroll:not(#gd-none){border-radius:16px !important;}
+html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;}
+@media(max-width:900px){
+  html body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){border-radius:18px !important;}
 }
 </style>
 </body>
