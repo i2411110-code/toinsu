@@ -747,11 +747,11 @@
   }
 
   // ② 이미지 전송 후 한 줄 멘트
-  function buildImgFollowMsg(state) {
+  function buildImgFollowMsg(state, topicOverride) {
     var name = (state && state.customerName) || '고객';
     var rec = null;
     for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].recommended) { rec = IMG_JOBS[i]; break; }
-    var topic = rec ? rec.title : (CATEGORY_PURPOSE[state && state.category] || '보장 점검');
+    var topic = topicOverride || (rec ? rec.title : (CATEGORY_PURPOSE[state && state.category] || '보장 점검'));
     return '이미지에서 ' + topic + ' 부분이 ' + name + '님께 가장 중요한 지점이라 먼저 보내드려요. 천천히 보시고 궁금한 점 알려주세요.';
   }
 
@@ -1318,7 +1318,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">3</span>니즈환기 카드 첨부 <span class="rptex-flow-sub">— 발송용 · ⭐ 추천 카드 한 장부터 · 아래 필수보장과 택1</span></div>'
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 발송용 이미지예요. 카테고리별로 나눠 둔 이미지 중 ⭐ 추천 한 장을 먼저 복사 → 붙여넣기 하세요. 아래 필수보장 이미지와 둘 다 보내지 말고 하나만 선택하세요(택1). 부족/미가입 항목은 크게, 적정/충분 항목은 ‘잘 준비되어 있어요’로 자동 정리돼요.</div>'
       + '<div id="rptex-img-jobs"></div>'
-      + '<div style="margin-top:12px;"><div class="rptex-flow-note" style="display:block;margin-bottom:6px;">💬 이미지 전송 후 한 줄 멘트 (추천 카드 주제가 자동으로 들어가요 · 직접 수정 가능)</div>'
+      + '<div style="margin-top:12px;"><div class="rptex-flow-note" style="display:block;margin-bottom:6px;">💬 이미지 전송 후 한 줄 멘트 (순서 모드에서 고른 카드 주제가 자동으로 들어가요 · 직접 수정 가능)</div>'
       + '<textarea id="rptex-flow-imgmsg" class="rptex-flow-ta" style="min-height:64px;" oninput="this.dataset.dirty=\'1\';window.rptExSeqRefresh()"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-imgmsg\')"><i class="bi bi-clipboard-check"></i> 한 줄 멘트 복사</button></div></div>'
       + '<details class="rptex-legacy"><summary>전체 한 장 이미지 (길어서 카톡에서 잘릴 수 있어요)</summary>'
@@ -1565,7 +1565,7 @@ window.initRptExcelModule = function () {
       '.rptex-seq-preview{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;min-height:190px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:keep-all;color:#334155;box-sizing:border-box;}',
       '.rptex-seq-preview .cap{font-size:11.5px;color:#94A3B8;margin-bottom:8px;white-space:normal;}',
       '.rptex-seq-preview img{max-width:340px;width:100%;border:1px solid #E2E8F0;border-radius:10px;display:block;}',
-      '.rptex-seq-choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}',
+      '.rptex-seq-choice{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:168px;overflow-y:auto;padding:2px;}',
       '.rptex-seq-choice button{border:1.5px solid #BAD7FB;background:#F8FBFF;color:#3182F6;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
       '.rptex-seq-choice button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
       '.rptex-seq-guide{margin-top:12px;font-size:13px;line-height:1.65;padding:11px 14px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;color:#334155;}',
@@ -1574,7 +1574,18 @@ window.initRptExcelModule = function () {
       '.rptex-seq-big:disabled{opacity:.55;cursor:default;}',
       '.rptex-seq-subbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}',
       '.rptex-seq-subbtns button{flex:1;min-width:100px;border:1px solid #CBD5E1;background:transparent;color:#334155;border-radius:999px;padding:9px 15px;font-size:13.5px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
-      '.rptex-seq-subbtns button:disabled{opacity:.4;cursor:default;}',
+      '.rptex-seq-subbtns button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}',
+      /* 호버·포커스 피드백 (되는 버튼인지 한눈에) */
+      '.rptex-seq button{transition:background .15s,border-color .15s,color .15s,transform .15s,box-shadow .15s;}',
+      '.rptex-seq-choice button{padding:7px 12px;font-size:12px;}',
+      '.rptex-seq-choice button:hover:not(:disabled){background:#DBEAFE;border-color:#2563EB;color:#1D4ED8;transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,99,235,.22);}',
+      '.rptex-seq-choice button.on:hover:not(:disabled){background:#1D4ED8;border-color:#1D4ED8;color:#fff;}',
+      '.rptex-seq-big:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,.35);}',
+      '.rptex-seq-big:active:not(:disabled){transform:translateY(0);box-shadow:none;}',
+      '.rptex-seq-subbtns button:hover:not(:disabled){background:#EFF6FF;border-color:#2563EB;color:#1D4ED8;transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,99,235,.18);}',
+      '.rptex-seq-steps li{transition:background .15s,border-color .15s,transform .15s;}',
+      '.rptex-seq-steps li:hover{border-color:#93C5FD;background:rgba(37,99,235,.06);transform:translateX(2px);}',
+      '.rptex-seq button:focus-visible,.rptex-seq-steps li:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px;}',
       '.rptex-seq-done{text-align:center;padding:26px 10px;}',
       '.rptex-seq-done .ck{width:58px;height:58px;border-radius:50%;background:#16A34A;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}',
       '.rptex-seq-done h2{margin:0 0 8px;font-size:20px;color:#191F28;}',
@@ -4421,14 +4432,14 @@ if (nextBud !== curBud) {
   // ================================================================
   // ✅ 순서대로 복사 모드 (발송 전용 · 기존 탭은 수정·검수용으로 유지)
   // ================================================================
-  var seq = { idx: 0, state: {}, busy: false, imgChoice: 'rec' };
-  function seqReset() { seq = { idx: 0, state: {}, busy: false, imgChoice: 'rec' }; renderSeq(); }
+  var seq = { idx: 0, state: {}, busy: false, imgSel: null, imgCopied: 0, imgCopiedKeys: {} };
+  function seqReset() { seq = { idx: 0, state: {}, busy: false, imgSel: null, imgCopied: 0, imgCopiedKeys: {} }; renderSeq(); }
   function seqSteps() {
     var list = [
       { id: 'greet', label: '① 인사 멘트', kind: 'text', ta: 'rptex-flow-greet' },
       { id: 'card', label: '명함 이미지', kind: 'card' },
       { id: 'time', label: '① 신청내역 멘트', kind: 'text', ta: 'rptex-flow-time' },
-      { id: 'img', label: '② 추천 분석 이미지', kind: 'img' },
+      { id: 'img', label: '② 분석 이미지', kind: 'img' },
       { id: 'line', label: '② 한 줄 멘트', kind: 'text', ta: 'rptex-flow-imgmsg' },
       { id: 'q', label: '③ 상담 질문', kind: 'text', ta: 'rptex-flow-q' }
     ];
@@ -4438,6 +4449,22 @@ if (nextBud !== curBud) {
     for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].recommended) return i;
     return IMG_JOBS.length ? 0 : -1;
   }
+  // 선택 카드: seq.imgSel = 'ess'(필수보장) | 카드 file | null(추천 기본)
+  function seqSelIdx() {
+    if (seq.imgSel && seq.imgSel !== 'ess') {
+      for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].file === seq.imgSel) return i;
+    }
+    return seqRecIdx();
+  }
+  function seqSelTopic() {
+    if (seq.imgSel === 'ess') return '필수 보장 분석';
+    var j = IMG_JOBS[seqSelIdx()];
+    return j ? j.title : null;
+  }
+  function seqSyncImgMsg() {
+    var el = document.getElementById('rptex-flow-imgmsg');
+    if (el && !el.dataset.dirty && gState) el.value = buildImgFollowMsg(gState, seqSelTopic());
+  }
   function seqPreviewHtml(s) {
     if (s.kind === 'text') {
       var el = document.getElementById(s.ta);
@@ -4446,16 +4473,24 @@ if (nextBud !== curBud) {
     if (s.kind === 'card') {
       return '<div class="cap">복사될 이미지 · 등록된 내 명함</div><img src="' + loadBizCard() + '" alt="내 명함">';
     }
-    var rec = IMG_JOBS[seqRecIdx()];
-    var choice = '<div class="rptex-seq-choice">'
-      + '<button type="button" class="' + (seq.imgChoice === 'rec' ? 'on' : '') + '" onclick="window.rptExSeqImgChoice(\'rec\')">⭐ 추천 카드</button>'
-      + '<button type="button" class="' + (seq.imgChoice === 'ess' ? 'on' : '') + '" onclick="window.rptExSeqImgChoice(\'ess\')">필수보장 (택1)</button></div>';
-    if (seq.imgChoice === 'ess') {
+    // ② 분석 이미지: 니즈환기 카드 전부 + 필수보장 선택
+    var selIdx = seqSelIdx();
+    var chips = IMG_JOBS.map(function (j, i) {
+      var on = seq.imgSel !== 'ess' && i === selIdx;
+      var copied = seq.imgCopiedKeys[j.file] ? ' ✓' : '';
+      return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" title="' + esc(j.desc || j.title) + '" onclick="window.rptExSeqImgChoice(\'' + j.file + '\')">'
+        + j.icon + ' ' + (j.recommended ? '⭐ ' : '') + esc(j.title) + copied + '</button>';
+    }).join('');
+    chips += '<button type="button" class="' + (seq.imgSel === 'ess' ? 'on' : '') + '" aria-pressed="' + (seq.imgSel === 'ess') + '" onclick="window.rptExSeqImgChoice(\'ess\')">🛡️ 필수보장' + (seq.imgCopiedKeys.ess ? ' ✓' : '') + '</button>';
+    var choice = '<div class="cap">보낼 카드를 고르세요 · ⭐ 추천이 기본 선택 · 여러 장은 복사 후 카드 바꿔 한 장 더 복사</div>'
+      + '<div class="rptex-seq-choice">' + chips + '</div>';
+    if (seq.imgSel === 'ess') {
       return choice + '<div class="cap">복사될 이미지 · 필수 보장 분석 (실비 · 3대진단 · 항암 · 운전자)</div>'
-        + '필수보장 이미지 한 장이 복사돼요. 추천 카드와 둘 다 보내지 말고 하나만 선택하세요.';
+        + '필수보장 이미지 한 장이 복사돼요.';
     }
-    return choice + '<div class="cap">복사될 이미지 · ⭐ 추천 카드 (필수보장으로 바꿔 보낼 수도 있어요)</div>'
-      + (rec ? (rec.icon + ' <b>' + esc(rec.title) + '</b>\n' + esc(rec.desc || '')) : '추천 이미지가 아직 없어요. 분석이 끝났는지 확인해 주세요.');
+    var sel = IMG_JOBS[selIdx];
+    return choice + '<div class="cap">복사될 이미지 · ' + (sel && sel.recommended ? '⭐ 추천 카드' : '선택한 카드') + '</div>'
+      + (sel ? (sel.icon + ' <b>' + esc(sel.title) + '</b>\n' + esc(sel.desc || '')) : '분석 이미지가 아직 없어요. 분석이 끝났는지 확인해 주세요.');
   }
   function renderSeq() {
     var box = document.getElementById('rptex-seq');
@@ -4470,7 +4505,7 @@ if (nextBud !== curBud) {
       var cls = st === 'done' ? 'done' : st === 'skip' ? 'skip' : (i === seq.idx ? 'cur' : '');
       var ic = st === 'done' ? '✓' : st === 'skip' ? '–' : (i + 1);
       var tag = st === 'done' ? '복사 완료' : st === 'skip' ? '건너뜀' : (i === seq.idx ? '지금 복사할 차례' : '대기');
-      return '<li class="' + cls + '" onclick="window.rptExSeqJump(' + i + ')"><span class="ic">' + ic + '</span>' + s.label + '<span class="tag">' + tag + '</span></li>';
+      return '<li class="' + cls + '" tabindex="0" role="button" aria-label="' + s.label + ' 단계로 이동" onclick="window.rptExSeqJump(' + i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.rptExSeqJump(' + i + ');}"><span class="ic">' + ic + '</span>' + s.label + '<span class="tag">' + tag + '</span></li>';
     }).join('');
     var main;
     if (seq.idx >= list.length) {
@@ -4480,12 +4515,18 @@ if (nextBud !== curBud) {
         + '<button type="button" class="rptex-seq-big" style="max-width:340px;" onclick="window.rptExReset()">다음 고객으로 초기화</button></div>';
     } else {
       var s = list[seq.idx];
+      var imgDone = s.id === 'img' && seq.state.img === 'done';
+      var guide = imgDone
+        ? '✅ 분석 이미지 ' + seq.imgCopied + '장 복사했어요. <b>카카오톡에 붙여넣기(Ctrl+V)</b>로 보내세요. 한 장 더 보내려면 위에서 카드를 바꿔 <b>한 장 더 복사</b>, 다 보냈으면 <b>다음 단계로</b>를 누르세요.'
+        : '버튼을 누르면 이 내용이 클립보드에 들어가요. <b>카카오톡 채팅창에 붙여넣기(Ctrl+V)</b>로 보낸 뒤 돌아와서 또 누르면 다음 순서가 복사돼요.';
       main = '<div class="rptex-seq-now">지금 복사할 차례 · <b>' + (seq.idx + 1) + ' / ' + list.length + ' ' + s.label + '</b></div>'
         + '<div class="rptex-seq-preview">' + seqPreviewHtml(s) + '</div>'
-        + '<div class="rptex-seq-guide">버튼을 누르면 이 내용이 클립보드에 들어가요. <b>카카오톡 채팅창에 붙여넣기(Ctrl+V)</b>로 보낸 뒤 돌아와서 또 누르면 다음 순서가 복사돼요.</div>'
+        + '<div class="rptex-seq-guide">' + guide + '</div>'
         + '<button type="button" class="rptex-seq-big" id="rptex-seq-big" onclick="window.rptExSeqCopy()" ' + (seq.busy ? 'disabled' : '') + '>'
-        + (seq.busy ? '⏳ 생성 중...' : '다음 복사 · ' + s.label) + '</button>'
-        + '<div class="rptex-seq-subbtns"><button type="button" onclick="window.rptExSeqPrev()" ' + (seq.idx === 0 || seq.busy ? 'disabled' : '') + '>← 이전 단계</button>'
+        + (seq.busy ? '⏳ 생성 중...' : imgDone ? '다음 단계로 → ② 한 줄 멘트' : '다음 복사 · ' + s.label) + '</button>'
+        + '<div class="rptex-seq-subbtns">'
+        + (imgDone ? '<button type="button" onclick="window.rptExSeqImgMore()" ' + (seq.busy ? 'disabled' : '') + '>🖼 한 장 더 복사</button>' : '')
+        + '<button type="button" onclick="window.rptExSeqPrev()" ' + (seq.idx === 0 || seq.busy ? 'disabled' : '') + '>← 이전 단계</button>'
         + '<button type="button" onclick="window.rptExSeqSkip()" ' + (seq.busy ? 'disabled' : '') + '>건너뛰기</button>'
         + '<button type="button" onclick="window.rptExSeqRestart()" ' + (seq.busy ? 'disabled' : '') + '>처음부터</button></div>';
     }
@@ -4498,7 +4539,10 @@ if (nextBud !== curBud) {
   window.rptExSeqJump = function (i) { if (!seq.busy) { seq.idx = i; renderSeq(); } };
   window.rptExSeqPrev = function () {
     if (seq.busy || seq.idx <= 0) return;
-    seq.idx--; delete seq.state[seqSteps()[seq.idx].id]; renderSeq();
+    seq.idx--;
+    var t = seqSteps()[seq.idx];
+    if (!(t.id === 'img' && seq.imgCopied > 0)) delete seq.state[t.id];
+    renderSeq();
   };
   window.rptExSeqSkip = function () {
     if (seq.busy) return;
@@ -4506,25 +4550,39 @@ if (nextBud !== curBud) {
     seq.state[list[seq.idx].id] = 'skip'; seq.idx++; renderSeq();
   };
   window.rptExSeqRestart = function () { if (!seq.busy) { seqReset(); showToast('처음부터 다시 시작해요'); } };
-  window.rptExSeqImgChoice = function (v) { seq.imgChoice = v; renderSeq(); };
+  window.rptExSeqImgChoice = function (v) { if (seq.busy) return; seq.imgSel = v; seqSyncImgMsg(); renderSeq(); };
+  async function seqCopyImg() {
+    if (seq.imgSel === 'ess') {
+      var okEss = await window.rptExCopyEssentialImage();
+      if (okEss) { seq.imgCopied++; seq.imgCopiedKeys.ess = true; }
+      return okEss;
+    }
+    var si = seqSelIdx();
+    if (si < 0) { showToast('분석 이미지가 없어요. 분석이 끝났는지 확인해 주세요.'); return false; }
+    var ok = await window.rptExCopyImageJob(si);
+    if (ok) { seq.imgCopied++; seq.imgCopiedKeys[IMG_JOBS[si].file] = true; }
+    return ok;
+  }
+  window.rptExSeqImgMore = async function () {
+    if (seq.busy) return;
+    seq.busy = true; renderSeq();
+    try { await seqCopyImg(); } catch (e) { console.error(e); }
+    seq.busy = false; renderSeq();
+  };
   window.rptExSeqCopy = async function () {
     if (seq.busy) return;
     var list = seqSteps(); if (seq.idx >= list.length) return;
     var s = list[seq.idx];
+    if (s.id === 'img' && seq.state.img === 'done') { seq.idx++; renderSeq(); return; }
     seq.busy = true; renderSeq();
     var ok = false;
     try {
       if (s.kind === 'text') ok = await window.rptExCopyFlow(s.ta);
       else if (s.kind === 'card') ok = await window.rptExCopyBizCard();
-      else if (seq.imgChoice === 'ess') ok = await window.rptExCopyEssentialImage();
-      else {
-        var ri = seqRecIdx();
-        ok = ri >= 0 ? await window.rptExCopyImageJob(ri) : false;
-        if (ri < 0) showToast('추천 이미지가 없어요. 분석이 끝났는지 확인해 주세요.');
-      }
+      else ok = await seqCopyImg();
     } catch (e) { console.error(e); ok = false; }
     seq.busy = false;
-    if (ok) { seq.state[s.id] = 'done'; seq.idx++; }
+    if (ok) { seq.state[s.id] = 'done'; if (s.id !== 'img') seq.idx++; }
     renderSeq();
   };
 
