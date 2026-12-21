@@ -125,10 +125,10 @@ html body #gd-auth-btns #gd-top-logout:not(#gd-none):hover{color:#EF4444 !import
 /* v427 새로고침 번쩍임: 로그인 힌트로 첫 페인트부터 최종 인증 버튼 표시 */
 html.gaon-logged-in #gd-top-login,html.gaon-logged-in #gd-top-signup{display:none !important;}
 html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:center;}
-/* v427 자리 예약: 늦게 채워지는 영역이 레이아웃을 밀지 않게 */
-.gd-notice-line{min-height:42px;box-sizing:border-box;}
+/* v427 자리 예약(v428: 실제 높이에 맞춤, 히어로 box-sizing 누락으로 패딩만큼 커지던 공백 수정) */
+.gd-notice-line{min-height:35px;box-sizing:border-box;}
 #notice-bar-text{min-height:22px;}
-.gaon-hero{min-height:196px;}
+.gaon-hero{min-height:176px;box-sizing:border-box;}
 #gd-hero-stats{min-height:22px;}
 .gd-hero-sum b{min-height:30px;}
 .gd-ticker{min-height:48px;box-sizing:border-box;}
@@ -137,11 +137,11 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
 #gd-tk-fx{min-width:190px;}#gd-tk-jpy{min-width:150px;}
 .wm-tool-tabs{min-height:49px;}
 #work-menu-grid{min-height:220px;}
-#mobile-menu-grid{min-height:220px;}
+#mobile-menu-grid{min-height:190px;}
 #dashboard-news-widget{min-height:180px;}
 #quick-menu-grid{min-height:276px;}
 @media(max-width:1100px){#quick-menu-grid{min-height:276px;}}
-@media(max-width:640px){.gaon-hero{min-height:230px;}#quick-menu-grid{min-height:248px;}.gd-ticker{min-height:78px;}
+@media(max-width:640px){.gaon-hero{min-height:230px;box-sizing:border-box;}#quick-menu-grid{min-height:246px;}.gd-ticker{min-height:78px;}
 #gd-tk-weather,#gd-tk-kospi,#gd-tk-kosdaq,#gd-tk-fx,#gd-tk-jpy{min-width:0;}}
 </style>
 <link rel="preload" as="image" href="icons/menu-icons-sprite.png?v=356">
