@@ -3856,7 +3856,14 @@ html.gaon-dark .gd-drawer{background:#081A36;color:#E8EEF8;}
 html.gaon-dark .gd-dtabs button{color:#7E90AB;}
 html.gaon-dark .gd-dtabs button.on{color:#fff;border-bottom-color:#fff;}
 .gd-top-actions{display:flex;align-items:center;gap:12px;margin-left:auto;}
-.gd-cs-emoji{background:none;border:0;font-size:21px;line-height:1;cursor:pointer;padding:2px;}
+.gd-top-actions .gd-cs-emoji{display:inline-flex !important;align-items:center;gap:6px;background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:999px;font-size:13.5px;font-weight:800;line-height:1;cursor:pointer;padding:6px 8px;color:#33475F;font-family:inherit;white-space:nowrap;transition:background .15s;}
+html.gaon-dark .gd-top-actions .gd-cs-emoji{color:#DBE7FB !important;}
+.gd-top-actions .gd-cs-emoji:hover{background:rgba(37,99,235,.08) !important;}
+html.gaon-dark .gd-top-actions .gd-cs-emoji:hover{background:rgba(125,211,252,.14) !important;}
+.gd-top-actions .gd-cs-emoji .gmi{width:24px !important;height:24px !important;flex:none;}
+.gd-cs-divider{width:1px;height:18px;background:#DCE6F2;flex:none;}
+html.gaon-dark .gd-cs-divider{background:#1E3E6E;}
+@media(max-width:520px){.gd-topbar{gap:8px;}.gd-dtabs{gap:12px;}.gd-dtabs button{font-size:15px;}.gd-top-actions{gap:8px;}.gd-top-actions .gd-cs-emoji{padding:6px 4px;font-size:13px;}}
 .gd-top-actions #session-timer-chip{background:none !important;border:0 !important;padding:0 !important;font-size:11.5px !important;color:#71839C !important;gap:5px !important;}
 html.gaon-dark .gd-top-actions #session-timer-chip{color:#93A5C0 !important;}
 .gd-top-actions #session-timer-chip button{background:none !important;color:#2563EB !important;padding:0 !important;font-size:11.5px !important;}
@@ -3919,7 +3926,7 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     top.appendChild(tabs);
     tabs.querySelectorAll('[data-gdtab]').forEach(function(b){if(b.dataset.gdtab==='my')b.textContent='회원 공간';});
     var actions=document.createElement('div');actions.className='gd-top-actions';
-    var cs=document.createElement('button');cs.type='button';cs.className='gd-cs-emoji';cs.textContent='🎧';
+    var cs=document.createElement('button');cs.type='button';cs.className='gd-cs-emoji';cs.innerHTML='🎧<span>고객센터</span>';
     cs.title='사이트 고객센터(커뮤니티)';cs.setAttribute('aria-label','사이트 고객센터');
     cs.onclick=function(){window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener');};
     actions.appendChild(cs);top.appendChild(actions);
@@ -3927,6 +3934,7 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     var head=drawer.querySelector('.gd-dhead');
     var chip=document.getElementById('session-timer-chip');
     if(chip)actions.insertBefore(chip,cs);
+    var dv=document.createElement('span');dv.className='gd-cs-divider';dv.setAttribute('aria-hidden','true');actions.insertBefore(dv,cs);
     if(head)head.remove();
     /* 프로필: 아바타 + 이름/소속 + 마이페이지 */
     var prof=document.createElement('div');prof.className='gd-profile';
@@ -5310,8 +5318,9 @@ html.gaon-dark body [data-reward] button:not(#gd-none){background:#FACC15 !impor
     });
     // 사이트 문의: 전체메뉴 🎧 버튼 + 플로팅 상담/문의
     document.querySelectorAll('.gd-cs-emoji:not([data-gmi])').forEach(function(el){if(done(el))return;
-      var ic=span('사이트문의',28);if(!ic)return;
-      el.innerHTML='';el.appendChild(ic);el.dataset.gmi='1';
+      var ic=span('사이트문의',24);if(!ic)return;
+      el.innerHTML='';el.appendChild(ic);
+      var lb=document.createElement('span');lb.textContent='고객센터';el.appendChild(lb);el.dataset.gmi='1';
     });
     document.querySelectorAll('.float-consult-btn:not([data-gmi])').forEach(function(el){if(done(el))return;
       var ic=span('사이트문의',26);if(!ic)return;
