@@ -7215,10 +7215,10 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
   html body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){border-radius:18px !important;}
 }
 </style>
-<style id="gaon-v444-css">
-/* v444: 고객관리 콘텐츠가 우측 플로팅 독(64+18=82px) 아래로 들어가 겹치던 문제. v431 오피스와 동일하게 우측 여백 98px 확보. 모바일(900 이하) 승인 배치 무변경. */
-html body .crm-glass .crm-main{padding-right:98px !important;box-sizing:border-box;}
-@media(min-width:901px) and (max-width:1000px){html body .crm-glass .crm-main{padding-right:16px !important;padding-bottom:88px !important;}}
+<style id="gaon-v445-css">
+/* v445: v444 규칙이 기존 padding 축약 규칙(html body .crm-main:not(#gd-none), ID 특이도)에 덮여 padding-right가 0으로 계산되던 문제 수정. :not(#gd-none):not(#gd-none2)로 특이도를 올려 이기게 함. 모바일(900 이하) 승인 배치 무변경. */
+@media(min-width:1001px){html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding-right:98px !important;box-sizing:border-box;}}
+@media(min-width:901px) and (max-width:1000px){html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding-right:16px !important;padding-bottom:88px !important;}}
 </style>
 </body>
 
