@@ -614,6 +614,12 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
       document.addEventListener('touchstart',function(e){if(e.target.closest&&e.target.closest('#ga-fight .gf-l,#ga-fight .gf-r,#ga-fight .gf-skill'))e.stopPropagation();},true);
     </script>
     <script>window.openGaonTheme=function(){var p=document.getElementById("gaon-theme-panel");if(p)p.style.display=p.style.display==="none"?"block":"none";};</script>
+<style id="gaon-v450-intro-css">
+#auth-overlay .gaon-intro-link{text-align:center;margin:20px 0 0;font-size:13.5px;opacity:.75;font-weight:600;color:inherit;}
+#auth-overlay .gaon-intro-link a{color:#2563EB;font-weight:800;text-decoration:underline;text-underline-offset:4px;}
+html.gaon-dark #auth-overlay .gaon-intro-link a{color:#7FB2FF;}
+#auth-overlay .gaon-intro-link a:hover{opacity:.8;}
+</style>
 </head>
     <body>
         <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -723,6 +729,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
                     <i class="bi bi-chat-fill"></i> 카카오로 로그인
                 </button>
                 <p id="kakao-login-error" style="color:#EF4444; font-size:13px; margin-top:10px; display:none; font-weight:500;"></p>
+                <p class="gaon-intro-link">가온 원이 궁금하세요? <a href="./intro.html">기능 소개 보기 ›</a></p>
                 <div class="auth-footer-links">
                     <a href="https://open.kakao.com/o/sZoxSRGh" target="_blank">고객센터</a>
                     <span>|</span>
@@ -1337,6 +1344,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
                 <span class="footer-copy">© GAON ONE. All rights reserved.</span>
             </div>
             <div class="footer-right">
+                <a href="./intro.html" class="footer-link">기능 소개</a>
                 <a href="https://open.kakao.com/o/sZoxSRGh" target="_blank" rel="noopener" class="footer-link">고객센터</a>
                 <a href="#" class="footer-link" onclick="event.preventDefault(); window.openFooterTerms('privacy');">개인정보처리방침</a>
                 <a href="#" class="footer-link" onclick="event.preventDefault(); window.openFooterTerms('terms');">이용약관</a>
@@ -3335,6 +3343,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
       +'<div class="gd-setrow">공지 배너 알림<button type="button" class="gd-tgl on" id="gd-notice-tgl" aria-label="공지 배너 알림"></button></div>'
       +'<button type="button" class="gd-mi" data-gdgo="quickedit">빠른 메뉴 편집</button>'
       +'<button type="button" class="gd-mi" data-gdgo="theme">화면 꾸미기 (밝은/다크)</button>'
+      +'<button type="button" class="gd-mi" data-gdgo="intro">기능 소개</button>'
       +'<button type="button" class="gd-mi" data-gdgo="install">바로가기 설치</button>'
       +'</div>'
       +'<div class="gd-dbody" id="gd-d-my" style="display:none">'
@@ -3370,6 +3379,7 @@ html.gaon-dark .wm-tool-tabs button.on{background:#10294E;color:#DBE7FB;}
       memo:function(){if(window.openGaonMemo)window.openGaonMemo();else alert('메모장을 불러오는 중이에요. 잠시 후 다시 열어주세요.');},
       quickedit:function(){if(window.WorkMenu&&window.WorkMenu.openQuickEditor)window.WorkMenu.openQuickEditor();else if(window.WorkMenu)window.WorkMenu.openEditor();},
       theme:function(){window.openGaonTheme();},
+      intro:function(){location.href='./intro.html';},
       install:function(){if(window.__gaonOpenInstall)window.__gaonOpenInstall();else{var b=document.getElementById('pwa-banner');if(b){b.style.display='';b.classList.add('show');}else alert('브라우저 메뉴에서 홈 화면에 추가를 선택해 주세요.');}},
       mypage:function(){window.openMypageModal();},
       admin:function(){if(window.GaonAccess&&window.GaonAccess.isAdmin())window.GaonAccess.openAdminPanel();else alert('운영자만 사용할 수 있어요.');},
@@ -7330,6 +7340,29 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
  html body .crm-glass .crm-cal-legend:not(#gd-none){font-size:12.5px !important;}
 }
 </style>
+<script id="gaon-v450-intro-js">
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var auth=q.get('auth'),terms=q.get('terms');
+    if(!auth&&!terms)return;
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var o=document.getElementById('auth-overlay');
+      var loading=document.getElementById('auth-loading');
+      var loadingOn=loading&&getComputedStyle(loading).display!=='none';
+      if(terms&&window.openFooterTerms){clearInterval(iv);window.openFooterTerms(terms==='privacy'?'privacy':'terms');history.replaceState(null,'',location.pathname);return;}
+      if(auth&&window.toggleAuthTab&&o&&!loadingOn){
+        clearInterval(iv);
+        if(o.style.display!=='none'&&getComputedStyle(o).display!=='none'){window.toggleAuthTab(auth==='register'?'register':'login');}
+        history.replaceState(null,'',location.pathname);return;
+      }
+      if(tries>60){clearInterval(iv);history.replaceState(null,'',location.pathname);}
+    },100);
+  }catch(e){}
+})();
+</script>
 </body>
 
 

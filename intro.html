@@ -1,0 +1,308 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가온 원 기능 소개</title>
+<meta name="description" content="보험 설계사를 위한 업무 공간 가온 원의 기능을 가입 전에 확인하세요.">
+<link rel="icon" href="./icons/my-logo.png">
+<style>
+*{box-sizing:border-box}:root{--navy:#0b2145;--ink:#191f28;--muted:#6b7684;--line:#e5e8eb;--bg:#fff;--soft:#f2f4f6;--blue:#2563eb;--sky:#e8f3ff}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.preview{position:sticky;top:0;z-index:80;background:#fff;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.preview .in{max-width:1140px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
+.preview b{color:var(--ink)}.preview .sp{flex:1}
+.preview button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted)}
+.preview button.on{color:var(--blue);border-color:var(--blue);font-weight:700}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+/* 로그인 */
+.login-page{min-height:calc(100vh - 45px);background:var(--navy);display:grid;place-items:center;padding:36px 18px;color:#eaf1fc}
+.login-box{width:min(430px,100%)}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.03em;margin-bottom:22px}
+.brand i,.logo i{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal;font-size:15px}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:34px 32px 28px;backdrop-filter:blur(14px)}
+.glass h1{font-size:25px;letter-spacing:-.03em;margin:0 0 6px}.glass .sub{color:#b9cbe4;font-size:14px;margin:0 0 24px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px;margin-bottom:22px}
+.tabs button{border:0;background:transparent;color:#b9cbe4;border-radius:999px;padding:10px;font-weight:700}
+.tabs button.on{background:#fff;color:var(--navy)}
+.f{margin-bottom:14px}.f label{display:block;font-size:13px;font-weight:700;color:#b9cbe4;margin-bottom:7px}
+.f input{width:100%;height:50px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;padding:0 15px;font:inherit}
+.remember{display:flex;gap:8px;font-size:13.5px;color:#b9cbe4;margin:4px 0 18px}
+.cta{width:100%;height:52px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:800}
+.kakao{width:100%;height:50px;border:0;border-radius:999px;background:#fee500;color:#191919;font-weight:800;margin-top:10px}
+.find{display:flex;justify-content:center;margin-top:18px}.find button,.login-foot button{border:0;background:none;color:#b9cbe4}
+.intro-link{margin-top:22px;text-align:center;color:#b9cbe4}.intro-link button{border:0;background:none;color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.login-foot{margin-top:20px;text-align:center;font-size:12.5px;color:#7e97ba}
+/* 소개 — 토스식 디자인 언어: 흰 배경, 큰 타이포, 넓은 여백, 둥근 카드 */
+header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px)}
+header.site .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--navy);display:flex;gap:9px;align-items:center}
+.logo i{background:var(--navy);color:#fff;border:0;width:28px;height:28px}
+nav.main{display:flex;gap:24px;font-size:15px;font-weight:600;color:#4e5968}
+.head-cta{margin-left:auto;display:flex;gap:8px}
+.btn{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;transition:.2s}
+.btn:hover{background:#e5e8eb}.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:#1d4ed8}
+.btn.big{padding:16px 30px;font-size:16px}
+.hero{padding:110px 0 90px;text-align:center;overflow:hidden}
+.hero .kicker{font-size:17px;font-weight:700;color:var(--blue);margin:0 0 22px}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:1.12;letter-spacing:-.045em;font-weight:800;margin:0 0 26px;color:var(--ink)}
+.hero h1 .dim{color:#b0b8c1}
+.hero .lead{font-size:clamp(17px,2vw,21px);color:var(--muted);line-height:1.65;margin:0 auto 40px;max-width:680px}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero-shot{margin:72px auto 0;max-width:980px;text-align:left}
+.shot{border-radius:28px;overflow:hidden;background:var(--navy);color:#eaf1fc;box-shadow:0 32px 80px rgba(11,33,69,.22)}
+.shot-bar{height:42px;display:flex;align-items:center;gap:6px;padding:0 16px;background:#0d2750;color:#8fa8c8;font-size:12.5px}
+.shot-bar i{width:9px;height:9px;border-radius:50%;background:#33507e}.shot-bar .ex{margin-left:auto;color:#c9d9f2}
+.app-top{display:flex;gap:18px;align-items:center;padding:0 24px;height:56px;border-bottom:1px solid rgba(147,197,253,.18);font-size:13.5px;color:#9db4d6}
+.app-top b{color:#fff}.app-top .logo2{font-size:17px;font-weight:800;color:#fff}
+.app-body{padding:26px}.notice{font-size:14px;color:#c9d9f2;padding-bottom:16px}.notice b{color:#7db4ff;margin-right:10px}
+.today{background:#10294e;border:1px solid rgba(147,197,253,.2);border-radius:20px;padding:26px}
+.today h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}.today p{margin:0;color:#9db4d6;font-size:14px}
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.today-grid div{background:rgba(255,255,255,.05);border-radius:16px;padding:18px}
+.today-grid small{display:block;color:#9db4d6;font-size:13px}.today-grid strong{font-size:28px;letter-spacing:-.02em}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.quick div{background:rgba(255,255,255,.05);border-radius:16px;padding:18px;font-weight:700}
+.quick small{display:block;color:#9db4d6;font-weight:500;margin-top:3px}
+section.block{padding:120px 0}
+.sec-head{margin-bottom:56px}.sec-head.center{text-align:center}
+.sec-head h2{font-size:clamp(34px,5vw,56px);line-height:1.22;letter-spacing:-.04em;font-weight:800;margin:0 0 18px}
+.sec-head h2 .dim{color:#b0b8c1}
+.sec-head p{margin:0;color:var(--muted);font-size:18px;line-height:1.65}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.value{background:var(--soft);border-radius:28px;padding:36px 32px;min-height:320px;display:flex;flex-direction:column}
+.value .ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:30px;margin-bottom:auto}
+.value h3{font-size:24px;letter-spacing:-.03em;margin:28px 0 10px}
+.value p{margin:0;color:var(--muted);font-size:16px;line-height:1.65}
+/* 고정 목업 쇼케이스 */
+.showcase{background:var(--navy);color:#fff;border-radius:0}
+.showcase .sec-head h2{color:#fff}.showcase .sec-head p{color:#9db4d6}
+.sc-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:start}
+.sc-sticky{position:sticky;top:130px}
+.sc-screen{display:none}.sc-screen.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sc-card{padding:44px 0;border-bottom:1px solid rgba(255,255,255,.14);opacity:.35;transition:.35s;cursor:pointer}
+.sc-card.on{opacity:1}
+.sc-card .num{font-size:14px;font-weight:800;color:#7db4ff;margin-bottom:14px}
+.sc-card h3{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.035em;line-height:1.25;margin:0 0 14px}
+.sc-card p{margin:0;color:#b9cbe4;font-size:17px;line-height:1.7}
+.badge{display:inline-block;margin-top:18px;font-size:13px;font-weight:700;padding:6px 13px;border-radius:999px;background:rgba(125,180,255,.16);color:#a8c8ff}
+.badge.lock{background:rgba(245,158,11,.16);color:#fbbf24}
+.mini{background:#10294e;border:1px solid rgba(147,197,253,.2);border-radius:24px;padding:26px;min-height:420px}
+.mini h4{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
+.mini .rowline{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:15px 17px;margin-bottom:10px;font-size:15px}
+.mini .rowline small{color:#9db4d6;display:block;margin-top:2px}
+.chip{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.chip.g{background:#dcfce7;color:#15803d}.chip.o{background:#ffedd5;color:#c2410c}.chip.b{background:#dbeafe;color:#1d4ed8}.chip.y{background:#fef9c3;color:#a16207}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;border-radius:999px;background:#38bdf8;width:0;transition:width 1s ease}
+.sc-screen.on .bar i{width:var(--w)}
+/* 보장분석 리포트 전용 */
+.report-sec{background:#f7faff}
+.report-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
+.report-copy .kicker{font-size:16px;font-weight:800;color:var(--blue);margin:0 0 18px}
+.report-copy h2{font-size:clamp(38px,5vw,60px);line-height:1.18;letter-spacing:-.04em;margin:0 0 22px}
+.report-copy h2 .dim{color:#b0b8c1}
+.report-copy>p{color:var(--muted);font-size:18px;line-height:1.7;margin:0 0 30px}
+.report-points{display:grid;gap:0;border-top:1px solid var(--line)}
+.report-points div{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:20px 2px;border-bottom:1px solid var(--line)}
+.report-points b{font-size:17px;letter-spacing:-.02em}
+.report-points span{color:var(--blue);font-weight:900}
+.report-points p{grid-column:2;margin:-8px 0 0;color:var(--muted);font-size:15.5px;line-height:1.65}
+.report-visual{background:var(--navy);border-radius:32px;padding:28px;color:#eaf1fc;box-shadow:0 32px 80px rgba(11,33,69,.2)}
+.report-pdf{background:#fff;color:var(--ink);border-radius:20px;padding:24px;margin-bottom:14px}
+.report-pdf .file{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:800}
+.report-pdf small{color:var(--muted);display:block;margin-top:4px;font-weight:500}
+.report-pdf .pdf{color:#dc2626;font-size:13px;border:1px solid #fecaca;border-radius:999px;padding:5px 10px}
+.report-arrow{text-align:center;color:#7db4ff;font-size:22px;margin:2px 0 12px}
+.report-summary{background:#10294e;border:1px solid rgba(147,197,253,.2);border-radius:20px;padding:24px}
+.report-summary h3{margin:0 0 18px;font-size:21px;letter-spacing:-.02em}
+.report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.report-kpis div{background:rgba(255,255,255,.05);border-radius:14px;padding:15px}
+.report-kpis small{display:block;color:#9db4d6;font-size:12.5px}.report-kpis strong{font-size:20px;letter-spacing:-.02em}
+.report-summary .bar{margin-bottom:16px}
+.report-note{margin:18px 0 0;color:#9db4d6;font-size:13.5px;line-height:1.65}
+/* 기능 목록 */
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.feat{background:var(--soft);border-radius:28px;padding:36px}
+.feat h3{font-size:23px;letter-spacing:-.03em;margin:0 0 10px}
+.feat p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
+.feat .badge{background:#fff;color:var(--blue)}.feat .badge.lock{color:#b45309}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border-radius:28px;padding:40px;background:var(--sky)}
+.card.dark{background:var(--navy);color:#fff}
+.card h3{font-size:26px;letter-spacing:-.03em;margin:0 0 14px}
+.card p{margin:0;font-size:16.5px;line-height:1.75;color:#4e5968}
+.card.dark p{color:#b9cbe4}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:var(--soft);border-radius:28px;padding:36px}
+.step .n{font-size:15px;font-weight:800;color:var(--blue);margin-bottom:44px}
+.step h3{font-size:22px;letter-spacing:-.03em;margin:0 0 10px}
+.step p{margin:0;color:var(--muted);font-size:16px;line-height:1.7}
+.final{padding:130px 0;text-align:center}
+.final h2{font-size:clamp(38px,6vw,68px);letter-spacing:-.045em;line-height:1.18;margin:0 0 22px;font-weight:800}
+.final p{color:var(--muted);font-size:19px;margin:0 0 42px}
+footer{padding:44px 0 56px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}footer nav{margin-left:auto;display:flex;gap:18px}
+footer button{border:0;background:none;color:var(--muted);padding:0}
+.main-page{min-height:calc(100vh - 45px);background:var(--navy);color:#eaf1fc;padding:28px 0 60px}
+.main-note{max-width:1140px;margin:auto;padding:0 24px}
+.main-note .tag{display:inline-block;background:rgba(34,197,94,.16);color:#4ade80;font-size:13px;font-weight:800;border-radius:999px;padding:6px 13px}
+.main-note p{color:#9db4d6}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:var(--ink);color:#fff;border-radius:14px;padding:14px 22px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){
+ nav.main{display:none}header.site{top:0}.preview .hide{display:none}
+ .hero{padding:72px 0 64px}section.block{padding:80px 0}
+ .values,.steps,.cols,.feats,.report-grid{grid-template-columns:1fr}
+ .report-kpis{grid-template-columns:1fr 1fr}.report-visual{padding:18px}
+ .value{min-height:0}.value .ico{margin-bottom:8px}
+ .sc-grid{grid-template-columns:1fr;gap:8px}.sc-sticky{top:76px;z-index:2}
+ .mini{min-height:0;padding:20px}.sc-card{padding:34px 0}
+ .today-grid{grid-template-columns:1fr 1fr}.today-grid div:last-child{display:none}
+ .quick{grid-template-columns:1fr}.app-top span:nth-child(n+4){display:none}
+}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.sc-screen.on{animation:none}.bar i{transition:none}}
+
+.view{display:block}
+</style></head><body>
+
+<header class="site"><div class="wrap">
+<a class="logo" href="./intro.html"><img src="./icons/my-logo.png" alt="가온 원 로고" style="height:30px;width:auto">가온 원</a>
+<nav class="main"><a href="#why">왜 가온 원</a><a href="#showcase">화면으로 보기</a><a href="#report">보장분석 리포트</a><a href="#features">기능</a><a href="#start">시작 방법</a></nav>
+<div class="head-cta"><button class="btn" onclick="location.href='./?auth=login'">로그인</button><button class="btn primary" onclick="location.href='./?auth=register'">회원가입</button></div>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+<p class="kicker rv">보험 설계사를 위한 업무 공간</p>
+<h1 class="rv">전산부터 청구까지,<br><span class="dim">업무가 한곳에</span><br>모이는 곳</h1>
+<p class="lead rv">보험사 전산을 찾고, 고객을 챙기고, 청구서를 만드는 일.<br>가온 원에서는 화면을 옮겨 다니지 않아도 돼요.</p>
+<div class="hero-cta rv"><button class="btn primary big" onclick="location.href='./?auth=register'">회원가입</button><button class="btn big" onclick="location.href='./?auth=login'">로그인으로 돌아가기</button></div>
+<div class="hero-shot rv"><div class="shot">
+<div class="shot-bar"><i></i><i></i><i></i><span>gaoninsu.vercel.app</span><span class="ex">예시 데이터</span></div>
+<div class="app-top"><span class="logo2">가온 원</span><span><b>업무도구</b></span><span>보험</span><span>자료</span><span>보험사 전산 바로가기</span><span style="margin-left:auto">로그아웃</span></div>
+<div class="app-body">
+<p class="notice"><b>공지</b>고객 정보는 내 기기에만 저장돼요 · 약관 개정 안내</p>
+<div class="today"><h3>안녕하세요, 설계사님</h3><p>오늘 일정과 챙길 고객, 처리 중인 청구를 확인하세요.</p>
+<div class="today-grid"><div><small>오늘 일정</small><strong>3건</strong></div><div><small>챙길 고객</small><strong>5명</strong></div><div><small>처리 중 청구</small><strong>2건</strong></div></div>
+<div class="quick"><div>보험사 전산<small>손해·생명 전산 바로가기</small></div><div>고객관리<small>계약·증권·만기 한눈에</small></div></div>
+</div></div></div></div>
+</div></section>
+
+<section class="block" id="why" style="padding-top:40px"><div class="wrap">
+<div class="sec-head rv"><h2>설계사의 하루를<br><span class="dim">가볍게 만드는</span> 세 가지</h2></div>
+<div class="values">
+<div class="value rv"><div class="ico" style="background:#e8f3ff">🧭</div><h3>찾지 않아도 돼요</h3><p>보험사 전산, 고객센터 번호, 자동이체 안내까지. 자주 여는 화면이 첫 화면에 모여 있어요.</p></div>
+<div class="value rv"><div class="ico" style="background:#e6f7ee">🔒</div><h3>고객 정보는 내 기기에</h3><p>고객 정보와 메모, 개인 일정은 서버가 아닌 내 기기에만 저장돼요. 운영자도 볼 수 없어요.</p></div>
+<div class="value rv"><div class="ico" style="background:#fff4e0">📄</div><h3>청구서는 PDF로 바로</h3><p>보험사 양식에 맞춰 입력하면 체크 항목까지 반영된 PDF가 만들어져요. 제출은 직접 해주세요.</p></div>
+</div></div></section>
+
+<section class="block showcase" id="showcase"><div class="wrap">
+<div class="sec-head rv"><h2>스크롤하면서<br>실제 화면을 보세요</h2><p>가입 전에 어떤 화면인지 먼저 확인할 수 있어요. 예시 데이터예요.</p></div>
+<div class="sc-grid">
+<div class="sc-sticky">
+<div class="sc-screen on" data-sc="0"><div class="mini"><h4>보험사 전산</h4>
+<div class="rowline"><span>메리츠화재<small>손해보험 · 전산 바로가기</small></span><span class="chip b">상세정보</span></div>
+<div class="rowline"><span>삼성화재<small>손해보험 · 고객센터 1588-5114</small></span><span class="chip b">상세정보</span></div>
+<div class="rowline"><span>교보생명<small>생명보험 · 자동이체 안내</small></span><span class="chip b">상세정보</span></div>
+<div class="rowline"><span>내 보험사 계정<small>이 기기에 암호화 저장</small></span><span class="chip g">잠금됨</span></div>
+</div></div>
+<div class="sc-screen" data-sc="1"><div class="mini"><h4>고객관리</h4>
+<div class="rowline"><span><b>김가온</b><small>메리츠화재 · 계약 3건</small></span><span><span class="chip g">계약 완료</span> <span class="chip b">출력만</span></span></div>
+<div class="rowline"><span><b>이서연</b><small>삼성화재 · 계약 2건</small></span><span><span class="chip o">진행중</span></span></div>
+<div class="rowline"><span><b>박준호</b><small>교보생명 · 계약 1건</small></span><span><span class="chip g">계약 완료</span> <span class="chip y">전달 완료</span></span></div>
+<div class="rowline"><span>챙길 고객<small>자동차 만기 D-24 · 증권 전달</small></span><span class="chip o">5명</span></div>
+</div></div>
+<div class="sc-screen" data-sc="2"><div class="mini"><h4>청구하기</h4>
+<div class="rowline"><span>1. 피보험자 정보</span><span class="chip g">완료</span></div>
+<div class="rowline"><span>2. 사고 정보</span><span class="chip g">완료</span></div>
+<div class="rowline"><span>3. 수령 계좌 · 안내방법<small>알림톡·문자 선택</small></span><span class="chip b">입력 중</span></div>
+<div class="rowline"><span>4. 서명 · 첨부</span><span class="chip y">대기</span></div>
+<div class="rowline"><span><b>보험사 양식 PDF 생성</b><small>체크 항목까지 반영돼요</small></span><span class="chip b">PDF</span></div>
+</div></div>
+<div class="sc-screen" data-sc="3"><div class="mini"><h4>보장분석 요약</h4>
+<div class="rowline"><span>보유 계약</span><b>3건</b></div>
+<div class="rowline"><span>월 보험료 합계</span><b>87,617원</b></div>
+<p style="margin:20px 0 4px;color:#b9cbe4;font-size:14px">암 진단비 · 9,000만원 부족</p><div class="bar" style="--w:28%"><i></i></div>
+<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">뇌혈관 진단비 · 충족</p><div class="bar" style="--w:100%"><i></i></div>
+<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">심장 진단비 · 충족</p><div class="bar" style="--w:100%"><i></i></div>
+<div class="rowline"><span>실손 세대</span><span class="chip b">3세대</span></div>
+</div></div>
+</div>
+<div>
+<div class="sc-card on" data-sc="0" onclick="setSc(0)"><div class="num">01</div><h3>보험사 전산,<br>한곳에서 열어요</h3><p>손해·생명보험 전산을 찾느라 즐겨찾기를 뒤지지 않아도 돼요. 보험사별 고객센터 번호와 자동이체·카드 안내, 내 계정 보관까지 한 화면에 있어요.</p><span class="badge">가입 후 바로 이용</span></div>
+<div class="sc-card" data-sc="1" onclick="setSc(1)"><div class="num">02</div><h3>고객과 계약,<br>놓치지 않게 챙겨요</h3><p>계약 여부와 증권 상태, 자동차 만기를 한눈에 보고, 챙길 고객은 달력에서 확인해요. 카톡 내용을 붙여넣으면 기본 정보가 채워져요.</p><span class="badge lock">운영자 승인 후 이용</span></div>
+<div class="sc-card" data-sc="2" onclick="setSc(2)"><div class="num">03</div><h3>청구서, 양식에 맞게<br>PDF로 만들어요</h3><p>안내방법과 사고 유형 같은 선택 항목이 보험사 양식 체크 칸에 그대로 반영돼요. 자동 발송은 없어요. 제출은 직접 해주세요.</p><span class="badge">가입 후 바로 이용</span></div>
+<div class="sc-card" data-sc="3" onclick="setSc(3)"><div class="num">04</div><h3>보장분석 리포트,<br>PDF부터 요약까지</h3><p>보장분석 PDF를 읽어 보유 계약과 부족 보장을 정리하고, 실손 세대와 월 보험료까지 요약해요. 고객에게 보낼 멘트와 이미지도 순서대로 복사할 수 있어요.</p><span class="badge lock">운영자 승인 후 이용</span></div>
+</div>
+</div></div></section>
+
+<section class="block report-sec" id="report"><div class="wrap"><div class="report-grid">
+<div class="report-copy rv">
+<p class="kicker">보장분석 리포트</p>
+<h2>PDF 한 장으로,<br><span class="dim">부족한 보장이</span><br>또렷해져요</h2>
+<p>보장분석 PDF를 올리거나 상담 내용을 붙여넣으면, 보유 계약과 월 보험료, 부족한 보장까지 한 화면에 정리돼요. 고객에게 설명할 순서도 함께 준비할 수 있어요.</p>
+<div class="report-points">
+<div><span>01</span><b>PDF 읽기</b><p>텍스트가 선택되는 보장분석 PDF에서 계약과 담보별 가입금액을 읽어 검수할 수 있게 정리해요.</p></div>
+<div><span>02</span><b>부족 보장 확인</b><p>암·뇌혈관·심장 진단비가 권장 기준에 비해 얼마나 부족한지, 충족 여부는 어떤지 보여줘요.</p></div>
+<div><span>03</span><b>분석 결과 요약</b><p>보유 계약 수, 월 보험료 합계, 실손 세대를 요약해 상담 전에 핵심만 빠르게 확인해요.</p></div>
+<div><span>04</span><b>고객 안내 준비</b><p>인사부터 분석 이미지, 상담 질문까지 순서대로 복사해 고객에게 보낼 내용을 놓치지 않아요.</p></div>
+</div>
+<span class="badge lock">운영자 승인 후 이용</span>
+</div>
+<div class="report-visual rv">
+<div class="report-pdf"><div class="file"><span>고객 보장분석.pdf<small>텍스트가 선택되는 PDF · 예시 데이터</small></span><span class="pdf">PDF</span></div></div>
+<div class="report-arrow">↓</div>
+<div class="report-summary">
+<h3>분석 결과 요약</h3>
+<div class="report-kpis"><div><small>보유 계약</small><strong>3건</strong></div><div><small>월 보험료</small><strong>87,617원</strong></div><div><small>실손 세대</small><strong>3세대</strong></div></div>
+<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">암 진단비 · <b style="color:#fca5a5">9,000만원 부족</b></p><div class="bar" style="--w:28%"><i style="width:28%"></i></div>
+<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">뇌혈관 진단비 · 충족</p><div class="bar" style="--w:100%"><i style="width:100%"></i></div>
+<p style="margin:0 0 4px;color:#b9cbe4;font-size:14px">심장 진단비 · 충족</p><div class="bar" style="--w:100%"><i style="width:100%"></i></div>
+<p class="report-note">읽은 내용은 반영 전에 검수할 수 있어요. 실제 보장 내용은 원본 증권과 약관을 함께 확인해 주세요.</p>
+</div>
+</div>
+</div></div></section>
+
+<section class="block" id="features"><div class="wrap">
+<div class="sec-head rv"><h2>그 밖에도,<br><span class="dim">매일 쓰는 도구들</span></h2></div>
+<div class="feats">
+<div class="feat rv"><h3>실손 백과 · 계산기</h3><p>1세대부터 5세대까지 차이를 비교하고, 세대별 예상 보험금을 계산해요.</p><span class="badge">가입 후 바로 이용</span></div>
+<div class="feat rv"><h3>자료 · 일정 · 메모</h3><p>업무 자료와 공지, 개인 일정과 메모를 한곳에 둬요. 개인 일정과 메모는 내 기기에만 저장돼요.</p><span class="badge">가입 후 바로 이용</span></div>
+<div class="feat rv"><h3>가온이</h3><p>쉬는 시간엔 낚시와 농장, 대전 게임으로 잠깐 쉬어가요.</p><span class="badge">가입 후 바로 이용</span></div>
+</div></div></section>
+
+<section class="block" style="padding-top:0"><div class="wrap">
+<div class="sec-head rv"><h2>어디에 저장되는지,<br><span class="dim">가입 전에 알려드려요</span></h2></div>
+<div class="cols">
+<div class="card rv"><h3>내 기기에만 저장</h3><p>고객 정보·계약·메모·개인 일정·보험사 계정. 운영자도 볼 수 없어요. 대신 기기를 바꾸거나 브라우저 데이터를 지우면 복구할 수 없어 백업이 필요해요.</p></div>
+<div class="card dark rv"><h3>서버에 저장</h3><p>계정·동의·승인 상태, 공지 일정, 게시글·문의, 게임 닉네임·랭킹. 비밀번호는 운영자가 볼 수 없어요.</p></div>
+</div></div></section>
+
+<section class="block" id="start" style="padding-top:0"><div class="wrap">
+<div class="sec-head rv"><h2>시작은<br><span class="dim">이렇게 해요</span></h2></div>
+<div class="steps">
+<div class="step rv"><div class="n">1단계</div><h3>회원가입</h3><p>이메일 또는 카카오로 가입하고 필수 약관에 동의해요.</p></div>
+<div class="step rv"><div class="n">2단계</div><h3>바로 쓰는 기능</h3><p>보험사 전산, 청구 PDF, 실손 백과와 계산기를 먼저 사용해요.</p></div>
+<div class="step rv"><div class="n">3단계</div><h3>승인 후 열리는 기능</h3><p>고객관리, 보장분석은 운영자 승인 후 이용할 수 있어요.</p></div>
+</div></div></section>
+
+<section class="final"><div class="wrap rv">
+<h2>둘러보셨다면,<br>이제 시작해 보세요</h2>
+<p>가입 후에는 소개 페이지를 거치지 않고 메인으로 바로 들어가요.</p>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn primary big" onclick="location.href='./?auth=register'">회원가입</button><button class="btn big" onclick="location.href='./?auth=login'">이미 계정이 있어요</button></div>
+</div></section>
+</main>
+<footer><div class="wrap"><b style="color:var(--ink)">가온 원</b><span>© GAON ONE. All rights reserved.</span>
+<nav><button onclick="location.href='./?terms=terms'">이용약관</button><button onclick="location.href='./?terms=privacy'">개인정보처리방침</button><button onclick="window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener')">고객센터</button></nav>
+</div></footer>
+
+<script>function setSc(i){
+ document.querySelectorAll('.sc-screen').forEach(function(e){e.classList.toggle('on',+e.dataset.sc===i)});
+ document.querySelectorAll('.sc-card').forEach(function(e){e.classList.toggle('on',+e.dataset.sc===i)});
+}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+var ioSc=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)setSc(+e.target.dataset.sc)})},{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
+document.querySelectorAll('.sc-card').forEach(function(e){ioSc.observe(e)});
+</script></body></html>
