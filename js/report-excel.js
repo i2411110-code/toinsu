@@ -1142,6 +1142,8 @@
       tabs[j].classList.toggle('active', Number(tabs[j].getAttribute('data-tab')) === n);
     }
     var bar = document.getElementById('rptex-tabbar');
+    var thumb = document.getElementById('rptex-tab-thumb');
+    if (thumb) thumb.style.transform = 'translateX(' + ((n - 1) * 100) + '%)';
     if (!noScroll && bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -1226,16 +1228,15 @@ window.initRptExcelModule = function () {
     return ''
       /* ── STEP 1 : 토스 CRM 화면 붙여넣기 (분석이 끝나면 자동으로 숨김) ── */
       + '<div class="rpt-card" id="rptex-crm-card">'
-      + '<div class="rpt-step-label">STEP 1</div>'
-      + '<h3 class="rpt-step-title">토스 CRM 화면 붙여넣기</h3>'
-      + '<p class="rpt-step-desc">① <b>고객 기본정보</b> 화면과 ② <b>보장분석</b> 화면을 각각 전체 선택(Ctrl+A) → 복사(Ctrl+C) → 아래에 붙여넣기(Ctrl+V)하세요. 순서는 상관없어요.<br>'
-      + '<span style="color:#3182F6;font-size:12px;font-weight:600;">✨ 고객 기본정보 화면을 붙여넣으면 상담 카테고리 · 신청 일시 · 보험나이가 자동으로 입력돼요.</span><br>'
-      + '<span style="color:#64748B;font-size:12px;">📌 숨긴 행은 복사되지 않아요. CRM에서 숨김을 모두 푼 뒤 복사하세요. 분석이 끝나면 붙여넣은 내용은 자동으로 지워져요. 다른 고객은 [초기화] 후 다시 붙여넣으세요.</span></p>'
+      + '<div class="rpt-step-label">STEP 1 · 토스 CRM</div>'
+      + '<h3 class="rpt-step-title">붙여넣기 한 번으로 분석</h3>'
+      + '<p class="rpt-step-desc">고객 기본정보 · 보장분석 화면을 전체 선택(Ctrl+A) → 복사(Ctrl+C)해서 아래에 붙여넣으세요. 순서는 상관없어요.</p>'
       + '<textarea id="rptex-crm-text" class="rptex-flow-ta" style="min-height:110px;" placeholder="여기에 붙여넣기 (Ctrl+V) — 고객 기본정보 화면 / 보장분석 화면" onpaste="setTimeout(window.rptExHandleCrmPaste,60)"></textarea>'
       + '<div class="rptex-flow-actions">'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExHandleCrmPaste()"><i class="bi bi-clipboard-data"></i> 붙여넣기 분석</button>'
-      + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExReset()"><i class="bi bi-arrow-counterclockwise"></i> 초기화 (다른 고객 입력)</button>'
+      + '<button class="btn-action rptex-btn-ghost" style="width:auto;padding:8px 18px;background:#64748B;" onclick="window.rptExReset()"><i class="bi bi-arrow-counterclockwise"></i> 초기화 · 다른 고객</button>'
       + '</div>'
+      + '<div class="rptex-hint">기본정보를 붙여넣으면 카테고리 · 신청 일시 · 보험나이가 자동으로 채워져요. 숨긴 행은 복사되지 않으니 CRM에서 숨김을 모두 푼 뒤 복사하세요. 분석이 끝나면 붙여넣은 내용은 자동으로 지워져요.</div>'
       + '</div>'
       /* 상태/경고 메시지: 카드가 접혀도 항상 보이도록 카드 밖에 둠 */
       + '<div id="rptex-crm-msgs" style="margin-bottom:12px;">'
@@ -1281,9 +1282,9 @@ window.initRptExcelModule = function () {
 
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
       + '<div class="rptex-flow-wrap">'
-      + '<div class="rptex-flow-title">📤 카톡 발송 순서 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
+      + '<div class="rptex-flow-title">카톡 발송 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
       + '<div class="rptex-seq" id="rptex-seq"></div>'
-      + '<div class="rptex-tabbar" id="rptex-tabbar">'
+      + '<div class="rptex-tabbar" id="rptex-tabbar"><div class="rptex-tab-thumb" id="rptex-tab-thumb"></div>'
       + '<button type="button" class="rptex-tab active" data-tab="1" onclick="window.rptExSwitchTab(1)">① 인사·신청내역</button>'
       + '<button type="button" class="rptex-tab" data-tab="2" onclick="window.rptExSwitchTab(2)">② 분석 이미지</button>'
       + '<button type="button" class="rptex-tab" data-tab="3" onclick="window.rptExSwitchTab(3)">③ 상담 질문</button>'
@@ -4530,7 +4531,7 @@ if (nextBud !== curBud) {
         + '<button type="button" onclick="window.rptExSeqSkip()" ' + (seq.busy ? 'disabled' : '') + '>건너뛰기</button>'
         + '<button type="button" onclick="window.rptExSeqRestart()" ' + (seq.busy ? 'disabled' : '') + '>처음부터</button></div>';
     }
-    box.innerHTML = '<div class="rptex-seq-title"><span>📤 순서대로 복사</span>'
+    box.innerHTML = '<div class="rptex-seq-title"><span>순서대로 복사</span>'
       + '<span class="rptex-seq-count">' + (seq.idx >= list.length ? '완료' : (seq.idx + 1) + ' / ' + list.length + ' 단계') + '</span></div>'
       + '<div class="rptex-seq-bar"><i style="width:' + pct + '%"></i></div>'
       + '<div class="rptex-seq-cols"><ol class="rptex-seq-steps">' + stepsHtml + '</ol><div>' + main + '</div></div>';
