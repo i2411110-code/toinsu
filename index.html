@@ -6354,6 +6354,41 @@ html.gaon-dark body #auth-overlay .gla .gla-fld .form-control:-webkit-autofill{-
   },3500);
 })();
 </script>
+<style id="gaon-v421-css">
+/* v421: 상단 카테고리 메뉴 화살표도 보험사 전산 바로가기와 같은 회전 */
+.navbar-pc .gd-cat>.nav-menu-btn .bi-chevron-down{transition:transform .2s;}
+.navbar-pc .gd-cat.open>.nav-menu-btn .bi-chevron-down,
+.navbar-pc .gd-cat:hover>.nav-menu-btn .bi-chevron-down{transform:rotate(180deg);}
+</style>
+<script id="gaon-v421-js">
+(function(){
+  /* v421: 상단 메뉴 두 체계(카테고리 .gd-cat / 보험사·도구 .nav-dropdown)가 서로를 닫지 않아
+     보험사 전산 바로가기 패널과 활성 표시(.open)가 다른 메뉴를 눌러도 남던 문제 통합 */
+  function closeNav(){document.querySelectorAll('.nav-dropdown.show').forEach(function(d){d.classList.remove('show');});
+    document.querySelectorAll('.navbar-pc .nav-menu-btn.open').forEach(function(b){b.classList.remove('open');});}
+  function closeCats(){document.querySelectorAll('.gd-cat.open').forEach(function(x){x.classList.remove('open');});}
+  window.__closeTopMenus=function(){closeNav();closeCats();};
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var catBtn=t.closest?t.closest('.gd-cat>.nav-menu-btn'):null;
+    var navBtn=t.closest?t.closest('.nav-menu-item:not(.gd-cat)>.nav-menu-btn'):null;
+    if(catBtn){closeNav();return;}
+    if(navBtn){closeCats();return;}
+    /* 패널 안 항목 클릭(페이지 이동·외부 열기)이나 바깥 클릭이면 전부 닫음 */
+    closeNav();closeCats();
+  },true);
+  /* 카테고리에 마우스를 올리면(호버로 열리는 메뉴) 보험사 패널은 닫음 */
+  document.addEventListener('mouseover',function(e){
+    if(e.target.closest&&e.target.closest('.gd-cat'))closeNav();
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')window.__closeTopMenus();});
+  /* 페이지 이동 함수 경유 시에도 닫음 */
+  ['navTool','switchToMainView','switchToClaimView','switchToNewsView','loadComponent','navigateTo'].forEach(function(name){
+    var orig=window[name];
+    if(typeof orig==='function'&&!orig.__v421){var wrapped=function(){window.__closeTopMenus();return orig.apply(this,arguments);};wrapped.__v421=1;window[name]=wrapped;}
+  });
+})();
+</script>
 </body>
 
 
