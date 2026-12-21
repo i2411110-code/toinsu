@@ -1267,7 +1267,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=443`;
+    let url = `components/${pageId}.html?v=446`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -2066,6 +2066,9 @@ window.renderCombinedCrmList = function() {
                         class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">수정</button></td>
         `;
         tr.dataset.name = name;
+        { const _cs=(d.contracts&&d.contracts.length)?d.contracts:(d.insurer?[{insurer:d.insurer}]:[]);
+          const _ins=[...new Set(_cs.map(c=>c.insurer).filter(Boolean))].join(' · ');
+          tr.dataset.meta=(_ins?_ins+' · ':'')+'계약 '+_cs.length+'건'; }
         if (window._crmSelectedCustomer === name) tr.classList.add('crm-row-sel');
         tr.onclick = () => { window.crmSelectCustomer(name); };
         tbody.appendChild(tr);

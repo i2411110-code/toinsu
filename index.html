@@ -2701,7 +2701,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=443" type="module"></script>
+        <script src="./js/app.js?v=446" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7219,6 +7219,52 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
 /* v445: v444 규칙이 기존 padding 축약 규칙(html body .crm-main:not(#gd-none), ID 특이도)에 덮여 padding-right가 0으로 계산되던 문제 수정. :not(#gd-none):not(#gd-none2)로 특이도를 올려 이기게 함. 모바일(900 이하) 승인 배치 무변경. */
 @media(min-width:1001px){html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding-right:98px !important;box-sizing:border-box;}}
 @media(min-width:901px) and (max-width:1000px){html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding-right:16px !important;padding-bottom:88px !important;}}
+</style>
+
+<style id="gaon-v446-css">
+/* v446: 고객관리 모바일(900 이하) 전체 너비 카드형. PC 무변경. */
+@media(max-width:900px){
+ html body .crm-glass .crm-layout:not(#gd-none):not(#gd-none2){grid-template-columns:minmax(0,1fr) !important;width:100% !important;margin-left:0 !important;}
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){width:auto !important;flex:none !important;min-height:0 !important;flex-direction:row !important;padding:10px 12px !important;gap:8px !important;}
+ html body .crm-glass .crm-side-title:not(#gd-none),html body .crm-glass .crm-side-sub:not(#gd-none){display:none !important;}
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn:not(#gd-none):not(#gd-none2){flex:1 1 0 !important;width:auto !important;min-height:52px !important;justify-content:center !important;font-size:15px !important;padding:10px 8px !important;border-radius:999px !important;}
+ html body .crm-glass .crm-side-btn small:not(#gd-none){display:none !important;}
+ html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding:12px 12px 96px !important;box-sizing:border-box !important;}
+ html body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){padding:16px !important;}
+ html body .crm-glass #office-sub-list-view .office-box:not(#gd-none){display:flex !important;flex-direction:column !important;}
+ html body .crm-glass #office-sub-list-view .office-box>div:first-child:not(#gd-none){order:3 !important;margin:14px 0 0 !important;}
+ html body .crm-glass #office-sub-list-view .office-box>div:first-child .form-control:not(#gd-none){flex:1 1 0 !important;min-height:52px !important;font-size:14px !important;display:flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;}
+ html body .crm-glass #office-sub-list-view .office-box>div:nth-child(2):not(#gd-none){order:1 !important;display:block !important;}
+ html body .crm-glass #crm-list-grid:not(#gd-none){order:2 !important;grid-template-columns:minmax(0,1fr) !important;}
+ html body .crm-glass #crm-search-wrap:not(#gd-none){display:flex !important;width:100% !important;margin-top:10px !important;}
+ html body .crm-glass #crm-search-wrap .crm-search-ico:not(#gd-none){display:flex !important;align-items:center !important;padding:0 4px 0 16px !important;}
+ html body .crm-glass #crm-search-wrap #f_search:not(#gd-none){height:54px !important;flex:1 !important;min-width:0 !important;font-size:16px !important;padding:0 16px 0 6px !important;}
+ html body .crm-glass #office-sub-list-view #f_contract:not(#gd-none),html body .crm-glass #office-sub-list-view #f_doc:not(#gd-none),html body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:not(#gd-none){height:44px !important;min-height:44px !important;font-size:14px !important;padding:8px 4px !important;}
+ html body .crm-glass .portal-table-wrap:not(#gd-none){border:0 !important;background:transparent !important;overflow:visible !important;}
+ html body .crm-glass table.portal-table:not(#gd-none),html body .crm-glass table.portal-table tbody:not(#gd-none){display:block !important;width:100% !important;}
+ html body .crm-glass table.portal-table thead:not(#gd-none){display:none !important;}
+ html body .crm-glass #combined-crm-tbody tr:not(#gd-none){display:grid !important;grid-template-columns:auto auto 1fr auto auto !important;grid-template-areas:"name name name name name" "phone phone phone phone phone" "contract doc . godeung edit" "record record record record record" "meta meta meta meta meta" !important;gap:8px 6px !important;padding:18px !important;margin-bottom:12px !important;border:1px solid #DCE7F6 !important;border-radius:20px !important;background:#fff !important;box-shadow:0 8px 24px rgba(20,40,80,.07) !important;cursor:pointer;}
+ html.gaon-dark body .crm-glass #combined-crm-tbody tr:not(#gd-none){background:linear-gradient(145deg,rgba(37,74,140,.55),rgba(16,41,78,.85)) !important;border-color:rgba(147,197,253,.3) !important;}
+ html body .crm-glass #combined-crm-tbody td:not(#gd-none){display:block !important;border:0 !important;padding:0 !important;background:transparent !important;white-space:normal !important;max-width:none !important;overflow:visible !important;text-overflow:clip !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(1):not(#gd-none){grid-area:name !important;font-size:19px !important;font-weight:900 !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(2):not(#gd-none){grid-area:contract !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(3):not(#gd-none){grid-area:doc !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(4):not(#gd-none){grid-area:phone !important;font-size:14px !important;opacity:.75;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(5):not(#gd-none){grid-area:record !important;font-size:15px !important;line-height:1.55 !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(6):not(#gd-none){grid-area:godeung !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(7):not(#gd-none){grid-area:edit !important;}
+ html body .crm-glass #combined-crm-tbody tr::after{content:attr(data-meta);grid-area:meta;font-size:13.5px;opacity:.85;border-top:1px solid rgba(100,116,139,.25);padding-top:12px;}
+ html body .crm-glass #combined-crm-tbody .crm-status-sel:not(#gd-none){min-height:36px !important;font-size:13px !important;padding:6px 10px !important;border-radius:999px !important;}
+ html body .crm-glass #combined-crm-tbody .crm-row-btn:not(#gd-none){min-height:36px !important;font-size:13px !important;padding:6px 12px !important;}
+ html body .crm-glass #crm-summary-panel:not(#gd-none){margin-top:4px !important;font-size:15px !important;}
+ html body .crm-glass .crm-main input:not([type="checkbox"]):not([type="file"]):not(#gd-none),html body .crm-glass .crm-main select:not(#gd-none){min-height:52px !important;font-size:16px !important;}
+ html body .crm-glass .crm-main textarea:not(#gd-none){font-size:16px !important;min-height:64px !important;}
+ html body .crm-glass .crm-main label:not(#gd-none){font-size:13.5px !important;}
+ html body .crm-glass .crm-chip:not(#gd-none){min-height:44px !important;font-size:14px !important;padding:10px 16px !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-wrap:not(#gd-none){grid-template-columns:minmax(0,1fr) !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:not(#gd-none),html body .crm-glass #office-sub-calendar-view .crm-cal-add:not(#gd-none){min-height:44px !important;font-size:14px !important;padding:10px 14px !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-cell:not(#gd-none){min-height:64px !important;font-size:15px !important;}
+}
 </style>
 </body>
 
