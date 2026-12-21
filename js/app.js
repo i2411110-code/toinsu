@@ -651,6 +651,8 @@ async function proceedAfterAuth(user) {
 
 onAuthStateChanged(auth, async (user) => {
     window.__authResolved = true;
+    try { if (user) localStorage.setItem('gaonLoggedIn','1'); else localStorage.removeItem('gaonLoggedIn'); } catch(e) {}
+    document.documentElement.classList.toggle('gaon-logged-in', !!user);
     const _al = document.getElementById('auth-loading');
     if (_al) _al.style.display = 'none';
     if (user) {
@@ -1265,7 +1267,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=411`;
+    let url = `components/${pageId}.html?v=427`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';

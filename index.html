@@ -4,6 +4,7 @@
         <script>/* v385 첫 페인트 전 테마 적용 (밝음→다크 깜빡임 방지) */
         (function(){var d=true;try{var v=localStorage.getItem('gaonDark');d=(v===null||v==='1');}catch(e){}
         var h=document.documentElement;if(d)h.classList.add('gaon-dark');
+        try{if(localStorage.getItem('gaonLoggedIn')==='1')h.classList.add('gaon-logged-in');}catch(e){}
         h.style.background=d?'#081A36':'#F4F7FB';h.style.colorScheme=d?'dark':'light';})();
         </script>
         <style>html.gaon-dark body{background:#081A36;color:#F1F5F9}html:not(.gaon-dark) body{background:#F4F7FB}
@@ -117,7 +118,35 @@ html.gaon-dark #auth-loading{background:linear-gradient(160deg,#0A1E42 0%,#081A3
 @keyframes alspin{to{transform:rotate(360deg)}}
 #auth-loading .al-txt{font-size:13.5px;font-weight:600;opacity:.6;}
 </style>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <style id="gaon-v427-css">
+/* v427 로그아웃: 테두리·배경 없음(밝은/다크 공통), 호버 시 빨간색 */
+html body #gd-auth-btns #gd-top-logout:not(#gd-none){background:transparent !important;border:0 !important;box-shadow:none !important;transition:color .15s ease,background .15s ease;}
+html body #gd-auth-btns #gd-top-logout:not(#gd-none):hover{color:#EF4444 !important;background:rgba(239,68,68,.10) !important;}
+/* v427 새로고침 번쩍임: 로그인 힌트로 첫 페인트부터 최종 인증 버튼 표시 */
+html.gaon-logged-in #gd-top-login,html.gaon-logged-in #gd-top-signup{display:none !important;}
+html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:center;}
+/* v427 자리 예약: 늦게 채워지는 영역이 레이아웃을 밀지 않게 */
+.gd-notice-line{min-height:42px;box-sizing:border-box;}
+#notice-bar-text{min-height:22px;}
+.gaon-hero{min-height:196px;}
+#gd-hero-stats{min-height:22px;}
+.gd-hero-sum b{min-height:30px;}
+.gd-ticker{min-height:48px;box-sizing:border-box;}
+.gd-ticker>span{display:inline-block;text-align:center;}
+#gd-tk-weather{min-width:150px;}#gd-tk-kospi{min-width:170px;}#gd-tk-kosdaq{min-width:170px;}
+#gd-tk-fx{min-width:190px;}#gd-tk-jpy{min-width:150px;}
+.wm-tool-tabs{min-height:49px;}
+#work-menu-grid{min-height:220px;}
+#mobile-menu-grid{min-height:220px;}
+#dashboard-news-widget{min-height:180px;}
+#quick-menu-grid{min-height:276px;}
+@media(max-width:1100px){#quick-menu-grid{min-height:276px;}}
+@media(max-width:640px){.gaon-hero{min-height:230px;}#quick-menu-grid{min-height:248px;}.gd-ticker{min-height:78px;}
+#gd-tk-weather,#gd-tk-kospi,#gd-tk-kosdaq,#gd-tk-fx,#gd-tk-jpy{min-width:0;}}
+</style>
+<link rel="preload" as="image" href="icons/menu-icons-sprite.png?v=356">
+<link rel="preload" as="image" href="./icons/my-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -2689,7 +2718,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=425" type="module"></script>
+        <script src="./js/app.js?v=427" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2771,7 +2800,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-dashboard.js"></script>
         <script src="./js/report.js?v=383"></script>
         <script src="./js/report-excel.js?v=388"></script>
-        <script src="./js/workmenu.js?v=423"></script>
+        <script src="./js/workmenu.js?v=427"></script>
         <script src="./js/work-tools.js"></script>
         <script src="./js/update-check.js"></script>
         <script src="./js/medical-analysis.js"></script>
@@ -3452,8 +3481,8 @@ html.gaon-dark .gd-ticker b{color:#E8EEF8;}
 </style>
 <script id="gaon-redesign-v303-js">
 (function(){
-  function set(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
-  function setH(id,h){var e=document.getElementById(id);if(e)e.innerHTML=h;}
+  function set(id,t){var e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t;}
+  function setH(id,h){var e=document.getElementById(id);if(e&&e.innerHTML!==h)e.innerHTML=h;}
   function chg(p){if(p==null)return '';var up=p>=0;return ' <span class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+Math.abs(p).toFixed(2)+'%</span>';}
   function fxShow(usd,jpy100,hhmm){
     if(usd)setH('gd-tk-fx','USD <b>'+Math.round(usd).toLocaleString()+'원</b>'+(hhmm?' <span style="font-size:11px;opacity:.75">'+hhmm+' 기준</span>':''));
@@ -4046,10 +4075,14 @@ html.gaon-dark .gd-card .gd-mi:hover{background:none;color:#7DD3FC;}
     var logged=!!(window.__currentUserEmail||window.currentUserDisplayName);
     var o=document.getElementById('auth-overlay');
     if(o&&o.style.display==='none')logged=true;
+    /* v427: 힌트 클래스/저장값을 실제 상태와 맞추고, 같은 값은 다시 쓰지 않음(재페인트 방지) */
+    if(document.documentElement.classList.contains('gaon-logged-in')!==logged){
+      document.documentElement.classList.toggle('gaon-logged-in',logged);
+      try{if(logged)localStorage.setItem('gaonLoggedIn','1');else localStorage.removeItem('gaonLoggedIn');}catch(e){}
+    }
     var lo=document.getElementById('gd-top-logout'),li=document.getElementById('gd-top-login'),su=document.getElementById('gd-top-signup');
-    if(lo)lo.style.display=logged?'':'none';
-    if(li)li.style.display=logged?'none':'';
-    if(su)su.style.display=logged?'none':'';
+    function setD(el,v){if(el&&el.style.display!==v)el.style.display=v;}
+    setD(lo,logged?'':'none');setD(li,logged?'none':'');setD(su,logged?'none':'');
   }
   sync();setInterval(sync,800);
 })();
@@ -4343,13 +4376,13 @@ html.gaon-dark .gd-dock button:hover{color:#fff !important;}
   function paint(){
     document.querySelectorAll('.gd-mi').forEach(function(btn){
       var ico=btn.querySelector('.gd-mi-ico');if(!ico)return;
-      ico.style.background=gradFor(btn.textContent);
+      var g1=gradFor(btn.textContent);if(ico.style.background!==g1)ico.style.background=g1;
     });
     document.querySelectorAll('.gd-shortcuts button').forEach(function(b){
-      var ico=b.querySelector('.gd-sc-ico');if(ico)ico.style.background=gradFor(b.textContent);
+      var ico=b.querySelector('.gd-sc-ico');if(ico){var g2=gradFor(b.textContent);if(ico.style.background!==g2)ico.style.background=g2;}
     });
     document.querySelectorAll('.gd-dock button').forEach(function(b){
-      b.style.background=gradFor(b.title||'');
+      var g3=gradFor(b.title||'');if(b.style.background!==g3)b.style.background=g3;
     });
     /* 상단 카테고리 드롭다운에도 아이콘 칩 */
     document.querySelectorAll('.gd-drop button').forEach(function(b){
@@ -6563,6 +6596,38 @@ html.gaon-dark .gmemo-icon{border-color:#2A4A7F}
     $('gaon-memo-overlay').classList.add('on');
   };
   window.closeGaonMemo=close;
+})();
+</script>
+<script id="gaon-v427-js">
+/* v427 새로고침 번쩍임 최적화: 지난번 값을 먼저 칠하고, 실제 값이 오면 교체·저장.
+   자리표시('-'/'로딩중...'/빈칸/'설계사님')일 때만 캐시를 넣으므로 실제 데이터를 덮지 않음 */
+(function(){
+  var KEY='gaonPaintCacheV427';
+  var cache={};try{cache=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  var FIELDS=[
+    ['count-today','text'],['count-total','text'],['gd-hs-today','text'],['gd-hs-total','text'],
+    ['gd-sum-todo','text'],['gd-sum-care','text'],['gd-sum-claim','text'],
+    ['notice-bar-text','text'],['main-user-name','text'],
+    ['gd-tk-weather','html'],['gd-tk-kospi','html'],['gd-tk-kosdaq','html'],['gd-tk-fx','html'],['gd-tk-jpy','html']
+  ];
+  var PLACE={'':1,'-':1,'로딩중...':1,'설계사님':1,'⛅ 서울 날씨 불러오는 중':1};
+  var dirty=false;
+  function save(){if(!dirty)return;dirty=false;try{localStorage.setItem(KEY,JSON.stringify(cache));}catch(e){}}
+  function tick(){
+    FIELDS.forEach(function(f){
+      var e=document.getElementById(f[0]);if(!e)return;
+      var cur=(f[1]==='html'?e.innerHTML:e.textContent).trim();
+      if(PLACE[cur]){
+        if(cache[f[0]]){
+          if(f[1]==='html')e.innerHTML=cache[f[0]];else e.textContent=cache[f[0]];
+        }
+      }else if(cache[f[0]]!==cur){cache[f[0]]=cur;dirty=true;}
+    });
+    save();
+  }
+  tick();
+  var n=0,iv=setInterval(function(){tick();if(++n>50)clearInterval(iv);},300);
+  window.addEventListener('beforeunload',function(){tick();});
 })();
 </script>
 </body>
