@@ -5840,22 +5840,20 @@ html.gaon-dark .wm-tool-tabs button:hover{color:#DBE7FB !important;background:#1
 html.gaon-dark .wm-tool-tabs button.on{background:#2563EB !important;color:#fff !important;border-color:#60A5FA !important;box-shadow:0 6px 18px rgba(37,99,235,.45) !important;}
 </style>
 
-<style id="gaon-v412-css">
-/* v412 오른쪽 독: 중립 배경+흑백 아이콘, 호버 이름 툴팁, 편집 */
-.gd-dock button{position:relative;background:#EEF2F7 !important;color:#5B6B82 !important;box-shadow:none !important;filter:none !important;}
-.gd-dock button:hover{background:#E2E8F0 !important;color:#16283F !important;transform:translateY(-1px);}
-html.gaon-dark .gd-dock button{background:#1B3358 !important;color:#A9BCD6 !important;}
-html.gaon-dark .gd-dock button:hover{background:#24436F !important;color:#E8EEF8 !important;}
-.gd-dock .gmi{width:34px;height:34px;filter:grayscale(1);opacity:.85;}
-.gd-dock .gdock-divider{height:1px;background:#E2EAF6;margin:4px 6px;}
-html.gaon-dark .gd-dock .gdock-divider{background:#1E3E6E;}
-.gd-dock button.gdock-edit{background:transparent !important;font-size:17px;}
-.gd-dock button.gdock-edit:hover{background:#EEF2F7 !important;}
-html.gaon-dark .gd-dock button.gdock-edit:hover{background:#1B3358 !important;}
+<style id="gaon-v413-css">
+/* v413 오른쪽 독 C안 네이비: 딥 네이비 그라데이션 패널+컬러 아이콘, 호버 파란 글로우+이름, 편집 유지 */
+.gd-dock,html.gaon-dark .gd-dock{background:linear-gradient(180deg,#0B2145,#0F2A52 55%,#173D73) !important;border:1px solid rgba(147,197,253,.35) !important;border-radius:20px;padding:10px 8px;gap:5px;box-shadow:0 16px 38px rgba(4,18,40,.45) !important;}
+.gd-dock button,html.gaon-dark .gd-dock button{position:relative;width:46px;height:46px;border-radius:14px;background:transparent !important;color:#93C5FD !important;box-shadow:none !important;filter:none !important;transition:transform .18s ease,background .18s ease,box-shadow .18s ease;}
+.gd-dock button:hover,html.gaon-dark .gd-dock button:hover{background:rgba(59,130,246,.30) !important;color:#BFDBFE !important;transform:scale(1.1);box-shadow:0 0 0 1.5px rgba(96,165,250,.9),0 0 18px rgba(59,130,246,.75) !important;filter:none !important;}
+.gd-dock .gmi{width:34px;height:34px;filter:none;opacity:1;}
+.gd-dock .gdock-divider{height:1px;background:rgba(147,197,253,.3);margin:4px 6px;}
+.gd-dock button.gdock-edit{background:transparent !important;color:#93C5FD !important;font-size:16px;}
 .gd-dock button[data-label]::after{content:attr(data-label);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(4px);z-index:10060;padding:7px 12px;border-radius:9px;background:#16283F;color:#fff;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 8px 20px rgba(15,42,82,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,transform .15s ease,visibility .15s;}
 html.gaon-dark .gd-dock button[data-label]::after{background:#E8EEF8;color:#10294E;}
 .gd-dock button[data-label]:hover::after,.gd-dock button[data-label]:focus-visible::after{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0);}
 @media(max-width:1000px){
+ .gd-dock{padding:6px;}
+ .gd-dock button{width:42px;height:42px;}
  .gd-dock .gdock-divider{width:1px;height:auto;margin:6px 4px;}
  .gd-dock button[data-label]::after{right:auto;left:50%;top:auto;bottom:calc(100% + 10px);transform:translateX(-50%) translateY(4px);}
  .gd-dock button[data-label]:hover::after,.gd-dock button[data-label]:focus-visible::after{transform:translateX(-50%) translateY(0);}
@@ -5877,7 +5875,7 @@ html.gaon-dark .gdock-modal h4{color:#93A5C0;}
 .gdock-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E2EAF6;border-radius:12px;margin-bottom:6px;cursor:grab;}
 html.gaon-dark .gdock-row{border-color:#1E3E6E;}
 .gdock-row.dragging{opacity:.45;}
-.gdock-row .gmi,.gdock-add .gmi{filter:grayscale(1);opacity:.85;flex:none;}
+.gdock-row .gmi,.gdock-add .gmi{filter:none;opacity:1;flex:none;}
 .gdock-row .gdock-name{flex:1;font-size:13.5px;font-weight:700;}
 .gdock-row .gdock-grip{color:#71839C;cursor:grab;font-size:15px;}
 .gdock-ctl{border:0;background:#EEF2F7;color:#16283F;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;font-family:inherit;}
@@ -5900,7 +5898,7 @@ html.gaon-dark .gdock-reset{border-color:#1E3E6E !important;color:#93A5C0;}
 .gdock-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:#16283F;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;visibility:hidden;transition:.2s;z-index:10080;box-shadow:0 12px 28px rgba(15,42,82,.3);pointer-events:none;}
 .gdock-toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
 </style>
-<script id="gaon-v412-js">
+<script id="gaon-v413-js">
 (function(){
   /* v412 오른쪽 독 편집: 구성은 gaonDock:<계정>에 저장, 기존 6개 핸들러 유지 */
   var ITEMS={
