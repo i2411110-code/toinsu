@@ -1548,6 +1548,7 @@ window.runAiTextParser = async function() {
         set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum); set('c_phone', p.phone);
         set('c_address', p.address); set('c_job', p.job); set('c_drive', p.drive);
         set('c_medical', p.medical);
+        if (window.syncCrmChips) window.syncCrmChips();
         alert("✨ 붙여넣기 완료: 항목에 맞춰 채웠어요. 확인 후 저장해주세요.");
         return;
     }
@@ -1597,9 +1598,12 @@ window.parseKakaoCustomers = function(rawText) {
         const phone = [...line.matchAll(PHONE)][0];
         const nameLabel = labeled(line, '성명|성함|이름');
         const namePlain = line.match(/^([가-힣]{2,5})(?=[\s,]|$)/);
-        const LABEL_WORDS = ['연락처', '주민번호', '주소', '직업', '운전', '성명', '성함', '이름', '전화번호', '휴대폰', '핸드폰', '계약일', '보험사'];
-        let name = (nameLabel.match(/[가-힣]{2,5}/) || namePlain || [])[0] || '';
-        if (LABEL_WORDS.includes(name)) name = '';
+        const LABEL_WORDS = ['연락처', '연락처번호', '주민번호', '주민등록번호', '주소', '직업', '직업군', '운전', '운전여부', '성명', '성함', '이름', '전화번호', '전화', '휴대폰', '휴대폰번호', '핸드폰', '핸드폰번호', '계약일', '보험사', '생년월일', '고객구분', '계약여부', '증권구분', '병력', '병력사항', '치료내용', '가족', '가족설정', '미팅일정', '계좌', '계좌번호', '은행'];
+        // v471: '휴대폰번호 :', '운전여부 :' 같은 항목명 줄을 새 사람 이름으로 오인하지 않음
+        const labelHead = ((line.match(/^([가-힣][가-힣\s]{0,9}?)\s*[:：]/) || [])[1] || '').replace(/\s/g, '');
+        let name = nameLabel ? ((nameLabel.match(/[가-힣]{2,5}/) || [])[0] || '')
+                 : labelHead ? '' : ((namePlain || [])[0] || '');
+        if (LABEL_WORDS.includes(name) || LABEL_WORDS.includes(labelHead) && !nameLabel) name = nameLabel ? name : '';
 
         // 새 사람 시작 조건: 이름이 있고 (현재 사람이 없거나, 이미 주민번호/연락처를 가진 사람 뒤에 새 이름 등장)
         if (name && (!cur || (cur.name !== name && (cur.idnum || cur.phone)))) {
@@ -1621,7 +1625,8 @@ window.parseKakaoCustomers = function(rawText) {
         const job = labeled(line, '직업(?:\\(회사명\\))?');
         if (job && !cur.job) cur.job = job;
         const drive = labeled(line, '운전\\s*여부');
-        if (drive && !cur.drive) cur.drive = drive;
+        if (drive && !cur.drive) cur.drive = /^(o|ㅇ|예|유|운전|가능)/i.test(drive.trim()) ? '운전'
+            : /^(x|아니오|무|비운전|불가)/i.test(drive.trim()) ? '비운전' : drive;
     });
 
     // 한 줄 양식: "홍길동 주민번호 010-... 주소" 처럼 한 줄에 다 있는 경우 주소 보정
@@ -2088,8 +2093,10 @@ window.renderCombinedCrmList = function() {
                         class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">고객 등록</button></td>
             <td class="crm-claim-td" ${window.crmCanClaimText() ? '' : 'style="display:none;"'}>${window.crmCanClaimText() ? `<button onclick="event.stopPropagation(); window.openCrmClaimText('${name}')"
                         class="crm-claim-btn" style="padding:5px 11px;border:0;border-radius:999px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">문구 만들기</button>` : ''}</td>
-            <td><button onclick="event.stopPropagation(); window.triggerDirectEdit('${name}')" title="수정" aria-label="${name} 수정"
-                        class="crm-row-btn crm-edit-icon" style="width:34px;height:34px;padding:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;">✎</button></td>
+            <td style="white-space:nowrap;"><button onclick="event.stopPropagation(); window.triggerDirectEdit('${name}')" title="수정" aria-label="${name} 수정"
+                        class="crm-row-btn crm-edit-icon" style="width:34px;height:34px;padding:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;">✎</button>
+                <button onclick="event.stopPropagation(); window.deleteCustomerFromList('${name}')" title="고객 삭제" aria-label="${name} 삭제"
+                        class="crm-row-btn crm-del-icon" style="width:34px;height:34px;padding:0;margin-left:6px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">🗑</button></td>
         `;
         tr.dataset.name = name;
         if (!window.crmCanClaimText()) tr.classList.add('crm-no-claim');
@@ -2252,7 +2259,7 @@ ${d.progress || ''}`) + '</div>'
         ${d.bojangFile ? `<button class="btn-action" style="flex:1; background:#10B981;" onclick="window.viewCrmAttachment('${name}','bojangFile')">보장분석표</button>` : ''}
         ${d.hiraFile ? `<button class="btn-action" style="flex:1; background:#0E7490;" onclick="window.viewCrmAttachment('${name}','hiraFile')">심평원</button>` : ''}
         <button class="btn-action" style="flex:1; background:var(--main-blue);" onclick="window.triggerDirectEdit('${name}')">수정실 전환</button>
-        <button class="btn-action" style="flex:1; background:#EF4444;" onclick="window.removeCustomerRecord()">명부 삭제</button>
+        <button class="btn-action" style="flex:1; background:#EF4444;" onclick="window.removeCustomerRecord()">🗑 고객 삭제</button>
     `;
     document.getElementById('portal-global-modal').style.display = 'flex';
 }
@@ -2314,6 +2321,25 @@ window.triggerDirectEdit = function(name) {
     const hc = document.getElementById('c_hira_current');
     if (hc) hc.textContent = d.hiraFile ? '현재 첨부: ' + d.hiraFile.name : '';
 }
+
+// v471: 목록에서 바로 삭제 (상세보기까지 들어가지 않아도 됨)
+window.deleteCustomerFromList = async function(name) {
+    if (!window.globalClientRegistry[name]) return;
+    if (!confirm(name + ' 고객을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없어요.')) return;
+    const backup = window.globalClientRegistry[name];
+    delete window.globalClientRegistry[name];
+    if (window._crmSelectedCustomer === name) window._crmSelectedCustomer = null;
+    try {
+        await syncRegistryToDatabase();
+        window.renderCombinedCrmList();
+        alert('삭제되었습니다.');
+    } catch (e) {
+        console.error('삭제 저장 실패:', e);
+        window.globalClientRegistry[name] = backup;
+        window.renderCombinedCrmList();
+        alert('삭제 저장에 실패했습니다. 다시 시도해주세요.');
+    }
+};
 
 window.removeCustomerRecord = async function() {
     if(!confirm("기록을 삭제하시겠습니까?")) return;
@@ -4821,6 +4847,7 @@ document.addEventListener('input', function(e) {
             set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum);
             set('c_phone', p.phone); set('c_address', p.address);
             set('c_job', p.job); set('c_drive', p.drive); set('c_medical', p.medical);
+            if (window.syncCrmChips) window.syncCrmChips();
         } else if (people.length > 1) {
             window.runAiTextParser();
         }
