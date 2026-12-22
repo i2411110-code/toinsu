@@ -106,3 +106,24 @@ html.gaon-dark .hma-inline-fields input,html.gaon-dark .hma-password{background:
 html.gaon-dark .hma-reset,html.gaon-dark .hma-secondary,html.gaon-dark .hma-chip{background:rgba(255,255,255,.08);color:#dbeafe}
 html.gaon-dark .hma-notice b,html.gaon-dark .hma-notice p{color:#fcd34d}
 @media(max-width:700px){#hira-medical-analysis .toss-hero{padding:24px}#hira-medical-analysis .toss-hero-title{font-size:27px!important}#hira-medical-analysis .toss-card,#hira-medical-analysis .hma-results{padding:20px}.hma-tabs{width:100%;overflow-x:auto}}
+/* v454 글래스 실제 적용: 전역 다크 !important보다 높은 특이도 */
+html:not(.gaon-dark) body #hira-medical-analysis:not(#gd-none) .toss-hero,html:not(.gaon-dark) body #hira-medical-analysis:not(#gd-none) .toss-hero-title,html:not(.gaon-dark) body #hira-medical-analysis:not(#gd-none) .toss-hero-sub,html:not(.gaon-dark) body #hira-medical-analysis:not(#gd-none) .toss-hero-date{color:#16233B!important}
+html:not(.gaon-dark) body #hira-medical-analysis:not(#gd-none) .toss-hero-tag{color:#1D4ED8!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .toss-hero{background:radial-gradient(600px 300px at 85% 0,rgba(47,107,255,.33),transparent),linear-gradient(135deg,rgba(23,61,115,.88),rgba(11,33,69,.94))!important;border-color:rgba(147,197,253,.28)!important;color:#EAF1FC!important;backdrop-filter:blur(14px)}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .toss-card,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-results{background:linear-gradient(145deg,rgba(23,61,115,.78),rgba(11,33,69,.9))!important;border-color:rgba(147,197,253,.24)!important;color:#EAF1FC!important;backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(4,18,40,.35)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-stats>div,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-result-card,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-qa{background:rgba(255,255,255,.06)!important;border-color:rgba(147,197,253,.2)!important;color:#EAF1FC!important;backdrop-filter:blur(10px)}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-drop{background:rgba(47,107,255,.1)!important;border-color:#4d7fc9!important;color:#EAF1FC!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-drop:hover,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-drop.ov{background:rgba(47,107,255,.2)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-privacy{background:rgba(34,197,94,.14)!important;color:#EAF1FC!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-tabs{background:rgba(8,26,54,.6)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-tabs button{background:transparent!important;border-color:transparent!important;color:#A9BEDD!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-tabs button:hover{background:rgba(47,107,255,.22)!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-tabs button.active{background:linear-gradient(135deg,#2f6bff,#19b8d6)!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) input:not([type=file]):not([type=checkbox]){background:rgba(8,26,54,.6)!important;color:#EAF1FC!important;-webkit-text-fill-color:#EAF1FC!important;border-color:rgba(147,197,253,.35)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-reset,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-secondary,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-chip:not(.on){background:rgba(255,255,255,.08)!important;color:#DBEAFE!important;border-color:rgba(147,197,253,.3)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-reset:hover,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-secondary:hover,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-chip:hover{background:#2f6bff!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-primary{background:linear-gradient(135deg,#2f6bff,#19b8d6)!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-notice{background:rgba(245,158,11,.14)!important;border-color:rgba(245,158,11,.35)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-notice b,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-notice p{color:#FCD34D!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-table-scroll th{background:rgba(8,26,54,.6)!important;color:#A9BEDD!important;border-color:rgba(147,197,253,.2)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-empty-state{background:rgba(255,255,255,.05)!important;color:#A9BEDD!important}
