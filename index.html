@@ -136,7 +136,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
         <script src="https://developers.kakao.com/sdk/js/kakao.js"></script>
         
         <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/medical-analysis.css?v=455">
+        <link rel="stylesheet" href="css/medical-analysis.css?v=456">
 
         <link rel="manifest" href="manifest.json">
         <meta name="theme-color" content="#2563EB">
@@ -2737,7 +2737,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=455" type="module"></script>
+        <script src="./js/app.js?v=456" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2822,7 +2822,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/workmenu.js?v=427"></script>
         <script src="./js/work-tools.js?v=449"></script>
         <script src="./js/update-check.js"></script>
-        <script src="./js/medical-analysis.js?v=455"></script>
+        <script src="./js/medical-analysis.js?v=456"></script>
     <script>
 window.GaonPetConfig = {
   bottom: 76,
@@ -7391,6 +7391,43 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
   }catch(e){}
 })();
 </script>
+<style id="gaon-v456-css">
+/* v456: DB 자동화·청구 다크 글래스 특이도 복원(전역 다크 규칙에 덮이던 핵심 카드). 밝은 모드·기능 무변경. */
+@media screen{
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rpt-card:not(#gd-none2),
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-seq:not(#gd-none2),
+html.gaon-dark body #gof-db-summary:not(#gd-none){
+ background:radial-gradient(circle 230px at calc(100% + 45px) -25px,rgba(56,189,248,.45),transparent 65%),linear-gradient(145deg,rgba(23,61,115,.85),rgba(11,33,69,.92))!important;
+ border:1px solid rgba(147,197,253,.28)!important;box-shadow:0 18px 40px rgba(4,18,40,.35)!important;color:#EAF1FC!important;backdrop-filter:blur(8px)}
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-meta-card:not(#gd-none2),
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-flow-step:not(#gd-none2),
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-sec:not(#gd-none2),
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-job:not(#gd-none2),
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-ageguide-body:not(#gd-none2){
+ background:rgba(125,211,252,.07)!important;border:1px solid rgba(147,197,253,.25)!important;color:#EAF1FC!important}
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-tabbar:not(#gd-none2){background:rgba(125,211,252,.12)!important;border:0!important}
+html.gaon-dark body #gof-db:not(#gd-none) #report-app .rptex-tab.active:not(#gd-none2){color:#fff!important;background:transparent!important}
+html.gaon-dark body .claim-glass:not(#gd-none) .toss-hero:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .toss-card:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .card:not(#gd-none2){
+ background:radial-gradient(circle 230px at calc(100% + 45px) -25px,rgba(56,189,248,.45),transparent 65%),linear-gradient(145deg,rgba(23,61,115,.85),rgba(11,33,69,.92))!important;
+ border:1px solid rgba(147,197,253,.28)!important;box-shadow:0 18px 40px rgba(4,18,40,.35)!important;color:#EAF1FC!important;backdrop-filter:blur(8px)}
+html.gaon-dark body .claim-glass:not(#gd-none) .toss-menu-item:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .toss-status-box:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .claim-recent-row:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .claim-list-row:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .ins-select-card:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .doc-list:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .file-item:not(#gd-none2){
+ background:rgba(125,211,252,.07)!important;border:1px solid rgba(147,197,253,.25)!important;color:#EAF1FC!important}
+html.gaon-dark body .claim-glass:not(#gd-none) .toggle-btn.active:not(#gd-none2){
+ background:linear-gradient(135deg,#2563EB,#0EA5E9)!important;color:#fff!important;border-color:transparent!important}
+html.gaon-dark body .claim-glass:not(#gd-none) .upload-box:not(#gd-none2),
+html.gaon-dark body .claim-glass:not(#gd-none) .sign-box:not(#gd-none2){
+ background:rgba(8,26,54,.4)!important;border:1.5px dashed rgba(147,197,253,.55)!important;color:#EAF1FC!important}
+html.gaon-dark body .claim-glass:not(#gd-none) .ins-select-card:not(#gd-none2){border-color:rgba(147,197,253,.28)!important}
+}
+</style>
 </body>
 
 
