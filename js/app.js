@@ -292,6 +292,8 @@ window.currentUserDisplayName = data.displayName || email.split('@')[0];
         console.error("데이터 로드 실패:", error);
         if (window.GaonCrm) await window.GaonCrm.setLoadFailed(email);
     }
+    // v459: 소속 로드 후 고객관리 목록 재렌더 (실손 청구 열이 수정 버튼으로 보이던 문제)
+    window.dispatchEvent(new CustomEvent('gaon-profile-updated', { detail: { affiliation: window.currentUserAffiliation || '', phone: window.currentUserPhone || '' } }));
 }
 window.__reloadUserIntegratedData = function () {
     return currentUserEmail ? loadUserIntegratedData(currentUserEmail) : Promise.resolve();
@@ -1266,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=458`;
+    let url = `components/${pageId}.html?v=459`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';

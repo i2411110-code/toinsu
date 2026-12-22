@@ -2737,7 +2737,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=458" type="module"></script>
+        <script src="./js/app.js?v=459" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7467,7 +7467,52 @@ html body .crm-claim-empty:not(#gd-none),html body .crm-claim-warn:not(#gd-none)
  html body .crm-claim-insurers:not(#gd-none){grid-template-columns:1fr 1fr;}
 }
 </style>
+<style id="gaon-v459-css">
+/* v459: 고객관리 모든 버튼 트렌디화 + 호버/포커스/비활성 */
+html body .crm-glass button:not(#gd-none):not(#gd-none2),
+html body .crm-claim-box button:not(#gd-none):not(#gd-none2){
+ border-radius:999px !important;cursor:pointer;font-family:inherit;font-weight:800;
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease,background .16s ease,border-color .16s ease,color .16s ease !important;}
+html body .crm-glass button:not(#gd-none):not(#gd-none2):hover:not(:disabled),
+html body .crm-claim-box button:not(#gd-none):not(#gd-none2):hover:not(:disabled){
+ transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 10px 22px rgba(37,99,235,.28) !important;}
+html body .crm-glass button:not(#gd-none):not(#gd-none2):active:not(:disabled){transform:translateY(0) scale(.98);}
+html body .crm-glass button:not(#gd-none):not(#gd-none2):focus-visible,
+html body .crm-claim-box button:not(#gd-none):not(#gd-none2):focus-visible{outline:3px solid rgba(56,189,248,.55);outline-offset:2px;}
+html body .crm-glass button:not(#gd-none):not(#gd-none2):disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none;box-shadow:none !important;}
+/* 주 버튼 그라데이션 */
+html body .crm-glass .btn-action:not(#gd-none):not(#gd-none2),
+html body .crm-glass .crm-claim-btn:not(#gd-none):not(#gd-none2),
+html body .crm-glass .crm-cal-add:not(#gd-none):not(#gd-none2),
+html body .crm-glass #crm-sum-edit:not(#gd-none):not(#gd-none2){
+ background:linear-gradient(135deg,#2563EB,#0EA5E9) !important;color:#fff !important;border:0 !important;
+ box-shadow:0 8px 20px rgba(37,99,235,.32) !important;}
+/* 보조 버튼 글래스 */
+html body .crm-glass .crm-row-btn:not(.crm-edit-icon):not(#gd-none):not(#gd-none2),
+html body .crm-glass .crm-cal-ctl:not(#gd-none):not(#gd-none2),
+html body .crm-glass button.form-control:not(#gd-none):not(#gd-none2),
+html body .crm-glass #crm-sum-detail:not(#gd-none):not(#gd-none2){
+ background:rgba(37,99,235,.1) !important;color:#2563EB !important;border:1px solid rgba(37,99,235,.35) !important;}
+html.gaon-dark body .crm-glass .crm-row-btn:not(.crm-edit-icon):not(#gd-none):not(#gd-none2),
+html.gaon-dark body .crm-glass .crm-cal-ctl:not(#gd-none):not(#gd-none2),
+html.gaon-dark body .crm-glass button.form-control:not(#gd-none):not(#gd-none2),
+html.gaon-dark body .crm-glass #crm-sum-detail:not(#gd-none):not(#gd-none2){
+ background:rgba(56,189,248,.14) !important;color:#7DD3FC !important;border-color:rgba(125,211,252,.45) !important;}
+/* 수정 아이콘 원형 */
+html body .crm-glass .crm-edit-icon:not(#gd-none):not(#gd-none2){
+ width:36px !important;height:36px !important;padding:0 !important;border-radius:50% !important;
+ background:rgba(37,99,235,.12) !important;color:#2563EB !important;border:1px solid rgba(37,99,235,.35) !important;}
+html.gaon-dark body .crm-glass .crm-edit-icon:not(#gd-none):not(#gd-none2){
+ background:rgba(56,189,248,.16) !important;color:#7DD3FC !important;border-color:rgba(125,211,252,.5) !important;}
+html body .crm-glass .crm-edit-icon:not(#gd-none):not(#gd-none2):hover{
+ background:linear-gradient(135deg,#2563EB,#0EA5E9) !important;color:#fff !important;}
+/* 칩 선택 상태 */
+html body .crm-glass .crm-chip.on:not(#gd-none):not(#gd-none2){
+ background:linear-gradient(135deg,#2563EB,#0EA5E9) !important;color:#fff !important;border-color:transparent !important;
+ box-shadow:0 8px 18px rgba(37,99,235,.3) !important;}
+</style>
 </body>
+
 
 
     </html>
