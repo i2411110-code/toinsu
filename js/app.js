@@ -1268,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=462`;
+    let url = `components/${pageId}.html?v=463`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -1514,6 +1514,20 @@ function formatPhoneNumber(raw) {
     }
     if (d.length === 9) return d.replace(/(\d{2})(\d{3})(\d{4})/, '$1-$2-$3');
     return raw;
+}
+
+// v463 신규 고객 등록 전화번호 하이픈 자동 입력 (010-0000-0000)
+window.formatCrmPhoneInput = function(v) {
+    const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+};
+if (!window.__crmPhoneHyphenBound) {
+    window.__crmPhoneHyphenBound = true;
+    document.addEventListener('input', e => {
+        if (e.target && e.target.id === 'c_phone') e.target.value = window.formatCrmPhoneInput(e.target.value);
+    });
 }
 
 function formatIdNumber(raw) {
@@ -1896,7 +1910,7 @@ window.submitCrmData = async function() {
         relation: document.getElementById('c_relation').value,
         contract: document.getElementById('c_contract').value,
         document: document.getElementById('c_document').value,
-        phone: document.getElementById('c_phone').value,
+        phone: window.formatCrmPhoneInput(document.getElementById('c_phone').value),
         idnum: document.getElementById('c_idnum').value,
         address: document.getElementById('c_address').value,
         job: document.getElementById('c_job').value,
