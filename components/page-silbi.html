@@ -25,7 +25,8 @@
     <!-- 통원/입원 탭 -->
     <div class="toss-card silson-pc-type">
       <div class="toss-card-title" style="margin-bottom:16px;">진료 유형</div>
-      <div class="silson-type-toggle">
+      <div class="silson-type-toggle" id="silson-type-toggle" data-type="outpatient">
+        <span class="silson-type-thumb" aria-hidden="true"></span>
         <button class="silson-type-btn active" id="btn-outpatient" onclick="window.switchSilsonType('outpatient')">통원</button>
         <button class="silson-type-btn" id="btn-inpatient" onclick="window.switchSilsonType('inpatient')">입원</button>
       </div>
@@ -765,6 +766,7 @@
     document.querySelectorAll('.silson-gen-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.gen === g); });
     $('btn-outpatient').classList.toggle('active', outT);
     $('btn-inpatient').classList.toggle('active', !outT);
+    var tg = $('silson-type-toggle'); if (tg) tg.dataset.type = S.type;
     show('silson-outpatient-area', outT);
     show('silson-inpatient-area', !outT);
 
@@ -897,4 +899,20 @@ html.gaon-dark body .silson-wrap.toss:not(#gd-none) .silson-result-mini td:last-
 html.gaon-dark body .silson-wrap.toss:not(#gd-none) .silson-result-mini tr:last-child td{background:rgba(37,99,235,.22)!important;color:#7DB0FF!important}
 @media(max-width:640px){html body .silson-wrap.toss:not(#gd-none) .toss-hero{padding:24px!important}html body .silson-wrap.toss:not(#gd-none) .toss-hero-title{font-size:26px!important}html body .silson-wrap.toss:not(#gd-none) .toss-card{padding:19px!important}html body .silson-wrap.toss:not(#gd-none) .silson-total-amount{font-size:34px!important}}
 html.gaon-dark body .silson-wrap.toss:not(#gd-none) .silson-gen-btn.active,html.gaon-dark body .silson-wrap.toss:not(#gd-none) .silson-grade-btn.active,html.gaon-dark body .silson-wrap.toss:not(#gd-none) .silson-type-btn.active{background:linear-gradient(135deg,#2F6BFF,#19B8D6)!important;color:#fff!important;border-color:transparent!important}
+</style>
+
+<style>
+/* v457 진료 유형 슬라이딩 알약 토글 */
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-toggle{position:relative!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;padding:5px!important;border:0!important;border-radius:999px!important;background:#E6EEFB!important;isolation:isolate}
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-thumb{position:absolute!important;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(135deg,#2F6BFF,#19B8D6);box-shadow:0 8px 20px rgba(47,107,255,.28);transform:translateX(0);transition:transform .38s cubic-bezier(.22,1,.36,1);z-index:0;pointer-events:none}
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-toggle[data-type="inpatient"] .silson-type-thumb{transform:translateX(100%)}
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn{position:relative!important;z-index:1!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#4E617D!important;transition:color .25s ease!important}
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn:hover{background:transparent!important;color:#2563EB!important}
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn.active{background:transparent!important;color:#fff!important}
+html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn:focus-visible{outline:2px solid #2F6BFF!important;outline-offset:2px}
+html.gaon-dark body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-toggle{background:rgba(8,26,54,.65)!important}
+html.gaon-dark body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn{color:#CAD2DE!important}
+html.gaon-dark body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn:hover{color:#7DB0FF!important}
+html.gaon-dark body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-btn.active{color:#fff!important}
+@media (prefers-reduced-motion:reduce){html body .silson-wrap.toss:not(#gd-none):not(#gd-none2) .silson-type-thumb{transition:none}}
 </style>
