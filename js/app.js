@@ -1266,7 +1266,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=457`;
+    let url = `components/${pageId}.html?v=458`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -2001,7 +2001,16 @@ window.crmSelectCustomer = function(name) {
     panel.querySelector('#crm-sum-edit').onclick = () => window.triggerDirectEdit(name);
 };
 
+window.crmCanClaimText = function() {
+    return !!((window.GaonAccess && window.GaonAccess.isAdmin && window.GaonAccess.isAdmin())
+        || String(window.currentUserAffiliation || '').includes('가온사업단'));
+};
+
+window.addEventListener('gaon-profile-updated', function() { if (document.getElementById('combined-crm-tbody')) window.renderCombinedCrmList(); });
+
 window.renderCombinedCrmList = function() {
+    const _claimTh = document.getElementById('crm-claim-th');
+    if (_claimTh) _claimTh.style.display = window.crmCanClaimText() ? '' : 'none';
     if (typeof window.renderCrmCare === 'function') window.renderCrmCare();
     const tbody = document.getElementById('combined-crm-tbody');
     if (!tbody) return;
@@ -2060,11 +2069,14 @@ window.renderCombinedCrmList = function() {
             <td>${d.phone || '-'}</td>
             <td style="text-align:left; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.progress || '-'}</td>
             <td><button onclick="window.triggerGodeungView(event,'${name}')"
-                        class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">고등</button></td>
-            <td><button onclick="event.stopPropagation(); window.triggerDirectEdit('${name}')"
-                        class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">수정</button></td>
+                        class="crm-row-btn" style="padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">고객 등록</button></td>
+            <td class="crm-claim-td" ${window.crmCanClaimText() ? '' : 'style="display:none;"'}>${window.crmCanClaimText() ? `<button onclick="event.stopPropagation(); window.openCrmClaimText('${name}')"
+                        class="crm-claim-btn" style="padding:5px 11px;border:0;border-radius:999px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">문구 만들기</button>` : ''}</td>
+            <td><button onclick="event.stopPropagation(); window.triggerDirectEdit('${name}')" title="수정" aria-label="${name} 수정"
+                        class="crm-row-btn crm-edit-icon" style="width:34px;height:34px;padding:0;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;">✎</button></td>
         `;
         tr.dataset.name = name;
+        if (!window.crmCanClaimText()) tr.classList.add('crm-no-claim');
         { const _cs=(d.contracts&&d.contracts.length)?d.contracts:(d.insurer?[{insurer:d.insurer}]:[]);
           const _ins=[...new Set(_cs.map(c=>c.insurer).filter(Boolean))].join(' · ');
           tr.dataset.meta=(_ins?_ins+' · ':'')+'계약 '+_cs.length+'건'; }
@@ -2074,6 +2086,74 @@ window.renderCombinedCrmList = function() {
     });
     if (window._crmSelectedCustomer && (window.globalClientRegistry || {})[window._crmSelectedCustomer]) window.crmSelectCustomer(window._crmSelectedCustomer);
 }
+
+
+// v458 실손 청구 문구 만들기 (주민번호·계좌는 저장된 고객 정보에서만 사용)
+window.openCrmClaimText = function(name) {
+    if (!window.crmCanClaimText()) return;
+    const d = (window.globalClientRegistry || {})[name]; if (!d) return;
+    const esc = window.crmCarEsc || (v => String(v ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c])));
+    document.getElementById('crm-claim-text-modal')?.remove();
+    const sb = d.silbi || {};
+    const insurers = ['메리츠화재','현대해상','삼성화재','DB손해보험','KB손해보험','한화손해보험','롯데손해보험','흥국화재','MG손해보험','라이나생명','라이나손해보험','삼성생명','한화생명','교보생명','신한라이프','동양생명','미래에셋생명','ABL생명','NH농협생명','KB라이프생명','흥국생명','푸본현대생명','iM라이프','처브라이프','AIA생명','메트라이프생명','KDB생명','하나생명','DB생명'];
+    if (sb.insurer && !insurers.includes(sb.insurer)) insurers.unshift(sb.insurer);
+    const contents = {};
+    const account = [sb.bank, sb.account].filter(Boolean).join(' ');
+    const modal = document.createElement('div');
+    modal.id = 'crm-claim-text-modal'; modal.className = 'crm-claim-modal';
+    modal.innerHTML = '<div class="crm-claim-box" role="dialog" aria-modal="true" aria-label="실손 청구 문구">'
+      + '<div class="crm-claim-head"><b>실손 청구 문구</b><button type="button" id="crm-claim-close" aria-label="닫기">✕</button></div>'
+      + '<label>고객</label><input id="crm-claim-name" readonly value="' + esc(name) + '">'
+      + '<label class="crm-claim-toggle"><input type="checkbox" id="crm-claim-check" checked> 이 고객 실손 청구하기</label>'
+      + '<label>은행 / 계좌 <span class="crm-claim-auto">고객관리에서 자동 매핑</span></label>'
+      + '<input id="crm-claim-account" readonly value="' + esc(account) + '" placeholder="고객관리 실비 정보에 계좌가 없어요">'
+      + '<label>보험사 선택 (여러 곳 가능)</label><div class="crm-claim-insurers">'
+      + insurers.map(v => '<label class="crm-claim-check-item"><input type="checkbox" class="crm-claim-ins" value="' + esc(v) + '"' + (v === sb.insurer ? ' checked' : '') + '> ' + esc(v) + '</label>').join('')
+      + '</div><div id="crm-claim-details"></div>'
+      + '<p class="crm-claim-rule">라이나생명·라이나손해보험은 고객 번호, 그 외 보험사는 로그인한 사용자 번호가 들어가요.</p>'
+      + '<label>보험사별 완성 문구</label><div id="crm-claim-results"></div></div>';
+    document.body.appendChild(modal);
+    const $ = id => document.getElementById(id);
+    const chosen = () => [...modal.querySelectorAll('.crm-claim-ins:checked')].map(x => x.value);
+    const render = () => {
+        const list = chosen();
+        $('crm-claim-details').innerHTML = list.map(ins =>
+            '<div class="crm-claim-detail"><b>' + esc(ins) + ' 내용</b>'
+            + '<div class="crm-claim-quick">' + ['수술비','통원 의료비','입원 의료비','진단비'].map(q =>
+                '<button type="button" data-ins="' + esc(ins) + '" data-q="' + q + '">' + q + '</button>').join('') + '</div>'
+            + '<input data-content="' + esc(ins) + '" value="' + esc(contents[ins] || '') + '" placeholder="예: 수술비 / 통원 의료비 / 직접 입력"></div>').join('');
+        if (!$('crm-claim-check').checked) { $('crm-claim-results').innerHTML = '<p class="crm-claim-empty">청구 체크를 켜면 보험사별 문구가 만들어져요.</p>'; return; }
+        if (!list.length) { $('crm-claim-results').innerHTML = '<p class="crm-claim-empty">보험사를 한 곳 이상 선택해 주세요.</p>'; return; }
+        $('crm-claim-results').innerHTML = list.map((ins, idx) => {
+            const isLina = ins.startsWith('라이나');
+            const phone = isLina ? (d.phone || '') : (window.currentUserPhone || '');
+            const holder = sb.holder || name;
+            const text = '성함: ' + name + '\n주민번호: ' + (d.idnum || '') + '\n'
+                + account + (account ? ' (' + holder + ')' : '') + '\n휴대폰: ' + phone
+                + '\n\n' + ins + ' 실손\n' + ((contents[ins] || '').trim() || '실손') + ' 청구 부탁드립니다!';
+            const warn = (!d.idnum || !account || !phone) ? '<p class="crm-claim-warn">비어 있는 정보가 있어요. 고객 정보·마이페이지 번호를 확인해 주세요.</p>' : '';
+            return '<div class="crm-claim-result"><b>' + esc(ins) + '</b> <span class="crm-claim-auto">' + (isLina ? '고객 번호' : '로그인 번호') + '</span>'
+                + '<textarea id="crm-claim-res-' + idx + '" rows="9" readonly>' + esc(text) + '</textarea>' + warn
+                + '<div class="crm-claim-actions"><button type="button" class="crm-claim-copy" data-idx="' + idx + '">이 문구 복사</button><span id="crm-claim-state-' + idx + '"></span></div></div>';
+        }).join('');
+    };
+    modal.addEventListener('input', e => {
+        if (e.target.dataset && e.target.dataset.content) { contents[e.target.dataset.content] = e.target.value; render(); }
+        else if (e.target.id === 'crm-claim-check' || e.target.classList.contains('crm-claim-ins')) render();
+    });
+    modal.addEventListener('click', async e => {
+        if (e.target.dataset && e.target.dataset.q) { contents[e.target.dataset.ins] = e.target.dataset.q; render(); return; }
+        if (e.target.classList && e.target.classList.contains('crm-claim-copy')) {
+            const idx = e.target.dataset.idx, ta = $('crm-claim-res-' + idx);
+            try { await navigator.clipboard.writeText(ta.value); }
+            catch (err) { ta.select(); document.execCommand('copy'); }
+            $('crm-claim-state-' + idx).textContent = '복사됐어요.';
+        }
+    });
+    $('crm-claim-close').onclick = () => modal.remove();
+    modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+    render();
+};
 
 window.quickUpdateCrm = async function(name, field, value) {
     const d = window.globalClientRegistry[name];

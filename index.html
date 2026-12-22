@@ -2737,7 +2737,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=457" type="module"></script>
+        <script src="./js/app.js?v=458" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7281,7 +7281,7 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
  html body .crm-glass .portal-table-wrap:not(#gd-none){border:0 !important;background:transparent !important;overflow:visible !important;}
  html body .crm-glass table.portal-table:not(#gd-none),html body .crm-glass table.portal-table tbody:not(#gd-none){display:block !important;width:100% !important;}
  html body .crm-glass table.portal-table thead:not(#gd-none){display:none !important;}
- html body .crm-glass #combined-crm-tbody tr:not(#gd-none){display:grid !important;grid-template-columns:auto auto 1fr auto auto !important;grid-template-areas:"name name name name name" "phone phone phone phone phone" "contract doc . godeung edit" "record record record record record" "meta meta meta meta meta" !important;gap:8px 6px !important;padding:18px !important;margin-bottom:12px !important;border:1px solid #DCE7F6 !important;border-radius:20px !important;background:#fff !important;box-shadow:0 8px 24px rgba(20,40,80,.07) !important;cursor:pointer;}
+ html body .crm-glass #combined-crm-tbody tr:not(#gd-none){display:grid !important;grid-template-columns:auto auto 1fr auto auto !important;grid-template-areas:"name name name name name" "phone phone phone phone phone" "contract doc . godeung edit" "claim claim claim claim claim" "record record record record record" "meta meta meta meta meta" !important;gap:8px 6px !important;padding:18px !important;margin-bottom:12px !important;border:1px solid #DCE7F6 !important;border-radius:20px !important;background:#fff !important;box-shadow:0 8px 24px rgba(20,40,80,.07) !important;cursor:pointer;}
  html.gaon-dark body .crm-glass #combined-crm-tbody tr:not(#gd-none){background:linear-gradient(145deg,rgba(37,74,140,.55),rgba(16,41,78,.85)) !important;border-color:rgba(147,197,253,.3) !important;}
  html body .crm-glass #combined-crm-tbody td:not(#gd-none){display:block !important;border:0 !important;padding:0 !important;background:transparent !important;white-space:normal !important;max-width:none !important;overflow:visible !important;text-overflow:clip !important;}
  html body .crm-glass #combined-crm-tbody td:nth-child(1):not(#gd-none){grid-area:name !important;font-size:19px !important;font-weight:900 !important;}
@@ -7290,7 +7290,8 @@ html body .crm-glass #crm-care-fold:not(#gd-none){border-radius:14px !important;
  html body .crm-glass #combined-crm-tbody td:nth-child(4):not(#gd-none){grid-area:phone !important;font-size:14px !important;opacity:.75;}
  html body .crm-glass #combined-crm-tbody td:nth-child(5):not(#gd-none){grid-area:record !important;font-size:15px !important;line-height:1.55 !important;}
  html body .crm-glass #combined-crm-tbody td:nth-child(6):not(#gd-none){grid-area:godeung !important;}
- html body .crm-glass #combined-crm-tbody td:nth-child(7):not(#gd-none){grid-area:edit !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(7):not(#gd-none){grid-area:claim !important;}
+ html body .crm-glass #combined-crm-tbody td:nth-child(8):not(#gd-none){grid-area:edit !important;}
  html body .crm-glass #combined-crm-tbody tr::after{content:attr(data-meta);grid-area:meta;font-size:13.5px;opacity:.85;border-top:1px solid rgba(100,116,139,.25);padding-top:12px;}
  html body .crm-glass #combined-crm-tbody .crm-status-sel:not(#gd-none):not(#gd-none2){min-height:36px !important;font-size:13px !important;padding:6px 10px !important;border-radius:999px !important;}
  html body .crm-glass #combined-crm-tbody .crm-row-btn:not(#gd-none):not(#gd-none2){min-height:36px !important;font-size:13px !important;padding:6px 12px !important;}
@@ -7426,6 +7427,44 @@ html.gaon-dark body .claim-glass:not(#gd-none) .upload-box:not(#gd-none2),
 html.gaon-dark body .claim-glass:not(#gd-none) .sign-box:not(#gd-none2){
  background:rgba(8,26,54,.4)!important;border:1.5px dashed rgba(147,197,253,.55)!important;color:#EAF1FC!important}
 html.gaon-dark body .claim-glass:not(#gd-none) .ins-select-card:not(#gd-none2){border-color:rgba(147,197,253,.28)!important}
+}
+</style>
+<style id="gaon-v458-css">
+html body .crm-claim-btn:not(#gd-none):hover{filter:brightness(1.15);}
+html body .crm-edit-icon:not(#gd-none):hover{background:rgba(56,189,248,.3) !important;}
+html body .crm-claim-modal:not(#gd-none){position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,24,.55);backdrop-filter:blur(6px);}
+html body .crm-claim-box:not(#gd-none){width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:22px;padding:22px;background:rgba(255,255,255,.96);color:#16233B;border:1px solid #DCE7F6;box-shadow:0 24px 60px rgba(0,0,0,.3);}
+html.gaon-dark body .crm-claim-box:not(#gd-none){background:linear-gradient(145deg,rgba(37,74,140,.92),rgba(16,41,78,.96)) !important;color:#EEF4FF !important;border-color:rgba(147,197,253,.35) !important;}
+html body .crm-claim-head:not(#gd-none){display:flex;justify-content:space-between;align-items:center;font-size:19px;margin-bottom:8px;}
+html body .crm-claim-head button:not(#gd-none){border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;width:36px;height:36px;border-radius:10px;}
+html body .crm-claim-head button:not(#gd-none):hover{background:rgba(56,189,248,.25);}
+html body .crm-claim-box label:not(#gd-none){display:block;font-size:13px;font-weight:800;margin:13px 0 6px;}
+html body .crm-claim-box input:not(#gd-none),html body .crm-claim-box select:not(#gd-none),html body .crm-claim-box textarea:not(#gd-none){width:100%;box-sizing:border-box;padding:12px 13px;border-radius:13px;border:1px solid #CBDDF2;background:#fff;color:#16233B;font:inherit;line-height:1.65;}
+html.gaon-dark body .crm-claim-box input:not(#gd-none),html.gaon-dark body .crm-claim-box select:not(#gd-none),html.gaon-dark body .crm-claim-box textarea:not(#gd-none){background:rgba(8,26,54,.65) !important;color:#EEF4FF !important;border-color:rgba(147,197,253,.35) !important;}
+html body .crm-claim-rule:not(#gd-none){font-size:13px;font-weight:700;color:#0369A1;margin:12px 0 0;}
+html.gaon-dark body .crm-claim-rule:not(#gd-none){color:#7DD3FC !important;}
+html body .crm-claim-actions:not(#gd-none){display:flex;align-items:center;gap:12px;margin-top:15px;font-size:13px;}
+html body #crm-claim-copy:not(#gd-none){border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-weight:800;cursor:pointer;}
+html body #crm-claim-copy:not(#gd-none):hover{filter:brightness(1.15);}
+
+html body .crm-claim-box label.crm-claim-toggle:not(#gd-none){display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:rgba(37,99,235,.14);border:1px solid rgba(125,211,252,.4);cursor:pointer;}
+html body .crm-claim-toggle input:not(#gd-none){width:20px;height:20px;accent-color:#2563EB;}
+html body .crm-claim-auto:not(#gd-none){font-size:11.5px;font-weight:800;color:#16A34A;}
+html body .crm-claim-insurers:not(#gd-none){display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+html body .crm-claim-check-item:not(#gd-none){display:flex;align-items:center;gap:8px;margin:0;padding:10px 11px;border:1px solid rgba(125,211,252,.35);border-radius:12px;cursor:pointer;font-size:13px;}
+html body .crm-claim-check-item:hover:not(#gd-none){background:rgba(56,189,248,.16);}
+html body .crm-claim-check-item input:not(#gd-none){width:18px;height:18px;accent-color:#2563EB;}
+html body .crm-claim-detail:not(#gd-none),html body .crm-claim-result:not(#gd-none){border:1px solid rgba(125,211,252,.3);border-radius:16px;padding:13px;margin-top:10px;}
+html body .crm-claim-quick:not(#gd-none){display:flex;gap:6px;flex-wrap:wrap;margin:9px 0;}
+html body .crm-claim-quick button:not(#gd-none){border:1px solid rgba(125,211,252,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:12.5px;}
+html body .crm-claim-quick button:hover:not(#gd-none){background:rgba(56,189,248,.22);}
+html body .crm-claim-copy:not(#gd-none){border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-weight:800;cursor:pointer;}
+html body .crm-claim-copy:hover:not(#gd-none){filter:brightness(1.15);}
+html body .crm-claim-empty:not(#gd-none),html body .crm-claim-warn:not(#gd-none){font-size:13px;line-height:1.6;opacity:.85;}
+@media(max-width:900px){
+ html body .crm-glass #combined-crm-tbody tr.crm-no-claim:not(#gd-none):not(#gd-none2){grid-template-areas:"name name name name name" "phone phone phone phone phone" "contract doc . godeung edit" "record record record record record" "meta meta meta meta meta" !important;}
+ html body .crm-glass #combined-crm-tbody tr.crm-no-claim td.crm-claim-td:not(#gd-none){display:none !important;}
+ html body .crm-claim-insurers:not(#gd-none){grid-template-columns:1fr 1fr;}
 }
 </style>
 </body>
