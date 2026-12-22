@@ -1268,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=464`;
+    let url = `components/${pageId}.html?v=465`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -2068,7 +2068,7 @@ window.renderCombinedCrmList = function() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;"><i class="bi bi-bar-chart"></i></span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;"><i class="bi bi-clipboard2-pulse"></i></span>' : ''}${(d.carInsurances || []).length ? ' <span title="자동차보험 ' + d.carInsurances.length + '대" style="font-size:11px;"><i class="bi bi-car-front"></i>' + d.carInsurances.length + '</span>' : ''}</td>
+            <td style="font-weight:700; color:#0F172A;">${name}${d.bojangFile ? ' <span title="보장분석표 첨부" style="font-size:11px;"><i class="bi bi-bar-chart"></i></span>' : ''}${d.hiraFile ? ' <span title="심평원 첨부" style="font-size:11px;"><i class="bi bi-clipboard2-pulse"></i></span>' : ''}${(d.carInsurances || []).length ? ' <span class="crm-car-badge" title="자동차보험 ' + d.carInsurances.length + '대">자동차 ' + d.carInsurances.length + '</span>' : ''}</td>
             <td onclick="event.stopPropagation()">
                 <select class="crm-status-sel" data-state="${d.contract === '완료' ? 'done' : 'doing'}" style="${contractStyle}" onchange="window.quickUpdateCrm('${name}','contract',this.value)">
                     <option value="완료" ${d.contract === '완료' ? 'selected' : ''}>완료</option>

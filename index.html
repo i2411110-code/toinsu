@@ -2737,7 +2737,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=464" type="module"></script>
+        <script src="./js/app.js?v=465" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7525,7 +7525,42 @@ html body .crm-claim-box label.crm-claim-silson-main:not(#gd-none):not(#gd-none2
 <style id="gaon-v463-css">
 html body .crm-claim-quick button.on:not(#gd-none):not(#gd-none2){background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;border-color:transparent;}
 </style>
+<style id="gaon-v465-css">
+/* v465: 고객관리 목록 개선 — 칸 배경 통일, 상태 글자색만, 자동차 글자 배지, 좁은 화면 메모 숨김 */
+html body .crm-glass table.portal-table tbody td:not(#gd-none):not(#gd-none2){background:transparent !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;}
+html body .crm-glass #combined-crm-tbody tr:hover td:not(#gd-none):not(#gd-none2){background:rgba(219,234,254,.45) !important;}
+html.gaon-dark body .crm-glass #combined-crm-tbody tr:hover td:not(#gd-none):not(#gd-none2){background:rgba(37,74,140,.35) !important;}
+html body .crm-glass #combined-crm-tbody tr.crm-row-sel td:not(#gd-none):not(#gd-none2){background:rgba(59,130,246,.14) !important;box-shadow:none !important;}
+html.gaon-dark body .crm-glass #combined-crm-tbody tr.crm-row-sel td:not(#gd-none):not(#gd-none2){background:rgba(59,130,246,.22) !important;}
+html body .crm-glass .crm-car-badge:not(#gd-none){font-size:11px;font-weight:600;color:#2563EB;border:1px solid rgba(37,99,235,.4);border-radius:999px;padding:2px 7px;margin-left:6px;white-space:nowrap;}
+html.gaon-dark body .crm-glass .crm-car-badge:not(#gd-none){color:#8FB8E8;border-color:rgba(125,211,252,.45);}
+/* 상태 칩: 배경 없이 글자색만 */
+html body .crm-glass select.crm-status-sel:not(#gd-none):not(#gd-none2),html body .crm-status-badge:not(#gd-none):not(#gd-none2){background:transparent !important;border:1px solid rgba(100,116,139,.35) !important;box-shadow:none !important;}
+html body .crm-glass select.crm-status-sel[data-state="done"]:not(#gd-none):not(#gd-none2){color:#15803D !important;-webkit-text-fill-color:#15803D !important;}
+html body .crm-glass select.crm-status-sel[data-state="doing"]:not(#gd-none):not(#gd-none2){color:#C2410C !important;-webkit-text-fill-color:#C2410C !important;}
+html body .crm-glass select.crm-status-sel[data-state="print"]:not(#gd-none):not(#gd-none2){color:#1D4ED8 !important;-webkit-text-fill-color:#1D4ED8 !important;}
+html body .crm-glass select.crm-status-sel[data-state="delivered"]:not(#gd-none):not(#gd-none2){color:#A16207 !important;-webkit-text-fill-color:#A16207 !important;}
+html body .crm-glass select.crm-status-sel[data-state="noprint"]:not(#gd-none):not(#gd-none2){color:#64748B !important;-webkit-text-fill-color:#64748B !important;}
+html.gaon-dark body .crm-glass select.crm-status-sel[data-state="done"]:not(#gd-none):not(#gd-none2){color:#7EE2A8 !important;-webkit-text-fill-color:#7EE2A8 !important;}
+html.gaon-dark body .crm-glass select.crm-status-sel[data-state="doing"]:not(#gd-none):not(#gd-none2){color:#FBBF24 !important;-webkit-text-fill-color:#FBBF24 !important;}
+html.gaon-dark body .crm-glass select.crm-status-sel[data-state="print"]:not(#gd-none):not(#gd-none2){color:#93C5FD !important;-webkit-text-fill-color:#93C5FD !important;}
+html.gaon-dark body .crm-glass select.crm-status-sel[data-state="delivered"]:not(#gd-none):not(#gd-none2){color:#FDE047 !important;-webkit-text-fill-color:#FDE047 !important;}
+html.gaon-dark body .crm-glass select.crm-status-sel[data-state="noprint"]:not(#gd-none):not(#gd-none2){color:#94A3B8 !important;-webkit-text-fill-color:#94A3B8 !important;}
+/* 문구 만들기만 파란 버튼, 고객 등록은 차분한 외곽선 */
+html body .crm-glass .crm-claim-btn:not(#gd-none):not(#gd-none2){background:#1D4ED8 !important;box-shadow:none !important;}
+html body .crm-glass #combined-crm-tbody .crm-row-btn:not(.crm-edit-icon):not(#gd-none):not(#gd-none2){background:transparent !important;border:1px solid rgba(100,116,139,.45) !important;box-shadow:none !important;}
+/* 왼쪽 메뉴 설명 단어 단위 줄바꿈 */
+html body .crm-glass .crm-side-btn small:not(#gd-none):not(#gd-none2){word-break:keep-all !important;line-height:1.45 !important;}
+/* 좁은 모니터: 메모 열부터 숨김 (모바일 카드형 900 이하는 기존 유지) */
+@media(min-width:901px) and (max-width:1280px){
+ html body .crm-glass table.portal-table th:nth-child(5):not(#gd-none),html body .crm-glass table.portal-table td:nth-child(5):not(#gd-none){display:none !important;}
+}
+@media(max-width:900px){
+ html body .crm-glass #combined-crm-tbody td:not(#gd-none):not(#gd-none2){white-space:normal !important;overflow:visible !important;text-overflow:clip !important;}
+}
+</style>
 </body>
+
 
 
 
