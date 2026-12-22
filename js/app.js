@@ -1268,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=459`;
+    let url = `components/${pageId}.html?v=460`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -2106,7 +2106,6 @@ window.openCrmClaimText = function(name) {
     modal.innerHTML = '<div class="crm-claim-box" role="dialog" aria-modal="true" aria-label="실손 청구 문구">'
       + '<div class="crm-claim-head"><b>실손 청구 문구</b><button type="button" id="crm-claim-close" aria-label="닫기">✕</button></div>'
       + '<label>고객</label><input id="crm-claim-name" readonly value="' + esc(name) + '">'
-      + '<label class="crm-claim-toggle"><input type="checkbox" id="crm-claim-check" checked> 이 고객 실손 청구하기</label>'
       + '<label>은행 / 계좌 <span class="crm-claim-auto">고객관리에서 자동 매핑</span></label>'
       + '<input id="crm-claim-account" readonly value="' + esc(account) + '" placeholder="고객관리 실비 정보에 계좌가 없어요">'
       + '<label>보험사 선택 (여러 곳 가능)</label><div class="crm-claim-insurers">'
@@ -2124,7 +2123,6 @@ window.openCrmClaimText = function(name) {
             + '<div class="crm-claim-quick">' + ['수술비','통원 의료비','입원 의료비','진단비'].map(q =>
                 '<button type="button" data-ins="' + esc(ins) + '" data-q="' + q + '">' + q + '</button>').join('') + '</div>'
             + '<input data-content="' + esc(ins) + '" value="' + esc(contents[ins] || '') + '" placeholder="예: 수술비 / 통원 의료비 / 직접 입력"></div>').join('');
-        if (!$('crm-claim-check').checked) { $('crm-claim-results').innerHTML = '<p class="crm-claim-empty">청구 체크를 켜면 보험사별 문구가 만들어져요.</p>'; return; }
         if (!list.length) { $('crm-claim-results').innerHTML = '<p class="crm-claim-empty">보험사를 한 곳 이상 선택해 주세요.</p>'; return; }
         $('crm-claim-results').innerHTML = list.map((ins, idx) => {
             const isLina = ins.startsWith('라이나');
@@ -2141,7 +2139,7 @@ window.openCrmClaimText = function(name) {
     };
     modal.addEventListener('input', e => {
         if (e.target.dataset && e.target.dataset.content) { contents[e.target.dataset.content] = e.target.value; render(); }
-        else if (e.target.id === 'crm-claim-check' || e.target.classList.contains('crm-claim-ins')) render();
+        else if (e.target.classList.contains('crm-claim-ins')) render();
     });
     modal.addEventListener('click', async e => {
         if (e.target.dataset && e.target.dataset.q) { contents[e.target.dataset.ins] = e.target.dataset.q; render(); return; }
