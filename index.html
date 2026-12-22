@@ -1743,6 +1743,8 @@ html.gaon-dark #auth-overlay .gaon-intro-link a{color:#7FB2FF;}
                 document.addEventListener('visibilitychange', function () {
                     if (!document.hidden) reg.update().catch(function () {});
                 });
+                window.addEventListener('focus', function () { reg.update().catch(function () {}); });
+                setInterval(function () { reg.update().catch(function () {}); }, 60000);
             }).catch(function () {});
             navigator.serviceWorker.addEventListener('controllerchange', function () {
                 if (!hadController) return;
@@ -2737,7 +2739,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=468" type="module"></script>
+        <script src="./js/app.js?v=469" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7667,6 +7669,41 @@ html body .crm-glass .crm-side-btn small:not(#gd-none):not(#gd-none2){word-break
  html body .crm-glass #crm-summary-panel:not(#gd-none):not(#gd-none2){padding:12px !important;}
  html body .crm-glass table.portal-table tbody td:not(#gd-none):not(#gd-none2){font-size:13px !important;padding-left:4px !important;padding-right:4px !important;}
  html body .crm-glass table.portal-table td button:not(#gd-none),html body .crm-glass table.portal-table td select:not(#gd-none){font-size:12.5px !important;padding-left:6px !important;padding-right:6px !important;}
+}
+</style>
+<style id="gaon-v469-css">
+/* v469: 요약 패널 표 옆 고정 확정 + 독 회피 + 표 너비 확보(요약·왼쪽 메뉴 축소, 메모 열 1600 이하 숨김) */
+@media(min-width:901px){
+ html body .crm-glass #crm-list-grid:not(#gd-none):not(#gd-none2){display:grid !important;grid-template-columns:minmax(0,1fr) 240px !important;gap:12px !important;align-items:start !important;}
+ html body .crm-glass #crm-summary-panel:not(#gd-none):not(#gd-none2){position:sticky !important;top:12px !important;width:auto !important;min-width:0 !important;max-width:100% !important;box-sizing:border-box !important;}
+ html body .crm-glass table.portal-table tbody td:not(#gd-none):not(#gd-none2){font-size:14px !important;}
+}
+@media(min-width:1001px){
+ html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding-right:98px !important;box-sizing:border-box !important;}
+}
+@media(min-width:901px) and (max-width:1600px){
+ html body .crm-glass .crm-layout:not(#gd-none):not(#gd-none2){grid-template-columns:196px minmax(0,1fr) !important;}
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){width:196px !important;flex-basis:196px !important;}
+ html body .crm-glass #crm-list-grid:not(#gd-none):not(#gd-none2){grid-template-columns:minmax(0,1fr) 224px !important;}
+ html body .crm-glass table.portal-table th:nth-child(5):not(#gd-none),html body .crm-glass table.portal-table td:nth-child(5):not(#gd-none){display:none !important;}
+ html body .crm-glass table.portal-table th:nth-child(1):not(#gd-none){width:19% !important;}
+ html body .crm-glass table.portal-table th:nth-child(2):not(#gd-none){width:13% !important;}
+ html body .crm-glass table.portal-table th:nth-child(3):not(#gd-none){width:13% !important;}
+ html body .crm-glass table.portal-table th:nth-child(4):not(#gd-none){width:20% !important;}
+ html body .crm-glass table.portal-table th:nth-child(6):not(#gd-none){width:13% !important;}
+ html body .crm-glass table.portal-table th:nth-child(7):not(#gd-none){width:14% !important;}
+ html body .crm-glass table.portal-table th:nth-child(8):not(#gd-none){width:8% !important;}
+}
+@media(min-width:901px) and (max-width:1280px){
+ html body .crm-glass .crm-layout:not(#gd-none):not(#gd-none2){grid-template-columns:184px minmax(0,1fr) !important;}
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){width:184px !important;flex-basis:184px !important;}
+ html body .crm-glass #crm-list-grid:not(#gd-none):not(#gd-none2){grid-template-columns:minmax(0,1fr) 208px !important;gap:10px !important;}
+ html body .crm-glass table.portal-table tbody td:not(#gd-none):not(#gd-none2){font-size:13.5px !important;padding-left:5px !important;padding-right:5px !important;}
+}
+@media(min-width:901px) and (max-width:1100px){
+ html body .crm-glass .crm-layout:not(#gd-none):not(#gd-none2){grid-template-columns:172px minmax(0,1fr) !important;}
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){width:172px !important;flex-basis:172px !important;}
+ html body .crm-glass #crm-list-grid:not(#gd-none):not(#gd-none2){grid-template-columns:minmax(0,1fr) 196px !important;}
 }
 </style>
 </body>
