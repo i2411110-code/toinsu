@@ -1268,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=460`;
+    let url = `components/${pageId}.html?v=461`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -2120,9 +2120,7 @@ window.openCrmClaimText = function(name) {
         const list = chosen();
         $('crm-claim-details').innerHTML = list.map(ins =>
             '<div class="crm-claim-detail"><b>' + esc(ins) + ' 내용</b>'
-            + '<div class="crm-claim-quick">' + ['수술비','통원 의료비','입원 의료비','진단비'].map(q =>
-                '<button type="button" data-ins="' + esc(ins) + '" data-q="' + q + '">' + q + '</button>').join('') + '</div>'
-            + '<input data-content="' + esc(ins) + '" value="' + esc(contents[ins] || '') + '" placeholder="예: 수술비 / 통원 의료비 / 직접 입력"></div>').join('');
+            + '<input data-content="' + esc(ins) + '" value="' + esc(contents[ins] || '') + '" placeholder="예: 수술비, 진단비"></div>').join('');
         if (!list.length) { $('crm-claim-results').innerHTML = '<p class="crm-claim-empty">보험사를 한 곳 이상 선택해 주세요.</p>'; return; }
         $('crm-claim-results').innerHTML = list.map((ins, idx) => {
             const isLina = ins.startsWith('라이나');
@@ -2138,11 +2136,10 @@ window.openCrmClaimText = function(name) {
         }).join('');
     };
     modal.addEventListener('input', e => {
-        if (e.target.dataset && e.target.dataset.content) { contents[e.target.dataset.content] = e.target.value; render(); }
+        if (e.target.dataset && e.target.dataset.content) { contents[e.target.dataset.content] = e.target.value; const v=e.target.value, k=e.target.dataset.content; render(); const n=modal.querySelector('[data-content="'+k+'"]'); if(n){n.focus(); n.setSelectionRange(v.length,v.length);} }
         else if (e.target.classList.contains('crm-claim-ins')) render();
     });
     modal.addEventListener('click', async e => {
-        if (e.target.dataset && e.target.dataset.q) { contents[e.target.dataset.ins] = e.target.dataset.q; render(); return; }
         if (e.target.classList && e.target.classList.contains('crm-claim-copy')) {
             const idx = e.target.dataset.idx, ta = $('crm-claim-res-' + idx);
             try { await navigator.clipboard.writeText(ta.value); }
