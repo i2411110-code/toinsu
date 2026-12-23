@@ -2821,7 +2821,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim.js?v=440"></script>
         <script src="./js/claim-dashboard.js?v=478"></script>
         <script src="./js/report.js?v=383"></script>
-        <script src="./js/report-excel.js?v=485"></script>
+        <script src="./js/report-excel.js?v=486"></script>
         <script src="./js/workmenu.js?v=427"></script>
         <script src="./js/work-tools.js?v=449"></script>
         <script src="./js/update-check.js"></script>
@@ -5614,7 +5614,10 @@ function tick(){
  var silGen=sil.replace(/\s*\(.*$/,''),silDate=(sil.match(/\(([^)]+)\)/)||[])[1]||'';
  var money=tot?tot.textContent.trim():'확인 필요';
  var moneyNum=money.replace(/원\s*$/,'');
- var html='<div class="gds-eyebrow">분석 결과 요약</div>'
+ var html=window.__gaonSummaryCollapsed
+ ?'<button type="button" onclick="if(window.rptExToggleSummary)window.rptExToggleSummary()" style="display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit;padding:2px 0"><b style="font-size:14px">분석 결과 요약</b><span style="font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1">'+esc(contracts+' · 매달 '+money)+'</span><span style="opacity:.7">▾</span></button>'
+ +'<button type="button" class="gds-callbtn" onclick="if(window.rptExStartCallFromDb)window.rptExStartCallFromDb()">이 결과로 콜 시작</button>'
+ :'<div class="gds-eyebrow">분석 결과 요약</div>'
  +'<div style="margin-top:10px"><span class="gds-cat">'+esc(cat&&cat.value?cat.value:'확인 필요')+'</span></div>'
  +'<div class="gds-money"><div class="gds-ml">월 보험료 합계</div><div class="gds-mv">'+esc(moneyNum)+(moneyNum!==money?'<small>원</small>':'')+'</div></div>'
  +'<div class="gds-kpis"><div class="gds-kpi"><div class="gds-kl">보험나이</div><div class="gds-kv">'+esc(age&&age.value?age.value:'확인 필요')+(age&&age.value?'<small>세</small>':'')+'</div></div>'
@@ -7860,7 +7863,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v485'; window.GAON_VERSION=VER;
+var VER='v486'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8245,7 +8248,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v485',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v486',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8253,7 +8256,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v485'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v486'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }

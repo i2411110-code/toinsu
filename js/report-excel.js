@@ -1280,7 +1280,7 @@ window.initRptExcelModule = function () {
       + '<div id="rptex-meta-warn" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-size:12.5px;font-weight:600;line-height:1.6;"></div>'
       + '</div>'
 
-      + '<div id="rptex-step-pills"></div><div id="rptex-checklist"></div><div id="rptex-contracts"></div>'
+      + '<div id="rptex-step-pills"></div><div id="rptex-checklist"></div><div id="rptex-contracts"></div><div id="rptex-method"></div>'
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
       + '<div id="rptex-step3-head"></div><div class="rptex-flow-wrap" id="rptex-flow-wrap" style="display:none;">'
       + '<div class="rptex-flow-title">카톡 발송 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
@@ -1593,7 +1593,7 @@ window.initRptExcelModule = function () {
       '.rptex-seq-done .ck{width:58px;height:58px;border-radius:50%;background:#16A34A;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}',
       '.rptex-seq-done h2{margin:0 0 8px;font-size:20px;color:#191F28;}',
       '.rptex-seq-done p{color:#64748B;font-size:14px;line-height:1.65;margin:0 0 18px;}',
-      /* ── v485 고객 리포트 링크 ── */
+      /* ── v486 고객 리포트 링크 ── */
       '.rptex-link-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;margin:14px 0;}',
       '@media(max-width:980px){.rptex-link-wrap{grid-template-columns:1fr;}}',
       '.rptex-link-head{margin-bottom:12px;}.rptex-link-head b{font-size:16px;}.rptex-link-head div div{font-size:12.5px;opacity:.75;margin-top:4px;}',
@@ -2336,7 +2336,7 @@ window.initRptExcelModule = function () {
 
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
 
-    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0; exState.openStep=1; exState.link=null;
+    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0; exState.openStep=1; exState.link=null; exState.method=0; window.__gaonSummaryCollapsed=false;
     renderAnalysisTable();
     renderPremiumTable();
     renderChecklist(); renderContracts();
@@ -2572,6 +2572,7 @@ window.initRptExcelModule = function () {
   window.rptExGoStep=function(n){
     if(!stepUnlocked(n)){showToast('이전 단계를 먼저 완료해 주세요.');return}
     exState.openStep=(exState.openStep===n)?0:n;
+    if(exState.openStep===3)exState.method=1; if(exState.openStep===4){exState.method=2;window.__gaonSummaryCollapsed=true;}
     renderChecklist(); renderContracts();
     if(exState.openStep===4)renderReportLink();
   };
@@ -2588,18 +2589,42 @@ window.initRptExcelModule = function () {
     if(h4)h4.innerHTML=showLink?'':stepHeadHtml(4,'고객 링크',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
     var linkBox=document.getElementById('rptex-report-link');
     if(linkBox&&!showLink)linkBox.innerHTML='';
+    var mb=document.getElementById('rptex-method');
+    if(mb){
+      if(!(exState&&exState.contractsDone)){mb.innerHTML='';}
+      else{
+        var mbtn=function(m,t,d){var on=exState.method===m;
+          return '<button type="button" onclick="window.rptExChooseMethod('+m+')" style="flex:1;min-width:200px;text-align:left;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;border:1px solid '+(on?'#38BDF8':'rgba(125,211,252,.4)')+';background:'+(on?'linear-gradient(135deg,rgba(37,99,235,.35),rgba(14,165,233,.2))':'transparent')+';color:inherit">'
+          +'<b style="font-size:14px">'+m+' '+t+'</b><span style="display:block;font-size:12.5px;opacity:.75;margin-top:4px;line-height:1.55">'+d+'</span></button>';};
+        mb.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:14px 16px;margin:12px 0;background:rgba(56,189,248,.05)">'
+          +'<b style="font-size:14px">진행 방법 고르기</b>'
+          +'<div style="font-size:12.5px;opacity:.75;margin:5px 0 11px">첫 인삿말과 명함은 두 방법 모두 똑같이 시작해요.</div>'
+          +'<div style="display:flex;gap:9px;flex-wrap:wrap">'
+          +mbtn(1,'기존 방법','카드·멘트를 순서대로 복사 1 / 6 단계로 보내요.')
+          +mbtn(2,'고객 링크','넣을 자료를 골라 고객 안내 페이지 링크로 보내요.')
+          +'</div></div>';
+      }
+    }
   }
   window.rptExDoneCheck=function(){
     if(window.__rptexCheckLeft>0){showToast('확인 필요 항목을 먼저 정리해 주세요.');return}
     exState.checkDone=1; exState.openStep=2; renderChecklist(); renderContracts();
     var c=document.getElementById('rptex-contracts'); if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
   };
-  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;exState.openStep=1;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
+  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;exState.openStep=1;exState.method=0;window.__gaonSummaryCollapsed=false;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
   window.rptExDoneContracts=function(){
-    exState.contractsDone=1; exState.openStep=3; renderChecklist(); renderContracts(); seqReset();
-    var fw=document.getElementById('rptex-flow-wrap'); if(fw)fw.scrollIntoView({behavior:'smooth',block:'start'});
+    exState.contractsDone=1; exState.openStep=0; exState.method=0; renderChecklist(); renderContracts();
+    var mb=document.getElementById('rptex-method'); if(mb)mb.scrollIntoView({behavior:'smooth',block:'center'});
   };
-  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
+  window.rptExChooseMethod=function(m){
+    exState.method=m;
+    if(m===2){exState.openStep=4;window.__gaonSummaryCollapsed=true;renderChecklist();renderContracts();renderReportLink();
+      var lb=document.getElementById('rptex-report-link'); if(lb)lb.scrollIntoView({behavior:'smooth',block:'start'});}
+    else{exState.openStep=3;renderChecklist();renderContracts();seqReset();
+      var fw=document.getElementById('rptex-flow-wrap'); if(fw)fw.scrollIntoView({behavior:'smooth',block:'start'});}
+  };
+  window.rptExToggleSummary=function(){window.__gaonSummaryCollapsed=!window.__gaonSummaryCollapsed;};
+  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;exState.method=0;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
   window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
   function renderContracts(){
     var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
@@ -2637,16 +2662,12 @@ window.initRptExcelModule = function () {
     if(window.switchGaonOfficeMenu)window.switchGaonOfficeMenu('call');
   };
 
-  // ── v485 고객 리포트 링크: 검수→계약→순서대로 복사→고객 링크 ──
+  // ── v486 고객 리포트 링크: 검수→계약→순서대로 복사→고객 링크 ──
   var LINK_ITEMS=[
     {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'아래에서 고객용으로 다듬으면 바로 반영돼요.',place:'main'},
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
     {id:'greet',name:'첫 인사 멘트',tag:'순서대로 복사 1단계',desc:'복사하던 첫 멘트가 그대로 들어가요.',place:'main'},
     {id:'cover',name:'보장 한눈에 카드',tag:'이미지 카드',desc:'보장합산 카드예요.',place:'more'},
-    {id:'silson',name:'실손 세대 안내',tag:'DB 분석',desc:'분석에서 판정한 실손 세대가 들어가요.',place:'more'},
-    {id:'quest',name:'상담 질문',tag:'DB 분석',desc:'상담 질문 멘트를 미리 보고 답할 수 있어요.',place:'more'},
-    {id:'report',name:'보장분석 리포트 4페이지',tag:'보장분석',desc:'요약·보장·부족·제안으로 나눠 보여줘요.',place:'more'},
-    {id:'card',name:'담당자 명함',tag:'명함',desc:'등록한 명함이 담당자 카드와 함께 보여요.',place:'more'}
   ];
   function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
   function linkNeedDefault(){
@@ -2665,7 +2686,7 @@ window.initRptExcelModule = function () {
       items:JSON.parse(JSON.stringify(LINK_ITEMS)),
       needMent:linkNeedDefault(),
       greetMent:(greetEl&&greetEl.value)||(gState?buildGreetingMsg(gState):''),
-      greeting:'상담 내용 정리해서 보내드려요. 천천히 살펴보세요.',
+      greeting:'상담 내용 정리해서 보내드려요. 천천히 살펴보세요.', guideMent:'',
       phone:window.currentUserPhone||'',
       affiliation:window.currentUserAffiliation||'',
       logo:logo,photo:photo,
@@ -2681,6 +2702,15 @@ window.initRptExcelModule = function () {
     return L.logo?'<img src="'+L.logo+'" alt="로고" style="max-height:34px;max-width:190px;object-fit:contain">'
       :esc(linkAffilShort(L.affiliation)||'소속');
   }
+  function linkGuideDefault(L){
+    return (gState.customerName||'고객')+'님, 분석 결과 링크 보내드렸어요. 위 링크를 눌러 천천히 살펴보세요. 궁금한 부분은 편하게 말씀해 주세요.'
+      +(L.phone?'\n'+(linkAffilShort(L.affiliation)||'')+' '+getCurrentAdvisorName()+' · '+L.phone:'');
+  }
+  window.rptExLinkGuideCopy=async function(){
+    var L=linkState();var t=L.guideMent||linkGuideDefault(L);
+    try{await navigator.clipboard.writeText(t);showToast('안내 멘트가 복사됐어요.');}
+    catch(e){prompt('안내 멘트를 복사해 주세요.',t);}
+  };
   function renderReportLink(){
     var box=document.getElementById('rptex-report-link'); if(!box||!gState)return;
     if(exState.openStep!==4){box.innerHTML='';return;}
@@ -2708,6 +2738,8 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-card"><h4><span>1</span>이 고객에게 보낼 자료</h4>'
       +'<label>고객 이름</label><input type="text" value="'+esc(gState.customerName)+'" readonly>'
       +'<label>보장 내역</label><div class="rptex-link-summary">보험 <b>'+included.length+'개</b> · 매달 <b>'+total.toLocaleString()+'원</b><br>포함한 계약만 고객 화면에 들어가요.</div>'
+      +'<label>한 장 요약표</label><textarea rows="4" readonly>'+esc((exState.rows||[]).filter(function(r){return r.recommend!==undefined;}).slice(0,9).map(function(r){return r.label+' '+(r.customerSum?r.customerSum.toLocaleString()+'만원':'미가입')+' / 권장 '+r.recommend.toLocaleString()+'만원';}).join('\n'))+'</textarea>'
+      +'<div class="rptex-link-note">분석값으로 자동 채워져요. 따로 붙여넣지 않아도 돼요.</div>'
       +'<label>분석에서 가져온 카드·멘트</label><div class="rptex-link-summary">다시 입력하지 않아요. <b>메인 / 더보기 / 제외</b>와 순서만 정하면 돼요.</div>'
       +srcHtml
       +'<label>니즈환기 멘트 다듬기</label><textarea rows="3" oninput="window.rptExLinkField(\'needMent\',this.value)">'+esc(L.needMent)+'</textarea>'
@@ -2766,6 +2798,8 @@ window.initRptExcelModule = function () {
         +' · 열람 '+(created.views||0)+'회</div>'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡으로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div></div></div>':'')
+      +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
+      +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
       +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요.</div>'
       +'</div></div>'
       +'<div class="rptex-link-phone"><div class="rptex-link-phone-label">고객이 보는 화면</div><div class="rptex-link-screen" id="rptex-link-preview"></div></div>'
@@ -2779,22 +2813,36 @@ window.initRptExcelModule = function () {
     var total=included.reduce(function(s,p){return s+(p.amount||0);},0);
     var main=L.items.filter(function(x){return x.place==='main';});
     var more=L.items.filter(function(x){return x.place==='more';});
+    var today=new Date();var basis=today.getFullYear()+'년 '+(today.getMonth()+1)+'월 '+today.getDate()+'일';
     el.style.background=L.design.bg;
     el.style.fontSize=(15*Number(L.design.font||1))+'px';
+    var acc=function(t,d){return '<div style="border-top:1px solid #F2F4F6;padding:13px 2px"><b style="font-size:.98em">'+t+'</b><small style="display:block;color:#8B95A1;margin-top:3px">'+d+'</small></div>';};
+    var itemCard=function(x){
+      if(x.id==='need')return '<div style="background:#EEF4FF;border-radius:'+L.design.radius+';padding:15px 17px;margin-bottom:22px"><small style="color:'+L.design.color+';font-weight:800">먼저 보실 부분</small><b style="display:block;line-height:1.6;margin-top:5px;white-space:pre-wrap">'+esc(L.needMent)+'</b></div>';
+      if(x.id==='greet')return '<div style="margin-bottom:22px"><b>'+esc(gState.customerName)+'님께</b><div style="background:#F7F8FA;border-radius:12px;padding:13px 15px;line-height:1.7;margin-top:9px;white-space:pre-wrap;font-size:.93em">'+esc(L.greetMent)+'</div></div>';
+      return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
+    };
     el.innerHTML='<div class="rptex-link-phead"><div>'+linkLogoHtml(L)+'</div><span>☰</span></div>'
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님께</div>'
       +'<div class="rptex-link-hero">소중한 보험,<br>한곳에서 챙겨드릴게요</div>'
-      +(main.some(function(x){return x.id==='need';})?'<div class="rptex-link-need" style="background:'+L.design.color+';border-radius:'+L.design.radius+'"><small>먼저 보실 부분</small><b>'+esc(L.needMent)+'</b></div>':'')
-      +main.filter(function(x){return x.id!=='need';}).map(function(x){
-        return '<div class="rptex-link-pcard" style="border-radius:'+L.design.radius+'"><b>'+esc(x.name)+'</b><small>'+esc(x.tag)+'</small></div>';
-      }).join('')
-      +'<div class="rptex-link-pcard" style="border-radius:'+L.design.radius+'"><b>내 보험 한눈에</b>'
-      +'<div class="rptex-link-stats"><span>가입한 보험<b>'+included.length+'개</b></span><span>매달 보험료<b>'+total.toLocaleString()+'원</b></span></div></div>'
-      +(more.length?'<div class="rptex-link-pcard" style="border-radius:'+L.design.radius+'"><b>더보기 자료</b><small>'
-        +more.map(function(x){return esc(x.name);}).join(' · ')+'</small></div>':'')
-      +'<div class="rptex-link-pcard" style="border-radius:'+L.design.radius+'"><div class="rptex-link-agent">'
-      +'<span class="rptex-link-avatar">'+(L.photo?'<img src="'+L.photo+'" alt="">':esc((linkAffilShort(L.affiliation)||'담').charAt(0)))+'</span>'
-      +'<span><b>'+esc(getCurrentAdvisorName())+'</b><small>'+esc(linkAffilShort(L.affiliation))+(L.phone?' · '+esc(L.phone):'')+'</small></span></div></div>'
+      +'<div style="color:#6B7684;line-height:1.65;margin-bottom:20px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
+      +'<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">내 보험 한눈에</b>'
+      +'<div style="color:#6B7684;font-size:.87em;line-height:1.65;margin:10px 0 14px">조회 기준 '+basis+'<br>내용이 달라졌다면 알려주세요.</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><span><small style="color:#8B95A1;font-weight:700">가입한 보험</small><b style="display:block;font-size:1.45em;margin-top:4px">'+included.length+'<span style="font-size:.55em;color:#6B7684">개</span></b></span>'
+      +'<span><small style="color:#8B95A1;font-weight:700">매달 보험료</small><b style="display:block;font-size:1.45em;margin-top:4px">'+total.toLocaleString()+'<span style="font-size:.55em;color:#6B7684">원</span></b></span></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">'
+      +['보장 한눈에','가입 내역','내 보험 달력','보장 시나리오'].map(function(t){return '<span style="background:#EEF4FF;color:#1B64DA;font-weight:800;padding:11px;border-radius:10px;display:flex;justify-content:space-between;font-size:.9em">'+t+'<span>⌄</span></span>';}).join('')
+      +'</div></div>'
+      +main.map(itemCard).join('')
+      +'<div style="margin-bottom:24px"><b style="font-size:1.1em">보장 한눈에</b>'+acc('암 보장','항목별 합계')+acc('뇌·심장 보장','항목별 합계')+'</div>'
+      +'<div style="margin-bottom:24px"><b style="font-size:1.1em">가입 내역</b>'+acc('가입한 보험 '+included.length+'개','월 보험료')+'</div>'
+      +'<div style="margin-bottom:24px"><b style="font-size:1.1em">보장 시나리오</b>'+acc('암 진단을 받으면','준비된 보장')+acc('수술을 받으면','준비된 보장')+'</div>'
+      +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">오른쪽 위 메뉴에서도 열 수 있어요.</div>'+more.map(itemCard).join('')+'</div>':'')
+      +'<div><div class="rptex-link-agent"><span class="rptex-link-avatar">'
+      +(L.photo?'<img src="'+L.photo+'" alt="">':esc((linkAffilShort(L.affiliation)||'담').charAt(0)))+'</span>'
+      +'<span><b>'+esc(getCurrentAdvisorName())+'</b><small style="display:block;color:#8B95A1">'+esc(linkAffilShort(L.affiliation))+(L.phone?' · '+esc(L.phone):'')+'</small></span></div>'
+      +'<div style="margin-top:16px"><b>궁금한 점이 있으신가요?</b><span style="display:block;text-align:center;background:'+L.design.color+';color:#fff;font-weight:800;padding:13px;border-radius:12px;margin-top:10px">전화로 물어보기</span>'
+      +'<span style="display:block;text-align:center;background:#EEF4FF;color:#1B64DA;font-weight:800;padding:12px;border-radius:12px;margin-top:8px">카카오톡으로 문의하기</span></div></div>'
       +'</div>';
     var lp=document.getElementById('rptex-link-logo-prev'); if(lp)lp.innerHTML=linkLogoHtml(L);
     var ml=document.getElementById('rptex-link-msg-logo'); if(ml)ml.innerHTML=linkLogoHtml(L);
@@ -2882,33 +2930,14 @@ window.initRptExcelModule = function () {
       affiliation:L.affiliation,affiliationShort:linkAffilShort(L.affiliation),
       advisorName:getCurrentAdvisorName(),phone:L.phone,logo:L.logo,photo:L.photo,
       greeting:L.greeting,needMent:L.needMent,greetMent:L.greetMent,
-      questionMent:buildQuestionMsg(gState.category),
-      silsonText:sil?('지금 실손은 '+sil.label+'이에요. 병원비 돌려받는 비율과 갱신 조건을 상담 때 같이 확인해요.')
-        :'실손 가입 여부와 세대는 상담 때 같이 확인해요.',
       items:L.items.map(function(x){return {id:x.id,place:x.place};}),
       pages:L.pages.slice(),design:L.design,
       mustRows:mustRows,coverRows:coverRows,coverAcc:coverAcc,contractAcc:contractAcc,scenarioAcc:scen,
       calendar:exState.sangryeongDate?[[exState.sangryeongDate,'다음 상령일','상령일']]:[],
-      reportPages:[
-        {title:'1쪽 요약',body:gState.customerName+'님 · 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원\n'+L.needMent},
-        {title:'2쪽 보장',body:coverAcc.map(function(c){return c[0]+'\n'+c[2];}).join('\n\n')},
-        {title:'3쪽 부족',body:lows.length?lows.map(function(r){return '· '+r.label+' '+(r.customerSum?linkRowAmount(r):'미가입')
-          +(r.recommend!==undefined?' (권장 '+r.recommend.toLocaleString()+'만원)':'');}).join('\n'):'크게 부족한 항목은 없어요.'},
-        {title:'4쪽 제안',body:(oks.length?'잘 준비된 항목 '+oks.length+'개는 유지하고, ':'')+'확인 필요한 항목부터 우선순위를 정해 보완하는 방향을 상담 때 같이 정해요.'}
-      ],
-      bizCard:bizCard||''
+      bizCard:''
     };
   }
-  async function linkBizCardData(){
-    var L=linkState();
-    var use=L.items.some(function(x){return x.id==='card'&&x.place!=='off';});
-    var url=use?loadBizCard():'';
-    if(!url)return '';
-    try{
-      var blob=await (await fetch(url)).blob();
-      return await linkResizeImg(blob,900);
-    }catch(e){return url;}
-  }
+  async function linkBizCardData(){return '';}
   async function linkIdToken(){
     if(!window.__firestoreDb)throw new Error('로그인 정보를 확인할 수 없어요. 새로고침 후 다시 시도해 주세요.');
     var am=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');

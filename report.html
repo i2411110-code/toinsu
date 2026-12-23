@@ -17,9 +17,10 @@
 .who{color:var(--acc,#3182f6);font-weight:800;font-size:1.05em;margin:14px 0 8px}
 .hero{font-size:1.85em;font-weight:900;letter-spacing:-.035em;line-height:1.3;margin:0}
 .herosub{color:#6b7684;line-height:1.65;margin:12px 0 22px;font-size:.95em}
-.need{background:var(--acc,#3182f6);color:#fff;border-radius:var(--rad,18px);padding:18px;margin-bottom:14px}
-.need small{opacity:.85;font-weight:800}.need b{display:block;font-size:1.12em;line-height:1.55;margin-top:6px;white-space:pre-wrap}
-.pcard{border:1px solid #eef0f3;border-radius:var(--rad,18px);padding:20px;margin-bottom:14px;background:#fff}
+.need{background:#eef4ff;color:#191f28;border-radius:var(--rad,18px);padding:18px;margin-bottom:14px}
+.need small{color:var(--acc,#1b64da);font-weight:800}.need b{display:block;font-size:1.12em;line-height:1.55;margin-top:6px;white-space:pre-wrap}
+.pcard{padding:0;margin-bottom:26px;background:transparent}
+.gray{background:#f7f8fa;border-radius:var(--rad,16px);padding:18px;margin-bottom:26px}
 .pcard h3{margin:0 0 6px;font-size:1.15em;letter-spacing:-.02em}
 .pcard .desc{color:#6b7684;font-size:.88em;line-height:1.65;margin:0 0 14px}
 .basis{background:#f7f8fa;border-radius:12px;padding:13px 15px;font-size:.88em;line-height:1.65;color:#4e5968;margin-bottom:12px}
@@ -95,7 +96,7 @@
 <div class="light" id="light"><div class="lightBox" id="lightBox"></div></div>
 <script>
 var ID=new URLSearchParams(location.search).get('id')||'';
-var DATA=null, curPage='home', claimSel={'진단비':true};
+var DATA=null, curPage='home', claimSel={};
 var PAGE_NAMES={home:'홈',guide:'보장 가이드',pension:'연금·저축 가이드',claim:'보험금 청구 서류 안내',faq:'FAQ'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function won(n){return Number(n||0).toLocaleString('ko-KR');}
@@ -150,20 +151,6 @@ function itemHtml(it){
   if(it.id==='greet')return '<div class="pcard"><h3>'+esc(name)+'님께</h3><div class="ment">'+esc(DATA.greetMent||DATA.greeting||'')+'</div></div>';
   if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="필수보장">'+barsHtml(DATA.mustRows)+'</div></div>';
   if(it.id==='cover')return '<div class="pcard"><h3>보장 한눈에</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="보장 한눈에">'+barsHtml(DATA.coverRows)+'</div></div>';
-  if(it.id==='silson')return '<div class="pcard"><h3>실손보험 세대 안내</h3><div class="ment">'+esc(DATA.silsonText||'실손 가입 여부와 세대는 상담 때 같이 확인해요.')+'</div></div>';
-  if(it.id==='quest')return '<div class="pcard"><h3>상담 전에 여쭤볼게요</h3><div class="ment">'+esc(DATA.questionMent||'')+'</div></div>';
-  if(it.id==='report'){
-    var pages=DATA.reportPages||[];
-    return '<div class="pcard"><h3>보장분석 리포트</h3><p class="desc">자세한 분석 4페이지예요. 눌러서 보세요.</p>'
-      +'<div class="pages">'+pages.map(function(p,i){return '<button type="button" data-report-page="'+i+'" class="'+(i===0?'on':'')+'">'+esc(p.title)+'</button>';}).join('')+'</div>'
-      +'<div class="pageBody" id="reportPageBody">'+esc(pages[0]?pages[0].body:'')+'</div></div>';
-  }
-  if(it.id==='card'){
-    return '<div class="pcard"><h3>담당자 명함</h3>'
-      +(DATA.bizCard?'<img class="bizcard" src="'+esc(DATA.bizCard)+'" alt="담당자 명함">'
-        :'<div class="ment"><b>'+esc(DATA.advisorName||'담당자')+'</b>\n'+esc(DATA.affiliationShort||'')+(DATA.phone?'\n'+esc(DATA.phone):'')+'</div>')
-      +'</div>';
-  }
   return '';
 }
 function ctaHtml(title){
@@ -192,11 +179,22 @@ function guidePage(el,eyebrow,title,sub,items,cta){
     };
   });
 }
-var CLAIM={'진단비':['진단서','신분증 사본','통장 사본'],'수술비':['진단서','수술확인서','통장 사본'],'입원비':['입퇴원확인서','진료비 영수증','진료비 세부내역서'],'실손':['진료비 영수증','진료비 세부내역서','처방전'],'골절':['진단서','엑스레이 판독지','통장 사본']};
+var CLAIM={
+'통원 의료비':[['진료비 영수증','병원·약국 것 모두'],['진료비 세부내역서','비급여 항목이 있을 때'],['처방전 (환자 보관용)','병명 코드가 있어요'],['외래·진료·통원확인서','10만원 이하는 처방전으로 대신 가능']],
+'입원 의료비':[['진단서','병명 코드와 입원·퇴원 날짜'],['진료비 영수증',''],['진료비 세부내역서','비급여 항목이 있을 때']],
+'입원일당':[['입퇴원확인서','병명 코드가 적힌 것']],
+'수술비':[['수술확인서','병명 코드·수술명·수술 날짜'],['진료비 세부내역서','']],
+'암 진단비':[['진단서','병명 코드'],['초진차트','처음 진료받은 날 기록'],['조직검사 결과지','혈액암은 골수·혈액검사 결과지']],
+'뇌질환 진단비':[['진단서','병명 코드'],['초진차트','응급실이면 응급실 기록지'],['검사 판독지','CT·MRI·MRA 등']],
+'심장질환 진단비':[['진단서','병명 코드'],['초진차트','응급실이면 응급실 기록지'],['검사 판독지','심장초음파·심전도 등']],
+'골절 진단비':[['진단서 또는 진료확인서','병명 코드']],
+'화상 진단비':[['진단서','화상 깊이']],
+'응급실 · 깁스':[['진단서','병명 코드'],['진료비 영수증',''],['진료비 세부내역서','']],
+'후유장해':[['후유장해진단서','발급 전에 먼저 연락 주세요']]};
+var claimSel={};
 function claimDocs(){
-  var docs=[];
-  Object.keys(claimSel).forEach(function(k){if(claimSel[k])CLAIM[k].forEach(function(d){if(docs.indexOf(d)<0)docs.push(d);});});
-  return docs;
+  var picked=Object.keys(claimSel).filter(function(k){return claimSel[k];});
+  return picked.map(function(k){return k+'\n'+CLAIM[k].map(function(d){return '· '+d[0]+(d[1]?' ('+d[1]+')':'');}).join('\n');}).join('\n\n');
 }
 function renderClaim(){
   var el=document.getElementById('page-claim');
@@ -206,13 +204,14 @@ function renderClaim(){
     +'<div class="chips">'+Object.keys(CLAIM).map(function(k){
       return '<button class="chip'+(claimSel[k]?' on':'')+'" type="button" data-claim="'+esc(k)+'">'+esc(k)+'</button>';
     }).join('')+'</div>'
-    +'<div class="docs">'+(docs.length?'<b>준비할 서류</b><br>'+docs.map(function(d){return '· '+esc(d);}).join('<br>'):'위에서 청구할 것을 골라주세요.')+'</div>'
+    +'<div class="docs">'+(docs?'<b>준비할 서류</b><br>'+esc(docs).replace(/\n/g,'<br>'):'위에서 청구할 것을 골라주세요.')+'</div>'
+    +'<div class="pcard" style="margin-top:22px"><h3>실손보험 청구의 기본</h3><p class="desc" style="margin:0">진료비 영수증과 세부내역서가 기본이에요. 서류를 준비해 사진으로 보내주시면 접수를 도와드려요. 큰 금액은 원본을 보관해 주세요.</p></div>'
     +'<div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="claimCopy">복사하기</button><button class="btn" type="button" id="claimShare">공유하기</button></div>'
     +ctaHtml('도움이 필요하신가요?');
   el.querySelectorAll('[data-claim]').forEach(function(b){
     b.onclick=function(){claimSel[b.dataset.claim]=!claimSel[b.dataset.claim];renderClaim();bindCopyPhone(el);};
   });
-  var text='준비할 서류\n'+docs.map(function(d){return '· '+d;}).join('\n');
+  var text='준비할 서류\n'+docs;
   document.getElementById('claimCopy').onclick=async function(){
     try{await navigator.clipboard.writeText(text);this.textContent='복사됐어요';}catch(e){alert(text);}
   };
@@ -272,8 +271,7 @@ function render(expiresAt){
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님께</div>'
     +'<p class="hero">소중한 보험,<br>한곳에서 챙겨드릴게요</p>'
     +'<p class="herosub">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</p>'
-    +main.map(itemHtml).join('')
-    +'<div class="pcard"><h3>내 보험 한눈에</h3>'
+    +'<div class="gray"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
     +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>내용이 달라졌다면 알려주세요. 바로 고쳐드릴게요.</div>'
     +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
     +'<div class="stat"><small>매달 보험료</small><b>'+won(DATA.monthlyPremium)+'<span>원</span></b></div></div>'
@@ -281,6 +279,7 @@ function render(expiresAt){
     +'<button type="button" data-jump="sec-list">가입 내역 <span>⌄</span></button>'
     +(cal.length?'<button type="button" data-jump="sec-cal">내 보험 달력 <span>⌄</span></button>':'')
     +'<button type="button" data-jump="sec-scen">보장 시나리오 <span>⌄</span></button></div></div>'
+    +main.map(itemHtml).join('')
     +'<div class="pcard" id="sec-cover"><h3>보장 한눈에</h3><p class="desc">항목별로 받을 수 있는 금액을 모두 더했어요. 눌러서 자세히 보세요.</p>'+accHtml(DATA.coverAcc)+'</div>'
     +'<div class="pcard" id="sec-list"><h3>가입 내역</h3><p class="desc">보험을 누르면 월 보험료가 보여요.</p>'+accHtml(DATA.contractAcc)+'</div>'
     +(cal.length?'<div class="pcard" id="sec-cal"><h3>내 보험 달력</h3><p class="desc">챙길 날짜를 모아뒀어요.</p>'
@@ -293,7 +292,7 @@ function render(expiresAt){
     +(expiresAt?'<br>이 링크는 '+new Date(expiresAt).toLocaleDateString('ko-KR')+'까지 열 수 있어요.':'')+'</p>';
 
   guidePage(document.getElementById('page-guide'),'보장 가이드','알아두면 좋은<br>보장 이야기',
-    '가입하신 보장을 이해하는 데 도움이 되는 글을 모았어요.',[
+    '큰돈 드는 일부터, 보험료가 저축보다 앞서지 않게, 가입한 보험도 다시 보는 순서로 정리했어요.',[
     ['보장 가입 요령','꼭 필요한 보장부터 채우는 순서','큰 병 진단비와 실손처럼 목돈이 드는 항목부터 확인하고, 그다음 수술·입원 보장을 채우는 순서가 좋아요. 이미 든든한 항목은 유지하고 비어 있는 곳만 보완하면 보험료 부담을 줄일 수 있어요.'],
     ['진단비가 지급되는 기준','진단 확정 시점에 받는 돈','진단비는 병원에서 진단이 확정됐을 때 약관 기준에 따라 지급돼요. 같은 병명이라도 진단 코드와 약관 정의에 따라 달라질 수 있어, 청구 전에 담당자와 먼저 확인하세요.'],
     ['뇌·심장 치료비 보장','진단비와 치료비를 나눠 보기','뇌·심장은 진단비뿐 아니라 수술과 재활까지 비용이 이어질 수 있어요. 진단비 금액과 함께 수술비·입원 보장이 있는지 같이 보세요.'],
@@ -301,7 +300,7 @@ function render(expiresAt){
     ['보험료 줄이는 법','해지 전에 조정부터','보험료가 부담되면 바로 해지하기보다, 겹치는 특약을 줄이거나 납입 기간을 조정할 수 있는지 먼저 확인하세요. 해지하면 기존 보장이 사라지고 다시 가입할 때 조건이 달라질 수 있어요.']
   ],'내 보험도 궁금하시다면');
   guidePage(document.getElementById('page-pension'),'연금·저축 가이드','노후 준비,<br>차근차근 살펴봐요',
-    '연금과 저축성 보험을 고를 때 확인할 부분을 정리했어요.',[
+    '목돈 계산, 월급날 먼저 떼기, 매달 들어오는 돈 순서로 살펴봐요.',[
     ['연금·저축성 보험 비교','세제 혜택과 받는 방법','연금저축은 세액공제 혜택이 있지만 중도 해지 시 불이익이 있을 수 있어요. 연금보험은 비과세 요건과 연금 수령 방식이 중요해요. 목적에 맞는 쪽을 고르세요.'],
     ['은퇴 뒤 매달 받을 돈','지금 준비로 얼마가 될까','국민연금 예상액에 개인연금과 저축을 더해 보면 부족한 금액이 보여요. 부족분을 매달 얼마씩, 몇 년 준비할지 역산하면 계획이 구체해져요.'],
     ['중도 해지 주의','오래 유지할 수 있는 금액으로','연금·저축성 상품은 초기에 해지하면 원금보다 적게 받을 수 있어요. 무리 없는 금액으로 오래 유지하는 것이 중요해요.']
@@ -310,7 +309,9 @@ function render(expiresAt){
   var faq=document.getElementById('page-faq');
   faq.innerHTML='<div class="who">FAQ</div><p class="hero" style="font-size:1.5em">자주 묻는 질문</p>'
     +'<p class="herosub">궁금해하시는 내용을 모았어요.</p><div class="pcard">'+accHtml([
+    ['점검만 받아도 되나요?','','네, 지금 보장만 확인하고 결정은 나중에 하셔도 돼요.'],
     ['보험료가 왜 보험사마다 다른가요?','','같은 보장이라도 보험사마다 위험률과 사업비가 달라 보험료가 달라져요.'],
+    ['추천 기준은 무엇인가요?','','권장 금액과 지금 보장 차이를 기준으로, 비어 있는 부분부터 살펴봐요.'],
     ['부족한 부분만 골라서 가입할 수 있나요?','','네, 비어 있는 보장만 따로 채우는 설계도 가능해요.'],
     ['기존 보험을 해지하면 어떻게 되나요?','','해지하면 그동안의 보장이 사라지고, 다시 가입할 때 조건이 달라질 수 있어요. 해지 전에 꼭 같이 확인해요.'],
     ['연락을 그만 받고 싶으면 어떻게 하나요?','','담당자에게 알려주시면 안내 연락을 멈춰드려요.']
