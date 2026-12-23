@@ -1268,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=481`;
+    let url = `components/${pageId}.html?v=482`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -5317,11 +5317,19 @@ window.switchGaonOfficeMenu = function(menu) {
         });
     }
     function render() {
+        if (window.__gaonDbCallSeed) {
+            var seed = window.__gaonDbCallSeed; window.__gaonDbCallSeed = null;
+            var map = {'또래월보험비교':'peer','월또래보험비교':'peer','실비부족':'silbi','종합분석':'total','보장부족':'lack','보장과잉':'over'};
+            if (map[seed.category]) cat = map[seed.category];
+            hist = ['open'];
+            var nm = document.getElementById('gof-cname'); if (nm && seed.name) nm.value = seed.name;
+            window.__gaonDbCallLack = seed.lack || '';
+        }
         var stage = document.getElementById('gof-stage');
         if (!stage) return;
         renderCats();
         var c = curCat(), id = hist[hist.length - 1], h = '';
-        if (id === 'open') { h = card(c.label + ' · 오프닝', c.open) + react(); }
+        if (id === 'open') { h = (window.__gaonDbCallLack ? '<div class="gof-card" style="margin-bottom:12px"><span class="gof-tag">DB 분석 결과</span><p style="margin:0;font-weight:800">가장 큰 부족 보장 · ' + esc(window.__gaonDbCallLack) + '</p></div>' : '') + card(c.label + ' · 오프닝', c.open) + react(); }
         else if (id === 'interest') {
             h = card(c.label + ' · 상황 확인', [['확인 질문', c.check],
                 ['이유', '정확히 보려면 지금 가입 내역이 있어야 중복이랑 부족을 나눌 수 있어요.']]) + react();

@@ -1182,7 +1182,7 @@
     var rows = exState.rows || [];
     var cnt = { low: 0, unregistered: 0, excess: 0 };
     rows.forEach(function (r) { if (cnt[r.status] !== undefined) cnt[r.status]++; });
-    var total = gState.premiums.reduce(function (s, p) { return s + (p.amount || 0); }, 0);
+    var total = gState.premiums.reduce(function(s,p){ return s+(p.excluded?0:(p.amount||0)); },0);
     var level = evalLevel(gState.age || 40, total);
     var hidden = (exState.renewalStats && exState.renewalStats.hidden) || 0;
 
@@ -1280,6 +1280,7 @@ window.initRptExcelModule = function () {
       + '<div id="rptex-meta-warn" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-size:12.5px;font-weight:600;line-height:1.6;"></div>'
       + '</div>'
 
+      + '<div id="rptex-checklist"></div><div id="rptex-contracts"></div>'
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
       + '<div class="rptex-flow-wrap">'
       + '<div class="rptex-flow-title">카톡 발송 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
@@ -2271,8 +2272,10 @@ window.initRptExcelModule = function () {
 
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
 
+    exState.excluded={}; exState.checkConfirmed={};
     renderAnalysisTable();
     renderPremiumTable();
+    renderChecklist(); renderContracts();
     renderEssentialGrid();
 
     // 가이드가 이미 펼쳐져 있는 상태였다면(고객 전환 시) 새 나이 기준으로 갱신
@@ -2301,12 +2304,12 @@ window.initRptExcelModule = function () {
       if (body && body.style.display !== 'none') renderAgeGuideTable();
     };
     if (genEl) genEl.onchange = function() { gState.gender = this.value; renderImageJobs(); };
-    if (catEl) catEl.onchange = function() { gState.category = this.value; gState.categoryConfirmed = !!this.value; gState.purposeLabel = ''; var im = document.getElementById('rptex-flow-imgmsg'); if (im) delete im.dataset.dirty; refreshFlowMessages(); };
+    if (catEl) catEl.onchange = function() { gState.category = this.value; gState.categoryConfirmed = !!this.value; gState.purposeLabel = ''; var im = document.getElementById('rptex-flow-imgmsg'); if (im) delete im.dataset.dirty; refreshFlowMessages(); renderChecklist(); };
     if (dtEl) dtEl.oninput = function() {
       gState.applyDateTime = this.value;
       var timeEl = document.getElementById('rptex-flow-time');
       if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
-      refreshFlowWarn(); renderSeq();
+      refreshFlowWarn(); renderSeq(); renderChecklist();
     };
     if (livEl) livEl.oninput = function() { livingManual = true; renderImageJobs(); };
   }
@@ -2447,6 +2450,64 @@ window.initRptExcelModule = function () {
     }
   };
 
+
+  // ── v482 분석 전 검수 · 계약 포함/제외 · DB로 콜 시작 ──
+  function dupCompanies(){var seen={},dups=[];(exState.companies||[]).forEach(function(c){var k=String(c||'').trim();if(!k)return;if(seen[k]&&dups.indexOf(k)<0)dups.push(k);seen[k]=1});return dups}
+  function renderChecklist(){
+    var box=document.getElementById('rptex-checklist'); if(!box||!gState)return;
+    var conf=exState.checkConfirmed||(exState.checkConfirmed={});
+    var total=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);
+    var included=gState.premiums.filter(function(p){return !p.excluded}).length;
+    var dups=dupCompanies();
+    var items=[
+      ['name','고객명',gState.customerName&&gState.customerName!=='고객'?gState.customerName:'확인 필요',!!(gState.customerName&&gState.customerName!=='고객')],
+      ['dt','신청 일시',gState.applyDateTime||'확인 필요',!!gState.applyDateTime],
+      ['cat','상담 카테고리',gState.category||'확인 필요',!!gState.categoryConfirmed],
+      ['cnt','계약 수',included+'건 포함',included>0],
+      ['prem','월 보험료 합계',total?total.toLocaleString()+'원':'확인 필요',total>0],
+      ['dup','중복 계약 의심',dups.length?dups.join(', ')+' 같은 이름 2건 이상':'없음',!dups.length||!!conf.dup]
+    ];
+    var left=items.filter(function(x){return !x[3]}).length;
+    window.__rptexCheckLeft=left;
+    box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.07)">'
+      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>분석 전 검수</b><span style="font-size:12.5px;opacity:.8">'+(left?('확인 필요 '+left+'개 — 정리 전에는 멘트 복사가 열리지 않아요'):'모두 확인됐어요')+'</span></div>'
+      +items.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25)"><div><b style="font-size:13.5px">'+x[1]+'</b><div style="font-size:12.5px;opacity:.75">'+esc(x[2])+'</div></div>'
+        +(x[3]?'<span style="color:#22C55E;font-weight:800;font-size:12.5px">확인됨</span>'
+              :(x[0]==='dup'?'<button type="button" class="rptex-sumbar-btn" onclick="window.rptExConfirmCheck(\'dup\')">중복 아님으로 확인</button>'
+                            :'<span style="color:#F59E0B;font-weight:800;font-size:12.5px">확인 필요</span>'))
+        +'</div>'}).join('')
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn-action" style="width:auto;padding:10px 18px" onclick="window.rptExStartCallFromDb()">이 결과로 콜 시작</button></div></div>';
+  }
+  window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
+  function renderContracts(){
+    var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
+    var total=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);
+    var cancer=exState.rows.filter(function(r){return r.label==='일반암진단'})[0];
+    box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.05)">'
+      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>계약 포함·제외</b><span style="font-size:12.5px;opacity:.8">포함 '+gState.premiums.filter(function(p){return !p.excluded}).length+'건 · 월 '+total.toLocaleString()+'원'+(cancer?(' · 암 '+(cancer.customerSum||0).toLocaleString()+'만원'):'')+'</span></div>'
+      +gState.premiums.map(function(p,i){return '<label style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25);opacity:'+(p.excluded?'.45':'1')+'"><span><b style="font-size:13.5px">'+esc(p.name||('계약 '+(i+1)))+'</b><span style="display:block;font-size:12.5px;opacity:.75">월 '+(p.amount?p.amount.toLocaleString()+'원':'-')+'</span></span><input type="checkbox" '+(p.excluded?'':'checked')+' onchange="window.rptExToggleContract('+i+',this.checked)" style="width:22px;height:22px;accent-color:#0EA5E9"></label>'}).join('')
+      +'<div style="font-size:12.5px;opacity:.75;margin-top:10px">제외한 계약은 요약·부족액·이미지 카드 계산에서 빠집니다. 원본 붙여넣기는 바꾸지 않습니다.</div></div>';
+  }
+  window.rptExToggleContract=function(i,on){
+    if(!gState||!gState.premiums[i])return;
+    gState.premiums[i].excluded=!on;
+    exState.rows.forEach(function(r){
+      if(r.perProduct&&r.perProduct.length){r.customerSum=r.perProduct.reduce(function(s,v,ci){return s+((gState.premiums[ci]&&gState.premiums[ci].excluded)?0:(v||0))},0);
+        r.status=r.recommend!==undefined?computeRowStatus(r.customerSum,r.recommend):(r.customerSum>0?'ok':'unregistered');}
+    });
+    gState.lowItems=exState.rows.filter(function(r){return r.status==='low'});
+    gState.excessItems=exState.rows.filter(function(r){return r.status==='excess'});
+    ESSENTIAL_GROUPS=cloneEssentialTemplate(); autoMapEssential(exState.rows);
+    renderAnalysisTable(); renderEssentialGrid(); refreshPremiumSummary(); refreshMsg(); renderChecklist(); renderContracts();
+  };
+  window.rptExStartCallFromDb=function(){
+    if(!gState)return;
+    var worst=null;
+    exState.rows.forEach(function(r){if(r.recommend!==undefined){var d=r.recommend-(r.customerSum||0);if(d>0&&(!worst||d>worst.d))worst={label:r.label,d:d}}});
+    window.__gaonDbCallSeed={category:gState.category||'',name:gState.customerName||'',lack:worst?(worst.label+' '+worst.d.toLocaleString()+'만원 부족'):''};
+    if(window.switchGaonOfficeMenu)window.switchGaonOfficeMenu('call');
+  };
+
   function renderPremiumTable() {
     var tbody = document.getElementById('rptex-premium-tbody');
     if (!tbody) return;
@@ -2521,6 +2582,7 @@ window.initRptExcelModule = function () {
 
   // ─── 발송 순서 단계별 텍스트 공통 복사 함수 ───
   window.rptExCopyFlow = function(id) {
+    if (window.__rptexCheckLeft>0) { showToast('⚠ 분석 전 검수에서 확인 필요 항목을 먼저 정리해 주세요.'); var ck=document.getElementById('rptex-checklist'); if(ck)ck.scrollIntoView({behavior:'smooth',block:'center'}); return Promise.resolve(false); }
     var el = document.getElementById(id);
     if (!el || !el.value) { showToast('복사할 내용이 없습니다.'); return Promise.resolve(false); }
     if (id === 'rptex-flow-greet' || id === 'rptex-flow-time' || id === 'rptex-flow-q') {
@@ -3579,7 +3641,7 @@ if (nextBud !== curBud) {
 
     function buildPeerImageHTML() {
     var name = gState.customerName, age = gState.age || 40;
-    var total = gState.premiums.reduce(function (s, p) { return s + (p.amount || 0); }, 0);
+    var total = gState.premiums.reduce(function(s,p){ return s+(p.excluded?0:(p.amount||0)); },0);
     var level = evalLevel(age, total);
     var std = PREMIUM_STD.find(function (r) { return age <= r.maxAge; }) || PREMIUM_STD[PREMIUM_STD.length - 1];
     var avg = std.avg;
@@ -3875,7 +3937,7 @@ if (nextBud !== curBud) {
     }
 
         // ⓪ 또래 비교 (상담 카테고리가 '또래월보험비교'이면 맨 위, 아니어도 선택해서 쓸 수 있게 맨 아래)
-    var peerTotal = gState.premiums.reduce(function (s, p) { return s + (p.amount || 0); }, 0);
+    var peerTotal = gState.premiums.reduce(function(s,p){ return s+(p.excluded?0:(p.amount||0)); },0);
     var peerJob = { risk: true, tag: '또래 비교 · 담보 대비 보험료', icon: '⚖️', title: '또래 보험료 vs 보장 충족도',
       desc: (gState.age || 40) + '세 또래 평균 ' + fmtWon(getPeerAvgPremium(gState.age || 40)) + ' · 내 보험료 ' + fmtWon(peerTotal),
       file: 'peer.png', build: buildPeerImageHTML };
