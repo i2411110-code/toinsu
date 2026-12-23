@@ -2893,11 +2893,22 @@ window.initRptExcelModule = function () {
     el.style.background=L.design.bg;
     el.style.fontSize=(15*Number(L.design.font||1))+'px';
     var acc=function(t,d){return '<div style="border-top:1px solid #F2F4F6;padding:13px 2px"><b style="font-size:.98em">'+t+'</b><small style="display:block;color:#8B95A1;margin-top:3px">'+d+'</small></div>';};
+    var needHtml=function(html){
+      return String(html||'')
+        .replace(/width:(640|660)px/g,'width:100%')
+        .replace(/min-height:860px;?/g,'')
+        .replace(/border-radius:24px/g,'border-radius:0')
+        .replace(/padding:24px;/g,'padding:16px;')
+        .replace(/font-size:([0-9.]+)px/g,function(m,v){
+          var n=parseFloat(v),f=n>=20?1.05:(n>=16?1.1:1.2);
+          return 'font-size:'+(Math.round(n*f*10)/10)+'px';
+        });
+    };
     var itemCard=function(x){
       if(x.id==='need'){var sel=linkNeedSel(L);
-        return '<div style="margin-bottom:22px"><b style="font-size:1.1em">니즈환기 카드</b>'
-          +(sel.length?sel.map(function(j){return '<div class="rptex-link-needwrap" style="overflow:hidden;border:1px solid #EEF0F3;border-radius:14px;background:#F2F4F6;margin-top:9px"><div class="rptex-link-needscale" style="transform-origin:top left">'+j.build()+'</div></div>';}).join('')
-            :'<div style="color:#8B95A1;font-size:.9em;margin-top:8px">고른 카드가 없어요.</div>')+'</div>';}
+        return '<div style="margin:0 -18px 22px">'
+          +(sel.length?sel.map(function(j){return '<div class="rptex-link-needwrap" style="overflow:hidden;border:0;border-radius:0;background:transparent;margin:0;line-height:1.5"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
+            :'<div style="color:#8B95A1;font-size:.9em;padding:0 18px">고른 카드가 없어요.</div>')+'</div>';}
       if(x.id==='must'){
         return '<div style="margin-bottom:22px"><b style="font-size:1.1em">필수보장, 이만큼 준비됐어요</b>'+linkMustTableHtml()+'</div>';}
       if(x.id==='overview'){
@@ -2941,10 +2952,8 @@ window.initRptExcelModule = function () {
       +'<span style="display:block;text-align:center;background:#EEF4FF;color:#1B64DA;font-weight:800;padding:12px;border-radius:12px;margin-top:8px">카카오톡으로 문의하기</span></div></div>'
       +'</div>';
     el.querySelectorAll('.rptex-link-needwrap').forEach(function(w){
-      var inner=w.querySelector('.rptex-link-needscale');var node=inner&&inner.firstElementChild;if(!node)return;
-      var avail=w.clientWidth;var nw=node.offsetWidth||640;var sc=Math.min(1,avail/nw);
-      inner.style.transform='scale('+sc+')';inner.style.width=nw+'px';
-      w.style.height=Math.round(node.offsetHeight*sc)+'px';
+      var inner=w.querySelector('.rptex-link-needscale');if(!inner)return;
+      inner.style.transform='none';inner.style.width='100%';w.style.height='auto';
     });
     var lp=document.getElementById('rptex-link-logo-prev'); if(lp)lp.innerHTML=linkLogoHtml(L);
     var ml=document.getElementById('rptex-link-msg-logo'); if(ml)ml.innerHTML=L.logo?'<img src="'+L.logo+'" alt="첨부 이미지">':esc(linkAffilShort(L.affiliation)||'소속');
