@@ -148,7 +148,6 @@ function bindAcc(root){
 function itemHtml(it){
   var name=DATA.customerName||'고객';
   if(it.id==='need')return '<div class="need"><small>먼저 보실 부분</small><b>'+esc(DATA.needMent||'')+'</b></div>';
-  if(it.id==='greet')return '<div class="pcard"><h3>'+esc(name)+'님께</h3><div class="ment">'+esc(DATA.greetMent||DATA.greeting||'')+'</div></div>';
   if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="필수보장">'+barsHtml(DATA.mustRows)+'</div></div>';
   if(it.id==='cover')return '<div class="pcard"><h3>보장 한눈에</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="보장 한눈에">'+barsHtml(DATA.coverRows)+'</div></div>';
   return '';

@@ -612,6 +612,7 @@
       : '<div class="rptex-flow-note" style="display:block;margin-bottom:8px;">등록된 명함이 없어요. 한 번만 등록해 두면 계속 쓸 수 있어요.</div>'
         + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExPickBizCard()"><i class="bi bi-upload"></i> 내 명함 등록</button>';
     if (typeof renderSeq === 'function') renderSeq();
+    if (typeof exState !== 'undefined' && exState && exState.openStep === 4 && typeof renderReportLink === 'function') renderReportLink();
   }
 
   window.rptExPickBizCard = function () {
@@ -832,6 +833,7 @@
     var imgEl = document.getElementById('rptex-flow-imgmsg');
     if (imgEl && !imgEl.dataset.dirty) imgEl.value = buildImgFollowMsg(gState);
     if (typeof renderSeq === 'function') renderSeq();
+    if (typeof exState !== 'undefined' && exState && exState.openStep === 4 && typeof renderReportLink === 'function') renderReportLink();
   }
 
   // ─── 내부 상태 ───
@@ -1635,7 +1637,9 @@ window.initRptExcelModule = function () {
       '.rptex-link-msg{margin-top:12px;font-size:13px;font-weight:700;color:#0284C7;}',
       'html.gaon-dark .rptex-link-msg{color:#7DD3FC;}',
       '.rptex-link-share{margin-top:16px;border:1px solid rgba(125,211,252,.35);border-radius:16px;overflow:hidden;background:#fff;color:#191F28;}',
-      '.rptex-link-share-top{background:#F7F8FA;padding:24px 18px;text-align:center;font-size:22px;font-weight:900;}',
+      '.rptex-link-share-top{background:#F7F8FA;padding:0;text-align:center;font-size:22px;font-weight:900;}',
+      '.rptex-link-share-top img{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff;}',
+      '.rptex-link-share-top:not(:has(img)){padding:26px 18px;}',
       '.rptex-link-share-body{padding:18px;}.rptex-link-share-body p{color:#6B7684;font-size:13px;line-height:1.65;}',
       '.rptex-link-share-body>a{display:block;text-align:center;background:#3182F6;color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:12px;}',
       '.rptex-link-url{font-size:12px;color:#8B95A1;word-break:break-all;margin-top:11px;line-height:1.6;}',
@@ -2572,7 +2576,7 @@ window.initRptExcelModule = function () {
   window.rptExGoStep=function(n){
     if(!stepUnlocked(n)){showToast('이전 단계를 먼저 완료해 주세요.');return}
     exState.openStep=(exState.openStep===n)?0:n;
-    if(exState.openStep===3)exState.method=1; if(exState.openStep===4){exState.method=2;window.__gaonSummaryCollapsed=true;}
+    if(exState.openStep===3){exState.method=1;window.__gaonSummaryCollapsed=false;} if(exState.openStep===4){exState.method=2;window.__gaonSummaryCollapsed=true;}
     renderChecklist(); renderContracts();
     if(exState.openStep===4)renderReportLink();
   };
@@ -2598,7 +2602,7 @@ window.initRptExcelModule = function () {
           +'<b style="font-size:14px">'+m+' '+t+'</b><span style="display:block;font-size:12.5px;opacity:.75;margin-top:4px;line-height:1.55">'+d+'</span></button>';};
         mb.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:14px 16px;margin:12px 0;background:rgba(56,189,248,.05)">'
           +'<b style="font-size:14px">진행 방법 고르기</b>'
-          +'<div style="font-size:12.5px;opacity:.75;margin:5px 0 11px">첫 인삿말과 명함은 두 방법 모두 똑같이 시작해요.</div>'
+          +'<div style="font-size:12.5px;opacity:.75;margin:5px 0 11px">첫 인삿말과 명함은 링크에 넣지 않고, 두 방법 모두 직접 복사해서 보내요.</div>'
           +'<div style="display:flex;gap:9px;flex-wrap:wrap">'
           +mbtn(1,'기존 방법','카드·멘트를 순서대로 복사 1 / 6 단계로 보내요.')
           +mbtn(2,'고객 링크','넣을 자료를 골라 고객 안내 페이지 링크로 보내요.')
@@ -2620,11 +2624,11 @@ window.initRptExcelModule = function () {
     exState.method=m;
     if(m===2){exState.openStep=4;window.__gaonSummaryCollapsed=true;renderChecklist();renderContracts();renderReportLink();
       var lb=document.getElementById('rptex-report-link'); if(lb)lb.scrollIntoView({behavior:'smooth',block:'start'});}
-    else{exState.openStep=3;renderChecklist();renderContracts();seqReset();
+    else{exState.openStep=3;window.__gaonSummaryCollapsed=false;renderChecklist();renderContracts();seqReset();
       var fw=document.getElementById('rptex-flow-wrap'); if(fw)fw.scrollIntoView({behavior:'smooth',block:'start'});}
   };
   window.rptExToggleSummary=function(){window.__gaonSummaryCollapsed=!window.__gaonSummaryCollapsed;};
-  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;exState.method=0;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
+  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;exState.method=0;window.__gaonSummaryCollapsed=false;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
   window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
   function renderContracts(){
     var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
@@ -2666,7 +2670,6 @@ window.initRptExcelModule = function () {
   var LINK_ITEMS=[
     {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'아래에서 고객용으로 다듬으면 바로 반영돼요.',place:'main'},
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
-    {id:'greet',name:'첫 인사 멘트',tag:'순서대로 복사 1단계',desc:'복사하던 첫 멘트가 그대로 들어가요.',place:'main'},
     {id:'cover',name:'보장 한눈에 카드',tag:'이미지 카드',desc:'보장합산 카드예요.',place:'more'},
   ];
   function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
@@ -2703,7 +2706,7 @@ window.initRptExcelModule = function () {
       :esc(linkAffilShort(L.affiliation)||'소속');
   }
   function linkGuideDefault(L){
-    return (gState.customerName||'고객')+'님, 분석 결과 링크 보내드렸어요. 위 링크를 눌러 천천히 살펴보세요. 궁금한 부분은 편하게 말씀해 주세요.'
+    return (gState.customerName||'고객')+'님, 분석 결과 보내드렸어요. 위 카드의 자세히 보기를 눌러 천천히 살펴보세요. 궁금한 부분은 편하게 말씀해 주세요.'
       +(L.phone?'\n'+(linkAffilShort(L.affiliation)||'')+' '+getCurrentAdvisorName()+' · '+L.phone:'');
   }
   window.rptExLinkGuideCopy=async function(){
@@ -2733,8 +2736,23 @@ window.initRptExcelModule = function () {
         +' onchange="window.rptExLinkPage(\''+p[0]+'\',this.checked)">'+p[1]+'</label>';
     }).join('');
     var created=L.created;
+    var greetEl=document.getElementById('rptex-flow-greet');
+    var directGreet=(greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState);
+    var biz=loadBizCard();
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
-      +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>상담한 고객에게 링크 하나로 보내줄 안내 페이지를 만들어요.</div></div></div>'
+      +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>첫 인삿말·명함은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div></div></div>'
+      +'<div class="rptex-link-card"><h4><span>먼저</span>첫 인삿말·명함 직접 보내기</h4>'
+      +'<div class="rptex-link-note" style="margin-top:0">기존 방법과 똑같이 ① 첫 인삿말 복사 → 붙여넣기, ② 명함 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
+      +'<label>첫 인삿말</label><textarea id="rptex-link-greet-direct" rows="4" oninput="window.rptExLinkDirectGreet(this.value)">'+esc(directGreet)+'</textarea>'
+      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-link-greet-direct\')">첫 인삿말 복사</button></div>'
+      +'<label>내 명함</label>'
+      +(biz?'<img src="'+biz+'" alt="내 명함" style="max-width:260px;width:100%;border:1px solid rgba(125,211,252,.4);border-radius:10px;display:block">'
+        +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyBizCard()">명함 이미지 복사</button>'
+        +'<button type="button" onclick="window.rptExPickBizCard()">명함 변경</button>'
+        +'<button type="button" onclick="window.rptExDeleteBizCard()">삭제</button></div>'
+        :'<div class="rptex-link-note" style="margin-top:0">등록된 명함이 없어요. 한 번만 등록해 두면 계속 쓸 수 있어요.</div>'
+        +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExPickBizCard()">내 명함 등록</button></div>')
+      +'</div>'
       +'<div class="rptex-link-card"><h4><span>1</span>이 고객에게 보낼 자료</h4>'
       +'<label>고객 이름</label><input type="text" value="'+esc(gState.customerName)+'" readonly>'
       +'<label>보장 내역</label><div class="rptex-link-summary">보험 <b>'+included.length+'개</b> · 매달 <b>'+total.toLocaleString()+'원</b><br>포함한 계약만 고객 화면에 들어가요.</div>'
@@ -2743,7 +2761,7 @@ window.initRptExcelModule = function () {
       +'<label>분석에서 가져온 카드·멘트</label><div class="rptex-link-summary">다시 입력하지 않아요. <b>메인 / 더보기 / 제외</b>와 순서만 정하면 돼요.</div>'
       +srcHtml
       +'<label>니즈환기 멘트 다듬기</label><textarea rows="3" oninput="window.rptExLinkField(\'needMent\',this.value)">'+esc(L.needMent)+'</textarea>'
-      +'<label>첫 인사 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'greetMent\',this.value)">'+esc(L.greetMent)+'</textarea></div>'
+      +'</div>'
       +'<div class="rptex-link-card"><h4><span>2</span>내 정보</h4>'
       +'<label>전화번호</label><input type="text" value="'+esc(L.phone)+'" oninput="window.rptExLinkField(\'phone\',this.value)">'
       +'<label>소속</label><input type="text" value="'+esc(L.affiliation)+'" oninput="window.rptExLinkField(\'affiliation\',this.value)">'
@@ -2790,14 +2808,14 @@ window.initRptExcelModule = function () {
       +(created?'<button type="button" onclick="window.rptExLinkStatus()">열람 확인</button><button type="button" onclick="window.rptExLinkDelete()">링크 끄기</button>':'')
       +'</div>'
       +(L.msg?'<div class="rptex-link-msg">'+esc(L.msg)+'</div>':'')
-      +(created?'<div class="rptex-link-share"><div class="rptex-link-share-top"><div id="rptex-link-msg-logo">'+linkLogoHtml(L)+'</div></div>'
+      +(created?'<div class="rptex-link-share"><div class="rptex-link-share-top" id="rptex-link-msg-logo">'+(L.logo?'<img src="'+L.logo+'" alt="첨부 이미지">':esc(linkAffilShort(L.affiliation)||'소속'))+'</div>'
         +'<div class="rptex-link-share-body"><b>'+esc(gState.customerName)+'님, 분석 결과가 준비됐어요</b><p>'+esc(L.greeting)+'</p>'
-        +'<a href="'+esc(created.shareUrl)+'" target="_blank" rel="noopener">분석 결과 보기</a>'
-        +'<div class="rptex-link-url">'+esc(created.shareUrl)+'</div>'
+        +'<a href="'+esc(created.url)+'" target="_blank" rel="noopener">자세히 보기</a>'
         +'<div class="rptex-link-meta">'+(created.expiresAt?'유효기간 '+new Date(created.expiresAt).toLocaleDateString('ko-KR')+'까지':'유효기간 무제한')
         +' · 열람 '+(created.views||0)+'회</div>'
-        +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡으로 보내기</button>'
-        +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div></div></div>':'')
+        +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
+        +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
+        +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div></div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
       +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요.</div>'
@@ -2819,7 +2837,6 @@ window.initRptExcelModule = function () {
     var acc=function(t,d){return '<div style="border-top:1px solid #F2F4F6;padding:13px 2px"><b style="font-size:.98em">'+t+'</b><small style="display:block;color:#8B95A1;margin-top:3px">'+d+'</small></div>';};
     var itemCard=function(x){
       if(x.id==='need')return '<div style="background:#EEF4FF;border-radius:'+L.design.radius+';padding:15px 17px;margin-bottom:22px"><small style="color:'+L.design.color+';font-weight:800">먼저 보실 부분</small><b style="display:block;line-height:1.6;margin-top:5px;white-space:pre-wrap">'+esc(L.needMent)+'</b></div>';
-      if(x.id==='greet')return '<div style="margin-bottom:22px"><b>'+esc(gState.customerName)+'님께</b><div style="background:#F7F8FA;border-radius:12px;padding:13px 15px;line-height:1.7;margin-top:9px;white-space:pre-wrap;font-size:.93em">'+esc(L.greetMent)+'</div></div>';
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
     el.innerHTML='<div class="rptex-link-phead"><div>'+linkLogoHtml(L)+'</div><span>☰</span></div>'
@@ -2845,8 +2862,9 @@ window.initRptExcelModule = function () {
       +'<span style="display:block;text-align:center;background:#EEF4FF;color:#1B64DA;font-weight:800;padding:12px;border-radius:12px;margin-top:8px">카카오톡으로 문의하기</span></div></div>'
       +'</div>';
     var lp=document.getElementById('rptex-link-logo-prev'); if(lp)lp.innerHTML=linkLogoHtml(L);
-    var ml=document.getElementById('rptex-link-msg-logo'); if(ml)ml.innerHTML=linkLogoHtml(L);
+    var ml=document.getElementById('rptex-link-msg-logo'); if(ml)ml.innerHTML=L.logo?'<img src="'+L.logo+'" alt="첨부 이미지">':esc(linkAffilShort(L.affiliation)||'소속');
   }
+  window.rptExLinkDirectGreet=function(v){var L=linkState();L.greetMent=v;var el=document.getElementById('rptex-flow-greet');if(el)el.value=v;};
   window.rptExLinkField=function(k,v,rerender){var L=linkState();L[k]=v;if(rerender)renderReportLink();else paintLinkPreview();};
   window.rptExLinkPlace=function(i,v){linkState().items[i].place=v;renderReportLink();};
   window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;renderReportLink();};
@@ -2929,7 +2947,7 @@ window.initRptExcelModule = function () {
       contractCount:included.length,monthlyPremium:total,
       affiliation:L.affiliation,affiliationShort:linkAffilShort(L.affiliation),
       advisorName:getCurrentAdvisorName(),phone:L.phone,logo:L.logo,photo:L.photo,
-      greeting:L.greeting,needMent:L.needMent,greetMent:L.greetMent,
+      greeting:L.greeting,needMent:L.needMent,
       items:L.items.map(function(x){return {id:x.id,place:x.place};}),
       pages:L.pages.slice(),design:L.design,
       mustRows:mustRows,coverRows:coverRows,coverAcc:coverAcc,contractAcc:contractAcc,scenarioAcc:scen,
@@ -2952,7 +2970,7 @@ window.initRptExcelModule = function () {
     L.busy=true;L.msg='';renderReportLink();
     try{
       var data=linkPayload(await linkBizCardData());
-      if(JSON.stringify(data).length>850000)throw new Error('내용이 너무 커요. 명함·로고·사진을 줄이거나 항목을 제외해 주세요.');
+      if(JSON.stringify(data).length>850000)throw new Error('내용이 너무 커요. 로고·사진을 줄이거나 항목을 제외해 주세요.');
       var token=await linkIdToken();
       var isUpdate=!!L.created;
       var r=await fetch('/api/report-link',{
@@ -3001,27 +3019,27 @@ window.initRptExcelModule = function () {
   };
   window.rptExLinkCopy=async function(){
     var L=linkState();if(!L.created)return;
-    try{await navigator.clipboard.writeText(L.created.shareUrl);showToast('링크가 복사됐어요.');}
-    catch(e){prompt('링크를 복사해 주세요.',L.created.shareUrl);}
+    var u=L.created.shareUrl+'&v='+Date.now();
+    try{await navigator.clipboard.writeText(u);showToast('링크가 복사됐어요.');}
+    catch(e){prompt('링크를 복사해 주세요.',u);}
   };
   window.rptExLinkKakao=async function(){
     var L=linkState();if(!L.created)return;
-    var title=(linkAffilShort(L.affiliation)||'')+' 분석 결과';
+    var title=(linkAffilShort(L.affiliation)||'')+' · 분석 결과';
+    var img=location.origin+'/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
+    var feed={
+      objectType:'feed',
+      content:{title:title,description:L.greeting,imageUrl:img,
+        link:{mobileWebUrl:L.created.url,webUrl:L.created.url}},
+      buttons:[{title:'자세히 보기',link:{mobileWebUrl:L.created.url,webUrl:L.created.url}}]
+    };
     try{
-      if(window.Kakao&&window.Kakao.Share&&window.Kakao.Share.sendDefault){
-        window.Kakao.Share.sendDefault({
-          objectType:'feed',
-          content:{title:title,description:L.greeting,
-            imageUrl:location.origin+'/api/report-link?og='+encodeURIComponent(L.created.id),
-            link:{mobileWebUrl:L.created.shareUrl,webUrl:L.created.shareUrl}},
-          buttons:[{title:'분석 결과 보기',link:{mobileWebUrl:L.created.shareUrl,webUrl:L.created.shareUrl}}]
-        });
-        return;
-      }
+      if(window.Kakao&&window.Kakao.Share&&window.Kakao.Share.sendDefault){window.Kakao.Share.sendDefault(feed);return;}
+      if(window.Kakao&&window.Kakao.Link&&window.Kakao.Link.sendDefault){window.Kakao.Link.sendDefault(feed);return;}
       throw new Error('kakao-unavailable');
     }catch(e){
       await window.rptExLinkCopy();
-      showToast('카카오 공유를 열지 못해 링크를 복사했어요. 카카오톡에 붙여넣어 보내 주세요.');
+      showToast('카카오 카드 공유를 열지 못해 링크를 복사했어요. 붙여넣으면 미리보기 형태로 떠요.');
     }
   };
 
@@ -3103,7 +3121,7 @@ window.initRptExcelModule = function () {
     if (window.__rptexCheckLeft>0) { showToast('⚠ 분석 전 검수에서 확인 필요 항목을 먼저 정리해 주세요.'); var ck=document.getElementById('rptex-checklist'); if(ck)ck.scrollIntoView({behavior:'smooth',block:'center'}); return Promise.resolve(false); }
     var el = document.getElementById(id);
     if (!el || !el.value) { showToast('복사할 내용이 없습니다.'); return Promise.resolve(false); }
-    if (id === 'rptex-flow-greet' || id === 'rptex-flow-time' || id === 'rptex-flow-q') {
+    if (id === 'rptex-flow-greet' || id === 'rptex-link-greet-direct' || id === 'rptex-flow-time' || id === 'rptex-flow-q') {
       var miss = flowMissing(gState);
       var need = (id === 'rptex-flow-time') ? miss : miss.filter(function (m) { return m === '상담 카테고리'; });
       if (need.length) { refreshFlowWarn(); showToast('⚠ ' + need.join(' · ') + '을(를) 먼저 입력해 주세요.\n입력 전에는 이 멘트를 복사할 수 없어요.'); return Promise.resolve(false); }

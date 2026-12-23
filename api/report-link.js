@@ -1,4 +1,4 @@
-// 고객 리포트 링크 (v485)
+// 고객 리포트 링크 (v487)
 // - 로그인한 설계사가 선택한 분석 카드·멘트만 Firestore에 잠시 보관하고,
 //   고객은 링크(필요하면 열람 비밀번호)로 본다. 주민번호·계좌번호는 받지 않는다.
 // - 만료된 링크는 열람·상태 확인 시 삭제한다. 물리 자동 삭제를 보장하려면
@@ -87,6 +87,7 @@ export default async function handler(req, res) {
       const logo = String((snap.data().data || {}).logo || '');
       const m = logo.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);
       if (m) {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
         res.setHeader('Content-Type', m[1]);
         return res.status(200).send(Buffer.from(m[2], 'base64'));
       }
@@ -99,7 +100,7 @@ export default async function handler(req, res) {
         + '<text x="600" y="380" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#3182f6">분석 결과가 준비됐어요</text></svg>');
     }
 
-    // ── 공유 랜딩(메시지 미리보기: 로고 + 분석 결과 보기) ──
+    // ── 공유 랜딩(메시지 미리보기: 첨부 이미지 + 자세히 보기 버튼) ──
     if (req.method === 'GET' && req.query && req.query.share) {
       const id = String(req.query.share);
       const snap = await col.doc(id).get();
@@ -115,8 +116,8 @@ export default async function handler(req, res) {
       const desc = meta.greeting || '분석 결과가 준비됐어요. 눌러서 확인해 주세요.';
       const logo = String((snap.data().data || {}).logo || '');
       const logoHtml = logo
-        ? '<img src="' + esc(logo) + '" alt="로고" style="max-height:64px;max-width:280px;object-fit:contain">'
-        : '<div style="font-size:28px;font-weight:900">' + esc(meta.affiliationShort || '분석 결과') + '</div>';
+        ? '<img src="' + esc(logo) + '" alt="첨부 이미지" style="display:block;width:100%;max-height:340px;object-fit:contain;background:#fff">'
+        : '<div style="font-size:28px;font-weight:900;padding:34px 20px">' + esc(meta.affiliationShort || '분석 결과') + '</div>';
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.status(200).send('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -124,15 +125,16 @@ export default async function handler(req, res) {
         + '<meta property="og:type" content="website">'
         + '<meta property="og:title" content="' + esc(title) + '">'
         + '<meta property="og:description" content="' + esc(desc) + '">'
-        + '<meta property="og:image" content="' + esc(origin + '/api/report-link?og=' + encodeURIComponent(id)) + '">'
+        + '<meta property="og:image" content="' + esc(origin + '/api/report-link?og=' + encodeURIComponent(id) + '&v=' + ((snap.data().updatedAt && snap.data().updatedAt.toMillis) ? snap.data().updatedAt.toMillis() : '')) + '">'
+        + '<meta property="og:image:alt" content="' + esc(title) + '">'
         + '<meta property="og:url" content="' + esc(origin + '/api/report-link?share=' + encodeURIComponent(id)) + '">'
         + '</head><body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,\'Malgun Gothic\',sans-serif;background:#f7f8fa;color:#191f28">'
         + '<main style="max-width:440px;margin:0 auto;padding:28px 18px">'
         + '<section style="background:#fff;border:1px solid #eef0f3;border-radius:20px;overflow:hidden">'
-        + '<div style="background:#f7f8fa;padding:34px 20px;text-align:center">' + logoHtml + '</div>'
+        + '<div style="background:#f7f8fa;text-align:center">' + logoHtml + '</div>'
         + '<div style="padding:22px"><b style="font-size:18px">' + esc(meta.customerName ? meta.customerName + '님, 분석 결과가 준비됐어요' : '분석 결과가 준비됐어요') + '</b>'
         + '<p style="color:#6b7684;line-height:1.65;font-size:14px">' + esc(desc) + '</p>'
-        + '<a href="/report.html?id=' + encodeURIComponent(id) + '" style="display:block;text-align:center;background:#3182f6;color:#fff;text-decoration:none;font-weight:800;padding:15px;border-radius:14px">분석 결과 보기</a>'
+        + '<a href="/report.html?id=' + encodeURIComponent(id) + '" style="display:block;text-align:center;background:#3182f6;color:#fff;text-decoration:none;font-weight:800;padding:15px;border-radius:14px">자세히 보기</a>'
         + '</div></section></main></body></html>');
     }
 
