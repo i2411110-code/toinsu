@@ -2718,6 +2718,7 @@ window.initRptExcelModule = function () {
     var box=document.getElementById('rptex-report-link'); if(!box||!gState)return;
     if(exState.openStep!==4){box.innerHTML='';return;}
     var L=linkState();
+    if(['3','7','30'].indexOf(String(L.days))<0)L.days='7';
     var included=gState.premiums.filter(function(p){return !p.excluded;});
     var total=included.reduce(function(s,p){return s+(p.amount||0);},0);
     var srcHtml=L.items.map(function(it,i){
@@ -2793,7 +2794,7 @@ window.initRptExcelModule = function () {
       +'<label class="rptex-link-chk"><input type="checkbox" checked disabled>가입 감사 첫 화면<small>항상 포함</small></label>'+pageChk+'</div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
-      +[['7','7일'],['3','3일'],['30','30일'],['0','무제한']].map(function(o){
+      +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
         return '<option value="'+o[0]+'"'+(L.days===o[0]?' selected':'')+'>'+o[1]+'</option>';
       }).join('')+'</select></div>'
       +'<div><label>열람 비밀번호</label><select onchange="window.rptExLinkField(\'passMode\',this.value,true)">'
@@ -2811,7 +2812,7 @@ window.initRptExcelModule = function () {
       +(created?'<div class="rptex-link-share"><div class="rptex-link-share-top" id="rptex-link-msg-logo">'+(L.logo?'<img src="'+L.logo+'" alt="첨부 이미지">':esc(linkAffilShort(L.affiliation)||'소속'))+'</div>'
         +'<div class="rptex-link-share-body"><b>'+esc(gState.customerName)+'님, 분석 결과가 준비됐어요</b><p>'+esc(L.greeting)+'</p>'
         +'<a href="'+esc(created.url)+'" target="_blank" rel="noopener">자세히 보기</a>'
-        +'<div class="rptex-link-meta">'+(created.expiresAt?'유효기간 '+new Date(created.expiresAt).toLocaleDateString('ko-KR')+'까지':'유효기간 무제한')
+        +'<div class="rptex-link-meta">'+(created.expiresAt?'유효기간 '+new Date(created.expiresAt).toLocaleDateString('ko-KR')+'까지':'유효기간 확인 필요')
         +' · 열람 '+(created.views||0)+'회</div>'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'

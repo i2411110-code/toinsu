@@ -1,4 +1,4 @@
-// 고객 리포트 링크 (v487)
+// 고객 리포트 링크 (v488)
 // - 로그인한 설계사가 선택한 분석 카드·멘트만 Firestore에 잠시 보관하고,
 //   고객은 링크(필요하면 열람 비밀번호)로 본다. 주민번호·계좌번호는 받지 않는다.
 // - 만료된 링크는 열람·상태 확인 시 삭제한다. 물리 자동 삭제를 보장하려면
@@ -37,8 +37,7 @@ function checkPassword(doc, password) {
 }
 function expiryFromDays(days) {
   const n = Number(days);
-  if (!n || n <= 0) return null; // 무제한
-  const allowed = [3, 7, 30];
+  const allowed = [3, 7, 30]; // 무제한 없음: 그 외 값은 7일
   const use = allowed.includes(n) ? n : 7;
   return admin.firestore.Timestamp.fromMillis(Date.now() + use * 24 * 60 * 60 * 1000);
 }
