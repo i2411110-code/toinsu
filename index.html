@@ -136,7 +136,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
         <script src="https://developers.kakao.com/sdk/js/kakao.js"></script>
         
         <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/medical-analysis.css?v=482">
+        <link rel="stylesheet" href="css/medical-analysis.css?v=483">
 
         <link rel="manifest" href="manifest.json">
         <meta name="theme-color" content="#2563EB">
@@ -2740,7 +2740,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=478"></script>
-        <script src="./js/app.js?v=482" type="module"></script>
+        <script src="./js/app.js?v=483" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2821,11 +2821,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim.js?v=440"></script>
         <script src="./js/claim-dashboard.js?v=478"></script>
         <script src="./js/report.js?v=383"></script>
-        <script src="./js/report-excel.js?v=482"></script>
+        <script src="./js/report-excel.js?v=483"></script>
         <script src="./js/workmenu.js?v=427"></script>
         <script src="./js/work-tools.js?v=449"></script>
         <script src="./js/update-check.js"></script>
-        <script src="./js/medical-analysis.js?v=482"></script>
+        <script src="./js/medical-analysis.js?v=483"></script>
     <script>
 window.GaonPetConfig = {
   bottom: 76,
@@ -5575,6 +5575,9 @@ html.gaon-dark body #report-app:not(#gd-none) .rptex-seq button:focus-visible,ht
 #gof-db-summary .gds-v{font-weight:700;color:#191F28;text-align:right;word-break:keep-all}
 #gof-db-summary .gds-sec{margin:12px 0 2px;font-size:12px;font-weight:800;color:#3182F6}
 #gof-db-summary .gds-low{color:#E03131}
+#gof-db-summary .gds-callbtn{display:block;width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;transition:.15s;box-shadow:0 10px 24px rgba(37,99,235,.35)}
+#gof-db-summary .gds-callbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#gof-db-summary .gds-callbtn:active{transform:scale(.98)}
 html.gaon-dark #gof-db-summary{background:#10294E;border-color:#1E3E6E}
 html.gaon-dark #gof-db-summary h4,html.gaon-dark #gof-db-summary .gds-v{color:#EAF1FC}
 html.gaon-dark #gof-db-summary .gds-k,html.gaon-dark #gof-db-summary .gds-sub{color:#9DB9E4}
@@ -5619,7 +5622,8 @@ function tick(){
  +'<div class="gds-rows">'
  +lack('일반암진단','암 진단비')+lack('뇌혈관질환진단','뇌혈관 진단비')+lack('허혈성심장질환진단','심장 진단비')
  +'<div class="gds-row"><span>실손 세대</span><span class="gds-chip info">'+esc(silGen)+'</span></div></div>'
- +'<div class="gds-meta">신청 일시 · '+esc(dt&&dt.value?dt.value:'확인 필요')+(silDate?'<br>실손 가입일 · '+esc(silDate.replace(/\s*가입$/,'')):'')+'</div>';
+ +'<div class="gds-meta">신청 일시 · '+esc(dt&&dt.value?dt.value:'확인 필요')+(silDate?'<br>실손 가입일 · '+esc(silDate.replace(/\s*가입$/,'')):'')+'</div>'
+ +'<button type="button" class="gds-callbtn" onclick="if(window.rptExStartCallFromDb)window.rptExStartCallFromDb()">이 결과로 콜 시작</button>';
  if(!old){old=document.createElement('aside');old.id='gof-db-summary';db.insertBefore(old,db.firstChild)}
  db.classList.add('gds-on');if(old.innerHTML!==html)old.innerHTML=html;
 }
@@ -7856,7 +7860,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v482'; window.GAON_VERSION=VER;
+var VER='v483'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8241,7 +8245,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v482',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v483',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8249,7 +8253,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v482'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v483'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }

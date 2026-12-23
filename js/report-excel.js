@@ -1282,7 +1282,7 @@ window.initRptExcelModule = function () {
 
       + '<div id="rptex-checklist"></div><div id="rptex-contracts"></div>'
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
-      + '<div class="rptex-flow-wrap">'
+      + '<div class="rptex-flow-wrap" id="rptex-flow-wrap" style="display:none;">'
       + '<div class="rptex-flow-title">카톡 발송 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
       + '<div class="rptex-seq" id="rptex-seq"></div>'
       + '<div class="rptex-tabbar" id="rptex-tabbar"><div class="rptex-tab-thumb" id="rptex-tab-thumb"></div>'
@@ -2272,7 +2272,7 @@ window.initRptExcelModule = function () {
 
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
 
-    exState.excluded={}; exState.checkConfirmed={};
+    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0;
     renderAnalysisTable();
     renderPremiumTable();
     renderChecklist(); renderContracts();
@@ -2451,7 +2451,7 @@ window.initRptExcelModule = function () {
   };
 
 
-  // ── v482 분석 전 검수 · 계약 포함/제외 · DB로 콜 시작 ──
+  // ── v483 검수→계약→순서대로 복사 단계 · 콜 시작은 오른쪽 요약 카드 · 계약 포함/제외 · DB로 콜 시작 ──
   function dupCompanies(){var seen={},dups=[];(exState.companies||[]).forEach(function(c){var k=String(c||'').trim();if(!k)return;if(seen[k]&&dups.indexOf(k)<0)dups.push(k);seen[k]=1});return dups}
   function renderChecklist(){
     var box=document.getElementById('rptex-checklist'); if(!box||!gState)return;
@@ -2476,17 +2476,44 @@ window.initRptExcelModule = function () {
               :(x[0]==='dup'?'<button type="button" class="rptex-sumbar-btn" onclick="window.rptExConfirmCheck(\'dup\')">중복 아님으로 확인</button>'
                             :'<span style="color:#F59E0B;font-weight:800;font-size:12.5px">확인 필요</span>'))
         +'</div>'}).join('')
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn-action" style="width:auto;padding:10px 18px" onclick="window.rptExStartCallFromDb()">이 결과로 콜 시작</button></div></div>';
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
+      +(left?'<span style="font-size:12.5px;opacity:.75">확인 필요 항목을 정리하면 검수 완료 버튼이 열려요.</span>'
+            :exState.checkDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">검수 완료</span><button type="button" class="rptex-sumbar-btn" onclick="window.rptExReopenCheck()">다시 검수</button>'
+            :'<button type="button" class="btn-action" style="width:auto;padding:10px 22px" onclick="window.rptExDoneCheck()">검수 완료</button>')
+      +'</div></div>';
+    applyFlowStage();
   }
+  function applyFlowStage(){
+    var fw=document.getElementById('rptex-flow-wrap');
+    if(fw)fw.style.display=(exState&&exState.contractsDone)?'':'none';
+    if(exState&&exState.contractsDone&&typeof renderSeq==='function')renderSeq();
+  }
+  window.rptExDoneCheck=function(){
+    if(window.__rptexCheckLeft>0){showToast('확인 필요 항목을 먼저 정리해 주세요.');return}
+    exState.checkDone=1; renderChecklist(); renderContracts();
+    var c=document.getElementById('rptex-contracts'); if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;renderChecklist();renderContracts()};
+  window.rptExDoneContracts=function(){
+    exState.contractsDone=1; renderContracts(); seqReset();
+    var fw=document.getElementById('rptex-flow-wrap'); if(fw)fw.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  window.rptExReopenContracts=function(){exState.contractsDone=0;renderContracts()};
   window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
   function renderContracts(){
     var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
+    if(!exState.checkDone){box.innerHTML='';applyFlowStage();return}
     var total=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);
     var cancer=exState.rows.filter(function(r){return r.label==='일반암진단'})[0];
     box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.05)">'
       +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>계약 포함·제외</b><span style="font-size:12.5px;opacity:.8">포함 '+gState.premiums.filter(function(p){return !p.excluded}).length+'건 · 월 '+total.toLocaleString()+'원'+(cancer?(' · 암 '+(cancer.customerSum||0).toLocaleString()+'만원'):'')+'</span></div>'
       +gState.premiums.map(function(p,i){return '<label style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25);opacity:'+(p.excluded?'.45':'1')+'"><span><b style="font-size:13.5px">'+esc(p.name||('계약 '+(i+1)))+'</b><span style="display:block;font-size:12.5px;opacity:.75">월 '+(p.amount?p.amount.toLocaleString()+'원':'-')+'</span></span><input type="checkbox" '+(p.excluded?'':'checked')+' onchange="window.rptExToggleContract('+i+',this.checked)" style="width:22px;height:22px;accent-color:#0EA5E9"></label>'}).join('')
-      +'<div style="font-size:12.5px;opacity:.75;margin-top:10px">제외한 계약은 요약·부족액·이미지 카드 계산에서 빠집니다. 원본 붙여넣기는 바꾸지 않습니다.</div></div>';
+      +'<div style="font-size:12.5px;opacity:.75;margin-top:10px">제외한 계약은 요약·부족액·이미지 카드 계산에서 빠집니다. 원본 붙여넣기는 바꾸지 않습니다.</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
+      +(exState.contractsDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">계약 포함·제외 완료</span><button type="button" class="rptex-sumbar-btn" onclick="window.rptExReopenContracts()">다시 조정</button>'
+            :'<button type="button" class="btn-action" style="width:auto;padding:10px 22px" onclick="window.rptExDoneContracts()">계약 포함·제외 완료</button>')
+      +'</div></div>';
+    applyFlowStage();
   }
   window.rptExToggleContract=function(i,on){
     if(!gState||!gState.premiums[i])return;
@@ -4481,6 +4508,9 @@ if (nextBud !== curBud) {
     if (ageGuideBody) ageGuideBody.style.display = 'none';
     if (ageGuideBtn) ageGuideBtn.classList.remove('open');
 
+    ['rptex-checklist','rptex-contracts'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='';});
+    var fw0=document.getElementById('rptex-flow-wrap'); if(fw0)fw0.style.display='none';
+    window.__rptexCheckLeft=0;
     seqReset();
     crmPasteReset();
     window.rptExSwitchTab(1, true);
