@@ -2721,7 +2721,7 @@ window.initRptExcelModule = function () {
       affiliation:window.currentUserAffiliation||'',
       logo:logo,photo:photo,
       design:{color:'#3182f6',radius:'18px',font:'1',bg:'#ffffff'},
-      pages:[],
+      pages:['guide','pension','claim','faq'],
       days:'7',passMode:'none',password:'',
       created:null,busy:false,msg:''
     };
@@ -2745,7 +2745,7 @@ window.initRptExcelModule = function () {
     catch(e){prompt('아래 주소를 복사해 JavaScript SDK 도메인에 등록해 주세요.','https://gaoninsu.vercel.app');}
   };
   function linkLogoHtml(L){
-    return L.logo?'<img src="'+L.logo+'" alt="로고" style="max-height:34px;max-width:190px;object-fit:contain">'
+    return L.logo?'<img src="'+L.logo+'" alt="로고" style="max-height:52px;max-width:270px;object-fit:contain">'
       :esc(linkAffilShort(L.affiliation)||'소속');
   }
   function linkGuideDefault(L){
@@ -3096,7 +3096,7 @@ window.initRptExcelModule = function () {
       needCards:(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})
         ?linkNeedSel(L).map(function(j){return {title:j.title,html:j.build()};}):[]),
       items:L.items.map(function(x){return {id:x.id,place:x.place};}),
-      pages:L.pages.slice(),design:L.design,
+      pages:L.pages.slice(),pagesChosen:true,design:L.design,
       mustRows:(L.items.some(function(x){return x.id==='must'&&x.place!=='off';})?mustRows:[]),coverRows:[],
       coverAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?coverAcc:[]),
       contractAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?contractAcc:[]),
