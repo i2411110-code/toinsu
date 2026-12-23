@@ -1280,9 +1280,9 @@ window.initRptExcelModule = function () {
       + '<div id="rptex-meta-warn" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-size:12.5px;font-weight:600;line-height:1.6;"></div>'
       + '</div>'
 
-      + '<div id="rptex-checklist"></div><div id="rptex-contracts"></div>'
+      + '<div id="rptex-step-pills"></div><div id="rptex-checklist"></div><div id="rptex-contracts"></div>'
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
-      + '<div class="rptex-flow-wrap" id="rptex-flow-wrap" style="display:none;">'
+      + '<div id="rptex-step3-head"></div><div class="rptex-flow-wrap" id="rptex-flow-wrap" style="display:none;">'
       + '<div class="rptex-flow-title">카톡 발송 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
       + '<div class="rptex-seq" id="rptex-seq"></div>'
       + '<div class="rptex-tabbar" id="rptex-tabbar"><div class="rptex-tab-thumb" id="rptex-tab-thumb"></div>'
@@ -1571,11 +1571,11 @@ window.initRptExcelModule = function () {
       '.rptex-seq-choice button{border:1.5px solid #BAD7FB;background:#F8FBFF;color:#3182F6;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
       '.rptex-seq-choice button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
       '.rptex-seq-guide{margin-top:12px;font-size:13px;line-height:1.65;padding:11px 14px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;color:#334155;}',
-      '.rptex-seq-big{width:100%;margin-top:16px;padding:17px;font-size:17px;font-weight:800;border-radius:14px;background:#2563EB;border:1px solid #2563EB;color:#fff;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
+      '.rptex-seq-big{width:100%;margin-top:12px;padding:11px;font-size:14.5px;font-weight:800;border-radius:14px;background:#2563EB;border:1px solid #2563EB;color:#fff;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
       '.rptex-seq-big:hover{background:#1D4ED8;}',
       '.rptex-seq-big:disabled{opacity:.55;cursor:default;}',
       '.rptex-seq-subbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}',
-      '.rptex-seq-subbtns button{flex:1;min-width:100px;border:1px solid #CBD5E1;background:transparent;color:#334155;border-radius:999px;padding:9px 15px;font-size:13.5px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
+      '.rptex-seq-subbtns button{flex:1;min-width:90px;border:1px solid #CBD5E1;background:transparent;color:#334155;border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
       '.rptex-seq-subbtns button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}',
       /* 호버·포커스 피드백 (되는 버튼인지 한눈에) */
       '.rptex-seq button{transition:background .15s,border-color .15s,color .15s,transform .15s,box-shadow .15s;}',
@@ -2272,7 +2272,7 @@ window.initRptExcelModule = function () {
 
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
 
-    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0;
+    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0; exState.openStep=1;
     renderAnalysisTable();
     renderPremiumTable();
     renderChecklist(); renderContracts();
@@ -2451,7 +2451,7 @@ window.initRptExcelModule = function () {
   };
 
 
-  // ── v483 검수→계약→순서대로 복사 단계 · 콜 시작은 오른쪽 요약 카드 · 계약 포함/제외 · DB로 콜 시작 ──
+  // ── v484 단계 간소화(알약·접기) · v483 검수→계약→순서대로 복사 단계 · 콜 시작은 오른쪽 요약 카드 · 계약 포함/제외 · DB로 콜 시작 ──
   function dupCompanies(){var seen={},dups=[];(exState.companies||[]).forEach(function(c){var k=String(c||'').trim();if(!k)return;if(seen[k]&&dups.indexOf(k)<0)dups.push(k);seen[k]=1});return dups}
   function renderChecklist(){
     var box=document.getElementById('rptex-checklist'); if(!box||!gState)return;
@@ -2469,6 +2469,8 @@ window.initRptExcelModule = function () {
     ];
     var left=items.filter(function(x){return !x[3]}).length;
     window.__rptexCheckLeft=left;
+    if(exState.openStep===undefined)exState.openStep=1;
+    if(exState.openStep!==1){box.innerHTML=stepHeadHtml(1,'검수',exState.checkDone?'검수 완료':'확인 필요 '+left+'개');applyFlowStage();return}
     box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.07)">'
       +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>분석 전 검수</b><span style="font-size:12.5px;opacity:.8">'+(left?('확인 필요 '+left+'개 — 정리 전에는 멘트 복사가 열리지 않아요'):'모두 확인됐어요')+'</span></div>'
       +items.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25)"><div><b style="font-size:13.5px">'+x[1]+'</b><div style="font-size:12.5px;opacity:.75">'+esc(x[2])+'</div></div>'
@@ -2479,30 +2481,60 @@ window.initRptExcelModule = function () {
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
       +(left?'<span style="font-size:12.5px;opacity:.75">확인 필요 항목을 정리하면 검수 완료 버튼이 열려요.</span>'
             :exState.checkDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">검수 완료</span><button type="button" class="rptex-sumbar-btn" onclick="window.rptExReopenCheck()">다시 검수</button>'
-            :'<button type="button" class="btn-action" style="width:auto;padding:10px 22px" onclick="window.rptExDoneCheck()">검수 완료</button>')
+            :'<button type="button" class="btn-action" style="width:auto;padding:7px 16px;font-size:13px" onclick="window.rptExDoneCheck()">검수 완료</button>')
       +'</div></div>';
     applyFlowStage();
   }
+  function stepUnlocked(n){return n===1||(n===2&&exState.checkDone)||(n===3&&exState.contractsDone)}
+  function stepHeadHtml(n,title,sum){
+    var done=(n===1&&exState.checkDone)||(n===2&&exState.contractsDone);
+    var lock=!stepUnlocked(n);
+    return '<div style="border:1px solid rgba(125,211,252,.35);border-radius:14px;padding:10px 14px;margin:10px 0;background:rgba(56,189,248,.05);opacity:'+(lock?'.55':'1')+'">'
+      +'<button type="button" onclick="window.rptExGoStep('+n+')" style="display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:inherit;cursor:'+(lock?'not-allowed':'pointer')+';text-align:left;font:inherit;padding:2px 0">'
+      +'<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:900;color:#fff;background:'+(done?'#22C55E':'#94A3B8')+'">'+(done?'✓':n)+'</span>'
+      +'<b style="font-size:14px">'+title+'</b><span style="font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(sum||'')+'</span>'
+      +'<span style="margin-left:auto;opacity:.7;font-size:12px">▾</span></button></div>';
+  }
+  function renderStepPills(){
+    var box=document.getElementById('rptex-step-pills'); if(!box||!exState)return;
+    var names=['검수','계약 포함·제외','순서대로 복사'];
+    box.innerHTML='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 4px">'
+      +names.map(function(name,i){var n=i+1;var done=(n===1&&exState.checkDone)||(n===2&&exState.contractsDone);var on=exState.openStep===n;var lock=!stepUnlocked(n);
+        return (i?'<span style="opacity:.6;font-size:12px">›</span>':'')
+        +'<button type="button" onclick="window.rptExGoStep('+n+')" style="display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:'+(lock?'not-allowed':'pointer')+';opacity:'+(lock?'.45':'1')+';border:1px solid '+(on?'transparent':'rgba(125,211,252,.45)')+';background:'+(on?'linear-gradient(135deg,#2563EB,#38BDF8)':'transparent')+';color:'+(on?'#fff':'inherit')+'">'
+        +'<span style="display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:11px;color:#fff;background:'+(done&&!on?'#22C55E':on?'rgba(255,255,255,.25)':'#94A3B8')+'">'+(done?'✓':n)+'</span>'+name+'</button>'}).join('')
+      +'</div>';
+  }
+  window.rptExGoStep=function(n){
+    if(!stepUnlocked(n)){showToast('이전 단계를 먼저 완료해 주세요.');return}
+    exState.openStep=(exState.openStep===n)?0:n;
+    renderChecklist(); renderContracts();
+  };
   function applyFlowStage(){
+    renderStepPills();
     var fw=document.getElementById('rptex-flow-wrap');
-    if(fw)fw.style.display=(exState&&exState.contractsDone)?'':'none';
-    if(exState&&exState.contractsDone&&typeof renderSeq==='function')renderSeq();
+    var show=!!(exState&&exState.contractsDone&&exState.openStep===3);
+    if(fw)fw.style.display=show?'':'none';
+    var h3=document.getElementById('rptex-step3-head');
+    if(h3)h3.innerHTML=show?'':stepHeadHtml(3,'순서대로 복사',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
+    if(show&&typeof renderSeq==='function')renderSeq();
   }
   window.rptExDoneCheck=function(){
     if(window.__rptexCheckLeft>0){showToast('확인 필요 항목을 먼저 정리해 주세요.');return}
-    exState.checkDone=1; renderChecklist(); renderContracts();
+    exState.checkDone=1; exState.openStep=2; renderChecklist(); renderContracts();
     var c=document.getElementById('rptex-contracts'); if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
   };
-  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;renderChecklist();renderContracts()};
+  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;exState.openStep=1;renderChecklist();renderContracts()};
   window.rptExDoneContracts=function(){
-    exState.contractsDone=1; renderContracts(); seqReset();
+    exState.contractsDone=1; exState.openStep=3; renderChecklist(); renderContracts(); seqReset();
     var fw=document.getElementById('rptex-flow-wrap'); if(fw)fw.scrollIntoView({behavior:'smooth',block:'start'});
   };
-  window.rptExReopenContracts=function(){exState.contractsDone=0;renderContracts()};
+  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;renderChecklist();renderContracts()};
   window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
   function renderContracts(){
     var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
-    if(!exState.checkDone){box.innerHTML='';applyFlowStage();return}
+    if(!exState.checkDone){box.innerHTML=stepHeadHtml(2,'계약 포함·제외','검수 후 열려요');applyFlowStage();return}
+    if(exState.openStep!==2){var t2=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);box.innerHTML=stepHeadHtml(2,'계약 포함·제외','포함 '+gState.premiums.filter(function(p){return !p.excluded}).length+'건 · 월 '+t2.toLocaleString()+'원');applyFlowStage();return}
     var total=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);
     var cancer=exState.rows.filter(function(r){return r.label==='일반암진단'})[0];
     box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.05)">'
@@ -2511,7 +2543,7 @@ window.initRptExcelModule = function () {
       +'<div style="font-size:12.5px;opacity:.75;margin-top:10px">제외한 계약은 요약·부족액·이미지 카드 계산에서 빠집니다. 원본 붙여넣기는 바꾸지 않습니다.</div>'
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
       +(exState.contractsDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">계약 포함·제외 완료</span><button type="button" class="rptex-sumbar-btn" onclick="window.rptExReopenContracts()">다시 조정</button>'
-            :'<button type="button" class="btn-action" style="width:auto;padding:10px 22px" onclick="window.rptExDoneContracts()">계약 포함·제외 완료</button>')
+            :'<button type="button" class="btn-action" style="width:auto;padding:7px 16px;font-size:13px" onclick="window.rptExDoneContracts()">계약 포함·제외 완료</button>')
       +'</div></div>';
     applyFlowStage();
   }
