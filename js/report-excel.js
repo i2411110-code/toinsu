@@ -2884,9 +2884,11 @@ window.initRptExcelModule = function () {
     var L=linkState();
     var included=gState.premiums.filter(function(p){return !p.excluded;});
     var total=included.reduce(function(s,p){return s+(p.amount||0);},0);
-    var ovItem=L.items.filter(function(x){return x.id==='overview'&&x.place!=='off';});
-    var main=ovItem.concat(L.items.filter(function(x){return x.place==='main'&&x.id!=='overview';}));
-    var more=L.items.filter(function(x){return x.place==='more'&&x.id!=='overview';});
+    var ord={overview:0,need:1,must:2};
+    var sorted=L.items.filter(function(x){return x.place!=='off';}).slice()
+      .sort(function(a,b){return (ord[a.id]==null?9:ord[a.id])-(ord[b.id]==null?9:ord[b.id]);});
+    var main=sorted.filter(function(x){return x.id==='overview'||x.place==='main';});
+    var more=sorted.filter(function(x){return x.id!=='overview'&&x.place==='more';});
     var today=new Date();var basis=today.getFullYear()+'년 '+(today.getMonth()+1)+'월 '+today.getDate()+'일';
     el.style.background=L.design.bg;
     el.style.fontSize=(15*Number(L.design.font||1))+'px';

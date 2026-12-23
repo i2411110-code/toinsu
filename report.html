@@ -171,14 +171,14 @@ function itemHtml(it){
   var name=DATA.customerName||'고객';
   if(it.id==='need')return (DATA.needCards||[]).map(function(c){
     var html=String(c.html||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'');
-    return '<div class="pcard"><h3>'+esc(c.title||'니즈환기 카드')+'</h3><div class="needwrap"><div class="needscale">'+html+'</div></div></div>';
+    return '<div class="pcard" id="sec-need"><h3>'+esc(c.title||'니즈환기 카드')+'</h3><div class="needwrap"><div class="needscale">'+html+'</div></div></div>';
   }).join('');
-  if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">항목마다 지금 보장 금액과 상태를 표로 정리했어요.</p>'+mustTableHtml(DATA.mustRows)+'</div>';
+  if(it.id==='must')return '<div class="pcard" id="sec-must"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">항목마다 지금 보장 금액과 상태를 표로 정리했어요.</p>'+mustTableHtml(DATA.mustRows)+'</div>';
   if(it.id==='overview'){
     var calAcc=DATA.calendarAcc||[];
     var cal=DATA.calendar||[];
     var hasCal=calAcc.length||cal.length;
-    return '<div class="gray"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
+    return '<div class="gray" id="sec-overview"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
     +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>업데이트가 필요하시면 요청 주세요.</div>'
     +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
     +'<div class="stat"><small>매달 보험료</small><b>'+won(DATA.monthlyPremium)+'<span>원</span></b></div></div>'
@@ -296,12 +296,19 @@ function jump(id){
 }
 function paintMenu(){
   var chosen=DATA.pagesChosen?(DATA.pages||[]):['guide','pension','claim','faq'];
-  var pages=['home'].concat(chosen.filter(function(p){return PAGE_NAMES[p]&&p!=='home';}));
-  var hasMore=(DATA.items||[]).some(function(x){return x.place==='more';});
-  document.getElementById('menu').innerHTML=pages.map(function(p){
-    return '<button type="button" class="'+(p===curPage?'on':'')+'" data-page="'+p+'">'+PAGE_NAMES[p]+'</button>';
-  }).join('')+(hasMore?'<button type="button" data-more="1">더보기 자료</button>':'');
+  var pages=chosen.filter(function(p){return PAGE_NAMES[p]&&p!=='home';});
+  var hasMore=(DATA.items||[]).some(function(x){return x.place==='more'&&x.id!=='overview';});
+  var secs=[['sec-overview','내 보험 한눈에'],['sec-need','니즈환기 카드'],['sec-must','필수보장']]
+    .filter(function(x){return document.getElementById(x[0]);});
+  document.getElementById('menu').innerHTML=
+    '<button type="button" class="'+(curPage==='home'?'on':'')+'" data-page="home">가입 감사</button>'
+    +secs.map(function(x){return '<button type="button" data-jump="'+x[0]+'">'+x[1]+'</button>';}).join('')
+    +pages.map(function(p){
+      return '<button type="button" class="'+(p===curPage?'on':'')+'" data-page="'+p+'">'+PAGE_NAMES[p]+'</button>';
+    }).join('')+(hasMore?'<button type="button" data-more="1">더보기 자료</button>':'');
   document.querySelectorAll('#menu [data-page]').forEach(function(b){b.onclick=function(){showPage(b.dataset.page);};});
+  document.querySelectorAll('#menu [data-jump]').forEach(function(b){b.onclick=function(){
+    showPage('home');setTimeout(function(){jump(b.dataset.jump);},40);};});
   var more=document.querySelector('#menu [data-more]');
   if(more)more.onclick=function(){showPage('home');setTimeout(function(){jump('sec-more');},40);};
 }
@@ -321,9 +328,11 @@ function render(expiresAt){
   document.addEventListener('click',function(e){if(!menu.contains(e.target)){menu.classList.remove('open');burger.setAttribute('aria-expanded','false');}});
 
   var items=DATA.items||[];
-  var ov=items.filter(function(x){return x.id==='overview'&&x.place!=='off';});
-  var main=ov.concat(items.filter(function(x){return x.place==='main'&&x.id!=='overview';}));
-  var more=items.filter(function(x){return x.place==='more'&&x.id!=='overview';});
+  var order={overview:0,need:1,must:2};
+  var sorted=items.filter(function(x){return x.place!=='off';}).slice()
+    .sort(function(a,b){return (order[a.id]==null?9:order[a.id])-(order[b.id]==null?9:order[b.id]);});
+  var main=sorted.filter(function(x){return x.id==='overview'||x.place==='main';});
+  var more=sorted.filter(function(x){return x.id!=='overview'&&x.place==='more';});
   var home=document.getElementById('page-home');
   var cal=DATA.calendar||[];
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님께</div>'
