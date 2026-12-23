@@ -69,6 +69,11 @@
 .bar{height:9px;border-radius:99px;background:#eef4ff;margin:9px 0 13px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc,#3182f6);border-radius:99px}
 .barRow{display:flex;justify-content:space-between;gap:12px;font-size:.9em;font-weight:700}
 .barRow span:last-child{white-space:nowrap}
+.mtable{width:100%;border-collapse:collapse;font-size:.88em;margin-top:12px;background:#fff}
+.mtable th,.mtable td{border:1px solid #e5e8eb;padding:8px 10px;text-align:left}
+.mtable th{background:#f7f8fa}.mtable td.amt{text-align:right;white-space:nowrap}
+.mtable td.st{text-align:center;font-weight:800;white-space:nowrap}
+.mtable tr.grp td{background:#f2f4f6;font-weight:800}
 .pages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pages button{aspect-ratio:.72;border:1px solid #eef0f3;border-radius:10px;background:linear-gradient(180deg,#eef4ff,#fff 45%);display:flex;align-items:flex-end;justify-content:center;padding:8px;font:inherit;font-size:.8em;font-weight:800;color:#4e5968;cursor:pointer}
 .pages button.on{border-color:var(--acc,#3182f6);color:var(--acc,#1b64da)}
@@ -138,6 +143,19 @@ function barsHtml(rows){
       +'<div class="bar"><i style="width:'+pct+'%"></i></div>';
   }).join('')||'<p class="desc">표시할 항목이 없어요.</p>';
 }
+function mustTableHtml(rows){
+  rows=rows||[];if(!rows.length)return '<p class="desc">표시할 항목이 없어요.</p>';
+  var last='';
+  var body=rows.map(function(r){
+    var head=(r.group&&r.group!==last)?'<tr class="grp"><td colspan="3">'+esc(r.group)+'</td></tr>':'';
+    last=r.group||last;
+    var st=r.status||((r.sum||0)>0?'확인':'미가입');
+    var color=st==='적정'?'#1b64da':st==='부족'?'#f04452':st==='과잉'?'#e8590c':'#8b95a1';
+    return head+'<tr><td>'+esc(r.label)+'</td><td class="amt">'+esc(r.amountText||((r.sum||0).toLocaleString()+'만원'))+'</td>'
+      +'<td class="st" style="color:'+color+'">'+esc(st)+'</td></tr>';
+  }).join('');
+  return '<table class="mtable"><thead><tr><th>항목</th><th style="text-align:right">지금 보장</th><th style="text-align:center">상태</th></tr></thead><tbody>'+body+'</tbody></table>';
+}
 function accHtml(items){
   return (items||[]).map(function(it){
     return '<div class="acc"><button type="button"><span><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small></span><span class="chev">⌄</span></button>'
@@ -155,7 +173,7 @@ function itemHtml(it){
     var html=String(c.html||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'');
     return '<div class="pcard"><h3>'+esc(c.title||'니즈환기 카드')+'</h3><div class="needwrap"><div class="needscale">'+html+'</div></div></div>';
   }).join('');
-  if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="필수보장">'+barsHtml(DATA.mustRows)+'</div></div>';
+  if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">항목마다 지금 보장 금액과 상태를 표로 정리했어요.</p>'+mustTableHtml(DATA.mustRows)+'</div>';
   if(it.id==='overview'){
     var calAcc=DATA.calendarAcc||[];
     var cal=DATA.calendar||[];
@@ -300,8 +318,9 @@ function render(expiresAt){
   document.getElementById('burger').onclick=function(){document.getElementById('menu').classList.toggle('open');};
 
   var items=DATA.items||[];
-  var main=items.filter(function(x){return x.place==='main';});
-  var more=items.filter(function(x){return x.place==='more';});
+  var ov=items.filter(function(x){return x.id==='overview'&&x.place!=='off';});
+  var main=ov.concat(items.filter(function(x){return x.place==='main'&&x.id!=='overview';}));
+  var more=items.filter(function(x){return x.place==='more'&&x.id!=='overview';});
   var home=document.getElementById('page-home');
   var cal=DATA.calendar||[];
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님께</div>'
@@ -366,6 +385,9 @@ function render(expiresAt){
     };
   });
   paintMenu();
+  scaleNeedCards();
+  requestAnimationFrame(scaleNeedCards);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scaleNeedCards);
 }
 document.getElementById('light').onclick=function(){this.classList.remove('open');};
 document.addEventListener('keydown',function(e){
