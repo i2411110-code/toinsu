@@ -195,12 +195,12 @@ Firebase(Google, 회원 인증·데이터 저장), Vercel(호스팅), 카카오(
 /* ==========================================
    카카오 로그인 (Redirect 방식 — 2026-07-24 카카오 팝업 로그인 지원 종료에 따라 전환)
    - KAKAO_JS_KEY는 카카오 개발자 콘솔 > 내 애플리케이션 > 앱 키 > "JavaScript 키" 값입니다.
-     (hospitol 저장소와 같은 카카오 앱을 재사용하는 경우, 그 앱의 JS 키를 그대로 넣으면 됩니다.)
+     (가온 원 카카오 앱의 JS 키입니다. 카카오 로그인 Redirect URI와 JavaScript SDK 도메인·제품 링크 관리에 배포 도메인이 등록돼 있어야 합니다.)
    - 카카오 개발자 콘솔 > 카카오 로그인 > Redirect URI 메뉴에 아래 KAKAO_REDIRECT_URI 값을
      "정확히 그대로" 등록해야 합니다.
    - 카카오 개발자 콘솔 > 앱 설정 > 플랫폼에 이 사이트의 실제 배포 도메인을 등록해야 합니다.
 ========================================== */
-const KAKAO_JS_KEY = 'fe63758ba86171a9aa4341f1a6ae2052'; // ⚠️ hospitol과 동일한 카카오 앱 키. 다른 앱을 쓰려면 교체하세요.
+const KAKAO_JS_KEY = '509f19a52ba65d320ed2d19fa7086553'; // 가온 원 카카오 앱 JavaScript 키
 const KAKAO_REDIRECT_URI = window.location.origin + window.location.pathname;
 
 if (window.Kakao && !window.Kakao.isInitialized()) {

@@ -2741,7 +2741,7 @@ window.initRptExcelModule = function () {
     renderReportLink();
   };
   window.rptExLinkCopyDomain=async function(){
-    try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 카카오 콘솔에서 hospitol과 같은 앱을 열고 [앱] > [플랫폼 키] > [JavaScript 키] > JavaScript SDK 도메인에 붙여넣어 등록해 주세요.');}
+    try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 카카오 콘솔에서 이 사이트 카카오 앱을 열고 [앱] > [플랫폼 키] > [JavaScript 키] > JavaScript SDK 도메인에 붙여넣어 등록해 주세요.');}
     catch(e){prompt('아래 주소를 복사해 JavaScript SDK 도메인에 등록해 주세요.','https://gaoninsu.vercel.app');}
   };
   function linkLogoHtml(L){
@@ -2843,7 +2843,7 @@ window.initRptExcelModule = function () {
         return '<button type="button" class="'+(L.design.bg===o[0]?'on':'')+'" onclick="window.rptExLinkDesign(\'bg\',\''+o[0]+'\')">'+o[1]+'</button>';
       }).join('')+'</div></div>'
       +'<div class="rptex-link-card"><h4><span>4</span>메뉴에 넣을 페이지</h4>'
-      +'<label class="rptex-link-chk"><input type="checkbox" checked disabled>가입 감사 첫 화면<small>항상 포함</small></label>'+pageChk+'</div>'
+      +'<label class="rptex-link-chk"><input type="checkbox" checked disabled>메인 첫 화면<small>항상 포함</small></label>'+pageChk+'</div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
@@ -2869,7 +2869,7 @@ window.initRptExcelModule = function () {
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
         +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
-        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면 카카오 개발자 콘솔에서 <b>hospitol과 같은 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>Default JS Key</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣어야 해요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
+        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면 카카오 개발자 콘솔에서 <b>이 사이트 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣어야 해요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
         +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div></div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
@@ -2920,12 +2920,20 @@ window.initRptExcelModule = function () {
       }
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
-    el.innerHTML='<div class="rptex-link-phead"><div>'+linkLogoHtml(L)+'</div><span>☰</span></div>'
+    var menuPages=[['guide','보장 가이드'],['pension','연금·저축 가이드'],['claim','보험금 청구 서류 안내'],['faq','FAQ']]
+      .filter(function(pg){return L.pages.indexOf(pg[0])>=0;});
+    el.innerHTML='<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
+      +'<button type="button" aria-label="더보기 메뉴" aria-expanded="'+(!!L.previewMenu)+'" onclick="window.rptExLinkPreviewMenu()" style="border:0;background:transparent;font:inherit;font-size:20px;cursor:pointer;color:#191F28;padding:2px 4px">☰</button>'
+      +(L.previewMenu?'<div style="position:absolute;top:calc(100% + 2px);right:14px;z-index:6;background:#fff;border:1px solid #EEF0F3;border-radius:16px;box-shadow:0 16px 40px rgba(25,31,40,.16);padding:8px;min-width:210px">'
+        +'<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:700;color:'+L.design.color+'">메인</div>'
+        +menuPages.map(function(pg){return '<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#191F28">'+pg[1]+'</div>';}).join('')
+        +'</div>':'')
+      +'</div>'
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님께</div>'
       +'<div class="rptex-link-hero">소중한 보험,<br>한곳에서 챙겨드릴게요</div>'
       +'<div style="color:#6B7684;line-height:1.65;margin-bottom:20px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
       +main.map(itemCard).join('')
-      +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">오른쪽 위 메뉴에서도 열 수 있어요.</div>'+more.map(itemCard).join('')+'</div>':'')
+      +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">아래에서 바로 확인해 보세요.</div>'+more.map(itemCard).join('')+'</div>':'')
       +'<div><div class="rptex-link-agent"><span class="rptex-link-avatar">'
       +(L.photo?'<img src="'+L.photo+'" alt="">':esc((linkAffilShort(L.affiliation)||'담').charAt(0)))+'</span>'
       +'<span><b>'+esc(getCurrentAdvisorName())+'</b><small style="display:block;color:#8B95A1">'+esc(linkAffilShort(L.affiliation))+(L.phone?' · '+esc(L.phone):'')+'</small></span></div>'
@@ -2945,6 +2953,7 @@ window.initRptExcelModule = function () {
   window.rptExLinkField=function(k,v,rerender){var L=linkState();L[k]=v;if(rerender)renderReportLink();else paintLinkPreview();};
   window.rptExLinkPlace=function(i,v){linkState().items[i].place=v;renderReportLink();};
   window.rptExLinkPreviewOv=function(k){var L=linkState();L.previewOv=(L.previewOv===k?'':k);paintLinkPreview();};
+  window.rptExLinkPreviewMenu=function(){var L=linkState();L.previewMenu=!L.previewMenu;paintLinkPreview();};
   window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;renderReportLink();};
   window.rptExLinkPage=function(p,on){var L=linkState();var i=L.pages.indexOf(p);if(on&&i<0)L.pages.push(p);if(!on&&i>=0)L.pages.splice(i,1);};
   window.rptExLinkDesign=function(k,v){linkState().design[k]=v;renderReportLink();};
