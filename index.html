@@ -1384,7 +1384,7 @@ html.gaon-dark #auth-overlay .gaon-intro-link a{color:#7FB2FF;}
         ================================================================ -->
         <div id="portal-global-modal" class="portal-modal" onclick="window.closePortalModal()">
             <div class="modal-body" onclick="event.stopPropagation()" style="position:relative;">
-                <button type="button" aria-label="닫기" onclick="window.closePortalModal()" style="position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+                <button type="button" class="portal-modal-close" aria-label="닫기" onclick="window.closePortalModal()">&times;</button>
                 <h3 style="font-size:18px; font-weight:700; margin-bottom:15px; padding-right:40px;" id="modal-title-area">종합 정보 열람</h3>
                 <div id="portal-modal-content-area" class="modal-text-view"></div>
                 <div style="display:flex; gap:10px;" id="modal-action-btn-layout"></div>
@@ -2739,7 +2739,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=471" type="module"></script>
+        <script src="./js/app.js?v=472" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7739,6 +7739,36 @@ html body .crm-glass .crm-row-btn.crm-del-icon:not(#gd-none):not(#gd-none2){widt
 html.gaon-dark body .crm-glass .crm-row-btn.crm-del-icon:not(#gd-none):not(#gd-none2){background:rgba(248,113,113,.16) !important;color:#FCA5A5 !important;border-color:rgba(248,113,113,.55) !important;}
 html body .crm-glass .crm-row-btn.crm-del-icon:not(#gd-none):not(#gd-none2):hover{background:linear-gradient(135deg,#EF4444,#DC2626) !important;color:#fff !important;transform:translateY(-1px);box-shadow:0 6px 14px rgba(220,38,38,.3);}
 html body .crm-glass .crm-row-btn.crm-del-icon:not(#gd-none):not(#gd-none2):focus-visible{outline:2px solid #EF4444;outline-offset:2px;}
+</style>
+<style id="gaon-v472-css">
+/* v472: 고객관리 상세보기 안쪽 버튼 전부 트렌디화 + 삭제 버튼 강조 */
+html body #portal-global-modal .portal-modal-close:not(#gd-none):not(#gd-none2){position:absolute !important;top:12px !important;right:14px !important;width:38px !important;height:38px !important;border:1px solid rgba(37,99,235,.25) !important;border-radius:50% !important;background:rgba(219,234,254,.65) !important;color:#1E40AF !important;font-size:24px !important;line-height:1 !important;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,color .15s;}
+html body #portal-global-modal .portal-modal-close:not(#gd-none):not(#gd-none2):hover{background:linear-gradient(135deg,#3B82F6,#2563EB) !important;color:#fff !important;transform:translateY(-1px) rotate(90deg);box-shadow:0 8px 18px rgba(37,99,235,.35);}
+html.gaon-dark body #portal-global-modal .portal-modal-close:not(#gd-none):not(#gd-none2){background:rgba(37,74,140,.55) !important;color:#BFDBFE !important;border-color:rgba(96,165,250,.45) !important;}
+html body #portal-modal-content-area .crm-detail-tab:not(#gd-none):not(#gd-none2){border:1px solid rgba(37,99,235,.3) !important;background:rgba(219,234,254,.55) !important;color:#33527E !important;border-radius:999px !important;padding:10px 20px !important;font-size:13.5px !important;font-weight:800 !important;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,color .15s,border-color .15s;}
+html.gaon-dark body #portal-modal-content-area .crm-detail-tab:not(#gd-none):not(#gd-none2){background:rgba(37,74,140,.4) !important;color:#B9CFEF !important;border-color:rgba(96,165,250,.4) !important;}
+html body #portal-modal-content-area .crm-detail-tab:not(#gd-none):not(#gd-none2):hover{transform:translateY(-1px);border-color:#2563EB !important;color:#1D4ED8 !important;box-shadow:0 8px 18px rgba(37,99,235,.22);}
+html.gaon-dark body #portal-modal-content-area .crm-detail-tab:not(#gd-none):not(#gd-none2):hover{color:#DBEAFE !important;border-color:#60A5FA !important;}
+html body #portal-modal-content-area .crm-detail-tab.is-on:not(#gd-none):not(#gd-none2){background:linear-gradient(135deg,#3B82F6,#2563EB 55%,#0EA5E9) !important;color:#fff !important;border-color:transparent !important;box-shadow:0 10px 22px rgba(37,99,235,.38) !important;}
+html body #portal-modal-content-area .crm-detail-btn:not(#gd-none):not(#gd-none2){border-radius:999px !important;padding:8px 16px !important;font-size:12.5px !important;font-weight:800 !important;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,color .15s,border-color .15s;}
+html body #portal-modal-content-area .crm-detail-btn--ghost:not(#gd-none):not(#gd-none2){border:1px solid rgba(37,99,235,.4) !important;background:rgba(219,234,254,.6) !important;color:#1D4ED8 !important;}
+html.gaon-dark body #portal-modal-content-area .crm-detail-btn--ghost:not(#gd-none):not(#gd-none2){background:rgba(37,74,140,.5) !important;color:#BFDBFE !important;border-color:rgba(96,165,250,.5) !important;}
+html body #portal-modal-content-area .crm-detail-btn--ghost:not(#gd-none):not(#gd-none2):hover{background:linear-gradient(135deg,#3B82F6,#2563EB) !important;color:#fff !important;transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.32);}
+html body #portal-modal-content-area .crm-detail-btn--danger-ghost:not(#gd-none):not(#gd-none2){border:1px solid rgba(239,68,68,.55) !important;background:rgba(254,226,226,.85) !important;color:#B91C1C !important;}
+html.gaon-dark body #portal-modal-content-area .crm-detail-btn--danger-ghost:not(#gd-none):not(#gd-none2){background:rgba(153,27,27,.35) !important;color:#FCA5A5 !important;border-color:rgba(248,113,113,.6) !important;}
+html body #portal-modal-content-area .crm-detail-btn--danger-ghost:not(#gd-none):not(#gd-none2):hover{background:linear-gradient(135deg,#EF4444,#DC2626) !important;color:#fff !important;transform:translateY(-1px);box-shadow:0 8px 18px rgba(220,38,38,.35);}
+html body #modal-action-btn-layout:not(#gd-none){display:flex !important;gap:10px !important;flex-wrap:wrap !important;margin-top:16px !important;}
+html body #modal-action-btn-layout .crm-detail-action:not(#gd-none):not(#gd-none2){flex:1 1 140px !important;min-height:52px !important;border:0 !important;border-radius:999px !important;padding:14px 18px !important;font-size:14.5px !important;font-weight:900 !important;color:#fff !important;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s;}
+html body #modal-action-btn-layout .crm-detail-action:not(#gd-none):not(#gd-none2):hover{transform:translateY(-2px);filter:brightness(1.07);}
+html body #modal-action-btn-layout .crm-detail-action:not(#gd-none):not(#gd-none2):active{transform:translateY(0) scale(.98);}
+html body #modal-action-btn-layout .crm-detail-action--primary:not(#gd-none):not(#gd-none2){background:linear-gradient(135deg,#3B82F6,#2563EB 55%,#0EA5E9) !important;box-shadow:0 12px 26px rgba(37,99,235,.4) !important;}
+html body #modal-action-btn-layout .crm-detail-action--mint:not(#gd-none):not(#gd-none2){background:linear-gradient(135deg,#34D399,#059669) !important;box-shadow:0 12px 26px rgba(5,150,105,.35) !important;}
+html body #modal-action-btn-layout .crm-detail-action--teal:not(#gd-none):not(#gd-none2){background:linear-gradient(135deg,#22D3EE,#0E7490) !important;box-shadow:0 12px 26px rgba(14,116,144,.35) !important;}
+html body #modal-action-btn-layout .crm-detail-action--danger:not(#gd-none):not(#gd-none2){flex:1.25 1 160px !important;background:linear-gradient(135deg,#F87171,#EF4444 45%,#DC2626) !important;border:2px solid rgba(254,202,202,.85) !important;box-shadow:0 14px 30px rgba(220,38,38,.5) !important;font-size:15.5px !important;letter-spacing:.02em;}
+html body #modal-action-btn-layout .crm-detail-action--danger:not(#gd-none):not(#gd-none2):hover{box-shadow:0 18px 36px rgba(220,38,38,.6) !important;}
+html body #portal-global-modal button:focus-visible:not(#gd-none){outline:3px solid rgba(59,130,246,.55) !important;outline-offset:2px;}
+html body #portal-global-modal .crm-detail-action--danger:focus-visible:not(#gd-none){outline-color:rgba(239,68,68,.65) !important;}
+@media(max-width:560px){html body #modal-action-btn-layout .crm-detail-action:not(#gd-none):not(#gd-none2){flex:1 1 100% !important;}}
 </style>
 </body>
 

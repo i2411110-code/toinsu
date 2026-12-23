@@ -1869,9 +1869,8 @@ window.switchCrmDetailTab = function(which) {
     if (car) car.style.display = which === 'car' ? '' : 'none';
     document.querySelectorAll('.crm-detail-tab').forEach(b => {
         const on = b.dataset.tab === which;
-        b.style.background = on ? '#2563EB' : 'transparent';
-        b.style.color = on ? '#fff' : '#64748B';
-        b.style.borderColor = on ? '#2563EB' : '#CBD5E1';
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
 };
 
@@ -2224,12 +2223,12 @@ window.triggerPopupDetailView = function(name, tab) {
             + ((car.covers || []).length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + car.covers.map(c => '<span style="border:1px solid #CBD5E1;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;">' + esc(c) + '</span>').join('') + '</div>' : '')
             + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12.5px;">'
             + (car.file ? '<span style="border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;">증권 · ' + esc(car.file.name) + '</span>'
-                + '<button type="button" onclick="window.viewCrmCarFile(\'' + name + '\',' + i + ')" style="border:1px solid #CBD5E1;background:transparent;color:#2563EB;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">증권 보기</button>'
+                + '<button type="button" class="crm-detail-btn crm-detail-btn--ghost" onclick="window.viewCrmCarFile(\'' + name + '\',' + i + ')">증권 보기</button>'
                 : '<span style="color:#94A3B8;">증권 미첨부</span>')
-            + '<button type="button" onclick="window.deleteCrmCar(\'' + name + '\',' + i + ')" style="border:1px solid #CBD5E1;background:transparent;color:#64748B;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;">삭제</button>'
+            + '<button type="button" class="crm-detail-btn crm-detail-btn--danger-ghost" onclick="window.deleteCrmCar(\'' + name + '\',' + i + ')">🗑 삭제</button>'
             + '</div></div>';
     }).join('');
-    const tabBtn = (key, label) => '<button type="button" class="crm-detail-tab" data-tab="' + key + '" onclick="window.switchCrmDetailTab(\'' + key + '\')" style="border:1px solid #CBD5E1;background:transparent;color:#64748B;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;cursor:pointer;">' + label + '</button>';
+    const tabBtn = (key, label) => '<button type="button" class="crm-detail-tab" data-tab="' + key + '" onclick="window.switchCrmDetailTab(\'' + key + '\')">' + label + '</button>';
     document.getElementById('portal-modal-content-area').innerHTML =
         '<div style="display:flex;gap:8px;margin-bottom:12px;">' + tabBtn('gen', '일반 계약') + tabBtn('car', '자동차보험 ' + cars.length) + '</div>'
         + ((d.contract||d.document)?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><span class="crm-status-badge" data-state="'+(d.contract==='완료'?'done':'doing')+'">계약 '+(d.contract||'-')+'</span><span class="crm-status-badge" data-state="'+(d.document==='출력만'?'print':d.document==='출력 X'?'noprint':'delivered')+'">증권 '+(d.document||'-')+'</span></div>':'')
@@ -2256,10 +2255,10 @@ ${d.progress || ''}`) + '</div>'
     window.switchCrmDetailTab(tab === 'car' ? 'car' : 'gen');
     const btnContainer = document.getElementById('modal-action-btn-layout');
     btnContainer.innerHTML = `
-        ${d.bojangFile ? `<button class="btn-action" style="flex:1; background:#10B981;" onclick="window.viewCrmAttachment('${name}','bojangFile')">보장분석표</button>` : ''}
-        ${d.hiraFile ? `<button class="btn-action" style="flex:1; background:#0E7490;" onclick="window.viewCrmAttachment('${name}','hiraFile')">심평원</button>` : ''}
-        <button class="btn-action" style="flex:1; background:var(--main-blue);" onclick="window.triggerDirectEdit('${name}')">수정실 전환</button>
-        <button class="btn-action" style="flex:1; background:#EF4444;" onclick="window.removeCustomerRecord()">🗑 고객 삭제</button>
+        ${d.bojangFile ? `<button class="btn-action crm-detail-action crm-detail-action--mint" onclick="window.viewCrmAttachment('${name}','bojangFile')">보장분석표</button>` : ''}
+        ${d.hiraFile ? `<button class="btn-action crm-detail-action crm-detail-action--teal" onclick="window.viewCrmAttachment('${name}','hiraFile')">심평원</button>` : ''}
+        <button class="btn-action crm-detail-action crm-detail-action--primary" onclick="window.triggerDirectEdit('${name}')">✎ 수정실 전환</button>
+        <button class="btn-action crm-detail-action crm-detail-action--danger" onclick="window.removeCustomerRecord()">🗑 고객 삭제</button>
     `;
     document.getElementById('portal-global-modal').style.display = 'flex';
 }
