@@ -549,14 +549,14 @@
       if (birthEl) birthEl.value = birthEl.value.replace(/\D/g, "").slice(0, 8);
       const ok = name.length > 0 && birthPasses().length > 0;
       if ($("hma-to-upload")) $("hma-to-upload").disabled = !ok;
-      if ($("hma-info-msg")) $("hma-info-msg").textContent = ok ? name + " 고객 · 생년월일로 PDF 비밀번호를 자동으로 풀게요." : "이름과 생년월일 8자리를 입력하면 다음 단계로 넘어갈 수 있어요.";
+      if ($("hma-info-msg")) $("hma-info-msg").textContent = ok ? "입력 완료" : "이름과 생년월일 8자리를 입력해 주세요.";
       if ($("hma-who")) $("hma-who").textContent = name ? name + " 고객의" : "";
       return ok;
     }
     root.querySelectorAll(".hma-step").forEach((b) => b.addEventListener("click", () => {
       const n = +b.dataset.hmaStep;
       if (n === 2 && !checkInfo()) { goStep(1); return; }
-      if (n === 3 && !R) { goStep(selectedFiles.length ? 2 : 1); setStatus("PDF를 올리고 분석하면 3단계 결과가 떠요."); return; }
+      if (n === 3 && !R) { goStep(selectedFiles.length ? 2 : 1); setStatus("PDF를 올리고 분석해 주세요."); return; }
       goStep(n);
     }));
     if ($("hma-customer")) $("hma-customer").addEventListener("input", checkInfo);

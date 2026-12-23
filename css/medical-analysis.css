@@ -143,3 +143,47 @@ html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step.on{background
 html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-miss-warn{color:#FCD34D!important}
 html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-kakao textarea{background:rgba(8,26,54,.6)!important;color:#EAF1FC!important}
 @media(max-width:600px){.hma-step{min-width:calc(50% - 4px)}}
+
+/* v480 단계 간소화·세로 입력·다크 가독성 */
+.hma-steps{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 14px;padding:2px}
+.hma-step{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid rgba(47,107,255,.28);border-radius:999px;padding:8px 14px 8px 8px;background:rgba(47,107,255,.06);color:#334155;font-size:13.5px;font-weight:800;cursor:pointer;transition:.2s}
+.hma-step i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(47,107,255,.14);color:#1D4ED8;font-style:normal;font-size:12px;font-weight:900}
+.hma-step+.hma-step{position:relative;margin-left:14px}
+.hma-step+.hma-step::before{content:"›";position:absolute;left:-14px;color:#94A3B8;font-weight:900}
+.hma-step:hover{filter:brightness(1.08)}
+.hma-step.on{background:linear-gradient(135deg,#2f6bff,#19b8d6);color:#fff;border-color:transparent}
+.hma-step.on i{background:rgba(255,255,255,.25);color:#fff}
+.hma-stack-fields{grid-template-columns:1fr!important;max-width:440px;gap:14px}
+.hma-stack-fields label{font-size:13.5px}
+.hma-stack-fields input{font-size:16px;padding:14px}
+#hira-medical-analysis small{font-size:13px}
+.hma-step-note{font-size:13px!important;margin:6px 0 2px}
+.hma-status{font-size:13.5px}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none){color:#EAF1FC!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) small,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-privacy span,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-empty,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-footnote,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-result-card p,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-m,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-lab,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-password-label{color:#C7D8F2!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .toss-card-title,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-privacy b,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-inline-fields label,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-disclosure-head label,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-file-meta b,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-kakao summary,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-table-scroll td,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-check-item,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-disclosure-row,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-ev,
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-qt{color:#EAF1FC!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-status{color:#7DD3FC!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step{background:rgba(255,255,255,.09)!important;color:#DBEAFE!important;border-color:rgba(147,197,253,.4)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step i{background:rgba(125,211,252,.22)!important;color:#BAE6FD!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step.on{background:linear-gradient(135deg,#2f6bff,#19b8d6)!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step.on i{background:rgba(255,255,255,.25)!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) input::placeholder{color:#8FA8CC!important;opacity:1}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-drop strong{color:#EAF1FC!important}
+@media(max-width:600px){.hma-step{padding:7px 11px 7px 7px;font-size:13px}.hma-stack-fields{max-width:none}}
