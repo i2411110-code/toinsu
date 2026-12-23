@@ -136,7 +136,7 @@ html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:ce
         <script src="https://developers.kakao.com/sdk/js/kakao.js"></script>
         
         <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="css/medical-analysis.css?v=480">
+        <link rel="stylesheet" href="css/medical-analysis.css?v=481">
 
         <link rel="manifest" href="manifest.json">
         <meta name="theme-color" content="#2563EB">
@@ -2740,7 +2740,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=478"></script>
-        <script src="./js/app.js?v=480" type="module"></script>
+        <script src="./js/app.js?v=481" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2825,7 +2825,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/workmenu.js?v=427"></script>
         <script src="./js/work-tools.js?v=449"></script>
         <script src="./js/update-check.js"></script>
-        <script src="./js/medical-analysis.js?v=480"></script>
+        <script src="./js/medical-analysis.js?v=481"></script>
     <script>
 window.GaonPetConfig = {
   bottom: 76,
@@ -7856,7 +7856,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v480'; window.GAON_VERSION=VER;
+var VER='v481'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8241,7 +8241,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v480',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v481',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8249,7 +8249,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v480'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v481'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8458,6 +8458,63 @@ window.addEventListener('resize',function(){if(isOpen()&&openBtn)place(openBtn)}
 window.addEventListener('scroll',function(){if(isOpen()&&openBtn)place(openBtn)},{passive:true});
 })();
 </script>
+
+<!-- v481: 모바일·폴드 전 화면 줄바꿈/깨짐 보정 -->
+<style id="gaon-v481-css">
+@media(max-width:900px){
+ html,body{overflow-x:clip!important;max-width:100%}
+ html body :where(h1,h2,h3,h4,.toss-hero-main,.gaon-hero-title,.wm-card-name,.wm-card-desc,.toss-notice-bar,.notice-list-item,.auth-title,.auth-subtitle,.gmp-nm,.crm-side-title,.crm-side-desc):not(#gd-none){word-break:keep-all!important;overflow-wrap:break-word!important;line-height:1.45!important}
+ html body :where(.container,.main-content,.sub-page,.page-wrap):not(#gd-none){max-width:100%!important;box-sizing:border-box!important}
+ html body :where(.modal-body,.v474-box,.gdock-modal,.wm-modal-box):not(#gd-none){max-width:min(94vw,720px)!important;max-height:92dvh!important;overflow-y:auto!important;box-sizing:border-box!important}
+ html body :where(button,.chip,.crm-chip,.v474-pill,.v475-range):not(#gd-none){max-width:100%}
+}
+@media(min-width:701px) and (max-width:900px){
+ html body #quick-menu-grid:not(#gd-none):not(#gd-none2){grid-template-columns:1fr 1fr!important;gap:12px!important}
+ html body .wm-card:not(#gd-none){min-height:92px!important}
+ html body .wm-card-name:not(#gd-none){font-size:16px!important}
+ html body .wm-card-desc:not(#gd-none){font-size:13px!important}
+ html body .gd-hero-sum:not(#gd-none){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body .gd-hero-sum button:not(#gd-none){min-width:0!important;padding:14px 16px!important}
+ html body .v474-board:not(#gd-none){grid-template-columns:1fr 1fr!important}
+ html body :where(.claim-grid,.indicator-grid,.nav-tool-grid):not(#gd-none){grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:700px){
+ html body{padding-bottom:96px!important}
+ html body .gaon-hero:not(#gd-none){padding:22px 18px!important}
+ html body .gd-hero-sum:not(#gd-none){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ html body .gd-hero-sum button:not(#gd-none){min-width:0!important;padding:12px 10px!important;border-radius:14px!important}
+ html body .gd-hero-sum b:not(#gd-none){font-size:20px!important}
+ html body .gd-hero-sum span:not(#gd-none){font-size:11.5px!important;word-break:keep-all!important}
+ html body #gd-hero-stats:not(#gd-none){white-space:normal!important;flex-wrap:wrap!important;row-gap:4px!important}
+ html body #quick-menu-grid:not(#gd-none):not(#gd-none2){grid-template-columns:1fr 1fr!important;gap:10px!important}
+ html body .wm-card:not(#gd-none){min-height:84px!important;padding:14px!important}
+ html body .wm-tool-tabs:not(#gd-none){grid-template-columns:1fr 1fr!important}
+ html body .v474-board:not(#gd-none){grid-template-columns:1fr!important}
+ html body :where(.claim-grid,.indicator-grid,.nav-tool-grid,.h-category-wrap):not(#gd-none){grid-template-columns:1fr!important}
+ html body :where(.crm-chip,.chip,.v474-pill):not(#gd-none){white-space:normal!important;height:auto!important;min-height:36px!important;line-height:1.35!important}
+ html body .crm-glass label:not(#gd-none){word-break:keep-all!important}
+ html body :where(.toss-notice-bar,.notice-list-item):not(#gd-none){white-space:normal!important;height:auto!important}
+ html body :where(#hira-medical-analysis table,.icd-table,.gd-crm-table):not(#gd-none){display:block!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ html body :where(.modal-body button,.v474-box button):not(#gd-none){white-space:normal!important}
+}
+@media(max-width:420px){
+ html body .gaon-hero:not(#gd-none){padding:20px 14px!important}
+ html body .gd-hero-sum:not(#gd-none){grid-template-columns:1fr!important}
+ html body .gd-hero-sum button:not(#gd-none){display:flex!important;align-items:center!important;gap:10px!important;padding:12px 14px!important}
+ html body .gd-hero-sum b:not(#gd-none){font-size:19px!important}
+ html body #quick-menu-grid:not(#gd-none):not(#gd-none2){grid-template-columns:1fr 1fr!important;gap:8px!important}
+ html body .wm-card:not(#gd-none){min-height:76px!important;padding:12px!important}
+ html body .wm-card-name:not(#gd-none){font-size:14.5px!important}
+ html body .wm-card-desc:not(#gd-none){font-size:12px!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
+ html body :where(h1,.toss-hero-main):not(#gd-none){font-size:22px!important}
+ html body :where(h2):not(#gd-none){font-size:19px!important}
+ html body .auth-box:not(#gd-none){width:min(94vw,440px)!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box!important}
+ html body :where(.gmp-prof-btns,.gd-prof-btns,.pwa-btns):not(#gd-none){flex-wrap:wrap!important}
+ html body :where(.gmp-prof-btns button,.gd-prof-btns button,.pwa-btns button):not(#gd-none){flex:1 1 120px!important;min-height:44px!important}
+ html body .crm-glass :where(button,.crm-chip):not(#gd-none){font-size:13px!important}
+ html body .v475-up-head h3:not(#gd-none){min-width:0!important;flex-basis:100%!important}
+}
+</style>
 </body>
 
 
