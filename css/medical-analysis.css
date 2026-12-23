@@ -127,3 +127,19 @@ html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-notice{background:
 html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-notice b,html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-notice p{color:#FCD34D!important}
 html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-table-scroll th{background:rgba(8,26,54,.6)!important;color:#A9BEDD!important;border-color:rgba(147,197,253,.2)!important}
 html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-empty-state{background:rgba(255,255,255,.05)!important;color:#A9BEDD!important}
+
+/* v479 심평원 3단계 */
+.hma-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.hma-step{flex:1;min-width:160px;text-align:left;border:1px solid rgba(47,107,255,.25);border-radius:16px;padding:13px 14px;background:rgba(47,107,255,.07);color:inherit;cursor:pointer;transition:.2s}
+.hma-step b{display:block;font-size:14px}.hma-step span{font-size:12px;opacity:.75}
+.hma-step:hover{filter:brightness(1.12)}.hma-step.on{background:linear-gradient(135deg,#2f6bff,#19b8d6);color:#fff;border-color:transparent}
+.hma-step-note{display:block;margin:8px 0 4px;line-height:1.6}
+.hma-kakao{margin:14px 0}.hma-kakao summary{cursor:pointer;font-weight:800}
+.hma-kakao textarea{width:100%;box-sizing:border-box;margin:10px 0;padding:12px;border-radius:14px;border:1px solid rgba(47,107,255,.3);background:transparent;color:inherit;font:inherit;line-height:1.6}
+.hma-miss-warn{margin:12px 0;padding:12px 14px;border-radius:14px;background:rgba(245,158,11,.16);color:#92400e;font-size:13px;line-height:1.6}
+.hma-step-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hma-step-btns .hma-primary{flex:1}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step{background:rgba(255,255,255,.06)!important;color:#DBEAFE!important;border-color:rgba(147,197,253,.3)!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-step.on{background:linear-gradient(135deg,#2f6bff,#19b8d6)!important;color:#fff!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-miss-warn{color:#FCD34D!important}
+html.gaon-dark body #hira-medical-analysis:not(#gd-none) .hma-kakao textarea{background:rgba(8,26,54,.6)!important;color:#EAF1FC!important}
+@media(max-width:600px){.hma-step{min-width:calc(50% - 4px)}}

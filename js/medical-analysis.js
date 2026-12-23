@@ -532,9 +532,52 @@
     const input = $("hma-files");
     if (!$("hma-base-date").value) $("hma-base-date").value = fmtD(new Date());
 
+    /* v479 3단계: 1 고객 정보(이름·생년월일) → 2 PDF 한번에 → 3 기존 분석 */
+    function goStep(n) {
+      if ($("hma-step1")) $("hma-step1").hidden = n !== 1;
+      if ($("hma-step2")) $("hma-step2").hidden = n !== 2;
+      root.querySelectorAll(".hma-step").forEach((b) => b.classList.toggle("on", +b.dataset.hmaStep === n));
+      if (n === 3 && $("hma-results")) $("hma-results").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function birthPasses() {
+      const b = ($("hma-birth") && $("hma-birth").value || "").replace(/\D/g, "");
+      return /^\d{8}$/.test(b) ? [b, b.slice(2)] : [];
+    }
+    function checkInfo() {
+      const name = ($("hma-customer").value || "").trim();
+      const birthEl = $("hma-birth");
+      if (birthEl) birthEl.value = birthEl.value.replace(/\D/g, "").slice(0, 8);
+      const ok = name.length > 0 && birthPasses().length > 0;
+      if ($("hma-to-upload")) $("hma-to-upload").disabled = !ok;
+      if ($("hma-info-msg")) $("hma-info-msg").textContent = ok ? name + " 고객 · 생년월일로 PDF 비밀번호를 자동으로 풀게요." : "이름과 생년월일 8자리를 입력하면 다음 단계로 넘어갈 수 있어요.";
+      if ($("hma-who")) $("hma-who").textContent = name ? name + " 고객의" : "";
+      return ok;
+    }
+    root.querySelectorAll(".hma-step").forEach((b) => b.addEventListener("click", () => {
+      const n = +b.dataset.hmaStep;
+      if (n === 2 && !checkInfo()) { goStep(1); return; }
+      if (n === 3 && !R) { goStep(selectedFiles.length ? 2 : 1); setStatus("PDF를 올리고 분석하면 3단계 결과가 떠요."); return; }
+      goStep(n);
+    }));
+    if ($("hma-customer")) $("hma-customer").addEventListener("input", checkInfo);
+    if ($("hma-birth")) $("hma-birth").addEventListener("input", checkInfo);
+    if ($("hma-to-upload")) $("hma-to-upload").addEventListener("click", () => { if (checkInfo()) goStep(2); });
+    if ($("hma-to-info")) $("hma-to-info").addEventListener("click", () => goStep(1));
+    if ($("hma-kakao-copy")) $("hma-kakao-copy").addEventListener("click", () => copyText($("hma-kakao-text").value));
+    checkInfo();
+
     function renderSelected() {
       const el = $("hma-file-list");
       el.innerHTML = selectedFiles.length ? selectedFiles.map((f) => '<div class="hma-file-row"><div class="hma-file-meta"><b>' + esc(f.name) + "</b><small>" + (f.size / 1048576).toFixed(2) + " MB</small></div></div>").join("") : '<p class="hma-empty">아직 선택된 파일이 없습니다.</p>';
+      const warn = $("hma-miss-warn");
+      if (warn) {
+        const names = selectedFiles.map((f) => f.name).join(" ");
+        const miss = [];
+        if (selectedFiles.length && !/세부/.test(names)) miss.push("세부진료정보(수술 이력이 빠질 수 있어요)");
+        if (selectedFiles.length && !/처방|조제/.test(names)) miss.push("처방조제정보");
+        warn.hidden = !miss.length;
+        warn.textContent = miss.length ? "파일명에 안 보이는 자료: " + miss.join(", ") + ". 빠진 파일만 추가로 끌어다 놓으면 돼요. 기본진료정보만 있어도 분석은 됩니다." : "";
+      }
     }
 
     /* 드래그 앤 드롭 */
@@ -566,7 +609,7 @@
 
     $("hma-reset").addEventListener("click", () => {
       input.value = ""; selectedFiles = []; BASIC = []; DETAIL = []; FILES = []; PASS = []; R = null;
-      renderSelected(); $("hma-results").hidden = true; setStatus(""); $("hma-customer").value = "";
+      renderSelected(); $("hma-results").hidden = true; setStatus(""); $("hma-customer").value = ""; if ($("hma-birth")) $("hma-birth").value = ""; checkInfo(); goStep(1);
     });
 
     root.querySelectorAll(".hma-tabs button").forEach((btn) => btn.addEventListener("click", () => {
@@ -600,7 +643,7 @@
     $("hma-analyze").addEventListener("click", async () => {
       if (!selectedFiles.length) { setStatus("먼저 PDF를 선택해 주세요."); return; }
       const btn = $("hma-analyze");
-      btn.disabled = true; BASIC = []; DETAIL = []; FILES = []; $("hma-results").hidden = true;
+      btn.disabled = true; BASIC = []; DETAIL = []; FILES = []; PASS = birthPasses(); $("hma-results").hidden = true;
       try {
         setStatus("PDF 읽을 준비를 하는 중…");
         const pdfjs = await getPdfJs();
@@ -619,6 +662,7 @@
           }
         }
         run();
+        if (R) goStep(3);
       } catch (err) {
         console.error("[심평원 분석]", err);
         setStatus("PDF를 읽는 부품을 불러오지 못했습니다. 새로고침 후 다시 해 주세요.");

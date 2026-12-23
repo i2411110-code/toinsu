@@ -8,12 +8,32 @@
 
   <div class="hma-privacy"><i class="bi bi-shield-lock-fill"></i><div><b>브라우저 내 처리</b><span>PDF와 비밀번호는 서버로 전송하지 않습니다. 분석은 이 기기에서 진행됩니다.</span></div></div>
 
-  <div class="toss-card">
-    <div class="hma-card-head"><div><div class="toss-card-title">진료자료 PDF 업로드</div><small>심평원 「내 진료정보 열람」 PDF 중 <b>기본진료정보</b>(필수)와 <b>세부진료정보</b>(수술·투약·검사 분석용)를 함께 선택하세요. 비밀번호가 걸린 파일은 분석 중에 물어봅니다.</small></div><button type="button" class="hma-reset" id="hma-reset">초기화</button></div>
-    <label class="hma-drop" for="hma-files"><i class="bi bi-cloud-arrow-up"></i><strong>PDF 파일 선택</strong><small>여러 파일 동시 선택 가능</small><input id="hma-files" type="file" accept="application/pdf,.pdf" multiple></label>
+  <nav class="hma-steps" aria-label="심평원 분석 단계">
+    <button type="button" class="hma-step on" data-hma-step="1"><b>1단계 · 고객 정보</b><span>이름·생년월일 입력</span></button>
+    <button type="button" class="hma-step" data-hma-step="2"><b>2단계 · PDF 한번에 올리기</b><span>비밀번호 자동 해제</span></button>
+    <button type="button" class="hma-step" data-hma-step="3"><b>3단계 · 기존 분석 그대로</b><span>고지 체크·질병별·진료 목록</span></button>
+  </nav>
+
+  <div class="toss-card" id="hma-step1">
+    <div class="toss-card-title">1단계 · 고객 정보 입력</div>
+    <small class="hma-step-note">이름과 생년월일을 먼저 입력하세요. 생년월일은 심평원 PDF 비밀번호를 자동으로 푸는 데만 쓰며, 서버로 보내지 않습니다.</small>
+    <div class="hma-inline-fields"><label>고객 이름<input id="hma-customer" type="text" placeholder="고객명 입력" autocomplete="off"></label><label>생년월일 8자리<input id="hma-birth" type="text" placeholder="예: 19900101" inputmode="numeric" maxlength="8" autocomplete="off"></label></div>
+    <div id="hma-info-msg" class="hma-status" role="status" aria-live="polite">이름과 생년월일 8자리를 입력하면 다음 단계로 넘어갈 수 있어요.</div>
+    <details class="hma-kakao"><summary>고객에게 발급 안내 카톡 문구</summary>
+      <textarea id="hma-kakao-text" rows="4">안녕하세요. 보험 상담 전에 최근 진료내역 확인이 필요해요.
+심평원 앱에서 진료내역, 세부진료정보, 처방조제정보 PDF 3개를 저장해서 보내주시면 고지할 병력을 정리해드릴게요.</textarea>
+      <button type="button" class="hma-secondary" id="hma-kakao-copy">카톡 문구 복사</button>
+    </details>
+    <button type="button" class="hma-primary" id="hma-to-upload" disabled>다음: PDF 한번에 올리기 →</button>
+  </div>
+
+  <div class="toss-card" id="hma-step2" hidden>
+    <div class="hma-card-head"><div><div class="toss-card-title">2단계 · 진료자료 PDF 한번에 올리기</div><small><span id="hma-who"></span> 심평원 「내 진료정보 열람」 PDF를 <b>한번에 모두 선택</b>하세요. <b>기본진료정보</b>(필수)와 <b>세부진료정보</b>(수술·투약·검사 분석용)를 함께 올리면 입력한 생년월일로 비밀번호를 자동으로 풀고 종류를 나눕니다. 비밀번호가 다르면 그 파일만 다시 물어봅니다.</small></div><button type="button" class="hma-reset" id="hma-reset">초기화</button></div>
+    <label class="hma-drop" for="hma-files"><i class="bi bi-cloud-arrow-up"></i><strong>PDF 파일 선택</strong><small>여러 파일 동시 선택 · 끌어다 놓기 가능</small><input id="hma-files" type="file" accept="application/pdf,.pdf" multiple></label>
     <div id="hma-file-list" class="hma-file-list"><p class="hma-empty">아직 선택된 파일이 없습니다.</p></div>
-    <div class="hma-inline-fields"><label>고객명<input id="hma-customer" type="text" placeholder="고객명 입력"></label><label>청약 기준일<input id="hma-base-date" type="date"></label></div>
-    <button type="button" class="hma-primary" id="hma-analyze"><i class="bi bi-search"></i> 통합 분석 시작</button>
+    <div id="hma-miss-warn" class="hma-miss-warn" hidden></div>
+    <div class="hma-inline-fields"><label>청약 기준일<input id="hma-base-date" type="date"></label></div>
+    <div class="hma-step-btns"><button type="button" class="hma-secondary" id="hma-to-info">← 고객 정보</button><button type="button" class="hma-primary" id="hma-analyze"><i class="bi bi-search"></i> 비밀번호 풀고 분석하기 →</button></div>
     <div id="hma-status" class="hma-status" role="status" aria-live="polite"></div>
   </div>
 
