@@ -1662,6 +1662,13 @@ window.initRptExcelModule = function () {
       'html.gaon-dark .rptex-link-dots button.on{box-shadow:0 0 0 2px #EAF1FC;}',
       'html.gaon-dark .rptex-link-phone-label{color:#9DB9E4 !important;opacity:1;}',
       '.rptex-link-phone-label{font-size:12px;font-weight:800;opacity:.7;margin-bottom:9px;}',
+      '.rptex-link-needchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}',
+      '.rptex-link-needchips button{border:1px solid rgba(125,211,252,.5);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:99px;cursor:pointer;}',
+      '.rptex-link-needchips button:hover{background:rgba(56,189,248,.14);}',
+      '.rptex-link-needchips button.on{background:#3182F6;border-color:#3182F6;color:#fff;}',
+      'html.gaon-dark .rptex-link-screen{background:#ffffff !important;color:#191F28 !important;color-scheme:light;}',
+      'html.gaon-dark .rptex-link-screen .rptex-link-phead,html.gaon-dark .rptex-link-screen .rptex-link-hero,html.gaon-dark .rptex-link-screen .rptex-link-agent b,html.gaon-dark .rptex-link-screen .rptex-link-pbody>b{color:#191F28 !important;}',
+      'html.gaon-dark .rptex-link-share{background:#ffffff !important;color:#191F28 !important;color-scheme:light;}',
       '.rptex-link-screen{border:9px solid #191F28;border-radius:38px;overflow:hidden;background:#fff;color:#191F28;min-height:560px;box-shadow:0 20px 50px rgba(25,31,40,.16);}',
       '.rptex-link-phead{display:flex;justify-content:space-between;align-items:center;padding:15px 18px 10px;font-weight:900;}',
       '.rptex-link-pbody{padding:4px 18px 26px;}',
@@ -2683,18 +2690,11 @@ window.initRptExcelModule = function () {
 
   // ── v486 고객 리포트 링크: 검수→계약→순서대로 복사→고객 링크 ──
   var LINK_ITEMS=[
-    {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'아래에서 고객용으로 다듬으면 바로 반영돼요.',place:'main'},
+    {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'보낼 카드를 골라요. 고른 카드만 링크에 들어가요.',place:'main'},
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
     {id:'overview',name:'내 보험 한눈에',tag:'선택 시 표시',desc:'고르면 보장 한눈에·가입 내역·내 보험 달력·보장 시나리오가 함께 들어가요.',place:'off'},
   ];
   function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
-  function linkNeedDefault(){
-    var lows=(exState.rows||[]).filter(function(r){return r.recommend!==undefined&&(r.customerSum||0)<r.recommend;})
-      .sort(function(a,b){return (b.recommend-(b.customerSum||0))-(a.recommend-(a.customerSum||0));}).slice(0,2);
-    if(!lows.length)return '지금 보장은 고르게 준비돼 있어요. 유지할 부분과 조정할 부분을 같이 살펴보면 좋아요.';
-    return lows.map(function(r){return r.label+'이(가) '+(r.recommend-(r.customerSum||0)).toLocaleString()+'만원 부족해요';}).join(', ')
-      +'. 이 부분부터 채우면 큰 병 걱정 없이 지내실 수 있어요.';
-  }
   function initLinkState(){
     var advisor=getCurrentAdvisorName();
     var logo='',photo='';
@@ -2702,7 +2702,7 @@ window.initRptExcelModule = function () {
     var greetEl=document.getElementById('rptex-flow-greet');
     exState.link={
       items:JSON.parse(JSON.stringify(LINK_ITEMS)),
-      needMent:linkNeedDefault(),
+      needCards:null,
       greetMent:(greetEl&&greetEl.value)||(gState?buildGreetingMsg(gState):''),
       greeting:'상담 내용 정리해서 보내드려요. 천천히 살펴보세요.', guideMent:'',
       phone:window.currentUserPhone||'',
@@ -2716,6 +2716,22 @@ window.initRptExcelModule = function () {
     return exState.link;
   }
   function linkState(){return exState.link||initLinkState();}
+  function linkNeedJobs(){if(!IMG_JOBS.length)buildImageJobs();return IMG_JOBS;}
+  function linkNeedSel(L){
+    var jobs=linkNeedJobs();
+    if(L.needCards==null){var rec=jobs.filter(function(j){return j.recommended;})[0]||jobs[0];L.needCards=rec?[rec.file]:[];}
+    return jobs.filter(function(j){return L.needCards.indexOf(j.file)>=0;});
+  }
+  window.rptExLinkNeedToggle=function(i){
+    var L=linkState();linkNeedSel(L);var j=linkNeedJobs()[i];if(!j)return;
+    var k=L.needCards.indexOf(j.file);
+    if(k>=0)L.needCards.splice(k,1);else L.needCards.push(j.file);
+    renderReportLink();
+  };
+  window.rptExLinkCopyDomain=async function(){
+    try{await navigator.clipboard.writeText('gaoninsu.vercel.app');showToast('도메인이 복사됐어요. 카카오 제품 링크 관리에 붙여넣어 등록해 주세요.');}
+    catch(e){prompt('아래 도메인을 복사해 카카오 제품 링크 관리에 등록해 주세요.','gaoninsu.vercel.app');}
+  };
   function linkLogoHtml(L){
     return L.logo?'<img src="'+L.logo+'" alt="로고" style="max-height:34px;max-width:190px;object-fit:contain">'
       :esc(linkAffilShort(L.affiliation)||'소속');
@@ -2741,8 +2757,18 @@ window.initRptExcelModule = function () {
         var label={main:'메인',more:'더보기',off:'제외'}[v];
         return '<button type="button" class="'+(it.place===v?'on':'')+'" onclick="window.rptExLinkPlace('+i+',\''+v+'\')">'+label+'</button>';
       }).join('');
+      var needChips='';
+      if(it.id==='need'){
+        var selFiles=linkNeedSel(L).map(function(j){return j.file;});
+        needChips='<div class="rptex-link-needchips">'+linkNeedJobs().map(function(j,ji){
+          var on=selFiles.indexOf(j.file)>=0;
+          return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" title="'+esc(j.desc||j.title)+'" onclick="window.rptExLinkNeedToggle('+ji+')">'
+            +(j.recommended?'⭐ ':'')+esc(j.title)+(on?' ✓':'')+'</button>';
+        }).join('')+'</div>'
+        +'<small>'+(selFiles.length?'고른 카드 '+selFiles.length+'장만 링크에 들어가요.':'고른 카드가 없어요. 보낼 카드를 눌러 골라주세요.')+'</small>';
+      }
       return '<div class="rptex-link-src"><div><b>'+esc(it.name)+'</b><span class="rptex-link-tag">'+esc(it.tag)+'</span></div>'
-        +'<small>'+esc(it.desc)+'</small><div class="rptex-link-ctl"><div class="rptex-link-seg">'+seg+'</div>'
+        +'<small>'+esc(it.desc)+'</small>'+needChips+'<div class="rptex-link-ctl"><div class="rptex-link-seg">'+seg+'</div>'
         +'<span class="rptex-link-ord"><button type="button" onclick="window.rptExLinkMove('+i+',-1)" aria-label="위로">↑</button>'
         +'<button type="button" onclick="window.rptExLinkMove('+i+',1)" aria-label="아래로">↓</button></span></div></div>';
     }).join('');
@@ -2776,7 +2802,6 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-note">분석값으로 자동 채워져요. 따로 붙여넣지 않아도 돼요.</div>'
       +'<label>분석에서 가져온 카드·멘트</label><div class="rptex-link-summary">다시 입력하지 않아요. <b>메인 / 더보기 / 제외</b>와 순서만 정하면 돼요.</div>'
       +srcHtml
-      +'<label>니즈환기 멘트 다듬기</label><textarea rows="3" oninput="window.rptExLinkField(\'needMent\',this.value)">'+esc(L.needMent)+'</textarea>'
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>2</span>내 정보</h4>'
       +'<label>전화번호</label><input type="text" value="'+esc(L.phone)+'" oninput="window.rptExLinkField(\'phone\',this.value)">'
@@ -2831,7 +2856,9 @@ window.initRptExcelModule = function () {
         +' · 열람 '+(created.views||0)+'회</div>'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
-        +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div></div></div>':'')
+        +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
+        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면, 카카오 개발자 콘솔 &gt; 내 애플리케이션 &gt; 앱 &gt; 제품 링크 관리에 <b>gaoninsu.vercel.app</b> 도메인을 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
+        +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div></div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
       +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요.</div>'
@@ -2852,7 +2879,10 @@ window.initRptExcelModule = function () {
     el.style.fontSize=(15*Number(L.design.font||1))+'px';
     var acc=function(t,d){return '<div style="border-top:1px solid #F2F4F6;padding:13px 2px"><b style="font-size:.98em">'+t+'</b><small style="display:block;color:#8B95A1;margin-top:3px">'+d+'</small></div>';};
     var itemCard=function(x){
-      if(x.id==='need')return '<div style="background:#EEF4FF;border-radius:'+L.design.radius+';padding:15px 17px;margin-bottom:22px"><small style="color:'+L.design.color+';font-weight:800">먼저 보실 부분</small><b style="display:block;line-height:1.6;margin-top:5px;white-space:pre-wrap">'+esc(L.needMent)+'</b></div>';
+      if(x.id==='need'){var sel=linkNeedSel(L);
+        return '<div style="margin-bottom:22px"><b style="font-size:1.1em">니즈환기 카드</b>'
+          +(sel.length?sel.map(function(j){return '<div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;background:#fff"><b>'+esc(j.title)+'</b><small style="display:block;color:#8B95A1;margin-top:4px;line-height:1.55">'+esc(j.desc||'')+'</small></div>';}).join('')
+            :'<div style="color:#8B95A1;font-size:.9em;margin-top:8px">고른 카드가 없어요.</div>')+'</div>';}
       if(x.id==='overview')return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">내 보험 한눈에</b><div style="color:#6B7684;font-size:.87em;line-height:1.65;margin:10px 0">가입한 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원</div>'+['보장 한눈에','가입 내역','내 보험 달력','보장 시나리오'].map(function(t){return '<div style="border-top:1px solid #EEF0F3;padding:11px 2px;font-weight:700">'+t+'</div>';}).join('')+'</div>';
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
@@ -2954,7 +2984,9 @@ window.initRptExcelModule = function () {
       contractCount:included.length,monthlyPremium:total,
       affiliation:L.affiliation,affiliationShort:linkAffilShort(L.affiliation),
       advisorName:getCurrentAdvisorName(),phone:L.phone,logo:L.logo,photo:L.photo,
-      greeting:L.greeting,needMent:(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})?L.needMent:''),
+      greeting:L.greeting,
+      needCards:(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})
+        ?linkNeedSel(L).map(function(j){return {title:j.title,html:j.build()};}):[]),
       items:L.items.map(function(x){return {id:x.id,place:x.place};}),
       pages:L.pages.slice(),design:L.design,
       mustRows:(L.items.some(function(x){return x.id==='must'&&x.place!=='off';})?mustRows:[]),coverRows:[],
@@ -2975,6 +3007,8 @@ window.initRptExcelModule = function () {
   }
   window.rptExLinkCreate=async function(){
     var L=linkState();if(L.busy)return;
+    if(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})&&!linkNeedSel(L).length){
+      showToast('니즈환기 카드를 골라주세요. 안 보낼 거면 제외로 바꿔주세요.');return;}
     if(L.passMode!=='none'&&!String(L.password||'').trim()){showToast('열람 비밀번호를 입력해 주세요.');return;}
     if(L.passMode==='birth'&&!/^\d{6}$/.test(String(L.password||'').trim())){showToast('생년월일 6자리를 입력해 주세요.');return;}
     L.busy=true;L.msg='';renderReportLink();
