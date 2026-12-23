@@ -2739,7 +2739,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=473"></script>
-        <script src="./js/app.js?v=473" type="module"></script>
+        <script src="./js/app.js?v=474" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2818,7 +2818,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-form-map.js?v=440"></script>
         <script src="./js/claim-spec.js?v=440"></script>
         <script src="./js/claim.js?v=440"></script>
-        <script src="./js/claim-dashboard.js?v=438"></script>
+        <script src="./js/claim-dashboard.js?v=474"></script>
         <script src="./js/report.js?v=383"></script>
         <script src="./js/report-excel.js?v=436"></script>
         <script src="./js/workmenu.js?v=427"></script>
@@ -7810,6 +7810,316 @@ html body .crm-v473-toast button:not(#gd-none):hover{text-decoration:underline}
 html body .crm-v473-toast .bar:not(#gd-none){position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#2563EB,#0EA5E9);width:100%;transform-origin:left}
 @media(max-width:760px){html body .crm-v473-people:not(#gd-none){grid-template-columns:1fr}html body .crm-v473-field:not(#gd-none){grid-template-columns:72px 1fr}}
 </style>
+<!-- v474: 버전+오류신고·백업상태·청구보드·실손문구이력·전산링크점검·통합검색 -->
+<style id="gaon-v474-css">
+html body .v474-btn:not(#gd-none){border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+html body .v474-btn:not(#gd-none):hover{transform:translateY(-1px);border-color:#0EA5E9;box-shadow:0 8px 22px rgba(14,165,233,.25)}
+html body .v474-btn:not(#gd-none):active{transform:scale(.98)}
+html body .v474-btn.primary:not(#gd-none){background:linear-gradient(90deg,#2563EB,#0EA5E9);color:#fff;border-color:transparent}
+html body .v474-btn:disabled:not(#gd-none){opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+html body .v474-modal:not(#gd-none){position:fixed;inset:0;z-index:9650;background:rgba(3,10,24,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+html body .v474-box:not(#gd-none){width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:22px;padding:22px;background:rgba(255,255,255,.97);color:#16233B;border:1px solid #C3D4EF;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+html.gaon-dark body .v474-box:not(#gd-none){background:rgba(13,35,70,.97);color:#EEF4FF;border-color:#24457A}
+html body .v474-box h3:not(#gd-none){margin:0 0 8px;font-size:19px}
+html body .v474-sub:not(#gd-none){opacity:.75;font-size:13.5px;line-height:1.6;margin:0 0 14px}
+html body .v474-kv:not(#gd-none){display:grid;grid-template-columns:90px 1fr;gap:8px;font-size:14px;margin:10px 0}
+html body .v474-kv span:not(#gd-none){opacity:.6}
+html body .v474-box textarea:not(#gd-none){width:100%;box-sizing:border-box;border:1px solid rgba(100,116,139,.45);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;background:transparent;color:inherit}
+html body .v474-actions:not(#gd-none){display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+html body .v474-msg:not(#gd-none){display:none;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.6;margin-top:12px;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.45)}
+html body .v474-msg.show:not(#gd-none){display:block}
+html body .v474-ver:not(#gd-none){font-size:12.5px;font-weight:800;opacity:.75;margin-right:10px;white-space:nowrap}
+html body .v474-backup:not(#gd-none){display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid rgba(100,116,139,.35);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px}
+html body .v474-pill:not(#gd-none){display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800}
+html body .v474-pill.ok:not(#gd-none){background:rgba(34,197,94,.16);color:#16A34A}
+html body .v474-pill.warn:not(#gd-none){background:rgba(245,158,11,.16);color:#B45309}
+html body .v474-pill.bad:not(#gd-none){background:rgba(239,68,68,.16);color:#DC2626}
+html.gaon-dark body .v474-pill.ok:not(#gd-none){color:#4ADE80}
+html.gaon-dark body .v474-pill.warn:not(#gd-none){color:#FBBF24}
+html.gaon-dark body .v474-pill.bad:not(#gd-none){color:#F87171}
+html body .v474-board:not(#gd-none){display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+html body .v474-col:not(#gd-none){border:1px solid rgba(100,116,139,.35);border-radius:16px;padding:12px;min-height:180px}
+html body .v474-col h4:not(#gd-none){margin:0 0 10px;font-size:14px;display:flex}
+html body .v474-col h4 span:not(#gd-none){margin-left:auto;opacity:.6}
+html body .v474-claim:not(#gd-none){border:1px solid rgba(100,116,139,.35);border-radius:14px;padding:12px;margin-bottom:9px;font-size:13.5px;line-height:1.55;cursor:grab}
+html body .v474-claim .mv:not(#gd-none){display:flex;gap:6px;margin-top:8px}
+html body .v474-claim .mv button:not(#gd-none){flex:1;border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:999px;padding:6px;font-size:12px;cursor:pointer}
+html body .v474-claim .mv button:not(#gd-none):hover{border-color:#0EA5E9}
+html body .v474-claim .mv button:disabled:not(#gd-none){opacity:.4;cursor:not-allowed}
+html body .v474-table:not(#gd-none){width:100%;border-collapse:collapse;font-size:14px}
+html body .v474-table th:not(#gd-none){text-align:left;padding:9px 10px;border-bottom:1px solid rgba(100,116,139,.35);font-size:12.5px;opacity:.65}
+html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid rgba(100,116,139,.25)}
+@media(max-width:820px){html body .v474-board:not(#gd-none){grid-template-columns:1fr 1fr}}
+@media(max-width:520px){html body .v474-board:not(#gd-none){grid-template-columns:1fr}}
+</style>
+<script id="gaon-v474-js">
+(function(){
+'use strict';
+var VER='v474'; window.GAON_VERSION=VER;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function email(){return window.__currentUserEmail||''}
+function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
+function modal(html){var m=document.createElement('div');m.className='v474-modal';m.innerHTML='<div class="v474-box" role="dialog" aria-modal="true">'+html+'</div>';
+ m.addEventListener('click',function(e){if(e.target===m)m.remove()});document.body.appendChild(m);return m}
+/* 1순위 버전+오류 신고 */
+function screenName(){var p=window.__currentPage||'main-dashboard';var map={'main-dashboard':'메인','page-private':'고객관리','page-claim-main':'청구의 모든것','page-insure':'보험사 전산','coverage-report':'보장분석 리포트'};return map[p]||p}
+function browserName(){var u=navigator.userAgent;return u.indexOf('Edg')>=0?'Edge':u.indexOf('Chrome')>=0?'Chrome':u.indexOf('Safari')>=0?'Safari':'브라우저'}
+window.openGaonErrorReport=function(){
+ var now=new Date().toLocaleString('ko-KR');
+ var m=modal('<h3>오류 신고</h3><p class="v474-sub">화면·버전·브라우저·시각만 자동으로 붙어요. 고객 정보는 들어가지 않아요.</p>'
+ +'<div class="v474-kv"><span>화면</span><b>'+esc(screenName())+'</b><span>버전</span><b>'+VER+'</b><span>브라우저</span><b>'+browserName()+'</b><span>시각</span><b>'+esc(now)+'</b></div>'
+ +'<textarea id="v474-report-text" rows="3" placeholder="무엇이 어떻게 안 되는지 적어 주세요. 고객 이름·번호는 적지 마세요."></textarea>'
+ +'<div class="v474-msg" id="v474-report-msg"></div>'
+ +'<div class="v474-actions"><button type="button" class="v474-btn" id="v474-report-close">닫기</button>'
+ +'<button type="button" class="v474-btn" id="v474-report-copy">신고 내용 복사</button>'
+ +'<button type="button" class="v474-btn primary" id="v474-report-kakao">복사하고 고객센터 열기</button></div>');
+ function text(){return '[가온 원 오류 신고]\n화면: '+screenName()+'\n버전: '+VER+'\n브라우저: '+browserName()+'\n시각: '+now+'\n내용: '+(m.querySelector('#v474-report-text').value||'(내용 없음)')}
+ function copy(){var t=text();var done=function(){var el=m.querySelector('#v474-report-msg');el.textContent='복사됐어요. 고객센터에 붙여넣어 보내 주세요.';el.classList.add('show')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,done);else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}}
+ m.querySelector('#v474-report-close').onclick=function(){m.remove()};
+ m.querySelector('#v474-report-copy').onclick=copy;
+ m.querySelector('#v474-report-kakao').onclick=function(){copy();window.open('https://open.kakao.com/o/sZoxSRGh','_blank','noopener')};
+};
+function mountVersion(){
+ var fr=document.querySelector('.footer-right');
+ if(fr&&!document.getElementById('v474-footer-ver')){
+  var s=document.createElement('span');s.id='v474-footer-ver';s.className='v474-ver';s.textContent='버전 '+VER;
+  var b=document.createElement('button');b.type='button';b.className='v474-btn';b.textContent='오류 신고';b.style.cssText='padding:6px 13px;font-size:12.5px';
+  b.onclick=window.openGaonErrorReport;fr.insertBefore(b,fr.firstChild);fr.insertBefore(s,b);
+ }
+ var foot=document.querySelector('#mypage-modal .gmp-foot');
+ if(foot&&!document.getElementById('v474-mypage-ver')){
+  var d=document.createElement('div');d.id='v474-mypage-ver';d.style.cssText='font-size:12.5px;opacity:.7;margin-top:14px';
+  d.innerHTML='버전 '+VER+' · <a href="#" id="v474-mypage-report" style="color:inherit;text-decoration:underline">오류 신고</a>';
+  foot.appendChild(d);d.querySelector('#v474-mypage-report').onclick=function(e){e.preventDefault();window.openGaonErrorReport()};
+ }
+}
+/* 4순위 백업 상태 */
+function lastBackup(){try{return +localStorage.getItem('gaonCrmLastBackup:'+email())||0}catch(e){return 0}}
+function markBackup(){try{localStorage.setItem('gaonCrmLastBackup:'+email(),String(Date.now()))}catch(e){}renderBackup()}
+function backupInfo(){var t=lastBackup();if(!t)return{date:'기록 없음',pill:'백업 필요',cls:'bad'};
+ var days=Math.floor((Date.now()-t)/86400000);var d=new Date(t);
+ var date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ if(days>=7)return{date:date,pill:days+'일 전 · 백업 필요',cls:'warn'};
+ return{date:date,pill:days===0?'오늘 · 안전':days+'일 전 · 안전',cls:'ok'}}
+function renderBackup(){var bar=document.getElementById('v474-backup-bar');if(!bar)return;var i=backupInfo();
+ var count=Object.keys(window.globalClientRegistry||{}).length;
+ bar.innerHTML='<b>백업 상태</b><span>마지막 백업 '+esc(i.date)+'</span><span class="v474-pill '+i.cls+'">'+esc(i.pill)+'</span>'
+ +'<span>고객 '+count+'명</span><span style="opacity:.65">이 기기만 저장</span><span style="flex:1"></span>'
+ +'<button type="button" class="v474-btn primary" id="v474-bk-excel">지금 엑셀 백업</button>'
+ +'<button type="button" class="v474-btn" id="v474-bk-enc">암호화 파일 내보내기</button>'
+ +'<label class="v474-btn" style="display:inline-block">백업 파일 검사 (교체 안 함)<input type="file" id="v474-bk-test" accept=".json,application/json" style="display:none"></label>'
+ +'<span class="v474-msg" id="v474-bk-msg" style="flex-basis:100%"></span>';
+ bar.querySelector('#v474-bk-excel').onclick=function(){if(window.exportCrmExcel)window.exportCrmExcel()};
+ bar.querySelector('#v474-bk-enc').onclick=function(){if(window.GaonCrm)window.GaonCrm.exportEncryptedFile()};
+ bar.querySelector('#v474-bk-test').onchange=function(e){testBackup(e.target.files[0]);e.target.value=''};
+}
+function bkMsg(t){var el=document.getElementById('v474-bk-msg');if(el){el.textContent=t;el.classList.add('show')}}
+function unb64(s){var b=atob(s),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o}
+async function testBackup(file){if(!file)return;
+ try{var parsed=JSON.parse(await file.text());
+  if(!parsed||parsed.type!=='gaon-crm-encrypted'||!parsed.enc)throw new Error('형식');
+  var pass=prompt('백업 파일 비밀번호를 입력하세요. 검사만 하고 지금 데이터는 바꾸지 않아요.');if(pass===null)return;
+  var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(parsed.enc.salt),iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(parsed.enc.iv)},key,unb64(parsed.enc.ct));
+  var data=JSON.parse(new TextDecoder().decode(pt));
+  bkMsg('검사 완료: 고객 '+Object.keys(data.registry||{}).length+'명이 들어 있고 비밀번호가 맞아요. 지금 데이터는 바꾸지 않았어요.');
+ }catch(e){bkMsg('검사에 실패했어요. 비밀번호가 다르거나 가온 원 암호화 백업 파일이 아니에요. 지금 데이터는 그대로예요.')}
+}
+function mountBackup(){var view=document.getElementById('office-sub-list-view');if(!view||document.getElementById('v474-backup-bar'))return;
+ var box=view.querySelector('.office-box');if(!box)return;
+ var bar=document.createElement('div');bar.id='v474-backup-bar';bar.className='v474-backup';
+ box.insertBefore(bar,box.firstChild);renderBackup();
+}
+/* 8순위 실손 문구 이력 */
+function histKey(){return 'gaonClaimTextHist:'+email()}
+function loadHist(){try{return JSON.parse(localStorage.getItem(histKey())||'[]')}catch(e){return[]}}
+function saveHist(h){try{localStorage.setItem(histKey(),JSON.stringify(h.slice(0,100)))}catch(e){}}
+document.addEventListener('click',function(e){
+ var btn=e.target.closest&&e.target.closest('.crm-claim-copy');if(!btn)return;
+ var m=document.getElementById('crm-claim-text-modal');if(!m)return;
+ var name=(m.querySelector('#crm-claim-name')||{}).value||'';
+ var res=btn.closest('.crm-claim-result');var ins=res?(res.querySelector('b')||{}).textContent||'':'';
+ var inp=m.querySelector('[data-content="'+CSS.escape(ins)+'"]');
+ var h=loadHist();h.unshift({at:Date.now(),name:name,ins:ins,what:inp?inp.value:''});saveHist(h);
+},true);
+window.openClaimTextHistory=function(){
+ var h=loadHist();
+ var rows=h.length?h.map(function(x,i){var d=new Date(x.at);
+  return '<tr><td>'+d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.ins)+'</td><td>'+esc(x.what)+'</td><td style="text-align:right"><button type="button" class="v474-btn" data-again="'+i+'">다시 복사</button></td></tr>'}).join('')
+  :'<tr><td colspan="5" style="text-align:center;opacity:.65">이력이 없어요. 문구를 복사하면 여기에 남아요.</td></tr>';
+ var m=modal('<h3>실손 문구 복사 이력</h3><p class="v474-sub">이 기기에만 최근 100건 남아요. 주민번호·계좌·전화번호는 저장하지 않아요.</p>'
+ +'<table class="v474-table"><thead><tr><th>시각</th><th>고객</th><th>보험사</th><th>내용</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<div class="v474-actions"><button type="button" class="v474-btn" id="v474-hist-clear">이력 비우기</button><button type="button" class="v474-btn primary" id="v474-hist-close">닫기</button></div>');
+ m.querySelector('#v474-hist-close').onclick=function(){m.remove()};
+ m.querySelector('#v474-hist-clear').onclick=function(){saveHist([]);m.remove();window.openClaimTextHistory()};
+ m.querySelectorAll('[data-again]').forEach(function(b){b.onclick=function(){var x=h[+b.dataset.again];m.remove();if(window.openCrmClaimText)window.openCrmClaimText(x.name)}});
+};
+function mountHistBtn(){var trash=document.getElementById('crm-trash-btn');
+ if(!trash||document.getElementById('v474-hist-btn'))return;
+ if(window.crmCanClaimText&&!window.crmCanClaimText())return;
+ var b=document.createElement('button');b.id='v474-hist-btn';b.className='form-control';
+ b.style.cssText='width:auto;padding:8px 14px;cursor:pointer;font-weight:700;';
+ b.textContent='실손 문구 이력';b.onclick=window.openClaimTextHistory;
+ trash.parentNode.insertBefore(b,trash.nextSibling);
+}
+/* 7순위 청구 진행 보드 */
+var STAGES=['접수','서류','발송','완료'];
+function stageOf(r){if(typeof r.boardStage==='number')return Math.max(0,Math.min(3,r.boardStage));return r.status==='sent'?2:1}
+function renderBoard(){var host=document.getElementById('v474-claim-board');if(!host)return;
+ var records=window.__claimRecords||[];
+ var open=records.filter(function(r){return stageOf(r)<3}).length;
+ var sum=document.getElementById('gd-sum-claim');if(sum&&records.length)sum.textContent=open;
+ host.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>청구 진행 보드</b><span>처리 중 '+open+'건</span>'
+ +'<span style="opacity:.65;font-size:13px">카드를 끌거나 버튼으로 옮겨요</span><span style="flex:1"></span>'
+ +'<button type="button" class="v474-btn primary" id="v474-add-claim">+ 청구 추가</button></div>'
+ +'<div class="v474-board">'+STAGES.map(function(s,si){
+   var list=records.filter(function(r){return stageOf(r)===si});
+   return '<div class="v474-col" data-stage="'+si+'"><h4>'+s+'<span>'+list.length+'</span></h4>'
+   +(list.length?list.map(function(r){return '<div class="v474-claim" draggable="true" data-id="'+esc(r.id)+'"><b>'+esc(r.insuredName||'고객')+'</b> · '+esc(r.company||'보험사 미정')
+     +'<br>'+esc(r.treatDate?'진료일 '+r.treatDate:'청구')+'<div class="mv"><button type="button" data-mv="-1" data-id="'+esc(r.id)+'" '+(si===0?'disabled':'')+'>← 이전</button>'
+     +'<button type="button" data-mv="1" data-id="'+esc(r.id)+'" '+(si===3?'disabled':'')+'>다음 →</button></div></div>'}).join('')
+     :'<div style="opacity:.55;font-size:13px">비어 있어요</div>')+'</div>'}).join('')+'</div>';
+ host.querySelector('#v474-add-claim').onclick=function(){if(window.navigateTo)window.navigateTo('page-claim-select')};
+ host.querySelectorAll('[data-mv]').forEach(function(b){b.onclick=function(){moveClaim(b.dataset.id,stageOf(records.find(function(r){return r.id===b.dataset.id})||{})+ +b.dataset.mv)}});
+ host.querySelectorAll('.v474-claim').forEach(function(el){el.ondragstart=function(e){e.dataTransfer.setData('text/plain',el.dataset.id)}});
+ host.querySelectorAll('.v474-col').forEach(function(col){col.ondragover=function(e){e.preventDefault()};
+  col.ondrop=function(e){e.preventDefault();moveClaim(e.dataTransfer.getData('text/plain'),+col.dataset.stage)}});
+}
+async function moveClaim(id,stage){var records=window.__claimRecords||[];var r=records.find(function(x){return x.id===id});if(!r)return;
+ stage=Math.max(0,Math.min(3,stage));var prev=r.boardStage;r.boardStage=stage;renderBoard();
+ try{var fs=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+  await fs.updateDoc(fs.doc(window.__firestoreDb,'claims',email(),'records',id),{boardStage:stage});
+ }catch(e){r.boardStage=prev;renderBoard();alert('단계 저장에 실패했어요. 다시 시도해 주세요.')}
+}
+function mountBoard(){var recent=document.getElementById('claim-recent-list');if(!recent||document.getElementById('v474-claim-board'))return;
+ var card=recent.closest('.toss-card')||recent.parentNode;
+ var host=document.createElement('div');host.id='v474-claim-board';host.className='toss-card';
+ card.parentNode.insertBefore(host,card);renderBoard();
+}
+if(window.loadClaimDashboard&&!window.__v474BoardHook){window.__v474BoardHook=true;
+ var orig=window.loadClaimDashboard;
+ window.loadClaimDashboard=async function(){await orig.apply(this,arguments);mountBoard();renderBoard()};
+}
+/* 9순위 전산 링크 점검 (운영자만, 하루 1회 자동) */
+async function checkLinks(){
+ var detail=window.__insurerDetail||{};
+ var links=Object.keys(detail).map(function(name){var l=(detail[name].links||[]).find(function(x){return x[0]==='보험사 전산'})||(detail[name].links||[])[0];
+  return l?{name:name,url:l[1]}:null}).filter(Boolean);
+ var res=await fetch('/api/link-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({links:links})});
+ if(!res.ok)throw new Error('점검 서버 응답 '+res.status);
+ return res.json();
+}
+window.openLinkCheck=async function(){
+ var m=modal('<h3>보험사 전산 링크 점검</h3><p class="v474-sub">점검 중이에요…</p>');
+ try{var data=await checkLinks();
+  try{localStorage.setItem('gaonLinkCheckDay',new Date().toISOString().slice(0,10))}catch(e){}
+  var bad=data.results.filter(function(r){return r.state!=='ok'});
+  m.querySelector('.v474-box').innerHTML='<h3>보험사 전산 링크 점검</h3><p class="v474-sub">'
+   +data.results.length+'곳 중 깨짐 '+data.results.filter(function(r){return r.state==='bad'}).length+'곳, 확인 필요 '
+   +data.results.filter(function(r){return r.state==='warn'}).length+'곳 · '+new Date().toLocaleString('ko-KR')+'</p>'
+   +(bad.length?'<table class="v474-table"><thead><tr><th>보험사</th><th>상태</th><th>설명</th></tr></thead><tbody>'
+     +bad.map(function(r){return '<tr><td><b>'+esc(r.name)+'</b></td><td><span class="v474-pill '+(r.state==='bad'?'bad':'warn')+'">'+(r.state==='bad'?'깨짐':'확인 필요')+'</span></td><td>'+esc(r.desc)+'</td></tr>'}).join('')
+     +'</tbody></table>':'<p>전부 정상 응답이에요.</p>')
+   +'<div class="v474-actions"><button type="button" class="v474-btn primary" onclick="this.closest(\'.v474-modal\').remove()">닫기</button></div>';
+ }catch(e){m.querySelector('.v474-box').innerHTML='<h3>보험사 전산 링크 점검</h3><p class="v474-sub">점검에 실패했어요. 잠시 뒤 다시 시도해 주세요.</p>'
+  +'<div class="v474-actions"><button type="button" class="v474-btn primary" onclick="this.closest(\'.v474-modal\').remove()">닫기</button></div>'}
+};
+function mountLinkCheck(){if(!isAdmin())return;
+ var fr=document.querySelector('.footer-right');
+ if(fr&&!document.getElementById('v474-link-btn')){
+  var b=document.createElement('button');b.id='v474-link-btn';b.type='button';b.className='v474-btn';
+  b.style.cssText='padding:6px 13px;font-size:12.5px';b.textContent='전산 링크 점검';b.onclick=window.openLinkCheck;
+  fr.appendChild(b);
+ }
+ var today=new Date().toISOString().slice(0,10);
+ if(localStorage.getItem('gaonLinkCheckDay')!==today&&!window.__v474LinkAuto){
+  window.__v474LinkAuto=true;
+  checkLinks().then(function(data){try{localStorage.setItem('gaonLinkCheckDay',today)}catch(e){}
+   var bad=data.results.filter(function(r){return r.state==='bad'});
+   var btn=document.getElementById('v474-link-btn');
+   if(btn&&bad.length)btn.textContent='전산 링크 점검 · 깨짐 '+bad.length+'곳';
+  }).catch(function(){});
+ }
+}
+/* 10순위 통합 검색 */
+function mountSearch(){
+ var input=document.getElementById('global-search-input');
+ if(!input||input.dataset.v474)return;input.dataset.v474='1';
+ input.placeholder='메뉴, 고객, 보험사, 공지 검색... (Ctrl+K)';
+ var dd=document.getElementById('global-search-dropdown');
+ var MENUS=[['메인 화면','홈으로 이동',function(){window.switchToMainView()}],
+  ['보험사 전산','보험사 전산 바로가기',function(){window.navTool('page-insure','nonlife')}],
+  ['고객관리','고객·계약 관리',function(){window.navTool('page-private')}],
+  ['청구의 모든것','보험금 청구',function(){window.navTool('page-claim-main')}],
+  ['재무 계산기','재무 설계 계산',function(){window.navTool('page-calculator')}],
+  ['실비 계산기','실손의료비 계산',function(){window.navTool('page-silbi')}],
+  ['실손 백과','세대별 실손보험 정리',function(){window.navTool('page-silson-baekgwa')}],
+  ['약관 조회','보험 약관 검색',function(){window.navTool('page-terms')}],
+  ['심평원 분석','HIRA 진료 분석',function(){window.navTool('page-hira-medical-analysis')}],
+  ['보장분석 리포트','고객 보장 분석',function(){window.navTool('coverage-report')}],
+  ['가온 오피스','토스 DB 자동화',function(){window.navTool('page-가온 오피스')}],
+  ['업데이트 소식','공지사항 목록',function(){window.openNoticeListModal()}],
+  ['고객센터','보험사 고객센터 번호 안내',function(){window.loadComponent('page-customer-center')}],
+  ['마이페이지','내 정보 관리',function(){window.openMypageModal()}]];
+ var results=[],sel=0;
+ function recent(){try{return JSON.parse(localStorage.getItem('gaonSearchRecent')||'[]')}catch(e){return[]}}
+ function pushRecent(label){var r=recent().filter(function(x){return x!==label});r.unshift(label);
+  try{localStorage.setItem('gaonSearchRecent',JSON.stringify(r.slice(0,6)))}catch(e){}}
+ function build(q){
+  var officeOk=window.GaonAccess&&window.GaonAccess.canSeeOffice?window.GaonAccess.canSeeOffice():String(window.currentUserAffiliation||'').indexOf('토스')>=0;
+  var items=MENUS.filter(function(m){return m[0]!=='가온 오피스'||officeOk})
+   .map(function(m){return{cat:'메뉴',label:m[0],desc:m[1],run:m[2]}});
+  Object.keys(window.__insurerDetail||{}).forEach(function(name){
+   items.push({cat:'보험사',label:name+' 전산',desc:'보험사 전산으로 이동',run:function(){window.navTool('page-insure','nonlife')}})});
+  Object.keys(window.globalClientRegistry||{}).forEach(function(name){
+   var d=window.globalClientRegistry[name]||{};
+   items.push({cat:'고객',label:name,desc:(d.phone||'')+' · 이 기기',run:function(){
+    window.navTool('page-private');setTimeout(function(){if(window.triggerPopupDetailView)window.triggerPopupDetailView(name)},600)}})});
+  items.push({cat:'공지',label:'공지사항',desc:'업데이트 소식 목록',run:function(){window.openNoticeListModal()}});
+  if(!q){var rec=recent();var byLabel={};items.forEach(function(it){byLabel[it.label]=it});
+   var out=rec.map(function(l){return byLabel[l]}).filter(Boolean);
+   return out.length?out:items.slice(0,4)}
+  return items.filter(function(it){return it.label.indexOf(q)>=0||it.desc.indexOf(q)>=0}).slice(0,8);
+ }
+ function close(){dd.classList.remove('show')}
+ function render(){
+  var q=input.value.trim();results=build(q);sel=0;
+  dd.innerHTML=(!q?'<div style="padding:8px 12px;opacity:.6;font-size:12.5px">최근 항목</div>':'')
+   +(results.length?results.map(function(it,i){
+     return '<button type="button" class="global-search-item" data-idx="'+i+'"'+(i===sel?' style="background:rgba(14,165,233,.15)"':'')+'><b>'+esc(it.label)+'</b><span>'+esc(it.cat)+' · '+esc(it.desc)+'</span></button>'}).join('')
+    :'<div class="global-search-empty">검색 결과가 없어요.</div>');
+  dd.classList.add('show');
+  dd.querySelectorAll('.global-search-item').forEach(function(btn){btn.addEventListener('click',function(){pick(+btn.dataset.idx)})});
+ }
+ function pick(i){var it=results[i];if(!it)return;pushRecent(it.label);input.value='';close();it.run()}
+ var clone=input.cloneNode(true);input.parentNode.replaceChild(clone,input);input=clone;input.dataset.v474='1';
+ input.addEventListener('focus',render);
+ input.addEventListener('input',render);
+ input.addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
+   sel=Math.max(0,Math.min(results.length-1,sel+(e.key==='ArrowDown'?1:-1)));
+   dd.querySelectorAll('.global-search-item').forEach(function(b,i){b.style.background=i===sel?'rgba(14,165,233,.15)':''})}
+  else if(e.key==='Enter')pick(sel);
+  else if(e.key==='Escape')close();
+ });
+ document.addEventListener('click',function(e){if(!e.target.closest('.global-search-wrap'))close()});
+ document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();
+   var bar=document.getElementById('header-search-bar');
+   if(bar&&bar.style.display==='none'&&window.switchToMainView)window.switchToMainView();
+   setTimeout(function(){var i2=document.getElementById('global-search-input');if(i2)i2.focus()},80)}
+ });
+}
+/* 마운트 (컴포넌트 교체 대응) */
+function mountAll(){try{mountVersion()}catch(e){}try{mountBackup()}catch(e){}try{mountHistBtn()}catch(e){}
+ try{mountBoard()}catch(e){}try{mountLinkCheck()}catch(e){}try{mountSearch()}catch(e){}}
+mountAll();setInterval(mountAll,1200);
+document.addEventListener('gaon-profile-updated',mountAll);
+})();
+</script>
+
 </body>
 
 
