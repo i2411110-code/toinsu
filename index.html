@@ -2738,8 +2738,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=425"></script>
-        <script src="./js/app.js?v=472" type="module"></script>
+        <script src="./js/access-crypto.js?v=473"></script>
+        <script src="./js/app.js?v=473" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -7769,6 +7769,46 @@ html body #modal-action-btn-layout .crm-detail-action--danger:not(#gd-none):not(
 html body #portal-global-modal button:focus-visible:not(#gd-none){outline:3px solid rgba(59,130,246,.55) !important;outline-offset:2px;}
 html body #portal-global-modal .crm-detail-action--danger:focus-visible:not(#gd-none){outline-color:rgba(239,68,68,.65) !important;}
 @media(max-width:560px){html body #modal-action-btn-layout .crm-detail-action:not(#gd-none):not(#gd-none2){flex:1 1 100% !important;}}
+</style>
+<style id="gaon-v473-css">
+/* v473: 휴지통·되돌리기 토스트·붙여넣기 미리보기 */
+html body .crm-v473-modal:not(#gd-none){position:fixed;inset:0;z-index:9600;background:rgba(3,10,24,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+html body .crm-v473-box:not(#gd-none){width:min(920px,100%);max-height:88vh;overflow:auto;border-radius:22px;padding:22px;background:rgba(255,255,255,.96);color:#16233B;border:1px solid #C3D4EF;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+html.gaon-dark body .crm-v473-box:not(#gd-none){background:rgba(13,35,70,.96);color:#EEF4FF;border-color:#24457A}
+html body .crm-v473-head:not(#gd-none){display:flex;align-items:center;gap:10px;margin-bottom:8px}
+html body .crm-v473-head b:not(#gd-none){flex:1;font-size:19px}
+html body .crm-v473-sub:not(#gd-none){opacity:.75;font-size:13.5px;line-height:1.6;margin:0 0 14px}
+html body .crm-v473-close:not(#gd-none){width:38px;height:38px;border-radius:50%;border:1px solid rgba(100,116,139,.4);background:transparent;color:inherit;cursor:pointer;font-size:16px}
+html body .crm-v473-close:not(#gd-none):hover{border-color:#0EA5E9;transform:translateY(-1px)}
+html body .crm-v473-people:not(#gd-none){display:grid;grid-template-columns:1fr 1fr;gap:14px}
+html body .crm-v473-person:not(#gd-none),html body .crm-v473-trashitem:not(#gd-none){border:1px solid rgba(100,116,139,.35);border-radius:18px;padding:16px}
+html body .crm-v473-person.off:not(#gd-none){opacity:.45}
+html body .crm-v473-person header:not(#gd-none){display:flex;align-items:center;gap:10px;margin-bottom:12px}
+html body .crm-v473-person header b:not(#gd-none){flex:1;font-size:17px}
+html body .crm-v473-field:not(#gd-none){display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:13.5px}
+html body .crm-v473-field input:not(#gd-none){width:100%;border:1px solid rgba(100,116,139,.4);border-radius:10px;padding:9px 11px;font-size:14px;background:transparent;color:inherit}
+html body .crm-v473-field input:not(#gd-none):focus{outline:2px solid #0EA5E9;outline-offset:1px}
+html body .crm-v473-warn:not(#gd-none){font-size:13px;line-height:1.55;border-radius:11px;padding:9px 11px;margin-top:10px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5)}
+html body .crm-v473-info:not(#gd-none){background:rgba(14,165,233,.12);border-color:rgba(14,165,233,.45)}
+html body .crm-v473-actions:not(#gd-none){display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+html body .crm-v473-btn:not(#gd-none){border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:999px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}
+html body .crm-v473-btn:not(#gd-none):hover{transform:translateY(-1px);border-color:#0EA5E9;box-shadow:0 8px 22px rgba(14,165,233,.25)}
+html body .crm-v473-btn:not(#gd-none):active{transform:scale(.98)}
+html body .crm-v473-btn.primary:not(#gd-none){background:linear-gradient(90deg,#2563EB,#0EA5E9);color:#fff;border-color:transparent}
+html body .crm-v473-btn.danger:not(#gd-none){color:#DC2626;border-color:rgba(239,68,68,.55)}
+html.gaon-dark body .crm-v473-btn.danger:not(#gd-none){color:#F87171}
+html body .crm-v473-btn.danger:not(#gd-none):hover{background:linear-gradient(90deg,#DC2626,#F97316);color:#fff}
+html body .crm-v473-btn:disabled:not(#gd-none){opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+html body .crm-v473-trashitem:not(#gd-none){display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+html body .crm-v473-trashitem .who:not(#gd-none){flex:1;min-width:180px}
+html body .crm-v473-trashitem .who span:not(#gd-none){opacity:.65;font-size:12.5px;display:block;margin-top:2px}
+html body .crm-v473-empty:not(#gd-none){text-align:center;padding:26px 10px;opacity:.7;line-height:1.7}
+html body #crm-trash-count:not(#gd-none):not(:empty){background:#EF4444;color:#fff;border-radius:999px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;padding:0 6px;margin-left:6px}
+html body .crm-v473-toast:not(#gd-none){position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9700;background:#0B2145;color:#EEF4FF;border:1px solid #2B4A7D;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);max-width:min(92vw,560px);overflow:hidden}
+html body .crm-v473-toast button:not(#gd-none){border:0;background:transparent;color:#38BDF8;font-weight:800;font-size:15px;cursor:pointer;padding:6px 8px}
+html body .crm-v473-toast button:not(#gd-none):hover{text-decoration:underline}
+html body .crm-v473-toast .bar:not(#gd-none){position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#2563EB,#0EA5E9);width:100%;transform-origin:left}
+@media(max-width:760px){html body .crm-v473-people:not(#gd-none){grid-template-columns:1fr}html body .crm-v473-field:not(#gd-none){grid-template-columns:72px 1fr}}
 </style>
 </body>
 

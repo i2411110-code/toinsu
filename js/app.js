@@ -1268,7 +1268,7 @@ window.loadComponent = async function(pageId, extraAction) {
         return;
     }
 
-    let url = `components/${pageId}.html?v=467`;
+    let url = `components/${pageId}.html?v=473`;
     const container = existingTab ? existingTab.container : document.createElement('div');
     if (!existingTab) {
         container.className = 'portal-tab-page';
@@ -1536,48 +1536,124 @@ function formatIdNumber(raw) {
     return raw;
 }
 
-window.runAiTextParser = async function() {
-    const rawText = document.getElementById('ai-raw-textarea').value;
+// v473 붙여넣기 등록 전 미리보기: 찾은 사람·칸을 먼저 보여주고 고친 뒤 선택 등록
+window._kakaoPreviewText = '';
+window.runAiTextParser = function() {
+    const ta = document.getElementById('ai-raw-textarea');
+    const rawText = ta ? ta.value : '';
     if (!rawText.trim()) { alert("붙여넣은 내용이 비어 있어요."); return; }
     const people = window.parseKakaoCustomers(rawText);
-    if (!people.length) { alert("고객 정보를 찾지 못했어요. 이름·주민번호·연락처가 포함됐는지 확인해주세요."); return; }
-
-    if (people.length === 1) {
-        const p = people[0];
-        const set = (id, v) => { if (v) document.getElementById(id).value = v; };
-        set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum); set('c_phone', p.phone);
-        set('c_address', p.address); set('c_job', p.job); set('c_drive', p.drive);
-        set('c_medical', p.medical);
-        if (window.syncCrmChips) window.syncCrmChips();
-        alert("✨ 붙여넣기 완료: 항목에 맞춰 채웠어요. 확인 후 저장해주세요.");
+    window._kakaoPreviewText = rawText;
+    const esc = window.crmCarEsc || (v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+    document.getElementById('crm-paste-preview-modal')?.remove();
+    const modal = document.createElement('div');
+    modal.id = 'crm-paste-preview-modal'; modal.className = 'crm-v473-modal';
+    if (!people.length) {
+        modal.innerHTML = '<div class="crm-v473-box" role="dialog" aria-modal="true"><div class="crm-v473-head"><b>찾은 사람이 없어요</b>'
+          + '<button type="button" class="crm-v473-close" data-close aria-label="닫기">✕</button></div>'
+          + '<p class="crm-v473-sub">“이름 :” 줄이 있는지 확인해 주세요. 등록된 건 없어요.</p>'
+          + '<div class="crm-v473-actions"><button type="button" class="crm-v473-btn primary" data-close>확인</button></div></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) modal.remove(); });
         return;
     }
-
-    if (!confirm(people.length + "명의 고객을 찾았어요. 전부 고객 데이터에 저장할까요?\n" + people.map(p => p.name).join(', '))) return;
-    people.forEach(p => {
-        const prev = window.globalClientRegistry[p.name] || {};
-        window.globalClientRegistry[p.name] = {
-            ...prev,
-            savedAt: Date.now(),
-            contract: prev.contract || '진행중',
-            document: prev.document || '출력만',
-            phone: p.phone || prev.phone || '',
-            idnum: p.idnum || prev.idnum || '',
-            address: p.address || prev.address || '',
-            job: p.job || prev.job || '',
-            drive: p.drive || prev.drive || '',
-            medical: p.medical || prev.medical || ''
-        };
+    const reg = window.globalClientRegistry || {};
+    const byPhone = {};
+    Object.entries(reg).forEach(([n, d]) => { if (d && d.phone) byPhone[String(d.phone).replace(/\D/g, '')] = n; });
+    const field = (i, key, label, val, ph) => '<div class="crm-v473-field"><label>' + label + '</label>'
+        + '<input data-i="' + i + '" data-f="' + key + '" value="' + esc(val || '') + '" placeholder="' + (ph || '') + '"></div>';
+    modal.innerHTML = '<div class="crm-v473-box" role="dialog" aria-modal="true" aria-label="붙여넣기 미리보기">'
+      + '<div class="crm-v473-head"><b>' + people.length + '명을 찾았어요</b>'
+      + '<button type="button" class="crm-v473-close" data-close aria-label="닫기">✕</button></div>'
+      + '<p class="crm-v473-sub">아직 등록되지 않았어요. 틀린 칸은 고치고, 등록하지 않을 사람은 체크를 풀어 주세요.</p>'
+      + '<div class="crm-v473-people">' + people.map((p, i) => {
+          const dup = p.phone ? byPhone[String(p.phone).replace(/\D/g, '')] : '';
+          const sameName = reg[p.name] ? p.name : '';
+          return '<div class="crm-v473-person" id="crm-paste-person-' + i + '">'
+            + '<header><b>' + esc(p.name) + '</b><label style="display:inline-flex;gap:7px;align-items:center;font-size:13.5px;cursor:pointer;">'
+            + '<input type="checkbox" data-inc="' + i + '" checked style="width:19px;height:19px;accent-color:#2563EB;cursor:pointer;"> 등록하기</label></header>'
+            + field(i, 'name', '이름', p.name)
+            + field(i, 'phone', '연락처', p.phone, '못 찾았어요 — 직접 입력')
+            + field(i, 'idnum', '주민번호', p.idnum, '못 찾았어요 — 직접 입력')
+            + field(i, 'address', '주소', p.address, '못 찾았어요 — 직접 입력')
+            + field(i, 'job', '직업', p.job, '못 찾았어요 — 직접 입력')
+            + field(i, 'drive', '운전 여부', p.drive, '운전 / 비운전')
+            + (dup ? '<div class="crm-v473-warn">⚠ 같은 전화번호의 <b>' + esc(dup) + '</b> 고객이 이미 있어요. 같은 사람이면 체크를 풀어 주세요. 자동으로 합치지 않아요.</div>' : '')
+            + (!dup && sameName ? '<div class="crm-v473-warn">⚠ 같은 이름의 고객이 이미 있어요. 등록하면 기존 정보에 새 내용이 채워져요.</div>' : '')
+            + (!p.address ? '<div class="crm-v473-warn crm-v473-info">주소를 못 찾았어요. 비워 둔 채 등록하거나 지금 입력할 수 있어요.</div>' : '')
+            + '</div>';
+        }).join('') + '</div>'
+      + '<div class="crm-v473-actions"><button type="button" class="crm-v473-btn" data-close>취소 (등록 안 함)</button>'
+      + '<button type="button" class="crm-v473-btn primary" id="crm-paste-register"></button></div></div>';
+    document.body.appendChild(modal);
+    const registerBtn = modal.querySelector('#crm-paste-register');
+    const included = () => [...modal.querySelectorAll('[data-inc]:checked')].map(ch => +ch.dataset.inc);
+    const syncBtn = () => {
+        const n = included().length;
+        registerBtn.disabled = !n;
+        registerBtn.textContent = !n ? '등록할 사람이 없어요'
+            : (people.length === 1 ? '입력칸에 채우기' : n + '명 등록하기');
+    };
+    modal.addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset && t.dataset.f) people[+t.dataset.i][t.dataset.f] = t.value;
     });
-    try {
-        await syncRegistryToDatabase();
-        alert(people.length + "명 저장 완료!");
-        document.getElementById('ai-raw-textarea').value = '';
-        window.switchOfficeSubTab('list');
-    } catch (e) {
-        console.error(e);
-        alert("저장에 실패했습니다. 다시 시도해주세요.");
-    }
+    modal.addEventListener('change', e => {
+        if (e.target.dataset && e.target.dataset.inc !== undefined) {
+            document.getElementById('crm-paste-person-' + e.target.dataset.inc)
+                ?.classList.toggle('off', !e.target.checked);
+            syncBtn();
+        }
+    });
+    modal.addEventListener('click', async e => {
+        if (e.target === modal || e.target.closest('[data-close]')) { modal.remove(); return; }
+        if (e.target !== registerBtn) return;
+        const chosen = included().map(i => people[i]).filter(p => (p.name || '').trim());
+        if (!chosen.length) { alert('이름이 비어 있어요. 확인해 주세요.'); return; }
+        if (people.length === 1) {
+            const p = chosen[0];
+            const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+            set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum);
+            set('c_phone', window.formatCrmPhoneInput ? window.formatCrmPhoneInput(p.phone) : p.phone);
+            set('c_address', p.address); set('c_job', p.job); set('c_drive', p.drive);
+            set('c_medical', p.medical);
+            if (window.syncCrmChips) window.syncCrmChips();
+            modal.remove();
+            alert("✨ 입력칸에 채웠어요. 확인 후 저장해주세요.");
+            return;
+        }
+        registerBtn.disabled = true;
+        const backup = JSON.parse(JSON.stringify(window.globalClientRegistry || {}));
+        chosen.forEach(p => {
+            const prev = window.globalClientRegistry[p.name] || {};
+            window.globalClientRegistry[p.name] = {
+                ...prev,
+                savedAt: Date.now(),
+                contract: prev.contract || '진행중',
+                document: prev.document || '출력만',
+                phone: p.phone || prev.phone || '',
+                idnum: p.idnum || prev.idnum || '',
+                address: p.address || prev.address || '',
+                job: p.job || prev.job || '',
+                drive: p.drive || prev.drive || '',
+                medical: p.medical || prev.medical || ''
+            };
+        });
+        try {
+            await syncRegistryToDatabase();
+            modal.remove();
+            if (ta) ta.value = '';
+            window._kakaoPreviewText = '';
+            window.switchOfficeSubTab('list');
+            alert(chosen.length + "명 등록 완료!");
+        } catch (err) {
+            console.error(err);
+            window.globalClientRegistry = backup;
+            registerBtn.disabled = false;
+            alert("저장에 실패했습니다. 다시 시도해주세요.");
+        }
+    });
+    syncBtn();
 }
 
 // 카톡 자유 양식에서 고객 정보 추출 (여러 명 가능)
@@ -2029,6 +2105,8 @@ window.crmCanClaimText = function() {
 window.addEventListener('gaon-profile-updated', function() { if (document.getElementById('combined-crm-tbody')) window.renderCombinedCrmList(); });
 
 window.renderCombinedCrmList = function() {
+    const _tc = document.getElementById('crm-trash-count');
+    if (_tc) { const n = window.GaonCrm && window.GaonCrm.getTrash ? window.GaonCrm.getTrash().length : 0; _tc.textContent = n ? String(n) : ''; }
     const _claimTh = document.getElementById('crm-claim-th');
     if (_claimTh) _claimTh.style.display = window.crmCanClaimText() ? '' : 'none';
     if (typeof window.renderCrmCare === 'function') window.renderCrmCare();
@@ -2321,38 +2399,141 @@ window.triggerDirectEdit = function(name) {
     if (hc) hc.textContent = d.hiraFile ? '현재 첨부: ' + d.hiraFile.name : '';
 }
 
-// v471: 목록에서 바로 삭제 (상세보기까지 들어가지 않아도 됨)
-window.deleteCustomerFromList = async function(name) {
-    if (!window.globalClientRegistry[name]) return;
-    if (!confirm(name + ' 고객을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없어요.')) return;
-    const backup = window.globalClientRegistry[name];
+// v473 삭제 되돌리기 + 휴지통 (30일, 기기 전용)
+window._crmTrashToastTimer = null;
+window.crmShowUndoToast = function(name, trashId) {
+    document.getElementById('crm-undo-toast')?.remove();
+    clearTimeout(window._crmTrashToastTimer);
+    const toast = document.createElement('div');
+    toast.id = 'crm-undo-toast'; toast.className = 'crm-v473-toast'; toast.setAttribute('role', 'status');
+    const esc = window.crmCarEsc || (v => String(v ?? ''));
+    toast.innerHTML = '<b>' + esc(name) + ' 고객을 삭제했어요</b>'
+        + '<button type="button" id="crm-undo-btn">되돌리기</button><div class="bar"></div>';
+    document.body.appendChild(toast);
+    const bar = toast.querySelector('.bar');
+    requestAnimationFrame(() => { bar.style.transition = 'transform 10s linear'; bar.style.transform = 'scaleX(0)'; });
+    window._crmTrashToastTimer = setTimeout(() => toast.remove(), 10000);
+    toast.querySelector('#crm-undo-btn').onclick = async () => {
+        clearTimeout(window._crmTrashToastTimer);
+        toast.remove();
+        await window.restoreCrmTrash(trashId);
+    };
+};
+window.crmMoveToTrash = async function(name) {
+    const data = (window.globalClientRegistry || {})[name];
+    if (!data || !window.GaonCrm || !window.GaonCrm.getTrash) return null;
+    const entry = { id: 't' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        name, data: JSON.parse(JSON.stringify(data)), deletedAt: Date.now() };
+    const prevTrash = window.GaonCrm.getTrash().slice();
     delete window.globalClientRegistry[name];
     if (window._crmSelectedCustomer === name) window._crmSelectedCustomer = null;
+    window.GaonCrm.setTrash([entry, ...prevTrash]);
     try {
         await syncRegistryToDatabase();
-        window.renderCombinedCrmList();
-        alert('삭제되었습니다.');
+    } catch (e) {
+        window.globalClientRegistry[name] = data;
+        window.GaonCrm.setTrash(prevTrash);
+        throw e;
+    }
+    window.renderCombinedCrmList();
+    return entry;
+};
+window.restoreCrmTrash = async function(id) {
+    if (!window.GaonCrm || !window.GaonCrm.getTrash) return;
+    const list = window.GaonCrm.getTrash();
+    const entry = list.find(t => t.id === id);
+    if (!entry) return;
+    if ((window.globalClientRegistry || {})[entry.name]
+        && !confirm(entry.name + ' 고객이 이미 있어요. 휴지통 내용으로 바꿀까요?')) return;
+    const prevData = window.globalClientRegistry[entry.name];
+    window.globalClientRegistry[entry.name] = entry.data;
+    window.GaonCrm.setTrash(list.filter(t => t.id !== id));
+    try {
+        await syncRegistryToDatabase();
+    } catch (e) {
+        console.error('복원 저장 실패:', e);
+        if (prevData) window.globalClientRegistry[entry.name] = prevData;
+        else delete window.globalClientRegistry[entry.name];
+        window.GaonCrm.setTrash(list);
+        alert('복원에 실패했습니다. 다시 시도해주세요.');
+        return;
+    }
+    window.renderCombinedCrmList();
+    if (document.getElementById('crm-trash-modal')) window.openCrmTrash();
+};
+window.purgeCrmTrash = async function(id) {
+    if (!window.GaonCrm || !window.GaonCrm.getTrash) return;
+    const list = window.GaonCrm.getTrash();
+    const entry = list.find(t => t.id === id);
+    if (!entry) return;
+    if (!confirm(entry.name + ' 고객을 영구 삭제할까요?\n이건 되돌릴 수 없어요. 계약·첨부까지 이 기기에서 완전히 사라져요.')) return;
+    window.GaonCrm.setTrash(list.filter(t => t.id !== id));
+    try {
+        await syncRegistryToDatabase();
+    } catch (e) {
+        console.error('영구 삭제 저장 실패:', e);
+        window.GaonCrm.setTrash(list);
+        alert('영구 삭제에 실패했습니다. 다시 시도해주세요.');
+        return;
+    }
+    window.renderCombinedCrmList();
+    if (document.getElementById('crm-trash-modal')) window.openCrmTrash();
+};
+window.openCrmTrash = function() {
+    document.getElementById('crm-trash-modal')?.remove();
+    const esc = window.crmCarEsc || (v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+    const list = (window.GaonCrm && window.GaonCrm.getTrash) ? window.GaonCrm.getTrash() : [];
+    const days = (window.GaonCrm && window.GaonCrm.trashDays) || 30;
+    const modal = document.createElement('div');
+    modal.id = 'crm-trash-modal'; modal.className = 'crm-v473-modal';
+    modal.innerHTML = '<div class="crm-v473-box" role="dialog" aria-modal="true" aria-label="휴지통">'
+      + '<div class="crm-v473-head"><b>🗑 휴지통</b>'
+      + '<button type="button" class="crm-v473-close" data-close aria-label="닫기">✕</button></div>'
+      + '<p class="crm-v473-sub">삭제한 고객은 ' + days + '일 동안 이 기기에만 보관돼요. 계약·첨부까지 함께 복원돼요.</p>'
+      + (list.length ? list.map(t => {
+            const left = Math.max(0, days - Math.floor((Date.now() - t.deletedAt) / 86400000));
+            const when = new Date(t.deletedAt).toLocaleDateString('ko-KR');
+            return '<div class="crm-v473-trashitem"><div class="who"><b>' + esc(t.name) + '</b>'
+              + (t.data && t.data.phone ? ' · ' + esc(t.data.phone) : '')
+              + '<span>삭제 ' + when + ' · 영구 삭제까지 ' + left + '일</span></div>'
+              + '<button type="button" class="crm-v473-btn" data-restore="' + esc(t.id) + '">복원</button>'
+              + '<button type="button" class="crm-v473-btn danger" data-purge="' + esc(t.id) + '">영구 삭제</button></div>';
+        }).join('')
+        : '<div class="crm-v473-empty">휴지통이 비어 있어요.<br>삭제한 고객은 ' + days + '일 동안 여기에 보관돼요.</div>')
+      + '<div class="crm-v473-actions"><button type="button" class="crm-v473-btn primary" data-close>닫기</button></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', e => {
+        if (e.target === modal || e.target.closest('[data-close]')) { modal.remove(); return; }
+        const r = e.target.closest('[data-restore]'), p = e.target.closest('[data-purge]');
+        if (r) window.restoreCrmTrash(r.dataset.restore);
+        if (p) window.purgeCrmTrash(p.dataset.purge);
+    });
+};
+
+// 목록에서 바로 삭제 → 휴지통 + 되돌리기
+window.deleteCustomerFromList = async function(name) {
+    if (!window.globalClientRegistry[name]) return;
+    if (!confirm(name + ' 고객을 삭제하시겠습니까?\n휴지통으로 이동해요. 30일 안에는 언제든 복원할 수 있어요.')) return;
+    try {
+        const entry = await window.crmMoveToTrash(name);
+        if (entry) window.crmShowUndoToast(name, entry.id);
     } catch (e) {
         console.error('삭제 저장 실패:', e);
-        window.globalClientRegistry[name] = backup;
         window.renderCombinedCrmList();
         alert('삭제 저장에 실패했습니다. 다시 시도해주세요.');
     }
 };
 
 window.removeCustomerRecord = async function() {
-    if(!confirm("기록을 삭제하시겠습니까?")) return;
     const targetName = currentModalTargetName;
-    const backup = window.globalClientRegistry[targetName];
-    delete window.globalClientRegistry[targetName];
+    if (!targetName || !window.globalClientRegistry[targetName]) return;
+    if (!confirm(targetName + ' 고객을 삭제하시겠습니까?\n휴지통으로 이동해요. 30일 안에는 언제든 복원할 수 있어요.')) return;
     try {
-        await syncRegistryToDatabase();
+        const entry = await window.crmMoveToTrash(targetName);
         window.closePortalModal();
-        window.renderCombinedCrmList();
-        alert("삭제되었습니다.");
+        if (entry) window.crmShowUndoToast(targetName, entry.id);
     } catch (e) {
         console.error("삭제 저장 실패:", e);
-        window.globalClientRegistry[targetName] = backup; // 실패 시 복구
         alert("삭제 저장에 실패했습니다. 다시 시도해주세요.");
     }
 }
@@ -4831,25 +5012,16 @@ window.importCrmExcel = async function(event) {
     }
 };
 
-// 카톡 붙여넣기: 입력/붙여넣기 즉시 자동 분류 (1명은 칸 채우기, 여러 명은 확인 후 저장)
+// 카톡 붙여넣기: 붙여넣으면 등록 전 미리보기 (같은 내용은 다시 띄우지 않음)
 let _kakaoAutoTimer = null;
 document.addEventListener('input', function(e) {
     if (!e.target || e.target.id !== 'ai-raw-textarea') return;
     clearTimeout(_kakaoAutoTimer);
     _kakaoAutoTimer = setTimeout(function() {
         const text = e.target.value;
-        if (!text.trim()) return;
-        const people = window.parseKakaoCustomers(text);
-        if (people.length === 1) {
-            const p = people[0];
-            const set = (id, v) => { if (v) document.getElementById(id).value = v; };
-            set('c_name', p.name); set('c_idnum', p.idnum); window.fillCrmIdnumSplit(p.idnum);
-            set('c_phone', p.phone); set('c_address', p.address);
-            set('c_job', p.job); set('c_drive', p.drive); set('c_medical', p.medical);
-            if (window.syncCrmChips) window.syncCrmChips();
-        } else if (people.length > 1) {
-            window.runAiTextParser();
-        }
+        if (!text.trim() || text === window._kakaoPreviewText) return;
+        if (document.getElementById('crm-paste-preview-modal')) return;
+        if (window.parseKakaoCustomers(text).length) window.runAiTextParser();
     }, 600);
 });
 

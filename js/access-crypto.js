@@ -260,7 +260,7 @@
   var crm = {
     email: '', loaded: false, loadFailed: false, localReady: false,
     serverEnc: null, serverPlain: null, serverHasLocalFields: false,
-    needsMigrationPassword: false, memo: '', memos: [], noticeShown: false, calendarEvents: []
+    needsMigrationPassword: false, memo: '', memos: [], noticeShown: false, calendarEvents: [], trash: []
   };
   function b64(bytes) {
     var s = '';
@@ -343,11 +343,23 @@
     return list;
   }
   function syncLegacyMemo() { crm.memo = crm.memos.length ? (crm.memos[0].body || '') : ''; }
+  // v473 휴지통: 삭제 고객 30일 보관 (기기 전용, 암호화 백업 포함)
+  var TRASH_DAYS = 30;
+  function normalizeTrash(raw) {
+    var cutoff = Date.now() - TRASH_DAYS * 86400000;
+    return (Array.isArray(raw) ? raw : []).filter(function (t) {
+      return t && t.name && t.data && (+t.deletedAt || 0) > cutoff;
+    }).map(function (t) {
+      return { id: t.id || ('t' + t.deletedAt + '-' + t.name), name: String(t.name),
+        data: t.data, deletedAt: +t.deletedAt || Date.now() };
+    });
+  }
   function applyLocal(data) {
     window.globalClientRegistry = (data && data.registry) || {};
     window.currentUserSchedules = (data && data.schedules) || [];
     crm.calendarEvents = (data && data.calendarEvents) || [];
     crm.memos = normalizeMemos(data || {});
+    crm.trash = normalizeTrash(data && data.trash);
     syncLegacyMemo();
     var memoEl = document.getElementById('memo-txt');
     if (memoEl) { memoEl.value = crm.memo; memoEl.dataset.gaonLocalLoaded = '1'; }
@@ -366,14 +378,15 @@
     var data = {
       v: 2, registry: window.globalClientRegistry || {},
       schedules: window.currentUserSchedules || [], memo: crm.memo, memos: crm.memos,
-      calendarEvents: crm.calendarEvents || [],
+      calendarEvents: crm.calendarEvents || [], trash: normalizeTrash(crm.trash),
       pendingServerEnc: !!crm.needsMigrationPassword, updatedAt: Date.now()
     };
     await idbSet(localKey(), data);
     var back = await idbGet(localKey());
     if (!back || countOf(back.registry) !== countOf(data.registry) ||
         (back.calendarEvents || []).length !== data.calendarEvents.length ||
-        (back.memos || []).length !== data.memos.length) {
+        (back.memos || []).length !== data.memos.length ||
+        (back.trash || []).length !== data.trash.length) {
       throw new Error('이 기기에 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.');
     }
     crm.localReady = true;
@@ -600,7 +613,7 @@
         var enc = await encryptObj(pass, {
           registry: window.globalClientRegistry || {},
           schedules: window.currentUserSchedules || [], memo: crm.memo, memos: crm.memos,
-          calendarEvents: crm.calendarEvents || []
+          calendarEvents: crm.calendarEvents || [], trash: normalizeTrash(crm.trash)
         });
         var blob = new Blob([JSON.stringify({
           type: 'gaon-crm-encrypted', v: 1, exportedAt: new Date().toISOString(), enc: enc
@@ -642,7 +655,7 @@
           var reg = (data && data.registry) || {};
           if (!confirm('고객 정보 ' + countOf(reg) + '건을 이 기기에 가져올까요?\n지금 이 기기의 고객 정보는 교체돼요.')) return;
           applyLocal({ registry: reg, schedules: data.schedules || [], memo: data.memo || '', memos: data.memos,
-            calendarEvents: data.calendarEvents || [] });
+            calendarEvents: data.calendarEvents || [], trash: data.trash });
           await saveLocal();
           closeModal();
           alert('가져오기 완료: 고객 정보 ' + countOf(reg) + '건이 이 기기에 저장됐어요.');
@@ -672,13 +685,16 @@
       crm.email = em || email();
       crm.loaded = false; crm.loadFailed = false; crm.localReady = false;
       crm.serverEnc = null; crm.serverPlain = null;
-      crm.needsMigrationPassword = false; crm.noticeShown = false; crm.memos = []; crm.memo = '';
+      crm.needsMigrationPassword = false; crm.noticeShown = false; crm.memos = []; crm.memo = ''; crm.trash = [];
     },
     setLoadFailed: setLoadFailed,
     setServerData: setServerData,
     saveLocal: saveLocal,
     getMemos: function () { return crm.memos || []; },
     setMemos: function (list) { crm.memos = Array.isArray(list) ? list : []; syncLegacyMemo(); },
+    getTrash: function () { crm.trash = normalizeTrash(crm.trash); return crm.trash; },
+    setTrash: function (list) { crm.trash = normalizeTrash(list); },
+    trashDays: TRASH_DAYS,
     getCalendarEvents: function () { return crm.calendarEvents || []; },
     setCalendarEvents: function (list) { crm.calendarEvents = list || []; },
     gate: gate,
