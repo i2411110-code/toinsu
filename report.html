@@ -7,7 +7,7 @@
 .wrap{max-width:520px;margin:auto;background:var(--pbg,#fff);min-height:100vh;font-size:calc(15px*var(--fs,1));position:relative;box-shadow:0 0 40px rgba(25,31,40,.06)}
 .phead{position:sticky;top:0;z-index:5;background:var(--pbg,#fff);display:flex;justify-content:space-between;align-items:center;padding:16px 20px 12px}
 .plogo{font-weight:900;font-size:18px;letter-spacing:-.02em;display:flex;align-items:center;min-height:28px}
-.plogo img{max-height:32px;max-width:190px;object-fit:contain}
+.plogo img{max-height:32px;max-width:190px;object-fit:contain;background:transparent}
 .burger{border:0;background:transparent;font-size:22px;cursor:pointer;padding:6px 8px;line-height:1;color:#191f28}
 .menu{position:absolute;top:58px;right:14px;z-index:6;background:#fff;border:1px solid #eef0f3;border-radius:16px;box-shadow:0 16px 40px rgba(25,31,40,.16);padding:8px;min-width:210px;display:none}
 .menu.open{display:block}
@@ -149,7 +149,22 @@ function itemHtml(it){
   var name=DATA.customerName||'고객';
   if(it.id==='need')return '<div class="need"><small>먼저 보실 부분</small><b>'+esc(DATA.needMent||'')+'</b></div>';
   if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="필수보장">'+barsHtml(DATA.mustRows)+'</div></div>';
-  if(it.id==='cover')return '<div class="pcard"><h3>보장 한눈에</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="보장 한눈에">'+barsHtml(DATA.coverRows)+'</div></div>';
+  if(it.id==='overview'){
+    var cal=DATA.calendar||[];
+    return '<div class="gray"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
+    +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>내용이 달라졌다면 알려주세요. 바로 고쳐드릴게요.</div>'
+    +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
+    +'<div class="stat"><small>매달 보험료</small><b>'+won(DATA.monthlyPremium)+'<span>원</span></b></div></div>'
+    +'<div class="anchors"><button type="button" data-jump="sec-cover">보장 한눈에 <span>⌄</span></button>'
+    +'<button type="button" data-jump="sec-list">가입 내역 <span>⌄</span></button>'
+    +(cal.length?'<button type="button" data-jump="sec-cal">내 보험 달력 <span>⌄</span></button>':'')
+    +'<button type="button" data-jump="sec-scen">보장 시나리오 <span>⌄</span></button></div></div>'
+    +'<div class="pcard" id="sec-cover"><h3>보장 한눈에</h3><p class="desc">항목별로 받을 수 있는 금액을 모두 더했어요. 눌러서 자세히 보세요.</p>'+accHtml(DATA.coverAcc)+'</div>'
+    +'<div class="pcard" id="sec-list"><h3>가입 내역</h3><p class="desc">보험을 누르면 월 보험료가 보여요.</p>'+accHtml(DATA.contractAcc)+'</div>'
+    +(cal.length?'<div class="pcard" id="sec-cal"><h3>내 보험 달력</h3><p class="desc">챙길 날짜를 모아뒀어요.</p>'
+      +cal.map(function(c){return '<div class="calrow"><div><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></div><span class="tag">'+esc(c[2])+'</span></div>';}).join('')+'</div>':'')
+    +'<div class="pcard" id="sec-scen"><h3>보장 시나리오</h3><p class="desc">일이 생겼을 때 받을 수 있는 보장이에요. 실제 지급은 약관 조건을 따라요.</p>'+accHtml(DATA.scenarioAcc)+'</div>';
+  }
   return '';
 }
 function ctaHtml(title){
@@ -270,21 +285,7 @@ function render(expiresAt){
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님께</div>'
     +'<p class="hero">소중한 보험,<br>한곳에서 챙겨드릴게요</p>'
     +'<p class="herosub">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</p>'
-    +'<div class="gray"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
-    +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>내용이 달라졌다면 알려주세요. 바로 고쳐드릴게요.</div>'
-    +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
-    +'<div class="stat"><small>매달 보험료</small><b>'+won(DATA.monthlyPremium)+'<span>원</span></b></div></div>'
-    +'<div class="anchors"><button type="button" data-jump="sec-cover">보장 한눈에 <span>⌄</span></button>'
-    +'<button type="button" data-jump="sec-list">가입 내역 <span>⌄</span></button>'
-    +(cal.length?'<button type="button" data-jump="sec-cal">내 보험 달력 <span>⌄</span></button>':'')
-    +'<button type="button" data-jump="sec-scen">보장 시나리오 <span>⌄</span></button></div></div>'
     +main.map(itemHtml).join('')
-    +'<div class="pcard" id="sec-cover"><h3>보장 한눈에</h3><p class="desc">항목별로 받을 수 있는 금액을 모두 더했어요. 눌러서 자세히 보세요.</p>'+accHtml(DATA.coverAcc)+'</div>'
-    +'<div class="pcard" id="sec-list"><h3>가입 내역</h3><p class="desc">보험을 누르면 월 보험료가 보여요.</p>'+accHtml(DATA.contractAcc)+'</div>'
-    +(cal.length?'<div class="pcard" id="sec-cal"><h3>내 보험 달력</h3><p class="desc">챙길 날짜를 모아뒀어요.</p>'
-      +cal.map(function(c){return '<div class="calrow"><div><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></div><span class="tag">'+esc(c[2])+'</span></div>';}).join('')+'</div>':'')
-    +'<div class="pcard" id="sec-scen"><h3>보장 시나리오</h3><p class="desc">일이 생겼을 때 받을 수 있는 보장이에요. 실제 지급은 약관 조건을 따라요.</p>'+accHtml(DATA.scenarioAcc)+'</div>'
-    +'<div class="pcard"><h3>이런 일이 생기면 알려주세요</h3><p class="desc" style="margin:0">직장이 바뀌거나, 주소가 달라지거나, 운전 여부가 달라지면 보장 내용이 달라질 수 있어요. 미리 알려주시면 제가 확인해드릴게요.</p></div>'
     +(more.length?'<div class="pcard" id="sec-more"><h3>더보기 자료</h3><p class="desc">오른쪽 위 메뉴에서도 바로 열 수 있어요.</p></div>'+more.map(itemHtml).join(''):'')
     +agentHtml()
     +'<p class="foot">본 분석은 가입 내역 기준의 참고 자료이며, 실제 보장 내용은 약관을 기준으로 합니다.'

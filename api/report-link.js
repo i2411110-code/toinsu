@@ -1,4 +1,4 @@
-// 고객 리포트 링크 (v488)
+// 고객 리포트 링크 (v489)
 // - 로그인한 설계사가 선택한 분석 카드·멘트만 Firestore에 잠시 보관하고,
 //   고객은 링크(필요하면 열람 비밀번호)로 본다. 주민번호·계좌번호는 받지 않는다.
 // - 만료된 링크는 열람·상태 확인 시 삭제한다. 물리 자동 삭제를 보장하려면
@@ -115,7 +115,7 @@ export default async function handler(req, res) {
       const desc = meta.greeting || '분석 결과가 준비됐어요. 눌러서 확인해 주세요.';
       const logo = String((snap.data().data || {}).logo || '');
       const logoHtml = logo
-        ? '<img src="' + esc(logo) + '" alt="첨부 이미지" style="display:block;width:100%;max-height:340px;object-fit:contain;background:#fff">'
+        ? '<img src="' + esc(logo) + '" alt="첨부 이미지" style="display:block;width:100%;max-height:340px;object-fit:contain;background:transparent">'
         : '<div style="font-size:28px;font-weight:900;padding:34px 20px">' + esc(meta.affiliationShort || '분석 결과') + '</div>';
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.status(200).send('<!doctype html><html lang="ko"><head><meta charset="utf-8">'
@@ -130,7 +130,7 @@ export default async function handler(req, res) {
         + '</head><body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,\'Malgun Gothic\',sans-serif;background:#f7f8fa;color:#191f28">'
         + '<main style="max-width:440px;margin:0 auto;padding:28px 18px">'
         + '<section style="background:#fff;border:1px solid #eef0f3;border-radius:20px;overflow:hidden">'
-        + '<div style="background:#f7f8fa;text-align:center">' + logoHtml + '</div>'
+        + '<div style="background:transparent;text-align:center">' + logoHtml + '</div>'
         + '<div style="padding:22px"><b style="font-size:18px">' + esc(meta.customerName ? meta.customerName + '님, 분석 결과가 준비됐어요' : '분석 결과가 준비됐어요') + '</b>'
         + '<p style="color:#6b7684;line-height:1.65;font-size:14px">' + esc(desc) + '</p>'
         + '<a href="/report.html?id=' + encodeURIComponent(id) + '" style="display:block;text-align:center;background:#3182f6;color:#fff;text-decoration:none;font-weight:800;padding:15px;border-radius:14px">자세히 보기</a>'

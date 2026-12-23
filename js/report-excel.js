@@ -1637,8 +1637,8 @@ window.initRptExcelModule = function () {
       '.rptex-link-msg{margin-top:12px;font-size:13px;font-weight:700;color:#0284C7;}',
       'html.gaon-dark .rptex-link-msg{color:#7DD3FC;}',
       '.rptex-link-share{margin-top:16px;border:1px solid rgba(125,211,252,.35);border-radius:16px;overflow:hidden;background:#fff;color:#191F28;}',
-      '.rptex-link-share-top{background:#F7F8FA;padding:0;text-align:center;font-size:22px;font-weight:900;}',
-      '.rptex-link-share-top img{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff;}',
+      '.rptex-link-share-top{background:transparent;padding:0;text-align:center;font-size:22px;font-weight:900;}',
+      '.rptex-link-share-top img{display:block;width:100%;max-height:300px;object-fit:contain;background:transparent;}',
       '.rptex-link-share-top:not(:has(img)){padding:26px 18px;}',
       '.rptex-link-share-body{padding:18px;}.rptex-link-share-body p{color:#6B7684;font-size:13px;line-height:1.65;}',
       '.rptex-link-share-body>a{display:block;text-align:center;background:#3182F6;color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:12px;}',
@@ -1646,6 +1646,21 @@ window.initRptExcelModule = function () {
       '.rptex-link-meta{font-size:12px;color:#6B7684;margin-top:6px;}',
       '.rptex-link-phone{position:sticky;top:78px;}',
       '@media(max-width:980px){.rptex-link-phone{position:static;}}',
+      'html.gaon-dark .rptex-link-main{color:#EAF1FC;}',
+      'html.gaon-dark .rptex-link-card{background:#10294E !important;border-color:#1E3E6E !important;color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-link-card h4,html.gaon-dark .rptex-link-head b{color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-link-card label{color:#C9D9F2 !important;}',
+      'html.gaon-dark .rptex-link-card input[type=text],html.gaon-dark .rptex-link-card select,html.gaon-dark .rptex-link-card textarea{background:#0D2347 !important;border-color:#2E5AA8 !important;color:#EAF1FC !important;color-scheme:dark;}',
+      'html.gaon-dark .rptex-link-card select option{background:#0D2347;color:#EAF1FC;}',
+      'html.gaon-dark .rptex-link-summary,html.gaon-dark .rptex-link-src,html.gaon-dark .rptex-link-logo{background:#0D2347 !important;border-color:#1E3E6E !important;color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-link-seg{background:rgba(125,211,252,.12) !important;}',
+      'html.gaon-dark .rptex-link-seg button{color:#C9D9F2 !important;}',
+      'html.gaon-dark .rptex-link-seg button.on{background:#2563EB !important;color:#fff !important;}',
+      'html.gaon-dark .rptex-link-ord button,html.gaon-dark .rptex-link-logo button,html.gaon-dark .rptex-link-actions button{border-color:#2E5AA8 !important;color:#EAF1FC !important;background:transparent !important;}',
+      'html.gaon-dark .rptex-link-actions .rptex-link-primary{background:#2563EB !important;border-color:#2563EB !important;color:#fff !important;}',
+      'html.gaon-dark .rptex-link-chk{color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-link-dots button.on{box-shadow:0 0 0 2px #EAF1FC;}',
+      'html.gaon-dark .rptex-link-phone-label{color:#9DB9E4 !important;opacity:1;}',
       '.rptex-link-phone-label{font-size:12px;font-weight:800;opacity:.7;margin-bottom:9px;}',
       '.rptex-link-screen{border:9px solid #191F28;border-radius:38px;overflow:hidden;background:#fff;color:#191F28;min-height:560px;box-shadow:0 20px 50px rgba(25,31,40,.16);}',
       '.rptex-link-phead{display:flex;justify-content:space-between;align-items:center;padding:15px 18px 10px;font-weight:900;}',
@@ -2670,7 +2685,7 @@ window.initRptExcelModule = function () {
   var LINK_ITEMS=[
     {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'아래에서 고객용으로 다듬으면 바로 반영돼요.',place:'main'},
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
-    {id:'cover',name:'보장 한눈에 카드',tag:'이미지 카드',desc:'보장합산 카드예요.',place:'more'},
+    {id:'overview',name:'내 보험 한눈에',tag:'선택 시 표시',desc:'고르면 보장 한눈에·가입 내역·내 보험 달력·보장 시나리오가 함께 들어가요.',place:'off'},
   ];
   function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
   function linkNeedDefault(){
@@ -2694,7 +2709,7 @@ window.initRptExcelModule = function () {
       affiliation:window.currentUserAffiliation||'',
       logo:logo,photo:photo,
       design:{color:'#3182f6',radius:'18px',font:'1',bg:'#ffffff'},
-      pages:['guide','pension','claim','faq'],
+      pages:[],
       days:'7',passMode:'none',password:'',
       created:null,busy:false,msg:''
     };
@@ -2838,23 +2853,14 @@ window.initRptExcelModule = function () {
     var acc=function(t,d){return '<div style="border-top:1px solid #F2F4F6;padding:13px 2px"><b style="font-size:.98em">'+t+'</b><small style="display:block;color:#8B95A1;margin-top:3px">'+d+'</small></div>';};
     var itemCard=function(x){
       if(x.id==='need')return '<div style="background:#EEF4FF;border-radius:'+L.design.radius+';padding:15px 17px;margin-bottom:22px"><small style="color:'+L.design.color+';font-weight:800">먼저 보실 부분</small><b style="display:block;line-height:1.6;margin-top:5px;white-space:pre-wrap">'+esc(L.needMent)+'</b></div>';
+      if(x.id==='overview')return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">내 보험 한눈에</b><div style="color:#6B7684;font-size:.87em;line-height:1.65;margin:10px 0">가입한 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원</div>'+['보장 한눈에','가입 내역','내 보험 달력','보장 시나리오'].map(function(t){return '<div style="border-top:1px solid #EEF0F3;padding:11px 2px;font-weight:700">'+t+'</div>';}).join('')+'</div>';
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
     el.innerHTML='<div class="rptex-link-phead"><div>'+linkLogoHtml(L)+'</div><span>☰</span></div>'
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님께</div>'
       +'<div class="rptex-link-hero">소중한 보험,<br>한곳에서 챙겨드릴게요</div>'
       +'<div style="color:#6B7684;line-height:1.65;margin-bottom:20px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
-      +'<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">내 보험 한눈에</b>'
-      +'<div style="color:#6B7684;font-size:.87em;line-height:1.65;margin:10px 0 14px">조회 기준 '+basis+'<br>내용이 달라졌다면 알려주세요.</div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><span><small style="color:#8B95A1;font-weight:700">가입한 보험</small><b style="display:block;font-size:1.45em;margin-top:4px">'+included.length+'<span style="font-size:.55em;color:#6B7684">개</span></b></span>'
-      +'<span><small style="color:#8B95A1;font-weight:700">매달 보험료</small><b style="display:block;font-size:1.45em;margin-top:4px">'+total.toLocaleString()+'<span style="font-size:.55em;color:#6B7684">원</span></b></span></div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">'
-      +['보장 한눈에','가입 내역','내 보험 달력','보장 시나리오'].map(function(t){return '<span style="background:#EEF4FF;color:#1B64DA;font-weight:800;padding:11px;border-radius:10px;display:flex;justify-content:space-between;font-size:.9em">'+t+'<span>⌄</span></span>';}).join('')
-      +'</div></div>'
       +main.map(itemCard).join('')
-      +'<div style="margin-bottom:24px"><b style="font-size:1.1em">보장 한눈에</b>'+acc('암 보장','항목별 합계')+acc('뇌·심장 보장','항목별 합계')+'</div>'
-      +'<div style="margin-bottom:24px"><b style="font-size:1.1em">가입 내역</b>'+acc('가입한 보험 '+included.length+'개','월 보험료')+'</div>'
-      +'<div style="margin-bottom:24px"><b style="font-size:1.1em">보장 시나리오</b>'+acc('암 진단을 받으면','준비된 보장')+acc('수술을 받으면','준비된 보장')+'</div>'
       +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">오른쪽 위 메뉴에서도 열 수 있어요.</div>'+more.map(itemCard).join('')+'</div>':'')
       +'<div><div class="rptex-link-agent"><span class="rptex-link-avatar">'
       +(L.photo?'<img src="'+L.photo+'" alt="">':esc((linkAffilShort(L.affiliation)||'담').charAt(0)))+'</span>'
@@ -2871,7 +2877,7 @@ window.initRptExcelModule = function () {
   window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;renderReportLink();};
   window.rptExLinkPage=function(p,on){var L=linkState();var i=L.pages.indexOf(p);if(on&&i<0)L.pages.push(p);if(!on&&i>=0)L.pages.splice(i,1);};
   window.rptExLinkDesign=function(k,v){linkState().design[k]=v;renderReportLink();};
-  function linkResizeImg(file,maxPx){
+  function linkResizeImg(file,maxPx,kind){
     return new Promise(function(resolve,reject){
       var reader=new FileReader();reader.onerror=reject;
       reader.onload=function(){
@@ -2880,9 +2886,9 @@ window.initRptExcelModule = function () {
           var s=Math.min(1,maxPx/Math.max(img.width,img.height));
           var c=document.createElement('canvas');
           c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
-          var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+          var ctx=c.getContext('2d');if(kind!=='logo'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);}
           ctx.drawImage(img,0,0,c.width,c.height);
-          resolve(c.toDataURL('image/jpeg',0.85));
+          resolve(kind==='logo'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',0.85));
         };
         img.src=reader.result;
       };
@@ -2893,7 +2899,7 @@ window.initRptExcelModule = function () {
     var file=input.files&&input.files[0];input.value='';if(!file)return;
     if(!/^image\//.test(file.type)){showToast('이미지 파일만 올릴 수 있어요.');return;}
     try{
-      var url=await linkResizeImg(file,kind==='logo'?700:420);
+      var url=await linkResizeImg(file,kind==='logo'?700:420,kind);
       var L=linkState();L[kind]=url;
       try{localStorage.setItem('rptex-report-'+kind+':'+getCurrentAdvisorName(),url);}catch(e){}
       renderReportLink();
@@ -2948,11 +2954,14 @@ window.initRptExcelModule = function () {
       contractCount:included.length,monthlyPremium:total,
       affiliation:L.affiliation,affiliationShort:linkAffilShort(L.affiliation),
       advisorName:getCurrentAdvisorName(),phone:L.phone,logo:L.logo,photo:L.photo,
-      greeting:L.greeting,needMent:L.needMent,
+      greeting:L.greeting,needMent:(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})?L.needMent:''),
       items:L.items.map(function(x){return {id:x.id,place:x.place};}),
       pages:L.pages.slice(),design:L.design,
-      mustRows:mustRows,coverRows:coverRows,coverAcc:coverAcc,contractAcc:contractAcc,scenarioAcc:scen,
-      calendar:exState.sangryeongDate?[[exState.sangryeongDate,'다음 상령일','상령일']]:[],
+      mustRows:(L.items.some(function(x){return x.id==='must'&&x.place!=='off';})?mustRows:[]),coverRows:[],
+      coverAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?coverAcc:[]),
+      contractAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?contractAcc:[]),
+      scenarioAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?scen:[]),
+      calendar:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})&&exState.sangryeongDate)?[[exState.sangryeongDate,'다음 상령일','상령일']]:[],
       bizCard:''
     };
   }
@@ -3027,12 +3036,12 @@ window.initRptExcelModule = function () {
   window.rptExLinkKakao=async function(){
     var L=linkState();if(!L.created)return;
     var title=(linkAffilShort(L.affiliation)||'')+' · 분석 결과';
-    var img=location.origin+'/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
+    var img='https://gaoninsu.vercel.app/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
     var feed={
       objectType:'feed',
       content:{title:title,description:L.greeting,imageUrl:img,
-        link:{mobileWebUrl:L.created.url,webUrl:L.created.url}},
-      buttons:[{title:'자세히 보기',link:{mobileWebUrl:L.created.url,webUrl:L.created.url}}]
+        link:{mobileWebUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id),webUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id)}},
+      buttons:[{title:'자세히 보기',link:{mobileWebUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id),webUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id)}}]
     };
     try{
       if(window.Kakao&&window.Kakao.Share&&window.Kakao.Share.sendDefault){window.Kakao.Share.sendDefault(feed);return;}
