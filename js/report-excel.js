@@ -1596,6 +1596,25 @@ window.initRptExcelModule = function () {
       '.rptex-seq-done h2{margin:0 0 8px;font-size:20px;color:#191F28;}',
       '.rptex-seq-done p{color:#64748B;font-size:14px;line-height:1.65;margin:0 0 18px;}',
       /* ── v486 고객 리포트 링크 ── */
+      '.rptex-method-box{border:2px solid #7DD3FC;border-radius:16px;padding:16px;margin:12px 0;background:#EFF6FF;color:#0F2A52;}',
+      '.rptex-method-box>b{font-size:17px;color:#0F2A52;}',
+      '.rptex-method-sub{font-size:13px;color:#405A7D;margin:6px 0 12px;line-height:1.6;}',
+      '.rptex-method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}',
+      '.rptex-method-btn{text-align:left;border-radius:14px;padding:14px;cursor:pointer;font:inherit;border:2px solid #93C5FD;background:#fff;color:#0F2A52;box-shadow:0 4px 14px rgba(15,42,82,.08);}',
+      '.rptex-method-btn:hover{border-color:#2563EB;transform:translateY(-1px);}',
+      '.rptex-method-btn.on{border-color:#2563EB;background:#DBEAFE;box-shadow:0 0 0 3px rgba(37,99,235,.22);}',
+      '.rptex-method-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2563EB;color:#fff;font-weight:900;margin-right:7px;}',
+      '.rptex-method-title{font-size:16px;font-weight:900;color:#0F2A52;}',
+      '.rptex-method-desc{display:block;font-size:13px;color:#334155;margin-top:8px;line-height:1.65;}',
+      '.rptex-method-go{display:block;margin-top:12px;font-size:13.5px;font-weight:900;color:#1D4ED8;}',
+      '.rptex-method-on{float:right;background:#2563EB;color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900;}',
+      'html.gaon-dark .rptex-method-box{background:#0D2347 !important;border-color:#2E5AA8 !important;color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-method-box>b,html.gaon-dark .rptex-method-title{color:#FFFFFF !important;}',
+      'html.gaon-dark .rptex-method-sub{color:#C9D9F2 !important;}',
+      'html.gaon-dark .rptex-method-btn{background:#10294E !important;border-color:#2E5AA8 !important;color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-method-btn.on{background:#1E3A6E !important;border-color:#38BDF8 !important;}',
+      'html.gaon-dark .rptex-method-desc{color:#D7E6FB !important;}',
+      'html.gaon-dark .rptex-method-go{color:#7DD3FC !important;}',
       '.rptex-link-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;margin:14px 0;}',
       '@media(max-width:980px){.rptex-link-wrap{grid-template-columns:1fr;}}',
       '.rptex-link-head{margin-bottom:12px;}.rptex-link-head b{font-size:16px;}.rptex-link-head div div{font-size:12.5px;opacity:.75;margin-top:4px;}',
@@ -2620,11 +2639,11 @@ window.initRptExcelModule = function () {
     var show=!!(exState&&exState.contractsDone&&exState.openStep===3);
     if(fw)fw.style.display=show?'':'none';
     var h3=document.getElementById('rptex-step3-head');
-    if(h3)h3.innerHTML=show?'':stepHeadHtml(3,'순서대로 복사',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
+    if(h3)h3.innerHTML=(show||(exState.contractsDone&&!exState.method))?'':stepHeadHtml(3,'순서대로 복사',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
     if(show&&typeof renderSeq==='function')renderSeq();
     var h4=document.getElementById('rptex-step4-head');
     var showLink=!!(exState&&exState.contractsDone&&exState.openStep===4);
-    if(h4)h4.innerHTML=showLink?'':stepHeadHtml(4,'고객 링크',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
+    if(h4)h4.innerHTML=(showLink||(exState.contractsDone&&!exState.method))?'':stepHeadHtml(4,'고객 링크',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
     var linkBox=document.getElementById('rptex-report-link');
     if(linkBox&&!showLink)linkBox.innerHTML='';
     var mb=document.getElementById('rptex-method');
@@ -2632,14 +2651,17 @@ window.initRptExcelModule = function () {
       if(!(exState&&exState.contractsDone)){mb.innerHTML='';}
       else{
         var mbtn=function(m,t,d){var on=exState.method===m;
-          return '<button type="button" onclick="window.rptExChooseMethod('+m+')" style="flex:1;min-width:200px;text-align:left;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;border:1px solid '+(on?'#38BDF8':'rgba(125,211,252,.4)')+';background:'+(on?'linear-gradient(135deg,rgba(37,99,235,.35),rgba(14,165,233,.2))':'transparent')+';color:inherit">'
-          +'<b style="font-size:14px">'+m+' '+t+'</b><span style="display:block;font-size:12.5px;opacity:.75;margin-top:4px;line-height:1.55">'+d+'</span></button>';};
-        mb.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:14px 16px;margin:12px 0;background:rgba(56,189,248,.05)">'
-          +'<b style="font-size:14px">진행 방법 고르기</b>'
-          +'<div style="font-size:12.5px;opacity:.75;margin:5px 0 11px">첫 인삿말과 명함은 링크에 넣지 않고, 두 방법 모두 직접 복사해서 보내요.</div>'
-          +'<div style="display:flex;gap:9px;flex-wrap:wrap">'
-          +mbtn(1,'기존 방법','카드·멘트를 순서대로 복사 1 / 6 단계로 보내요.')
-          +mbtn(2,'고객 링크','넣을 자료를 골라 고객 안내 페이지 링크로 보내요.')
+          return '<button type="button" class="rptex-method-btn'+(on?' on':'')+'" onclick="window.rptExChooseMethod('+m+')" aria-pressed="'+(on?'true':'false')+'">'
+          +(on?'<span class="rptex-method-on">✓ 선택됨</span>':'')
+          +'<span class="rptex-method-num">'+m+'</span><span class="rptex-method-title">'+t+'</span>'
+          +'<span class="rptex-method-desc">'+d+'</span>'
+          +'<span class="rptex-method-go">'+m+'번으로 진행하기 →</span></button>';};
+        mb.innerHTML='<div class="rptex-method-box">'
+          +'<b>고객에게 어떻게 보낼까요?</b>'
+          +'<div class="rptex-method-sub">아래 <b>1번·2번 중 하나</b>를 눌러 진행하세요. 첫 인삿말과 명함은 두 방법 모두 링크에 넣지 않고 직접 복사해서 보내요.</div>'
+          +'<div class="rptex-method-grid">'
+          +mbtn(1,'기존 방법 — 순서대로 복사','인삿말·명함·니즈카드·필수보장·상담질문을 <b>1 / 6 단계부터 하나씩 복사</b>해 카카오톡에 붙여넣어 보내요.')
+          +mbtn(2,'고객 링크 — 링크 하나로 보내기','넣을 자료만 골라 <b>고객 안내 페이지</b>를 만들고, 로고 카드와 <b>자세히 보기 버튼</b>이 있는 링크로 보내요.')
           +'</div></div>';
       }
     }
