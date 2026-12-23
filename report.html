@@ -33,7 +33,10 @@
 .anchors button{border:0;background:#eef4ff;color:var(--acc,#1b64da);font:inherit;font-size:.92em;font-weight:800;padding:13px;border-radius:12px;cursor:pointer;display:flex;justify-content:space-between}
 .acc{border-top:1px solid #f2f4f6}
 .acc>button{width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:15px 2px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;color:#191f28}
-.acc b{font-size:1em}.acc small{display:block;color:#8b95a1;margin-top:4px;font-size:.85em;line-height:1.55}
+.acc b{font-size:1em}.acc small{display:block;color:#8b95a1;margin-top:4px;font-size:.85em;line-height:1.55;white-space:pre-line}
+.ovsec{display:none}.ovsec.open{display:block}
+.anchors button.on{background:var(--acc,#3182f6);color:#fff}
+.anchors button .chev{transition:.2s}.anchors button.on .chev{transform:rotate(180deg)}
 .acc .chev{color:#b0b8c1;transition:.2s;flex:none}
 .acc .body{display:none;padding:0 2px 16px;color:#4e5968;font-size:.92em;line-height:1.8;white-space:pre-wrap}
 .acc.open .body{display:block}.acc.open .chev{transform:rotate(180deg)}
@@ -154,20 +157,22 @@ function itemHtml(it){
   }).join('');
   if(it.id==='must')return '<div class="pcard"><h3>필수보장, 이만큼 준비됐어요</h3><p class="desc">눌러서 크게 보세요.</p><div class="imgcard" data-zoom="필수보장">'+barsHtml(DATA.mustRows)+'</div></div>';
   if(it.id==='overview'){
+    var calAcc=DATA.calendarAcc||[];
     var cal=DATA.calendar||[];
+    var hasCal=calAcc.length||cal.length;
     return '<div class="gray"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
-    +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>내용이 달라졌다면 알려주세요. 바로 고쳐드릴게요.</div>'
+    +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>업데이트가 필요하시면 요청 주세요.</div>'
     +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
     +'<div class="stat"><small>매달 보험료</small><b>'+won(DATA.monthlyPremium)+'<span>원</span></b></div></div>'
-    +'<div class="anchors"><button type="button" data-jump="sec-cover">보장 한눈에 <span>⌄</span></button>'
-    +'<button type="button" data-jump="sec-list">가입 내역 <span>⌄</span></button>'
-    +(cal.length?'<button type="button" data-jump="sec-cal">내 보험 달력 <span>⌄</span></button>':'')
-    +'<button type="button" data-jump="sec-scen">보장 시나리오 <span>⌄</span></button></div></div>'
-    +'<div class="pcard" id="sec-cover"><h3>보장 한눈에</h3><p class="desc">항목별로 받을 수 있는 금액을 모두 더했어요. 눌러서 자세히 보세요.</p>'+accHtml(DATA.coverAcc)+'</div>'
-    +'<div class="pcard" id="sec-list"><h3>가입 내역</h3><p class="desc">보험을 누르면 월 보험료가 보여요.</p>'+accHtml(DATA.contractAcc)+'</div>'
-    +(cal.length?'<div class="pcard" id="sec-cal"><h3>내 보험 달력</h3><p class="desc">챙길 날짜를 모아뒀어요.</p>'
-      +cal.map(function(c){return '<div class="calrow"><div><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></div><span class="tag">'+esc(c[2])+'</span></div>';}).join('')+'</div>':'')
-    +'<div class="pcard" id="sec-scen"><h3>보장 시나리오</h3><p class="desc">일이 생겼을 때 받을 수 있는 보장이에요. 실제 지급은 약관 조건을 따라요.</p>'+accHtml(DATA.scenarioAcc)+'</div>';
+    +'<div class="anchors"><button type="button" data-ov="sec-cover" aria-expanded="false">보장 한눈에 <span class="chev">⌄</span></button>'
+    +'<button type="button" data-ov="sec-list" aria-expanded="false">가입 내역 <span class="chev">⌄</span></button>'
+    +(hasCal?'<button type="button" data-ov="sec-cal" aria-expanded="false">내 보험 달력 <span class="chev">⌄</span></button>':'')
+    +'<button type="button" data-ov="sec-scen" aria-expanded="false">보장 시나리오 <span class="chev">⌄</span></button></div></div>'
+    +'<div class="pcard ovsec" id="sec-cover"><h3>보장 한눈에</h3><p class="desc">항목마다 받을 수 있는 금액을 모두 더했어요. 누르면 어느 보험에서 얼마인지 보여요.</p>'+accHtml(DATA.coverAcc)+'</div>'
+    +'<div class="pcard ovsec" id="sec-list"><h3>가입 내역</h3><p class="desc">보험을 누르면 그 보험에 든 보장이 모두 보여요.</p>'+accHtml(DATA.contractAcc)+'</div>'
+    +(hasCal?'<div class="pcard ovsec" id="sec-cal"><h3>내 보험 달력</h3><p class="desc">앞으로 챙길 일을 종류별로 모았어요. 누르면 날짜 차례로 보여요.</p>'
+      +(calAcc.length?accHtml(calAcc):cal.map(function(c){return '<div class="calrow"><div><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></div><span class="tag">'+esc(c[2])+'</span></div>';}).join(''))+'</div>':'')
+    +'<div class="pcard ovsec" id="sec-scen"><h3>보장 시나리오</h3><p class="desc">일이 생겼을 때 받을 수 있는 보장이에요. 실제 지급은 보험마다 약관에 적힌 조건을 따라요.</p>'+accHtml(DATA.scenarioAcc)+'</div>';
   }
   return '';
 }
@@ -302,6 +307,7 @@ function render(expiresAt){
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님께</div>'
     +'<p class="hero">소중한 보험,<br>한곳에서 챙겨드릴게요</p>'
     +'<p class="herosub">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</p>'
+    +((!items.some(function(x){return x.id==='overview'&&x.place!=='off';})&&((DATA.coverAcc||[]).length||(DATA.contractAcc||[]).length||(DATA.scenarioAcc||[]).length||(DATA.calendarAcc||[]).length))?itemHtml({id:'overview'}):'')
     +main.map(itemHtml).join('')
     +(more.length?'<div class="pcard" id="sec-more"><h3>더보기 자료</h3><p class="desc">오른쪽 위 메뉴에서도 바로 열 수 있어요.</p></div>'+more.map(itemHtml).join(''):'')
     +agentHtml()
@@ -336,7 +342,14 @@ function render(expiresAt){
 
   bindAcc(document);
   bindCopyPhone(document);
-  home.querySelectorAll('[data-jump]').forEach(function(b){b.onclick=function(){jump(b.dataset.jump);};});
+  home.querySelectorAll('[data-ov]').forEach(function(b){b.onclick=function(){
+    var sec=document.getElementById(b.dataset.ov);if(!sec)return;
+    var willOpen=!sec.classList.contains('open');
+    home.querySelectorAll('.ovsec').forEach(function(x){x.classList.remove('open');});
+    home.querySelectorAll('[data-ov]').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-expanded','false');});
+    if(willOpen){sec.classList.add('open');b.classList.add('on');b.setAttribute('aria-expanded','true');
+      setTimeout(function(){jump(b.dataset.ov);},30);}
+  };});
   home.querySelectorAll('[data-zoom]').forEach(function(card){
     card.onclick=function(){
       document.getElementById('lightBox').innerHTML='<b style="display:block;margin-bottom:14px">'+esc(card.dataset.zoom)+'</b>'+card.innerHTML

@@ -2188,6 +2188,16 @@ window.initRptExcelModule = function () {
       customerName: parsed.client.name, companies: companies, rows: rows, premiumAmounts: prem,
       gender: parsed.client.gender || '', driverStarts: crmDriverStarts(parsed), silsonGen: crmSilsonGen(parsed),
       renewalStats: ren,
+      // 고객 링크 '내 보험 한눈에'용 계약 상세 (증권번호·계약자 정보는 넣지 않음)
+      contracts: cs.map(function (c) {
+        return { insurer: c.insurer || '', name: c.name || '', status: c.status || '',
+          payStatus: c.payStatus || '', renewalType: classifyRenewal(c).type,
+          monthlyPremium: c.monthlyPremium || 0, payEnd: c.payEnd || '', coverageEnd: c.coverageEnd || '',
+          coverages: (c.coverages || []).map(function (v) {
+            return { major: v.major || '', minor: v.minor || '', title: v.title || v.rawName || '',
+              amountMan: v.amountMan || 0, start: v.start || '', end: v.end || '' };
+          }) };
+      }),
       sangryeongDate: parsed.client.sangryeongDate || ''
     };
   }
@@ -2692,7 +2702,7 @@ window.initRptExcelModule = function () {
   var LINK_ITEMS=[
     {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'보낼 카드를 골라요. 고른 카드만 링크에 들어가요.',place:'main'},
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
-    {id:'overview',name:'내 보험 한눈에',tag:'선택 시 표시',desc:'고르면 보장 한눈에·가입 내역·내 보험 달력·보장 시나리오가 함께 들어가요.',place:'off'},
+    {id:'overview',name:'내 보험 한눈에',tag:'기본 표시',desc:'기본으로 떠요. 안의 버튼을 누르면 보장 한눈에·가입 내역·내 보험 달력·보장 시나리오가 각각 열려요.',place:'main'},
   ];
   function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
   function initLinkState(){
@@ -2729,8 +2739,8 @@ window.initRptExcelModule = function () {
     renderReportLink();
   };
   window.rptExLinkCopyDomain=async function(){
-    try{await navigator.clipboard.writeText('gaoninsu.vercel.app');showToast('도메인이 복사됐어요. 카카오 제품 링크 관리에 붙여넣어 등록해 주세요.');}
-    catch(e){prompt('아래 도메인을 복사해 카카오 제품 링크 관리에 등록해 주세요.','gaoninsu.vercel.app');}
+    try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 카카오 콘솔에서 hospitol과 같은 앱을 열고 [앱] > [플랫폼 키] > [JavaScript 키] > JavaScript SDK 도메인에 붙여넣어 등록해 주세요.');}
+    catch(e){prompt('아래 주소를 복사해 JavaScript SDK 도메인에 등록해 주세요.','https://gaoninsu.vercel.app');}
   };
   function linkLogoHtml(L){
     return L.logo?'<img src="'+L.logo+'" alt="로고" style="max-height:34px;max-width:190px;object-fit:contain">'
@@ -2857,7 +2867,7 @@ window.initRptExcelModule = function () {
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
         +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
-        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면, 카카오 개발자 콘솔 &gt; 내 애플리케이션 &gt; 앱 &gt; 제품 링크 관리에 <b>gaoninsu.vercel.app</b> 도메인을 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
+        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면 제품 링크 관리가 아니라, 카카오 개발자 콘솔에서 <b>hospitol과 같은 앱</b>을 열고 [앱] &gt; [플랫폼 키] &gt; [JavaScript 키] &gt; <b>JavaScript SDK 도메인</b>에 <b>https://gaoninsu.vercel.app</b>를 등록해야 해요. 다른 앱에 등록하면 안 돼요. 등록 전에는 링크 복사로 보내세요.</div>'
         +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div></div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
@@ -2883,7 +2893,24 @@ window.initRptExcelModule = function () {
         return '<div style="margin-bottom:22px"><b style="font-size:1.1em">니즈환기 카드</b>'
           +(sel.length?sel.map(function(j){return '<div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;background:#fff"><b>'+esc(j.title)+'</b><small style="display:block;color:#8B95A1;margin-top:4px;line-height:1.55">'+esc(j.desc||'')+'</small></div>';}).join('')
             :'<div style="color:#8B95A1;font-size:.9em;margin-top:8px">고른 카드가 없어요.</div>')+'</div>';}
-      if(x.id==='overview')return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">내 보험 한눈에</b><div style="color:#6B7684;font-size:.87em;line-height:1.65;margin:10px 0">가입한 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원</div>'+['보장 한눈에','가입 내역','내 보험 달력','보장 시나리오'].map(function(t){return '<div style="border-top:1px solid #EEF0F3;padding:11px 2px;font-weight:700">'+t+'</div>';}).join('')+'</div>';
+      if(x.id==='overview'){
+        var ovBtns=[['cover','보장 한눈에','항목마다 받을 수 있는 금액을 모두 더했어요. 누르면 어느 보험에서 얼마인지 보여요.'],
+          ['list','가입 내역','보험을 누르면 그 보험에 든 보장이 모두 보여요.'],
+          ['cal','내 보험 달력','앞으로 챙길 일을 종류별로 모았어요. 누르면 날짜 차례로 보여요.'],
+          ['scen','보장 시나리오','일이 생겼을 때 받을 수 있는 보장이에요. 실제 지급은 보험마다 약관에 적힌 조건을 따라요.']];
+        var openOv=L.previewOv||'';
+        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">내 보험 한눈에</b>'
+          +'<div style="background:#fff;border-radius:12px;padding:12px 14px;font-size:.87em;line-height:1.65;color:#4E5968;margin:12px 0"><b>조회 기준</b>&nbsp; '+basis+'<br>업데이트가 필요하시면 요청 주세요.</div>'
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">'
+          +'<div style="background:#fff;border-radius:13px;padding:13px"><small style="color:#8B95A1;font-weight:700">가입한 보험</small><b style="display:block;font-size:1.3em;margin-top:4px">'+included.length+'<span style="font-size:.6em;color:#6B7684">개</span></b></div>'
+          +'<div style="background:#fff;border-radius:13px;padding:13px"><small style="color:#8B95A1;font-weight:700">매달 보험료</small><b style="display:block;font-size:1.3em;margin-top:4px">'+total.toLocaleString()+'<span style="font-size:.6em;color:#6B7684">원</span></b></div></div>'
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px">'
+          +ovBtns.map(function(b){var on=openOv===b[0];
+            return '<button type="button" aria-expanded="'+on+'" onclick="window.rptExLinkPreviewOv(\''+b[0]+'\')" style="border:0;background:'+(on?L.design.color:'#EEF4FF')+';color:'+(on?'#fff':'#1B64DA')+';font:inherit;font-size:.92em;font-weight:800;padding:13px;border-radius:12px;cursor:pointer;display:flex;justify-content:space-between">'+b[1]+'<span>'+(on?'⌃':'⌄')+'</span></button>';}).join('')
+          +'</div></div>'
+          +ovBtns.filter(function(b){return openOv===b[0];}).map(function(b){
+            return '<div style="margin:-8px 0 24px"><b style="font-size:1.12em">'+b[1]+'</b><div style="color:#6B7684;font-size:.88em;line-height:1.65;margin-top:5px">'+b[2]+'</div></div>';}).join('');
+      }
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
     el.innerHTML='<div class="rptex-link-phead"><div>'+linkLogoHtml(L)+'</div><span>☰</span></div>'
@@ -2904,6 +2931,7 @@ window.initRptExcelModule = function () {
   window.rptExLinkDirectGreet=function(v){var L=linkState();L.greetMent=v;var el=document.getElementById('rptex-flow-greet');if(el)el.value=v;};
   window.rptExLinkField=function(k,v,rerender){var L=linkState();L[k]=v;if(rerender)renderReportLink();else paintLinkPreview();};
   window.rptExLinkPlace=function(i,v){linkState().items[i].place=v;renderReportLink();};
+  window.rptExLinkPreviewOv=function(k){var L=linkState();L.previewOv=(L.previewOv===k?'':k);paintLinkPreview();};
   window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;renderReportLink();};
   window.rptExLinkPage=function(p,on){var L=linkState();var i=L.pages.indexOf(p);if(on&&i<0)L.pages.push(p);if(!on&&i>=0)L.pages.splice(i,1);};
   window.rptExLinkDesign=function(k,v){linkState().design[k]=v;renderReportLink();};
@@ -2941,29 +2969,79 @@ window.initRptExcelModule = function () {
     renderReportLink();
   };
   function linkRowAmount(r){return (r.customerSum||0).toLocaleString()+'만원';}
+  function linkManText(v){v=Math.round(Number(v)||0);if(v>=10000){var e=Math.floor(v/10000),rest=v%10000;return e+'억'+(rest?(' '+rest.toLocaleString()+'만원'):'원');}return v.toLocaleString()+'만원';}
+  function linkDateParts(s){var m=String(s||'').match(/(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?/);return m?{y:Number(m[1]),m:Number(m[2]),d:Number(m[3]||1)}:null;}
+  function linkYmText(s){var p=linkDateParts(s);return p?(p.y+'년 '+p.m+'월'):String(s||'');}
+  function linkDateVal(s){var p=linkDateParts(s);return p?(p.y*10000+p.m*100+p.d):0;}
   function linkPayload(bizCard){
     var L=linkState();
     var included=gState.premiums.filter(function(p){return !p.excluded;});
     var total=included.reduce(function(s,p){return s+(p.amount||0);},0);
     var rows=exState.rows||[];
+    var includedIdx=gState.premiums.map(function(p,i){return p.excluded?-1:i;}).filter(function(i){return i>=0;});
+    var detail=(exState.contracts||[]).map(function(c,i){return {c:c,i:i};})
+      .filter(function(x){return includedIdx.indexOf(x.i)>=0&&(!x.c.status||x.c.status==='정상');});
+    function insurerOf(i){var d=detail.filter(function(x){return x.i===i;})[0];
+      if(d&&d.c.insurer)return d.c.insurer;
+      return String((gState.premiums[i]||{}).name||'').split(' ')[0]||'보험사';}
+    function rowLine(r){
+      var parts=(r.perProduct||[]).map(function(v,i){return (!gState.premiums[i]||gState.premiums[i].excluded||!v)?'':insurerOf(i)+' '+linkManText(v);}).filter(Boolean);
+      return '· '+r.label+' '+linkManText(r.customerSum||0)+(parts.length>1?'\n  '+parts.join(' · '):'');
+    }
+    // 보장 한눈에: 분류마다 대표 항목 + 외 N개, 펼치면 항목별 합계와 보험사별 금액
     var byCat={};
-    rows.forEach(function(r){(byCat[r.cat||'기타']=byCat[r.cat||'기타']||[]).push(r);});
+    rows.filter(function(r){return (r.customerSum||0)>0;}).forEach(function(r){(byCat[r.cat||'기타']=byCat[r.cat||'기타']||[]).push(r);});
     var coverAcc=Object.keys(byCat).map(function(cat){
-      var list=byCat[cat];
-      var lows=list.filter(function(r){return r.status==='low'||r.status==='unregistered';}).length;
-      return [cat,list.length+'개 항목'+(lows?' · 확인 필요 '+lows+'개':''),
-        list.map(function(r){return '· '+r.label+' '+(r.customerSum?linkRowAmount(r):'미가입')
-          +(r.recommend!==undefined?' (권장 '+r.recommend.toLocaleString()+'만원)':'');}).join('\n')];
+      var list=byCat[cat].slice().sort(function(a,b){return (b.customerSum||0)-(a.customerSum||0);});
+      var top=list[0];
+      return [cat,top.label+' '+linkManText(top.customerSum||0)+(list.length>1?' 외 '+(list.length-1)+'개':''),
+        list.map(rowLine).join('\n')];
     });
-    var contractAcc=included.map(function(p){return [p.name||'계약','매달 '+(p.amount||0).toLocaleString()+'원','월 보험료 '+(p.amount||0).toLocaleString()+'원이에요.'];});
-    function find(label){return rows.filter(function(r){return r.label===label;})[0];}
-    var scen=[['암 진단을 받으면','일반암진단'],['뇌 질병으로 진단받으면','뇌혈관질환진단'],
-      ['심장 질병으로 진단받으면','허혈성심장질환진단'],['수술을 받으면','질병수술'],
-      ['병원비를 돌려받을 때(실손)','질병입원의료비']].map(function(s){
-        var r=find(s[1]);
-        return [s[0],r&&r.customerSum?r.label+' '+linkRowAmount(r):'준비된 보장이 없어요',
-          r&&r.customerSum?'지금 가입하신 보장으로 '+linkRowAmount(r)+'까지 준비돼 있어요. 실제 지급은 약관 조건을 따라요.'
-            :'이 부분은 비어 있어 상담 때 같이 살펴보면 좋아요.'];
+    // 가입 내역: 보험사·갱신형·상품명·매달 보험료·납입 종료, 펼치면 그 보험의 보장 전부
+    var contractAcc=detail.length?detail.map(function(x){
+      var c=x.c, paid=/완료|납입완료/.test(String(c.payStatus||''))||!(c.monthlyPremium||0);
+      var sub=(c.renewalType==='renewal'||c.renewalType==='mixed'?'갱신형 · ':'')+(c.name||'계약')
+        +(paid?'\n보험료를 모두 냈어요':'\n매달 '+(c.monthlyPremium||0).toLocaleString()+'원'+(c.payEnd?' · '+linkYmText(c.payEnd)+'까지':''));
+      var covs=(c.coverages||[]).filter(function(v){return (v.amountMan||0)>0;})
+        .sort(function(a,b){return (b.amountMan||0)-(a.amountMan||0);});
+      var body=covs.length?covs.map(function(v){return '· '+v.title+' '+linkManText(v.amountMan);}).join('\n')
+        :'이 보험의 보장 내역은 상담 때 같이 확인해요.';
+      return [c.insurer||insurerOf(x.i),sub,body];
+    }):included.map(function(p){return [p.name||'계약','매달 '+(p.amount||0).toLocaleString()+'원','월 보험료 '+(p.amount||0).toLocaleString()+'원이에요.'];});
+    // 내 보험 달력: 종류별(갱신 예정·납입 완료 예정·보장이 끝나는 보험·납입 완료), 펼치면 날짜 차례
+    var todayVal=(function(){var t=new Date();return t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate();})();
+    function calGroup(title,list,dateOf,emptySub){
+      var items=list.map(function(x){return {x:x,d:dateOf(x.c)};}).filter(function(o){return linkDateVal(o.d)>0;})
+        .sort(function(a,b){return linkDateVal(a.d)-linkDateVal(b.d);});
+      if(!items.length)return null;
+      var future=items.filter(function(o){return linkDateVal(o.d)>=todayVal;});
+      var near=(future[0]||items[0]).d;
+      return [title,(emptySub||('가장 가까운 날 '+linkYmText(near)))+' · '+items.length+'개',
+        items.map(function(o){return linkYmText(o.d)+' · '+(o.x.c.insurer||'')+' '+(o.x.c.name||'');}).join('\n')];
+    }
+    var calendarAcc=[
+      calGroup('갱신 예정',detail.filter(function(x){return x.c.renewalType==='renewal'||x.c.renewalType==='mixed';}),
+        function(c){return c.payEnd||c.coverageEnd;}),
+      calGroup('납입 완료 예정',detail.filter(function(x){return /납입중/.test(String(x.c.payStatus||''))&&(x.c.monthlyPremium||0)>0;}),
+        function(c){return c.payEnd;}),
+      calGroup('보장이 끝나는 보험',detail,function(c){return c.coverageEnd;}),
+      (function(){var paidList=detail.filter(function(x){return /완료/.test(String(x.c.payStatus||''))||!(x.c.monthlyPremium||0);});
+        return paidList.length?['납입 완료','보험료를 모두 냈어요 · '+paidList.length+'개',
+          paidList.map(function(x){return (x.c.insurer||'')+' '+(x.c.name||'');}).join('\n')]:null;})(),
+      exState.sangryeongDate?['상령일','다음 상령일 '+linkYmText(exState.sangryeongDate),
+        '보험 나이가 바뀌는 날이에요. 가입을 생각하신다면 이 날짜 전에 살펴보는 게 좋아요.']:null
+    ].filter(Boolean);
+    // 보장 시나리오: 상황마다 대표 보장과 외 N개, 펼치면 해당 보장 목록
+    var scen=[['암 진단을 받으면',/암/],['뇌 · 심장 질병으로 진단받으면',/뇌|심장|허혈/],
+      ['수술을 받으면',/수술/],['입원하거나 간병인을 쓰면',/입원|간병/],
+      ['병원비를 돌려받을 때(실손)',/실손|의료비/],['다치거나 뼈가 부러지면',/골절|화상|상해|후유장해/],
+      ['교통사고가 나면',/교통|운전자|자동차/]].map(function(s){
+        var list=rows.filter(function(r){return (r.customerSum||0)>0&&s[1].test(String(r.label||''));})
+          .sort(function(a,b){return (b.customerSum||0)-(a.customerSum||0);});
+        if(!list.length)return [s[0],'준비된 보장이 없어요','이 부분은 비어 있어 상담 때 같이 살펴보면 좋아요.'];
+        var top=list[0];
+        return [s[0],top.label+' '+linkManText(top.customerSum||0)+(list.length>1?' 외 '+(list.length-1)+'개':''),
+          list.map(rowLine).join('\n')+'\n실제 지급은 보험마다 약관에 적힌 조건을 따라요.'];
       });
     var mustRows=[];
     (ESSENTIAL_GROUPS||[]).forEach(function(g){g.items.forEach(function(it){
@@ -2993,7 +3071,8 @@ window.initRptExcelModule = function () {
       coverAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?coverAcc:[]),
       contractAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?contractAcc:[]),
       scenarioAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?scen:[]),
-      calendar:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})&&exState.sangryeongDate)?[[exState.sangryeongDate,'다음 상령일','상령일']]:[],
+      calendarAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?calendarAcc:[]),
+      calendar:[],
       bizCard:''
     };
   }
