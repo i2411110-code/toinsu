@@ -2738,8 +2738,8 @@ window.navTool = function (page, arg) {
         })();
         </script>
 
-        <script src="./js/access-crypto.js?v=473"></script>
-        <script src="./js/app.js?v=474" type="module"></script>
+        <script src="./js/access-crypto.js?v=475"></script>
+        <script src="./js/app.js?v=475" type="module"></script>
         <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
         <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
     <style id="gaon-dark-css">
@@ -2818,7 +2818,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim-form-map.js?v=440"></script>
         <script src="./js/claim-spec.js?v=440"></script>
         <script src="./js/claim.js?v=440"></script>
-        <script src="./js/claim-dashboard.js?v=474"></script>
+        <script src="./js/claim-dashboard.js?v=475"></script>
         <script src="./js/report.js?v=383"></script>
         <script src="./js/report-excel.js?v=436"></script>
         <script src="./js/workmenu.js?v=427"></script>
@@ -7855,7 +7855,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v474'; window.GAON_VERSION=VER;
+var VER='v475'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8120,6 +8120,153 @@ document.addEventListener('gaon-profile-updated',mountAll);
 })();
 </script>
 
+
+<!-- v475: 만기·생일 알림·회귀 점검 자동화·모바일/폴드 보정 -->
+<style id="gaon-v475-css">
+html body .v475-upcoming:not(#gd-none){border:1px solid rgba(100,116,139,.35);border-radius:20px;padding:16px 18px;margin:0 0 16px;background:rgba(255,255,255,.72);color:#16233B;box-sizing:border-box;max-width:100%}
+html.gaon-dark body .v475-upcoming:not(#gd-none){background:rgba(16,41,78,.72);color:#EEF4FF;border-color:#24457A}
+html body .v475-up-head:not(#gd-none){display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+html body .v475-up-head h3:not(#gd-none){margin:0;font-size:17px;flex:1;min-width:140px}
+html body .v475-range:not(#gd-none){border:1px solid rgba(100,116,139,.45);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+html body .v475-range:not(#gd-none):hover{transform:translateY(-1px);border-color:#0EA5E9;box-shadow:0 8px 22px rgba(14,165,233,.25)}
+html body .v475-range.on:not(#gd-none){background:linear-gradient(90deg,#2563EB,#0EA5E9);color:#fff;border-color:transparent}
+html body .v475-alert:not(#gd-none){display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid rgba(100,116,139,.25);padding:11px 2px;font-size:14px}
+html body .v475-alert .nm:not(#gd-none){font-weight:800}
+html body .v475-alert .ds:not(#gd-none){opacity:.7;font-size:13px}
+html body .v475-alert .dd:not(#gd-none){margin-left:auto;font-weight:900;white-space:nowrap}
+html body .v475-empty:not(#gd-none){opacity:.65;font-size:13.5px;padding:8px 2px}
+html body .v475-regress-bar:not(#gd-none){position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9660;max-width:min(680px,94vw);border-radius:16px;padding:13px 16px;font-size:13.5px;line-height:1.6;background:rgba(127,29,29,.96);color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+html body .v475-regress-bar button:not(#gd-none){margin-left:10px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+/* 13순위 모바일·폴드(360/390/700/820) 보정: 옆 넘침·독 가림·입력 높이 */
+@media(max-width:900px){
+ html body img:not(#gd-none),html body video:not(#gd-none),html body canvas:not(#gd-none){max-width:100%}
+ html body .gaon-hero:not(#gd-none){padding:24px 20px!important}
+ html body .gd-hero-sum:not(#gd-none){flex-wrap:wrap!important;max-width:100%}
+ html body .v474-board:not(#gd-none){grid-template-columns:1fr 1fr}
+ html body .v474-box:not(#gd-none){max-height:92dvh}
+ html body input:not(#gd-none),html body select:not(#gd-none),html body textarea:not(#gd-none){font-size:16px}
+}
+@media(max-width:700px){
+ html body .v475-alert .dd:not(#gd-none){margin-left:0}
+ html body .v474-board:not(#gd-none){grid-template-columns:1fr}
+ html body .gd-qhead:not(#gd-none){flex-wrap:wrap}
+}
+@media(min-width:701px) and (max-width:900px){
+ html body #quick-menu-grid:not(#gd-none){grid-template-columns:1fr 1fr!important}
+}
+</style>
+<script id="gaon-v475-js">
+(function(){
+'use strict';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function day0(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+var LABEL={carExpiry:'자동차 만기',birthday:'생일',sangryeong:'상령일',contract1:'계약 1년',contract2:'계약 2년'};
+var range='rec';
+function dismissed(){try{return JSON.parse(localStorage.getItem('gaonV475Done')||'{}')}catch(e){return{}}}
+function saveDismissed(o){try{localStorage.setItem('gaonV475Done',JSON.stringify(o))}catch(e){}}
+function events(){
+ var out=[],today=day0(new Date()),reg=window.globalClientRegistry||{},done=dismissed();
+ Object.keys(reg).forEach(function(name){
+  var d=reg[name]||{};
+  if(window.crmCareEvents){window.crmCareEvents(name,d).forEach(function(ev){
+   if(!LABEL[ev.type])return;
+   var dd=Math.round((day0(ev.date)-today)/86400000);
+   out.push({type:ev.type,name:name,desc:ev.sub||'',date:ev.date,dday:dd});
+  })}
+  /* 자동차 만기 90일 범위 보완 (crmCareEvents는 30일 이내만) */
+  (d.carInsurances||[]).forEach(function(car){
+   if(!car.to)return;var end=day0(new Date(car.to+'T00:00:00'));if(isNaN(end))return;
+   var dd=Math.round((end-today)/86400000);
+   if(dd>30&&dd<=90)out.push({type:'carExpiry',name:name,desc:(car.insurer||'')+(car.plate?' · '+car.plate:''),date:end,dday:dd});
+  });
+ });
+ out=out.filter(function(e){
+  if(e.dday<0)return false;
+  var key=e.name+'|'+e.type+'|'+e.date.toISOString().slice(0,10);
+  e.key=key;if(done[key])return false;
+  if(range==='rec')return e.type==='carExpiry'?e.dday<=30:(e.type==='birthday'||e.type==='sangryeong')?e.dday<=7:e.dday<=30;
+  return e.dday<=+range;
+ });
+ out.sort(function(a,b){return a.dday-b.dday});
+ return out;
+}
+function renderUpcoming(){
+ var box=document.getElementById('v475-upcoming');if(!box)return;
+ var list=events();
+ var btns=[['rec','추천 기준'],['7','7일'],['30','30일'],['90','90일']].map(function(r){
+  return '<button type="button" class="v475-range'+(range===r[0]?' on':'')+'" data-range="'+r[0]+'">'+r[1]+'</button>'}).join('');
+ box.innerHTML='<div class="v475-up-head"><h3>다가오는 일정 <span style="opacity:.6;font-size:13px">'+list.length+'건</span></h3>'+btns+'</div>'
+ +(list.length?list.slice(0,12).map(function(e){
+   var cls=e.dday<=7?'bad':e.dday<=30?'warn':'ok';
+   return '<div class="v475-alert"><span class="v474-pill '+cls+'">'+LABEL[e.type]+'</span><span class="nm">'+esc(e.name)+'</span>'
+   +(e.desc?'<span class="ds">'+esc(e.desc)+'</span>':'')
+   +'<span class="dd">'+(e.dday===0?'오늘':'D-'+e.dday)+'</span>'
+   +'<button type="button" class="v474-btn" data-open="'+esc(e.name)+'" data-type="'+e.type+'">고객 열기</button>'
+   +'<button type="button" class="v474-btn" data-done="'+esc(e.key)+'">챙겼어요</button></div>'}).join('')
+  :'<div class="v475-empty">이 기준에 다가오는 만기·생일·상령일이 없어요.</div>')
+ +'<div class="v475-empty" style="font-size:12px">추천 기준: 자동차 만기 30일 · 생일/상령일 7일 · 계약 30일. 이 기기 데이터로만 계산해요.</div>';
+ box.querySelectorAll('[data-range]').forEach(function(b){b.onclick=function(){range=b.dataset.range;renderUpcoming()}});
+ box.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){
+  if(window.navTool)window.navTool('page-private');
+  setTimeout(function(){if(window.triggerPopupDetailView)window.triggerPopupDetailView(b.dataset.open,b.dataset.type==='carExpiry'?'car':undefined)},600)}});
+ box.querySelectorAll('[data-done]').forEach(function(b){b.onclick=function(){
+  var o=dismissed();o[b.dataset.done]=Date.now();saveDismissed(o);renderUpcoming()}});
+}
+function mountUpcoming(){
+ var hero=document.querySelector('.gaon-hero');
+ if(!hero||document.getElementById('v475-upcoming')){if(hero)renderUpcoming();return}
+ var box=document.createElement('div');box.id='v475-upcoming';box.className='v475-upcoming';
+ hero.parentNode.insertBefore(box,hero.nextSibling);renderUpcoming();
+}
+/* 15순위 회귀 점검: 배포 버전마다 1회, 운영자에게만 실패 표시 */
+function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
+function runRegress(cb){
+ var checks=[];
+ function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
+ add('버전 표시',window.GAON_VERSION==='v475',window.GAON_VERSION||'없음');
+ add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
+ add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
+ add('청구 진입 함수',typeof window.navTool==='function');
+ add('DB 자동화 진입 함수',typeof window.navTool==='function');
+ add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
+ add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
+ fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  add('라이브 배포 버전',t.indexOf("'v475'")>-1);
+  cb(checks);
+ }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
+}
+function showRegress(checks){
+ var fails=checks.filter(function(c){return !c.ok});
+ try{localStorage.setItem('gaonV475Regress',JSON.stringify({at:Date.now(),checks:checks}))}catch(e){}
+ if(!fails.length||!isAdmin())return;
+ if(document.getElementById('v475-regress-bar'))return;
+ var bar=document.createElement('div');bar.id='v475-regress-bar';bar.className='v475-regress-bar';
+ bar.innerHTML='회귀 점검 실패 '+fails.length+'건: '+esc(fails.map(function(f){return f.name}).join(', '))
+ +'<button type="button" id="v475-regress-close">닫기</button>';
+ document.body.appendChild(bar);
+ bar.querySelector('#v475-regress-close').onclick=function(){bar.remove()};
+}
+window.runGaonRegress=function(){runRegress(function(c){showRegress(c);
+ alert('회귀 점검\n'+c.map(function(x){return (x.ok?'통과 ':'실패 ')+x.name+(x.note?' ('+x.note+')':'')}).join('\n'))})};
+function mountRegressBtn(){
+ if(!isAdmin())return;
+ var fr=document.querySelector('.site-footer-right,footer');if(!fr||document.getElementById('v475-regress-btn'))return;
+ var b=document.createElement('button');b.type='button';b.id='v475-regress-btn';b.className='v474-btn';
+ b.textContent='회귀 점검';b.style.cssText='padding:6px 13px;font-size:12.5px;margin-left:8px';
+ b.onclick=window.runGaonRegress;fr.appendChild(b);
+}
+var regressDone=false;
+function autoRegress(){
+ if(regressDone)return;
+ var last=null;try{last=JSON.parse(localStorage.getItem('gaonV475Regress')||'null')}catch(e){}
+ if(last&&Date.now()-last.at<86400000){regressDone=true;return}
+ regressDone=true;setTimeout(function(){runRegress(showRegress)},2500);
+}
+function mountAll(){try{mountUpcoming()}catch(e){}try{mountRegressBtn()}catch(e){}try{autoRegress()}catch(e){}}
+mountAll();setInterval(mountAll,1500);
+document.addEventListener('gaon-profile-updated',mountAll);
+})();
+</script>
 </body>
 
 
