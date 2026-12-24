@@ -2904,7 +2904,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim.js?v=440"></script>
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=383"></script>
-        <script defer src="./js/report-excel.js?v=511"></script>
+        <script defer src="./js/report-excel.js?v=512"></script>
         <script defer src="./js/workmenu.js?v=427"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
@@ -7873,7 +7873,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v511'; window.GAON_VERSION=VER;
+var VER='v512'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8258,7 +8258,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v511',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v512',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8266,7 +8266,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v511'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v512'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8550,8 +8550,8 @@ window.addEventListener('scroll',function(){if(isOpen()&&openBtn)place(openBtn)}
 })();
 </script>
 
-<style id="gaon-v511-css">
-/* v511: 분석 결과 로드 시 오피스 좌측 메뉴는 화면 고정 아이콘 레일(64px), 우측 독은 완전히 숨기고 펼치기 버튼만 남겨 표 폭 확보.
+<style id="gaon-v512-css">
+/* v512: 분석 결과 로드 시 오피스 좌측 메뉴는 화면 고정 아이콘 레일(64px), 우측 독은 완전히 숨기고 펼치기 버튼만 남겨 표 폭 확보.
    전역 !important 폭 규칙(230px)과 같은 우선순위 이상으로 얹는다. hover 시 본문 위에 겹쳐 임시 펼침. */
 html body.gaon-analysis-collapsed .gof-wrap:not(#gd-none){position:relative !important;}
 html body.gaon-analysis-collapsed .gof-wrap .gof-side:not(#gd-none){position:fixed !important;left:0 !important;top:62px !important;bottom:0 !important;height:auto !important;min-height:0 !important;z-index:850 !important;width:64px !important;flex:0 0 64px !important;padding:22px 9px !important;overflow-x:hidden !important;overflow-y:auto !important;transition:width .28s ease,padding .28s ease !important;}
@@ -8567,7 +8567,7 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-menu>span:not(.
 html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:64px !important;}
 @media(min-width:1001px){
  html body.gaon-analysis-collapsed #gof-db:not(#gd-none){padding-right:40px !important;}
- /* v511: 독 본체는 화면 밖으로 완전히 숨기고 펼치기 버튼만 가장자리에 남긴다 */
+ /* v512: 독 본체는 화면 밖으로 완전히 숨기고 펼치기 버튼만 가장자리에 남긴다 */
  html body.gaon-analysis-collapsed .gd-dock:not(#gd-none){right:0 !important;transform:translate(calc(100% + 28px),-50%) !important;visibility:hidden !important;pointer-events:none !important;transition:transform .28s ease,visibility 0s linear .28s !important;}
  html body.gaon-analysis-collapsed.gaon-dock-open .gd-dock:not(#gd-none){transform:translate(-18px,-50%) !important;visibility:visible !important;pointer-events:auto !important;transition:transform .28s ease !important;}
  .gd-dock .gdock-edge{display:none !important;}
@@ -8575,7 +8575,7 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:
  html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn{display:grid !important;place-items:center;position:fixed;right:0;top:50%;transform:translateY(-50%);width:28px;height:76px;padding:0;color:#E0F2FE;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#123A6E,#0B2447);border:1px solid rgba(125,211,252,.55);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 20px rgba(2,10,26,.35);z-index:9001;}
  html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn:hover{width:32px;color:#fff;}
 }
-/* v511: 고객 미리보기·공유 카드는 다크모드에서도 흰 배경 원본 고정. 전역 다크 규칙이 인라인 밝은 색을 네이비로 바꾸므로 폰/공유 카드 안쪽만 원래 색으로 복원한다. */
+/* v512: 고객 미리보기·공유 카드는 다크모드에서도 흰 배경 원본 고정. 전역 다크 규칙이 인라인 밝은 색을 네이비로 바꾸므로 폰/공유 카드 안쪽만 원래 색으로 복원한다. */
 html.gaon-dark body .rptex-link-screen:not(#gd-none):not(#gd-none2),html.gaon-dark body .rptex-link-share:not(#gd-none):not(#gd-none2){background:#ffffff !important;color:#191F28 !important;color-scheme:light !important;}
 html.gaon-dark body .rptex-link-screen .rptex-link-phead:not(#gd-none):not(#gd-none2){background:#ffffff !important;color:#191F28 !important;}
 html.gaon-dark body .rptex-link-screen .rptex-link-pcard:not(#gd-none):not(#gd-none2){background:#ffffff !important;border-color:#EEF0F3 !important;color:#191F28 !important;}
@@ -8632,11 +8632,17 @@ html.gaon-dark body .rptex-link-screen [style*="#EEF0F3" i]:not(#gd-none):not(#g
 html.gaon-dark body .rptex-link-screen [style*="#F2F4F6" i]:not(#gd-none):not(#gd-none2),html.gaon-dark body .rptex-link-share [style*="#F2F4F6" i]:not(#gd-none):not(#gd-none2){border-color:#F2F4F6 !important;}
 html.gaon-dark body .rptex-link-screen [style*="#E5E8EB" i]:not(#gd-none):not(#gd-none2),html.gaon-dark body .rptex-link-share [style*="#E5E8EB" i]:not(#gd-none):not(#gd-none2){border-color:#E5E8EB !important;}
 html.gaon-dark body .rptex-link-screen [style*="#E2E8F0" i]:not(#gd-none):not(#gd-none2),html.gaon-dark body .rptex-link-share [style*="#E2E8F0" i]:not(#gd-none):not(#gd-none2){border-color:#E2E8F0 !important;}
+/* v512: 공유 카드 안 버튼은 흰 카드 기준 대비 고정(다크 규칙의 밝은 글자가 흰 배경에 묻히지 않게) */
+html body .rptex-link-share .rptex-link-actions button:not(.rptex-link-primary):not(#gd-none):not(#gd-none2){background:#EEF4FF !important;border:1px solid #B9D2F7 !important;color:#1B64DA !important;}
+html body .rptex-link-share .rptex-link-actions button:not(.rptex-link-primary):hover:not(#gd-none):not(#gd-none2){background:#DCEBFF !important;color:#154FA8 !important;}
+html body .rptex-link-share .rptex-link-actions .rptex-link-primary:not(#gd-none):not(#gd-none2){background:#3182F6 !important;border:1px solid #3182F6 !important;color:#ffffff !important;}
+html body .rptex-link-share .rptex-link-share-body>a:not(#gd-none):not(#gd-none2){background:#3182F6 !important;color:#ffffff !important;}
+html body .rptex-link-share .rptex-link-share-body>a:hover:not(#gd-none):not(#gd-none2){background:#1B64DA !important;color:#ffffff !important;}
 @media(max-width:900px){
  html body.gaon-analysis-collapsed .gof-wrap .gof-side:not(#gd-none){top:54px !important;}
 }
 </style>
-<script id="gaon-v511-js">
+<script id="gaon-v512-js">
 /* v507: 분석 로드 상태(window.__gaonAnalysisLoaded)이고 DB 자동화 화면이 보일 때만 접힘 적용.
    콜 스크립트 등 다른 메뉴로 가거나 오피스를 나가면 자동 복원, 돌아오면 다시 접힘. */
 (function(){
