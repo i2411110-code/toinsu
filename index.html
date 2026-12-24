@@ -2904,7 +2904,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim.js?v=440"></script>
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=383"></script>
-        <script defer src="./js/report-excel.js?v=507"></script>
+        <script defer src="./js/report-excel.js?v=508"></script>
         <script defer src="./js/workmenu.js?v=427"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
@@ -7873,7 +7873,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v507'; window.GAON_VERSION=VER;
+var VER='v508'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8258,7 +8258,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v507',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v508',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8266,7 +8266,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v507'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v508'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8570,7 +8570,8 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:
  html body.gaon-analysis-collapsed .gd-dock:not(#gd-none){right:0 !important;transform:translate(calc(100% - 30px),-50%) !important;transition:transform .28s ease !important;}
  html body.gaon-analysis-collapsed .gd-dock:hover:not(#gd-none){transform:translate(-18px,-50%) !important;}
  .gd-dock .gdock-edge{display:none;}
- html body.gaon-analysis-collapsed .gd-dock .gdock-edge:not(#gd-none){display:grid !important;place-items:center;position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:74px;color:#BAE6FD;font-size:13px;font-weight:900;writing-mode:vertical-rl;letter-spacing:2px;pointer-events:none;}
+ html body.gaon-analysis-collapsed .gd-dock .gdock-edge:not(#gd-none){display:grid !important;place-items:center;position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:74px;color:#E0F2FE;font-size:16px;font-weight:900;pointer-events:none;background:linear-gradient(180deg,#123A6E,#0B2447);border:1px solid rgba(125,211,252,.55);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 20px rgba(2,10,26,.35);}
+ html body.gaon-analysis-collapsed .gd-dock:hover .gdock-edge:not(#gd-none){display:none !important;}
 }
 </style>
 <script id="gaon-v507-js">
@@ -8585,9 +8586,11 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:
   }
   function ensureEdge(){
     var dock=document.getElementById('gd-dock');
-    if(dock&&!dock.querySelector('.gdock-edge')){
+    var oldEdge=dock?dock.querySelector('.gdock-edge'):null;
+    if(oldEdge&&oldEdge.textContent!=='‹'){oldEdge.textContent='‹';oldEdge.setAttribute('aria-hidden','true');}
+    if(dock&&!oldEdge){
       var e=document.createElement('span');
-      e.className='gdock-edge';e.textContent='‹ 메뉴';
+      e.className='gdock-edge';e.textContent='‹';e.setAttribute('aria-hidden','true');
       dock.appendChild(e);
     }
   }
