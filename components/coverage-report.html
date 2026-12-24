@@ -6,9 +6,18 @@
   const FS_URL = 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
   const AUTH_URL = 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
   const GROUPS = [['사망', ['질병사망', '상해사망']], ['후유장해', ['질병후유장해(3%)', '상해후유장해(3%)']], ['치매/간병', ['경증 치매 진단', '시설급여', '재가급여', '질병 간병인 일당', '상해 간병인 일당']], ['암', ['일반암 진단', '유사암 진단', '고액암 진단', '암 주요 치료비', '중입자 치료비', '항암 방사선 치료비', '고액 항암치료비', '통합암 진단', '항암 약물 치료비']], ['뇌', ['뇌혈관질환 진단', '뇌졸중 진단', '뇌출혈 진단', '혈전용해치료비', '뇌혈관 수술비', '2대 주요 치료비']], ['심장', ['심혈관질환 진단', '허혈성심장 진단', '급성심근경색 진단', '혈전용해치료비', '허혈성심장 수술비', '2대 주요 치료비']], ['수술', ['질병 수술비', '질병 종 수술비', 'N대 수술비', '상해 수술비', '상해 종 수술비']], ['입원', ['질병 입원', '상해 입원', '질병 간호간병통합', '상해 간호간병통합']], ['1인실', ['상급종합병원 1인실', '종합병원 1인실']], ['골절/화상', ['깁스', '골절진단', '5대골절진단', '화상진단']], ['운전자', ['벌금(대인)', '벌금(대물)', '교통사고처리지원금', '변호사선임비용', '자동차사고부상치료비']], ['치아', ['보존치료비', '보철치료비']], ['실손의료비', ['질병입원 의료비', '질병통원 의료비', '상해입원 의료비', '상해통원 의료비']], ['배상', ['일상생활배상책임']], ['화재보험', ['화재손해(건물)', '화재손해(가재도구)', '실화(화재)배상책임', '화재벌금']]];
-  // 레이더 축: [표시명, 담보 id, 기준값(만원)] — 암 축(3-0)은 일반암·유사암 중 큰 쪽 + 통합암으로 계산해요
-  // (일반암과 유사암은 같은 진단에 함께 지급되지 않고, 통합암 진단비는 겹쳐 지급되는 별도 담보예요)
-  const RADAR = [['후유장해', '1-0', 20000], ['암', '3-0', 10000], ['심장', '5-0', 5000], ['뇌', '4-0', 5000], ['수술', '6-0', 200], ['입원', '7-0', 30]];
+  // 레이더 축: [표시명, [[담보 id, 권장기준(만원), 중요도 가중치%], ...]] — 축 % = Σ min(가입금액/권장기준, 1) × 가중치
+  // 기준을 넘은 금액은 그 항목 만점까지만 반영돼 축 %가 100을 넘지 않아요. 숨긴 항목은 빼고 가중치를 다시 나눠요.
+  // 암 축은 일반암·통합암·유사암을 따로 가중해요(통합암은 겹쳐 지급되는 별도 담보, 유사암은 비중을 낮게).
+  // 중입자·고액 항암치료비는 암 주요 치료비의 하위 항목이라 이중 계산을 피해 제외해요.
+  const RADAR = [
+    ['후유장해', [['1-0', 20000, 60], ['1-1', 20000, 40]]],
+    ['암', [['3-0', 10000, 35], ['3-7', 5000, 20], ['3-3', 5000, 15], ['3-2', 5000, 10], ['3-1', 2000, 10], ['3-8', 1000, 5], ['3-5', 1000, 5]]],
+    ['심장', [['5-0', 3000, 35], ['5-1', 3000, 25], ['5-2', 2000, 15], ['5-5', 3000, 15], ['5-3', 1000, 5], ['5-4', 1000, 5]]],
+    ['뇌', [['4-0', 3000, 35], ['4-1', 2000, 20], ['4-2', 1000, 15], ['4-5', 3000, 15], ['4-4', 1000, 10], ['4-3', 1000, 5]]],
+    ['수술', [['6-0', 50, 25], ['6-1', 500, 25], ['6-2', 500, 20], ['6-3', 100, 15], ['6-4', 500, 15]]],
+    ['입원', [['7-0', 3, 30], ['7-1', 3, 25], ['7-2', 7, 25], ['7-3', 7, 20]]]
+  ];
   const META = [['insurer', '보험사'], ['product', '보험명'], ['years', '납입기간(년)'], ['start', '보장시작 (YYYY-MM-DD)'], ['premium', '월 보험료(원)']];
   // 토스 컬러 팔레트
   const SWATCH = [['토스 블루', '#2563EB'], ['진한 블루', '#1B64DA'], ['그린', '#03B26C'], ['틸', '#18A5A5'], ['퍼플', '#A234C7'], ['오렌지', '#FE9800'], ['레드', '#F04452'], ['그레이', '#4E5968']];
@@ -344,25 +353,31 @@ html.gaon-dark .cr-xtbl tr.un td{background:rgba(220,38,38,.18);color:#FCA5A5}
   }
 
   /* ───────────── 리포트 렌더 ───────────── */
-  const radarVal = (id, ps) => id === '3-0' ? Math.max(fieldSum('3-0', ps), fieldSum('3-1', ps)) + fieldSum('3-7', ps) : fieldSum(id, ps);
+  // 축 달성률(%): 보이는 항목만으로 가중 평균, 항목별 달성률은 100%에서 잘라 축이 100을 넘지 않음
+  const radarPct = (items, ps) => {
+    const vis = items.filter(([id]) => isOn(id));
+    const tw = vis.reduce((t, x) => t + x[2], 0);
+    if (!tw) return 0;
+    return Math.min(100, Math.round(vis.reduce((t, [id, tg, w]) => t + Math.min(fieldSum(id, ps) / tg, 1) * w, 0) / tw * 100));
+  };
   function radarSVG() {
-    const ax = RADAR.filter(r => r[1] === '3-0' ? ['3-0', '3-1', '3-7'].some(isOn) : isOn(r[1]));
+    const ax = RADAR.filter(r => r[1].some(([id]) => isOn(id)));
     const n = ax.length;
     if (n < 3) return '';
     const after = filled(S.sets.a);
-    const pts = ax.map(([l, id, tg]) => ({ l, now: Math.round(radarVal(id, S.sets.b) / tg * 100), nx: Math.round(radarVal(id, S.sets.a) / tg * 100) }));
+    const pts = ax.map(([l, items]) => ({ l, now: radarPct(items, S.sets.b), nx: radarPct(items, S.sets.a) }));
     // 낮은 달성률도 잘 보이도록 반지름은 제곱근 눈금 사용 (표시 % 는 실제 값)
     const rad = pct => Math.sqrt(Math.min(100, pct) / 100);
     const xy = (i, r) => { const a = (-90 + 360 / n * i) * Math.PI / 180; return [200 + 125 * r * Math.cos(a), 170 + 125 * r * Math.sin(a)]; };
     const poly = rs => rs.map((r, i) => xy(i, r).join(',')).join(' ');
     const shape = (key, style, dot) => `<polygon points="${poly(pts.map(p => rad(p[key])))}" style="${style}"/>` + pts.map((p, i) => { const [x, y] = xy(i, rad(p[key])); return `<circle cx="${x}" cy="${y}" r="4" style="fill:${dot}"/>`; }).join('');
     const main = 'fill:var(--ac);fill-opacity:.35;stroke:var(--ac);stroke-width:3;stroke-linejoin:round';
-    return `<svg viewBox="0 0 400 ${after ? 372 : 340}" width="100%" height="100%" role="img" aria-label="기준 대비 보장 달성률">
+    return `<svg viewBox="0 0 400 ${after ? 396 : 364}" width="100%" height="100%" role="img" aria-label="기준 대비 보장 달성률">
 ${[25, 50, 75, 100].map(k => `<polygon points="${poly(pts.map(() => rad(k)))}" fill="none" stroke="#DDE3EA" stroke-width="1"/>`).join('')}
 ${pts.map((p, i) => { const [x, y] = xy(i, 1); return `<line x1="200" y1="170" x2="${x}" y2="${y}" stroke="#DDE3EA" stroke-width="1"/>`; }).join('')}
 ${after ? shape('now', 'fill:#8B95A1;fill-opacity:.2;stroke:#8B95A1;stroke-width:2;stroke-dasharray:5 4', '#8B95A1') + shape('nx', main, 'var(--ac)') : shape('now', main, 'var(--ac)')}
 ${pts.map((p, i) => { const [x, y] = xy(i, 1.24); return `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="700" fill="#191F28">${p.l}</text><text x="${x}" y="${y + 16}" text-anchor="middle" font-size="13" style="fill:var(--ac)" font-weight="700">${after ? `<tspan fill="#8B95A1" style="fill:#8B95A1">${p.now}% → </tspan>${p.nx}%` : p.now + '%'}</text>`; }).join('')}
-${after ? '<circle cx="140" cy="362" r="5" fill="#8B95A1"/><text x="150" y="366" font-size="12" fill="#4E5968">현재</text><circle cx="205" cy="362" r="5" style="fill:var(--ac)"/><text x="215" y="366" font-size="12" fill="#4E5968">리모델링 후</text>' : ''}</svg>`;
+${after ? '<circle cx="140" cy="362" r="5" fill="#8B95A1"/><text x="150" y="366" font-size="12" fill="#4E5968">현재</text><circle cx="205" cy="362" r="5" style="fill:var(--ac)"/><text x="215" y="366" font-size="12" fill="#4E5968">리모델링 후</text>' : ''}<text x="200" y="${after ? 390 : 358}" text-anchor="middle" font-size="11" fill="#8B95A1">항목별 중요도를 반영해 계산해요 · 기준을 넘은 금액은 만점까지만 반영돼요</text></svg>`;
   }
 
   // 한 장(A4) 시작 태그 — 로고가 있으면 오른쪽 상단에 삽입
