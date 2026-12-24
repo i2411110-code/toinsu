@@ -93,10 +93,10 @@ export default async function handler(req, res) {
       const name = esc((snap.data().data || {}).affiliationShort || '분석 결과');
       res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
       return res.status(200).send(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">'
-        + '<rect width="1200" height="630" fill="#f7f8fa"/>'
-        + '<text x="600" y="300" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="800" fill="#191f28">' + name + '</text>'
-        + '<text x="600" y="380" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#3182f6">분석 결과가 준비됐어요</text></svg>');
+        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800">'
+        + '<rect width="800" height="800" fill="#f7f8fa"/>'
+        + '<text x="400" y="360" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="800" fill="#191f28">' + name + '</text>'
+        + '<text x="400" y="440" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#3182f6">분석 결과가 준비됐어요</text></svg>');
     }
 
     // ── 공유 랜딩(메시지 미리보기: 첨부 이미지 + 자세히 보기 버튼) ──
@@ -126,6 +126,8 @@ export default async function handler(req, res) {
         + '<meta property="og:description" content="' + esc(desc) + '">'
         + '<meta property="og:image" content="' + esc(origin + '/api/report-link?og=' + encodeURIComponent(id) + '&v=' + ((snap.data().updatedAt && snap.data().updatedAt.toMillis) ? snap.data().updatedAt.toMillis() : '')) + '">'
         + '<meta property="og:image:alt" content="' + esc(title) + '">'
+        + '<meta property="og:image:width" content="800">'
+        + '<meta property="og:image:height" content="800">'
         + '<meta property="og:url" content="' + esc(origin + '/api/report-link?share=' + encodeURIComponent(id)) + '">'
         + '</head><body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,\'Malgun Gothic\',sans-serif;background:#f7f8fa;color:#191f28">'
         + '<main style="max-width:440px;margin:0 auto;padding:28px 18px">'
@@ -168,6 +170,23 @@ export default async function handler(req, res) {
     // ── 이하 설계사 전용 ──
     const user = await requireUser(req);
     if (!user) return res.status(401).json({ error: '로그인이 필요해요.' });
+
+    // 공유 카드 이미지만 갱신(만료·비밀번호·내용 유지): 카톡 전송 직전 자동 재생성용
+    if (req.method === 'POST' && body.action === 'shareImage') {
+      const snap = await col.doc(String(body.id || '')).get();
+      if (!snap.exists) return res.status(404).json({ error: '링크를 찾을 수 없어요.' });
+      if (snap.data().ownerUid !== user.uid) return res.status(403).json({ error: '내 링크가 아니에요.' });
+      if (isExpired(snap.data())) { await snap.ref.delete().catch(() => {}); return res.status(410).json({ error: '링크가 만료됐어요.' }); }
+      const shareImage = String(body.shareImage || '');
+      if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(shareImage) || shareImage.length > 400000) {
+        return res.status(400).json({ error: '카드 이미지가 올바르지 않아요.' });
+      }
+      await snap.ref.update({
+        'data.shareImage': shareImage,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      return res.status(200).json({ ok: true });
+    }
 
     if (req.method === 'POST' && body.action === 'create') {
       const err = validateData(body.data);

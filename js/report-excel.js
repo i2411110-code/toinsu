@@ -3152,8 +3152,10 @@ window.initRptExcelModule = function () {
     };
   }
   async function linkBizCardData(){return '';}
-  // 카카오 카드 이미지: 로고 원본을 그대로 보내면 카드 비율(가로형)에 맞춰 잘리므로
-  // 1200x630 흰 캔버스 가운데에 여백을 두고 넣어 잘리지 않게 만든다.
+  // 카카오 카드 이미지(v505): 피드 카드 이미지 영역은 세로로 길게(대략 3:4~1:1) 표시돼
+  // 가로형 1200x630 이미지는 가운데만 남고 좌우가 잘렸다. 정사각 800x800 캔버스에
+  // 로고를 최대 560px 폭으로 가운데 안전 영역에 넣고 안내 문구를 함께 그려,
+  // 2:1·1:1·3:4 어느 비율로 잘려도 로고 전체가 보이게 한다.
   function linkShareImageData(logo){
     return new Promise(function(resolve){
       if(!logo){resolve('');return;}
@@ -3161,16 +3163,38 @@ window.initRptExcelModule = function () {
       img.onerror=function(){resolve('');};
       img.onload=function(){
         try{
-          var c=document.createElement('canvas');c.width=1200;c.height=630;
-          var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1200,630);
-          var s=Math.min(960/img.width,420/img.height,1.4);
-          var w=Math.round(img.width*s),h=Math.round(img.height*s);
-          ctx.drawImage(img,Math.round((1200-w)/2),Math.round((630-h)/2),w,h);
+          var c=document.createElement('canvas');c.width=800;c.height=800;
+          var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,800);
+          ctx.fillStyle='#3182F6';ctx.fillRect(0,0,800,14);
+          var s=Math.min(560/img.width,220/img.height);
+          var w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
+          ctx.drawImage(img,Math.round((800-w)/2),Math.round(300-h/2),w,h);
+          ctx.fillStyle='#191F28';ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.font='800 44px -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif';
+          ctx.fillText('분석 결과가 준비됐어요',400,452);
+          ctx.fillStyle='#3182F6';
+          if(ctx.roundRect){ctx.beginPath();ctx.roundRect(340,540,120,12,6);ctx.fill();}
+          else ctx.fillRect(340,540,120,12);
           resolve(c.toDataURL('image/jpeg',0.9));
         }catch(e){resolve('');}
       };
       img.src=logo;
     });
+  }
+  // 이미 만든 링크도 카톡으로 보내기/복사하기 전에 최신 로고로 공유 이미지를
+  // 자동 재생성해 서버에 갱신한다. '같은 링크에 반영'을 누르지 않아도 옛 잘린
+  // 이미지가 쓰이지 않게 하기 위함이다. 만료·비밀번호는 건드리지 않는다.
+  async function linkRefreshShareImage(L){
+    if(!L.created||!L.logo)return true;
+    try{
+      var data=await linkShareImageData(L.logo);
+      if(!data)return false;
+      var token=await linkIdToken();
+      var r=await fetch('/api/report-link',{method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify({action:'shareImage',id:L.created.id,shareImage:data})});
+      return r.ok;
+    }catch(e){return false;}
   }
   async function linkIdToken(){
     if(!window.__firestoreDb)throw new Error('로그인 정보를 확인할 수 없어요. 새로고침 후 다시 시도해 주세요.');
@@ -3238,17 +3262,21 @@ window.initRptExcelModule = function () {
   };
   window.rptExLinkCopy=async function(){
     var L=linkState();if(!L.created)return;
+    await linkRefreshShareImage(L);
     var u=L.created.shareUrl+'&v='+Date.now();
     try{await navigator.clipboard.writeText(u);showToast('링크가 복사됐어요.');}
     catch(e){prompt('링크를 복사해 주세요.',u);}
   };
   window.rptExLinkKakao=async function(){
     var L=linkState();if(!L.created)return;
+    if(!(await linkRefreshShareImage(L))){
+      showToast('카드 이미지를 새로 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');return;
+    }
     var title=(linkAffilShort(L.affiliation)||'')+' · 분석 결과';
     var img='https://gaoninsu.vercel.app/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
     var feed={
       objectType:'feed',
-      content:{title:title,description:L.greeting,imageUrl:img,
+      content:{title:title,description:L.greeting,imageUrl:img,imageWidth:800,imageHeight:800,
         link:{mobileWebUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id),webUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id)}},
       buttons:[{title:'자세히 보기',link:{mobileWebUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id),webUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id)}}]
     };
