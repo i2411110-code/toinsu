@@ -2441,7 +2441,7 @@ window.initRptExcelModule = function () {
       contracts: cs.map(function (c) {
         return { insurer: c.insurer || '', name: c.name || '', status: c.status || '',
           payStatus: c.payStatus || '', renewalType: classifyRenewal(c).type,
-          monthlyPremium: c.monthlyPremium || 0, payEnd: c.payEnd || '', coverageEnd: c.coverageEnd || '',
+          monthlyPremium: c.monthlyPremium || 0, payEnd: c.payEnd || '', coverageEnd: c.coverageEnd || '', contractDate: c.contractDate || '',
           coverages: (c.coverages || []).map(function (v) {
             return { major: v.major || '', minor: v.minor || '', title: v.title || v.rawName || '',
               amountMan: v.amountMan || 0, start: v.start || '', end: v.end || '' };
@@ -5124,6 +5124,24 @@ if (nextBud !== curBud) {
     return '<div style="font-size:12.5px;line-height:1.6;margin-top:4px;background:#F8FAFC;border-radius:10px;padding:9px 11px;">'
       + '<div style="font-weight:800;color:' + (laws.length ? '#DC2626' : '#D97706') + ';">' + head + '</div>' + items + '</div>';
   }
+  function driverStartsOf() {
+    var starts = (exState.driverStarts || []).slice();
+    if (starts.length) return starts;
+    (exState.contracts || []).forEach(function (c) {
+      if (/해지|실효|만기|소멸/.test(String(c.status || ''))) return;
+      var isDriverProduct = /운전자/.test(String(c.name || ''));
+      var dates = [];
+      (c.coverages || []).forEach(function (v) {
+        var t = String(v.title || '') + ' ' + String(v.minor || '') + ' ' + String(v.major || '');
+        if (/화재/.test(t)) return;
+        if ((isDriverProduct || CRM_DRIVER_RE.test(t)) && (v.start || c.contractDate)) dates.push(v.start || c.contractDate);
+      });
+      if (!dates.length && isDriverProduct && c.contractDate) dates.push(c.contractDate);
+      if (dates.length) { dates.sort(); starts.push({ name: ((c.insurer || '') + ' ' + (c.name || '')).trim(), start: dates[0] }); }
+    });
+    starts.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+    return starts;
+  }
   function buildDriverImageHTML() {
     var cfg = DRIVER_CFG, name = gState.customerName;
     var items = cfg.rows.map(function (d) {
@@ -5132,7 +5150,7 @@ if (nextBud !== curBud) {
     });
     var needs = items.filter(function (it) { return isNeed(it.status); });
     var goods = items.filter(function (it) { return !isNeed(it.status); });
-    var starts = exState.driverStarts || [];
+    var starts = driverStartsOf();
     var body = '';
 
         // 타임라인: 법·제도 변경 + 내 가입 시점을 날짜순으로
@@ -5576,7 +5594,7 @@ if (nextBud !== curBud) {
         + (rowState(FIRE_CFG.fireLiabLabel).exists ? ' · 실화배상 ' + statusMeta(rowState(FIRE_CFG.fireLiabLabel).status).label : ''),
       file: 'fire.png', build: buildFireImageHTML });
     IMG_JOBS.push({ risk: true, tag: '법 개정 타임라인', icon: DRIVER_CFG.icon, title: DRIVER_CFG.jobTitle,
-      desc: (exState.driverStarts && exState.driverStarts.length ? '운전자 담보 가입 ' + exState.driverStarts[0].start + ' · ' : '운전자 담보 가입 이력 없음 · ') + statusLine(items(DRIVER_CFG.rows).slice(0, 2)),
+      desc: (driverStartsOf().length ? '운전자 담보 가입 ' + driverStartsOf()[0].start + ' · ' : '운전자 담보 가입 이력 없음 · ') + statusLine(items(DRIVER_CFG.rows).slice(0, 2)),
       file: 'driver.png', build: buildDriverImageHTML });
 
     // ② 위 이미지에 이미 담긴 항목은 일반 점검 이미지에서 제외
