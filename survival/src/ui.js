@@ -16,7 +16,7 @@ import { ACHIEVEMENTS, PASSIVES, WEAPONS } from './data.js';
 import { CONFIG } from './config.js';
 import { t, setLocale, availableLocales } from './i18n.js';
 import { getStage, listStages } from './stages.js?v=289';
-import { saveGrowth, CURSE } from './growth.js?v=296';
+import { saveGrowth, CURSE } from './growth.js?v=539';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -612,15 +612,27 @@ export class UI {
             this.els.waveLabel.textContent = `${t('wave')}: ${game.currentWave.label}`;
         }
 
-        // Weapon icons
+        // Weapon icons (캐릭터 기본 공격 칩을 맨 앞에 구분해 표시, 무기 칸과 별도)
+        const ba = p.basicAttack;
         this._renderChips(
             this.els.weaponIcons,
-            p.weapons.map((w) => ({
-                icon: w.icon,
-                level: w.level,
-                max: CONFIG.WEAPON_MAX_LEVEL,
-                evolved: !!w.isEvolved?.(p)
-            }))
+            [
+                ...(ba ? [{
+                    icon: ba.def.mark,
+                    level: ba.level,
+                    max: 5,
+                    evolved: ba.evolved,
+                    basic: true,
+                    color: ba.def.color,
+                    title: `${ba.displayName} Lv.${ba.level}${ba.evolved ? ' 진화' : ''}`
+                }] : []),
+                ...p.weapons.map((w) => ({
+                    icon: w.icon,
+                    level: w.level,
+                    max: CONFIG.WEAPON_MAX_LEVEL,
+                    evolved: !!w.isEvolved?.(p)
+                }))
+            ]
         );
         // Passive icons
         const passives = [];
@@ -638,6 +650,8 @@ export class UI {
             const div = document.createElement('div');
             div.className = 'chip active' + (it.level >= it.max ? ' maxed' : '');
             if (it.evolved) div.classList.add('evolved');
+            if (it.basic) { div.classList.add('basic-chip'); if (it.color) div.style.borderColor = it.color; }
+            if (it.title) div.title = it.title;
             div.textContent = it.icon;
             const lvl = document.createElement('span');
             lvl.className = 'chip-lvl';
@@ -673,6 +687,34 @@ export class UI {
             const div = document.createElement('div');
             div.className = 'upgrade-option';
             div.setAttribute('role', 'menuitem');
+            if (up.type === 'basic') {
+                const ba = player.basicAttack;
+                const def = ba.def;
+                const isEvoCard = ba.level >= 5;
+                div.classList.add('basic-card');
+                div.style.borderColor = def.color;
+                div.style.boxShadow = `0 0 0 1px ${def.color}66`;
+                const st = ba.stats(player);
+                const title = isEvoCard
+                    ? `${def.name} 진화 · ${def.evoName}`
+                    : `${def.name} Lv.${ba.level} → Lv.${ba.level + 1}`;
+                const desc = isEvoCard ? def.evoDesc : def.levels[ba.level];
+                div.setAttribute('aria-label', `기본 공격 ${title}. ${desc}`);
+                div.innerHTML = `
+                    <div class="name"><span class="basic-mark" style="background:${def.color}">${def.mark}</span> ${title}</div>
+                    <div class="desc">${desc}<br>피해 ${Math.round(st.dmg)} · 쿨다운 ${st.cd.toFixed(1)}초 · 무기 칸 차지 안 함</div>
+                    ${isEvoCard ? `<div class="evolve-tag">✨ 기본 공격 Lv.5 + ${def.matName} Lv.3 충족</div>` : `<div class="evolve-tag">진화 ${def.evoName} · 기본 공격 Lv.5 + ${def.matName} Lv.3</div>`}
+                `;
+                div.addEventListener('click', () => onPick(up));
+                div.setAttribute('tabindex', '0');
+                div.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(up); }
+                    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); (div.nextElementSibling || options.firstElementChild)?.focus(); }
+                    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); (div.previousElementSibling || options.lastElementChild)?.focus(); }
+                });
+                options.appendChild(div);
+                continue;
+            }
             const existing =
                 up.type === 'weapon'
                     ? player.weapons.find((w) => w.id === up.data.id)
@@ -698,7 +740,14 @@ export class UI {
                       .map((w) => Object.values(WEAPONS).find((x) => x.id === w.id))
                       .filter((w) => w && w.evolvePassive === up.data.id)
                 : [];
-            const matHtml = matWeapons
+            const baMat = up.type === 'passive' && player.basicAttack && !player.basicAttack.evolved
+                && player.basicAttack.def.mat === up.data.id ? player.basicAttack : null;
+            const baMatHtml = baMat ? (() => {
+                const cur = player.passives[up.data.id]?.count || 0;
+                const line = cur >= 3 ? `${up.data.name} 재료 충족 ✓` : `${up.data.name} 현재 ${cur}/3 (Lv.3 필요)`;
+                return `<div class="evolve-tag" style="margin-top:8px;background:#3a2f05;color:#fde68a;border:1px solid #a16207;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.45">✨ ${baMat.def.name} 진화 재료 · ${baMat.def.evoName}<br>${line}</div>`;
+            })() : '';
+            const matHtml = baMatHtml + matWeapons
                 .map((w) => {
                     const need = w.evolvePassiveLevel || 3;
                     const cur = player.passives[up.data.id]?.count || 0;
@@ -708,7 +757,7 @@ export class UI {
                     return `<div class="evolve-tag" style="margin-top:8px;background:#3a2f05;color:#fde68a;border:1px solid #a16207;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.45">✨ ${w.name} 진화 재료 · ${w.evolveName}<br>${line}</div>`;
                 })
                 .join('');
-            if (matWeapons.length) {
+            if (matWeapons.length || baMat) {
                 div.style.borderColor = '#facc15';
                 div.style.boxShadow = '0 0 0 1px rgba(250,204,21,.35)';
             }
@@ -1166,7 +1215,7 @@ export class UI {
     }
 }
 
-function buildUpgradePool(player) {
+export function buildUpgradePool(player) {
     // Two tiers: live (selectable) upgrades first, then "maxed" cards as a
     // visible reminder of mastery. The level-up screen still prefers `live`,
     // so the player rarely sees a maxed card unless their build is full.
@@ -1197,10 +1246,19 @@ function buildUpgradePool(player) {
             maxed.push({ type: 'passive', data: passive });
         }
     }
+    // 캐릭터 기본 공격: 무기 칸과 별도. Lv.1~4 강화 카드, Lv.5+재료 충족 시 진화 카드.
+    const ba = player.basicAttack;
+    if (ba && !ba.evolved && (ba.level < 5 || ba.canEvolve(player))) {
+        live.push({ type: 'basic', data: ba.def });
+    }
     return live.concat(maxed);
 }
 
-function isUpgradeLive(player, up) {
+export function isUpgradeLive(player, up) {
+    if (up.type === 'basic') {
+        const ba = player.basicAttack;
+        return !!ba && !ba.evolved && (ba.level < 5 || ba.canEvolve(player));
+    }
     if (up.type === 'weapon') {
         const existing = player.weapons.find((w) => w.id === up.data.id);
         return !existing || existing.level < CONFIG.WEAPON_MAX_LEVEL;

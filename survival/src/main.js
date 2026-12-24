@@ -30,7 +30,7 @@ import { AudioEngine } from './audio.js';
 import { InputManager } from './input.js?v=537';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
-import { UI } from './ui.js?v=296';
+import { UI } from './ui.js?v=539';
 import { FpsMeter, ShakeCamera } from './systems.js';
 import { SpatialHash } from './spatial-hash.js';
 import { Pool, resetFloatingText, resetParticle } from './pool.js';
@@ -60,8 +60,8 @@ import { dailyChallenge, saveDailyResult } from './daily.js';
 import { TutorialState } from './tutorial.js';
 import { ReplayPlayer, ReplayRecorder, loadReplay, saveReplay } from './replay.js';
 import { KonamiDetector } from './konami.js';
-import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=296';
-import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=296';
+import { BasicAttack, CHARS, CURSE, computeMods, effGrowth, loadGrowth, mergeGrowth, requestCloudGrowth, saveGrowth } from './growth.js?v=539';
+import { openCharacterPanel, openGrowthPanel } from './growth-ui.js?v=539';
 
 registerWeaponClass(Weapon);
 
@@ -681,6 +681,7 @@ export class Game {
         const _sw = Object.values(WEAPONS).find((w) => w.id === this.growth.startWeapon && _eff.weapons.includes(w.id)) || WEAPONS.WHIP;
         this.player.weapons.push(new Weapon(_sw));
         this.basicAttack = new BasicAttack(this.growth.char, this.growthMods);
+        this.player.basicAttack = this.basicAttack;
         // Snap camera to player at run start so the first frame doesn't show
         // a one-tick lerp from (0,0).
         this._updateCamera();
@@ -1562,7 +1563,17 @@ export class Game {
 
     _applyUpgrade(choice) {
         if (choice) {
-            if (choice.type === 'weapon') {
+            if (choice.type === 'basic') {
+                const ba = this.basicAttack;
+                if (ba && ba.level >= 5) {
+                    if (ba.evolve()) {
+                        this.createFloatingText(`✨ ${ba.def.evoName} 진화!`, this.player.x, this.player.y - 70, '#facc15', { crit: true });
+                    }
+                } else if (ba) {
+                    ba.levelUp();
+                    this.createFloatingText(`${ba.def.name} Lv.${ba.level}`, this.player.x, this.player.y - 70, ba.def.color, { crit: true });
+                }
+            } else if (choice.type === 'weapon') {
                 const existing = this.player.weapons.find((w) => w.id === choice.data.id);
                 if (existing) {
                     const prevLvl = existing.level;

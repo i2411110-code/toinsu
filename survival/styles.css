@@ -1277,3 +1277,23 @@ body.cb-mode .exp-fill {
         max-width: 146px;
     }
 }
+
+/* v539: 캐릭터 기본 공격 칩·카드 (무기 칸과 별도, 캐릭터 색 강조) */
+.chip.basic-chip { font-size: 13px; font-weight: 800; border-width: 2px; }
+.upgrade-option .basic-mark {
+    display: inline-grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    color: #fff; font-size: 13px; font-weight: 900; vertical-align: -6px;
+}
+@media (pointer: coarse) {
+    /* 기본 공격 칩 포함 6개가 한 줄에 들어가도록 축소 (6×25 + 간격 5×3 = 165 ≤ 166) */
+    .weapon-icons .chip { width: 25px; height: 25px; font-size: 12px; }
+    .weapon-icons { gap: 3px; }
+    .chip.basic-chip { font-size: 11px; }
+}
+@media (pointer: coarse) and (max-width: 760px) {
+    /* 6×22 + 간격 5×2 = 142 ≤ 146 */
+    .weapon-icons .chip { width: 22px; height: 22px; font-size: 11px; }
+    .weapon-icons { gap: 2px; }
+    .chip.basic-chip { font-size: 10px; }
+}
