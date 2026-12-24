@@ -324,55 +324,129 @@ class VirtualJoystick {
         this.active = false;
         this.cx = 0;
         this.cy = 0;
-        this.maxR = 60;
+        this.touchId = null;
+        this.mouseActive = false;
+        this.container = base.parentElement || document.body;
 
-        const start = (e) => {
+        const isExcluded = (target) => {
+            if (!target || target === this.container || target === base || target === knob) return false;
+            if (typeof target.closest !== 'function') return false;
+            return !!target.closest(
+                'button, a, input, textarea, select, [role="button"], .overlay, .overlay-card, .settings-card, .stage-picker-card, .pwa-install-prompt'
+            );
+        };
+
+        const begin = (clientX, clientY) => {
+            const rect = this.container.getBoundingClientRect();
+            if (clientX - rect.left > rect.width * 0.58) return false;
+            const size = base.offsetWidth || 104;
+            const left = Math.max(4, Math.min(rect.width - size - 4, clientX - rect.left - size / 2));
+            const top = Math.max(4, Math.min(rect.height - size - 4, clientY - rect.top - size / 2));
+            base.style.left = `${left}px`;
+            base.style.top = `${top}px`;
+            base.style.bottom = 'auto';
+            base.classList.add('active');
             this.active = true;
-            const t = e.touches ? e.touches[0] : e;
-            const rect = base.getBoundingClientRect();
-            this.cx = rect.left + rect.width / 2;
-            this.cy = rect.top + rect.height / 2;
-            this._update(t.clientX, t.clientY);
-            e.preventDefault();
+            this.cx = rect.left + left + size / 2;
+            this.cy = rect.top + top + size / 2;
+            this._update(clientX, clientY);
+            return true;
         };
-        const move = (e) => {
-            if (!this.active) return;
-            const t = e.touches ? e.touches[0] : e;
-            this._update(t.clientX, t.clientY);
-            e.preventDefault();
-        };
-        const end = () => {
+
+        const reset = () => {
             this.active = false;
+            this.touchId = null;
+            this.mouseActive = false;
+            base.classList.remove('active');
+            base.style.left = '';
+            base.style.top = '';
+            base.style.bottom = '';
             knob.style.transform = 'translate(-50%, -50%)';
             cb(0, 0);
         };
+        this._reset = reset;
 
-        base.addEventListener('touchstart', start, { passive: false });
-        window.addEventListener('touchmove', move, { passive: false });
-        window.addEventListener('touchend', end);
-        base.addEventListener('mousedown', start);
-        window.addEventListener('mousemove', move);
-        window.addEventListener('mouseup', end);
-        this._cleanup = () => {
-            base.removeEventListener('touchstart', start);
-            window.removeEventListener('touchmove', move);
-            window.removeEventListener('touchend', end);
-            base.removeEventListener('mousedown', start);
-            window.removeEventListener('mousemove', move);
-            window.removeEventListener('mouseup', end);
+        const touchStart = (e) => {
+            if (this.active || isExcluded(e.target)) return;
+            for (const t of e.changedTouches || []) {
+                if (begin(t.clientX, t.clientY)) {
+                    this.touchId = t.identifier;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    break;
+                }
+            }
         };
+        const touchMove = (e) => {
+            if (!this.active || this.touchId === null) return;
+            for (const t of e.changedTouches || []) {
+                if (t.identifier !== this.touchId) continue;
+                this._update(t.clientX, t.clientY);
+                e.preventDefault();
+                break;
+            }
+        };
+        const touchEnd = (e) => {
+            if (!this.active || this.touchId === null) return;
+            for (const t of e.changedTouches || []) {
+                if (t.identifier === this.touchId) {
+                    reset();
+                    break;
+                }
+            }
+        };
+        const mouseStart = (e) => {
+            if (this.active || e.button !== 0 || isExcluded(e.target)) return;
+            if (begin(e.clientX, e.clientY)) {
+                this.mouseActive = true;
+                e.preventDefault();
+            }
+        };
+        const mouseMove = (e) => {
+            if (!this.active || !this.mouseActive) return;
+            this._update(e.clientX, e.clientY);
+            e.preventDefault();
+        };
+        const mouseEnd = () => {
+            if (this.active && this.mouseActive) reset();
+        };
+
+        this.container.addEventListener('touchstart', touchStart, { passive: false });
+        window.addEventListener('touchmove', touchMove, { passive: false });
+        window.addEventListener('touchend', touchEnd);
+        window.addEventListener('touchcancel', touchEnd);
+        this.container.addEventListener('mousedown', mouseStart);
+        window.addEventListener('mousemove', mouseMove);
+        window.addEventListener('mouseup', mouseEnd);
+        this._cleanup = () => {
+            this.container.removeEventListener('touchstart', touchStart);
+            window.removeEventListener('touchmove', touchMove);
+            window.removeEventListener('touchend', touchEnd);
+            window.removeEventListener('touchcancel', touchEnd);
+            this.container.removeEventListener('mousedown', mouseStart);
+            window.removeEventListener('mousemove', mouseMove);
+            window.removeEventListener('mouseup', mouseEnd);
+            if (this.active) reset();
+        };
+    }
+
+    _maxRadius() {
+        const baseSize = this.base.offsetWidth || 104;
+        const knobSize = this.knob.offsetWidth || 44;
+        return Math.max(24, baseSize / 2 - knobSize / 2);
     }
 
     _update(x, y) {
         const dx = x - this.cx;
         const dy = y - this.cy;
         const d = Math.hypot(dx, dy);
-        const clamp = Math.min(d, this.maxR);
+        const maxR = this._maxRadius();
+        const clamp = Math.min(d, maxR);
         const nx = d === 0 ? 0 : (dx / d) * clamp;
         const ny = d === 0 ? 0 : (dy / d) * clamp;
         this.knob.style.transform = `translate(calc(-50% + ${nx}px), calc(-50% + ${ny}px))`;
         // Normalise and apply a dead-zone + squared curve on the outer band.
-        const mag = clamp / this.maxR; // 0..1
+        const mag = clamp / maxR; // 0..1
         if (mag < JOYSTICK_DEADZONE) {
             this.cb(0, 0);
             return;

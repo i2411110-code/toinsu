@@ -27,7 +27,7 @@ import {
 } from './entities.js?v=519';
 import { Weapon } from './weapons.js?v=289';
 import { AudioEngine } from './audio.js';
-import { InputManager } from './input.js';
+import { InputManager } from './input.js?v=537';
 import { HapticEngine } from './haptics.js';
 import { loadKeymap, saveKeymap } from './keymap.js';
 import { UI } from './ui.js?v=296';
@@ -105,6 +105,9 @@ export class Game {
     constructor() {
         this.canvas = document.getElementById('gameCanvas');
         this.ctx = this.canvas.getContext('2d');
+        this.viewW = CONFIG.CANVAS_WIDTH;
+        this.viewH = CONFIG.CANVAS_HEIGHT;
+        this.isCoarsePointer = false;
         this.state = GameState.MENU;
         this.lastTime = 0;
         this.gameTime = 0;
@@ -264,6 +267,8 @@ export class Game {
         this._wirePwaPrompt();
 
         window.addEventListener('resize', () => this._resize());
+        window.addEventListener('orientationchange', () => this._resize());
+        window.visualViewport?.addEventListener('resize', () => this._resize());
         this._resize();
     }
 
@@ -448,9 +453,9 @@ export class Game {
     _applyTouchScale() {
         if (typeof document === 'undefined' || !document.documentElement) return;
         const scale = getTouchButtonScale(this.save);
-        const base = 140;
-        const knob = 58;
-        const special = 96;
+        const base = 104;
+        const knob = 44;
+        const special = 68;
         const root = document.documentElement.style;
         root.setProperty('--touch-button-size', `${Math.round(base * scale)}px`);
         root.setProperty('--touch-knob-size', `${Math.round(knob * scale)}px`);
@@ -565,12 +570,49 @@ export class Game {
 
     _resize() {
         const container = document.getElementById('gameContainer');
-        if (!container) return;
-        const w = Math.min(window.innerWidth - 16, CONFIG.CANVAS_WIDTH);
-        const h = Math.min(window.innerHeight - 16, CONFIG.CANVAS_HEIGHT);
-        const scale = Math.min(w / CONFIG.CANVAS_WIDTH, h / CONFIG.CANVAS_HEIGHT);
-        container.style.width = `${CONFIG.CANVAS_WIDTH * scale}px`;
-        container.style.height = `${CONFIG.CANVAS_HEIGHT * scale}px`;
+        if (!container || !this.canvas) return;
+        const coarse = typeof window.matchMedia === 'function' &&
+            window.matchMedia('(pointer: coarse)').matches;
+        this.isCoarsePointer = coarse;
+        document.body?.classList.toggle('coarse-pointer', coarse);
+        if (coarse) {
+            const vv = window.visualViewport;
+            const cssW = Math.max(1, Math.round(vv?.width || window.innerWidth));
+            const cssH = Math.max(1, Math.round(vv?.height || window.innerHeight));
+            const aspect = cssW / cssH;
+            if (aspect >= 1) {
+                this.viewW = Math.max(1000, Math.min(1800, Math.round(800 * aspect)));
+                this.viewH = Math.round(this.viewW / aspect);
+            } else {
+                this.viewH = Math.max(900, Math.min(1500, Math.round(700 / aspect)));
+                this.viewW = Math.round(this.viewH * aspect);
+            }
+            container.style.width = `${cssW}px`;
+            container.style.height = `${cssH}px`;
+        } else {
+            this.viewW = CONFIG.CANVAS_WIDTH;
+            this.viewH = CONFIG.CANVAS_HEIGHT;
+            const w = Math.min(window.innerWidth - 16, CONFIG.CANVAS_WIDTH);
+            const h = Math.min(window.innerHeight - 16, CONFIG.CANVAS_HEIGHT);
+            const scale = Math.min(w / CONFIG.CANVAS_WIDTH, h / CONFIG.CANVAS_HEIGHT);
+            container.style.width = `${CONFIG.CANVAS_WIDTH * scale}px`;
+            container.style.height = `${CONFIG.CANVAS_HEIGHT * scale}px`;
+        }
+        if (this.canvas.width !== this.viewW) this.canvas.width = this.viewW;
+        if (this.canvas.height !== this.viewH) this.canvas.height = this.viewH;
+        this._updateCamera();
+    }
+
+    _viewHalfDiagonal() {
+        return Math.hypot(this.viewW || CONFIG.CANVAS_WIDTH, this.viewH || CONFIG.CANVAS_HEIGHT) / 2;
+    }
+
+    _spawnRadius() {
+        return Math.max(CONFIG.SPAWN_RADIUS, this._viewHalfDiagonal() + 90);
+    }
+
+    _despawnRadius() {
+        return Math.max(CONFIG.DESPAWN_RADIUS, this._viewHalfDiagonal() + 260);
     }
 
     start() {
@@ -1124,8 +1166,8 @@ export class Game {
         // iter-20: pass the canvas viewport so EffectLayer can recycle
         // off-screen emoji rain drops without reaching back into the DOM.
         this.effects.update(dt, {
-            w: this.canvas?.width || CONFIG.CANVAS_WIDTH,
-            h: this.canvas?.height || CONFIG.CANVAS_HEIGHT
+            w: this.viewW || CONFIG.CANVAS_WIDTH,
+            h: this.viewH || CONFIG.CANVAS_HEIGHT
         });
         this.render(dt);
         this.fpsMeter.tick(dt);
@@ -1243,8 +1285,8 @@ export class Game {
      */
     _updateCamera() {
         if (!this.player) return;
-        const vw = CONFIG.CANVAS_WIDTH;
-        const vh = CONFIG.CANVAS_HEIGHT;
+        const vw = this.viewW || CONFIG.CANVAS_WIDTH;
+        const vh = this.viewH || CONFIG.CANVAS_HEIGHT;
         const aw = CONFIG.ARENA_WIDTH ?? vw;
         const ah = CONFIG.ARENA_HEIGHT ?? vh;
         let wx = this.player.x - vw / 2;
@@ -1324,7 +1366,7 @@ export class Game {
                 continue;
             }
 
-            if (d > CONFIG.DESPAWN_RADIUS && !e.boss) {
+            if (d > this._despawnRadius() && !e.boss) {
                 this.enemies.splice(i, 1);
             }
         }
@@ -1620,7 +1662,7 @@ export class Game {
             pickWeighted(pool, this.stageId, frnd) || pool[Math.floor(frnd() * pool.length)];
         const type = findEnemyDef(pick) || ENEMIES.BAT;
         const angle = frnd() * Math.PI * 2;
-        const dist = CONFIG.SPAWN_RADIUS + frnd() * 120;
+        const dist = this._spawnRadius() + frnd() * 120;
         const x = this.player.x + Math.cos(angle) * dist;
         const y = this.player.y + Math.sin(angle) * dist;
         const _e = new Enemy(x, y, type, hpMult, dmgMult); _e.speed *= (CURSE[this.curseLevel || 0]?.speed || 1) * (1 - (this.growthMods?.enemySlow || 0)); this.enemies.push(_e);
@@ -1628,7 +1670,7 @@ export class Game {
 
     _spawnBoss(bossDef, hpMult, dmgMult) {
         const angle = Math.random() * Math.PI * 2;
-        const d = CONFIG.SPAWN_RADIUS * 0.8;
+        const d = this._spawnRadius() * 0.8;
         const x = this.player.x + Math.cos(angle) * d;
         const y = this.player.y + Math.sin(angle) * d;
         const _b = new Enemy(x, y, bossDef, hpMult, dmgMult); _b.speed *= (CURSE[this.curseLevel || 0]?.speed || 1) * (1 - (this.growthMods?.enemySlow || 0)); this.enemies.push(_b);
@@ -1658,8 +1700,8 @@ export class Game {
             // the save flag so a returning player who already has the
             // achievement doesn't get rained on every run.
             if (ach.id === 'survive_15min') {
-                const w = this.canvas?.width || CONFIG.CANVAS_WIDTH;
-                const h = this.canvas?.height || CONFIG.CANVAS_HEIGHT;
+                const w = this.viewW || CONFIG.CANVAS_WIDTH;
+                const h = this.viewH || CONFIG.CANVAS_HEIGHT;
                 this.effects.celebrate(w, h);
             }
         }
@@ -1826,7 +1868,7 @@ export class Game {
         //    against an arena edge and a sliver would otherwise be unfilled.
         const bg = getBackgroundFor(this.stageId);
         ctx.fillStyle = bg.fill;
-        ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        ctx.fillRect(0, 0, this.viewW || CONFIG.CANVAS_WIDTH, this.viewH || CONFIG.CANVAS_HEIGHT);
 
         // 2) World-space pass: translate by -camera + shake so entity coords
         //    (which live in arena space) project into the viewport.
@@ -1921,7 +1963,7 @@ export class Game {
 
         // 3) Screen-space effects (flash, pulses, vignette) on top — these
         //    render relative to the viewport, not the world.
-        this.effects.render(ctx, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        this.effects.render(ctx, this.viewW || CONFIG.CANVAS_WIDTH, this.viewH || CONFIG.CANVAS_HEIGHT);
     }
 
     /**
@@ -2020,8 +2062,8 @@ export class Game {
         const size = CONFIG.GRID_SIZE;
         const cx = this.camera.worldX;
         const cy = this.camera.worldY;
-        const vw = CONFIG.CANVAS_WIDTH;
-        const vh = CONFIG.CANVAS_HEIGHT;
+        const vw = this.viewW || CONFIG.CANVAS_WIDTH;
+        const vh = this.viewH || CONFIG.CANVAS_HEIGHT;
         const startX = Math.floor(cx / size) * size;
         const startY = Math.floor(cy / size) * size;
         for (let x = startX; x <= cx + vw; x += size) {

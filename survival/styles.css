@@ -270,7 +270,7 @@ canvas {
 
 .overlay-card h1 {
     color: var(--primary-strong);
-    font-size: 36px;
+    font-size: 25px;
     letter-spacing: 2px;
     margin-bottom: 6px;
     text-shadow: 0 0 20px rgba(85, 160, 255, 0.5);
@@ -534,14 +534,14 @@ canvas {
    joystick base + knob and the special-skill button all scale together so
    thumb reach stays consistent. */
 :root {
-    --touch-button-size: 140px;
-    --touch-knob-size: 58px;
-    --touch-special-size: 96px;
+    --touch-button-size: 104px;
+    --touch-knob-size: 44px;
+    --touch-special-size: 68px;
 }
 .joystick {
     position: absolute;
-    bottom: 80px;
-    left: 30px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: calc(18px + env(safe-area-inset-left, 0px));
     width: var(--touch-button-size);
     height: var(--touch-button-size);
     border-radius: 50%;
@@ -566,8 +566,8 @@ canvas {
 /* Special-skill button — mirrors the joystick on the bottom-right. */
 .special-skill-btn {
     position: absolute;
-    bottom: 100px;
-    right: 30px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: calc(18px + env(safe-area-inset-right, 0px));
     width: var(--touch-special-size);
     height: var(--touch-special-size);
     border-radius: 50%;
@@ -589,6 +589,95 @@ canvas {
     .joystick,
     .special-skill-btn {
         display: block;
+    }
+}
+
+
+/* v537 mobile fullscreen: canvas backing size follows the device aspect in
+   main.js, so CSS only fills the visual viewport without stretching. */
+@media (pointer: coarse) {
+    html,
+    body {
+        width: 100dvw;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    #gameContainer {
+        width: 100dvw;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    canvas {
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .joystick {
+        display: block;
+        opacity: 0.38;
+        background: rgba(10, 25, 47, 0.16);
+        border-color: rgba(255, 255, 255, 0.38);
+        transition: opacity 0.16s ease;
+        z-index: 20;
+    }
+    .joystick.active {
+        opacity: 0.84;
+    }
+    .joystick-knob {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.45);
+    }
+    .special-skill-btn {
+        display: block;
+        opacity: 0.72;
+        z-index: 20;
+    }
+    .hud {
+        font-size: 12px;
+        line-height: 1.35;
+        padding: 5px 8px;
+    }
+    #topLeft {
+        top: calc(4px + env(safe-area-inset-top, 0px));
+        left: calc(4px + env(safe-area-inset-left, 0px));
+    }
+    #topRight {
+        top: calc(4px + env(safe-area-inset-top, 0px));
+        right: calc(4px + env(safe-area-inset-right, 0px));
+    }
+    #bottomLeft {
+        left: calc(50% + 8px);
+        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .hp-bar,
+    .exp-bar {
+        width: 132px;
+        height: 9px;
+    }
+    .weapon-icons {
+        right: calc(92px + env(safe-area-inset-right, 0px));
+        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+        max-width: 190px;
+    }
+    .chip {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+    }
+}
+@media (pointer: coarse) and (max-height: 520px) {
+    .hud {
+        font-size: 11px;
+    }
+    .bar-label {
+        margin-top: 2px;
+        font-size: 10px;
+    }
+    .chip-row {
+        margin-top: 4px;
     }
 }
 
