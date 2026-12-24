@@ -2904,7 +2904,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim.js?v=440"></script>
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=383"></script>
-        <script defer src="./js/report-excel.js?v=508"></script>
+        <script defer src="./js/report-excel.js?v=509"></script>
         <script defer src="./js/workmenu.js?v=427"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
@@ -7873,7 +7873,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v508'; window.GAON_VERSION=VER;
+var VER='v509'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8258,7 +8258,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v508',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v509',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8266,7 +8266,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v508'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v509'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8550,11 +8550,11 @@ window.addEventListener('scroll',function(){if(isOpen()&&openBtn)place(openBtn)}
 })();
 </script>
 
-<style id="gaon-v507-css">
-/* v507: 분석 결과 로드 시 오피스 좌측 메뉴 아이콘 레일(64px)+우측 독 가장자리 탭으로 접어 표 폭 확보.
+<style id="gaon-v509-css">
+/* v509: 분석 결과 로드 시 오피스 좌측 메뉴는 화면 고정 아이콘 레일(64px), 우측 독은 완전히 숨기고 펼치기 버튼만 남겨 표 폭 확보.
    전역 !important 폭 규칙(230px)과 같은 우선순위 이상으로 얹는다. hover 시 본문 위에 겹쳐 임시 펼침. */
 html body.gaon-analysis-collapsed .gof-wrap:not(#gd-none){position:relative !important;}
-html body.gaon-analysis-collapsed .gof-wrap .gof-side:not(#gd-none){position:absolute !important;left:0 !important;top:0 !important;bottom:0 !important;z-index:60 !important;width:64px !important;flex:0 0 64px !important;padding:22px 9px !important;overflow:hidden !important;transition:width .28s ease,padding .28s ease !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:not(#gd-none){position:fixed !important;left:0 !important;top:62px !important;bottom:0 !important;height:auto !important;min-height:0 !important;z-index:850 !important;width:64px !important;flex:0 0 64px !important;padding:22px 9px !important;overflow-x:hidden !important;overflow-y:auto !important;transition:width .28s ease,padding .28s ease !important;}
 html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover:not(#gd-none){width:230px !important;padding:22px 14px !important;box-shadow:18px 0 36px rgba(2,10,26,.45) !important;}
 html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-title:not(#gd-none),
 html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-sub:not(#gd-none){display:none !important;}
@@ -8566,15 +8566,20 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-menu>span:not(.gof-mi
 html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-menu>span:not(.gof-mico):not(#gd-none){display:block !important;}
 html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:64px !important;}
 @media(min-width:1001px){
- html body.gaon-analysis-collapsed #gof-db:not(#gd-none){padding-right:46px !important;}
- html body.gaon-analysis-collapsed .gd-dock:not(#gd-none){right:0 !important;transform:translate(calc(100% - 30px),-50%) !important;transition:transform .28s ease !important;}
- html body.gaon-analysis-collapsed .gd-dock:hover:not(#gd-none){transform:translate(-18px,-50%) !important;}
- .gd-dock .gdock-edge{display:none;}
- html body.gaon-analysis-collapsed .gd-dock .gdock-edge:not(#gd-none){display:grid !important;place-items:center;position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:74px;color:#E0F2FE;font-size:16px;font-weight:900;pointer-events:none;background:linear-gradient(180deg,#123A6E,#0B2447);border:1px solid rgba(125,211,252,.55);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 20px rgba(2,10,26,.35);}
- html body.gaon-analysis-collapsed .gd-dock:hover .gdock-edge:not(#gd-none){display:none !important;}
+ html body.gaon-analysis-collapsed #gof-db:not(#gd-none){padding-right:40px !important;}
+ /* v509: 독 본체는 화면 밖으로 완전히 숨기고 펼치기 버튼만 가장자리에 남긴다 */
+ html body.gaon-analysis-collapsed .gd-dock:not(#gd-none){right:0 !important;transform:translate(calc(100% + 28px),-50%) !important;visibility:hidden !important;pointer-events:none !important;transition:transform .28s ease,visibility 0s linear .28s !important;}
+ html body.gaon-analysis-collapsed.gaon-dock-open .gd-dock:not(#gd-none){transform:translate(-18px,-50%) !important;visibility:visible !important;pointer-events:auto !important;transition:transform .28s ease !important;}
+ .gd-dock .gdock-edge{display:none !important;}
+ #gdock-expand-btn{display:none;}
+ html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn{display:grid !important;place-items:center;position:fixed;right:0;top:50%;transform:translateY(-50%);width:28px;height:76px;padding:0;color:#E0F2FE;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#123A6E,#0B2447);border:1px solid rgba(125,211,252,.55);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 20px rgba(2,10,26,.35);z-index:9001;}
+ html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn:hover{width:32px;color:#fff;}
+}
+@media(max-width:900px){
+ html body.gaon-analysis-collapsed .gof-wrap .gof-side:not(#gd-none){top:54px !important;}
 }
 </style>
-<script id="gaon-v507-js">
+<script id="gaon-v509-js">
 /* v507: 분석 로드 상태(window.__gaonAnalysisLoaded)이고 DB 자동화 화면이 보일 때만 접힘 적용.
    콜 스크립트 등 다른 메뉴로 가거나 오피스를 나가면 자동 복원, 돌아오면 다시 접힘. */
 (function(){
@@ -8584,19 +8589,34 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:
     var cs=getComputedStyle(db);
     return cs.display!=='none'&&cs.visibility!=='hidden';
   }
-  function ensureEdge(){
+  var closeTimer=null;
+  function openDock(){if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}document.body.classList.add('gaon-dock-open');}
+  function closeDockSoon(){if(closeTimer)clearTimeout(closeTimer);closeTimer=setTimeout(function(){document.body.classList.remove('gaon-dock-open');},180);}
+  function ensureDockButton(){
     var dock=document.getElementById('gd-dock');
     var oldEdge=dock?dock.querySelector('.gdock-edge'):null;
-    if(oldEdge&&oldEdge.textContent!=='‹'){oldEdge.textContent='‹';oldEdge.setAttribute('aria-hidden','true');}
-    if(dock&&!oldEdge){
-      var e=document.createElement('span');
-      e.className='gdock-edge';e.textContent='‹';e.setAttribute('aria-hidden','true');
-      dock.appendChild(e);
+    if(oldEdge)oldEdge.remove();
+    if(!document.getElementById('gdock-expand-btn')){
+      var b=document.createElement('button');
+      b.type='button';b.id='gdock-expand-btn';b.textContent='‹';
+      b.setAttribute('aria-label','메뉴 펼치기');
+      b.addEventListener('mouseenter',openDock);
+      b.addEventListener('mouseleave',closeDockSoon);
+      b.addEventListener('click',function(e){e.stopPropagation();openDock();});
+      document.body.appendChild(b);
+    }
+    if(!document.__gaonDockOutsideBound){document.__gaonDockOutsideBound=true;document.addEventListener('click',function(e){var d=document.getElementById('gd-dock');if(d&&!d.contains(e.target))document.body.classList.remove('gaon-dock-open');});}
+    if(dock&&!dock.__gaonDockHoverBound){
+      dock.__gaonDockHoverBound=true;
+      dock.addEventListener('mouseenter',openDock);
+      dock.addEventListener('mouseleave',closeDockSoon);
     }
   }
   window.__gaonSyncAnalysisCollapse=function(){
-    ensureEdge();
-    document.body.classList.toggle('gaon-analysis-collapsed',!!window.__gaonAnalysisLoaded&&dbVisible());
+    ensureDockButton();
+    var on=!!window.__gaonAnalysisLoaded&&dbVisible();
+    document.body.classList.toggle('gaon-analysis-collapsed',on);
+    if(!on)document.body.classList.remove('gaon-dock-open');
   };
   setInterval(window.__gaonSyncAnalysisCollapse,600);
   window.__gaonSyncAnalysisCollapse();
