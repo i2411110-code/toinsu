@@ -4021,16 +4021,9 @@ window.initRptExcelModule = function () {
         try{
           var c=document.createElement('canvas');c.width=800;c.height=800;
           var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,800,800);
-          ctx.fillStyle='#3182F6';ctx.fillRect(0,0,800,14);
-          var s=Math.min(560/img.width,220/img.height);
+          var s=Math.min(620/img.width,300/img.height);
           var w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
-          ctx.drawImage(img,Math.round((800-w)/2),Math.round(300-h/2),w,h);
-          ctx.fillStyle='#191F28';ctx.textAlign='center';ctx.textBaseline='middle';
-          ctx.font='800 44px -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif';
-          ctx.fillText('분석 결과가 준비됐어요',400,452);
-          ctx.fillStyle='#3182F6';
-          if(ctx.roundRect){ctx.beginPath();ctx.roundRect(340,540,120,12,6);ctx.fill();}
-          else ctx.fillRect(340,540,120,12);
+          ctx.drawImage(img,Math.round((800-w)/2),Math.round((800-h)/2),w,h);
           resolve(c.toDataURL('image/jpeg',0.9));
         }catch(e){resolve('');}
       };
