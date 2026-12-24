@@ -3588,14 +3588,15 @@ window.initRptExcelModule = function () {
       return String(html||'')
         .replace(/width:(640|660)px/g,'width:100%')
         .replace(/min-height:860px;?/g,'')
-/* v525 고객 링크만 플랫: 박스 배경·테두리 제거, 구분선만. 열 배치는 유지 */
+/* v527 고객 링크만 플랫: 박스 배경·테두리 제거, 구분선만. 열 배치는 유지 */
         .replace(/background:#F2F4F6;border-radius:24px;padding:24px/g,'background:transparent;border-radius:0;padding:0')
         .replace(/margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;(background:#[0-9A-Fa-f]{6};)?/g,'margin-top:0;background:transparent;border-radius:0;padding:14px 0;border-bottom:1px solid #EEF0F3;')
         .replace(/border-radius:18px;padding:22px 24px/g,'border-radius:14px;padding:16px')
         .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:5px 0 8px;white-space:nowrap')
-        .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:0;border-radius:0;padding:10px 2px;text-align:center')
-        .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border-radius:0;padding:10px 4px;text-align:center')
-        .replace(/(width:49%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};/g,'$1background:transparent;')
+        .replace(/width:(\d+\.\d\d)%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:calc($1% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border:1px solid #E5E8EB;border-radius:12px;margin:3px')
+        .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:1px solid #E5E8EB;border-radius:12px;padding:10px 4px;text-align:center')
+        .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border:1px solid #E5E8EB;border-radius:12px;padding:10px 6px;text-align:center')
+        .replace(/(width:49%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};/g,'$1background:transparent;border:1px solid #E5E8EB;')
         .replace(/margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px/g,'margin-top:0;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid #F2F4F6');
     };
     var itemCard=function(x){
@@ -3627,8 +3628,7 @@ window.initRptExcelModule = function () {
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
     var menuPages=(L.menus||[]).filter(function(m){return m.id!=='thanks'&&m.on;}).map(function(m){return [m.id,m.label];});
-    el.innerHTML='<style>.rptex-link-needwrap [style*="padding:6px 6px;text-align:center"]+[style*="padding:6px 6px;text-align:center"],.rptex-link-needwrap [style*="width:32%"]+[style*="width:32%"],.rptex-link-needwrap [style*="width:24%"]+[style*="width:24%"],.rptex-link-needwrap [style*="width:48.5%"]+[style*="width:48.5%"],.rptex-link-needwrap [style*="width:31.5%"]+[style*="width:31.5%"],.rptex-link-needwrap [style*="width:49%"]+[style*="width:49%"]{border-left:1px solid #EEF0F3}</style>'
-      +'<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
+    el.innerHTML='<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
       +'<button type="button" aria-label="더보기 메뉴" aria-expanded="'+(!!L.previewMenu)+'" onclick="window.rptExLinkPreviewMenu()" style="border:0;background:transparent;font:inherit;font-size:20px;cursor:pointer;color:#191F28;padding:2px 4px">☰</button>'
       +(L.previewMenu?'<div style="position:absolute;top:calc(100% + 2px);right:14px;z-index:6;background:#fff;border:1px solid #EEF0F3;border-radius:16px;box-shadow:0 16px 40px rgba(25,31,40,.16);padding:8px;min-width:210px">'
         +menuPages.map(function(pg){return '<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:'+(L.firstPage===pg[0]?'700':'600')+';color:'+(L.firstPage===pg[0]?L.design.color:'#191F28')+'">'+esc(pg[1])+(L.firstPage===pg[0]?' <small>첫 화면</small>':'')+'</div>';}).join('')
