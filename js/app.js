@@ -200,7 +200,7 @@ Firebase(Google, 회원 인증·데이터 저장), Vercel(호스팅), 카카오(
      "정확히 그대로" 등록해야 합니다.
    - 카카오 개발자 콘솔 > 앱 설정 > 플랫폼에 이 사이트의 실제 배포 도메인을 등록해야 합니다.
 ========================================== */
-const KAKAO_JS_KEY = '509f19a52ba65d320ed2d19fa7086553'; // 가온 원 카카오 앱 JavaScript 키 (카카오 로그인 전용)
+const KAKAO_JS_KEY = 'fe63758ba86171a9aa4341f1a6ae2052'; // 가온 원 카카오 앱 JavaScript 키 (카카오 로그인 전용)
 const KAKAO_SHARE_JS_KEY = '3265699a3702433bad5b76e2cf36fa69'; // 공유 전용 카카오 앱 JavaScript 키 (카드 하단 앱 이름 분리용)
 const KAKAO_REDIRECT_URI = 'https://gaoninsu.vercel.app/'; // 진입 경로(/, /index.html, PWA)에 따라 달라지면 KOE006이 나므로 고정
 
