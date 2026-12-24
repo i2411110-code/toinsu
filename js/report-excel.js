@@ -3588,17 +3588,15 @@ window.initRptExcelModule = function () {
       return String(html||'')
         .replace(/width:(640|660)px/g,'width:100%')
         .replace(/min-height:860px;?/g,'')
-/* v524 고객 링크만 플랫: 카드 중첩 제거, 다열 박스는 행 리스트로 */
+/* v525 고객 링크만 플랫: 박스 배경·테두리 제거, 구분선만. 열 배치는 유지 */
         .replace(/background:#F2F4F6;border-radius:24px;padding:24px/g,'background:transparent;border-radius:0;padding:0')
         .replace(/margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;(background:#[0-9A-Fa-f]{6};)?/g,'margin-top:0;background:transparent;border-radius:0;padding:14px 0;border-bottom:1px solid #EEF0F3;')
         .replace(/border-radius:18px;padding:22px 24px/g,'border-radius:14px;padding:16px')
-        .replace(/width:\d+\.\d\d%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:100%;box-sizing:border-box;padding:10px 2px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #F2F4F6')
-        .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:0 0 0 auto;white-space:nowrap')
-        .replace(/width:(?:32|24)%;box-sizing:border-box;background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'width:100%;box-sizing:border-box;background:transparent;border:0;border-top:1px solid #F2F4F6;border-radius:0;padding:11px 2px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px')
-        .replace(/width:(?:48\.5|31\.5)%;box-sizing:border-box;background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'width:100%;box-sizing:border-box;background:transparent;border-top:1px solid #F2F4F6;border-radius:0;padding:11px 2px;text-align:left;margin-top:8px')
-        .replace(/width:49%;box-sizing:border-box;/g,'width:100%;box-sizing:border-box;margin-top:8px;')
-        .replace(/margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px/g,'margin-top:0;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid #F2F4F6')
-        .replace(/display:flex;justify-content:space-between;/g,'display:flex;flex-wrap:wrap;justify-content:space-between;');
+        .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:5px 0 8px;white-space:nowrap')
+        .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:0;border-radius:0;padding:10px 2px;text-align:center')
+        .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border-radius:0;padding:10px 4px;text-align:center')
+        .replace(/(width:49%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};/g,'$1background:transparent;')
+        .replace(/margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px/g,'margin-top:0;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid #F2F4F6');
     };
     var itemCard=function(x){
       if(x.id==='need'){var sel=linkNeedSel(L);
