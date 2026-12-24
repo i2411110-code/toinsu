@@ -3627,7 +3627,8 @@ window.initRptExcelModule = function () {
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
     var menuPages=(L.menus||[]).filter(function(m){return m.id!=='thanks'&&m.on;}).map(function(m){return [m.id,m.label];});
-    el.innerHTML='<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
+    el.innerHTML='<style>.rptex-link-needwrap [style*="padding:6px 6px;text-align:center"]+[style*="padding:6px 6px;text-align:center"],.rptex-link-needwrap [style*="width:32%"]+[style*="width:32%"],.rptex-link-needwrap [style*="width:24%"]+[style*="width:24%"],.rptex-link-needwrap [style*="width:48.5%"]+[style*="width:48.5%"],.rptex-link-needwrap [style*="width:31.5%"]+[style*="width:31.5%"],.rptex-link-needwrap [style*="width:49%"]+[style*="width:49%"]{border-left:1px solid #EEF0F3}</style>'
+      +'<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
       +'<button type="button" aria-label="더보기 메뉴" aria-expanded="'+(!!L.previewMenu)+'" onclick="window.rptExLinkPreviewMenu()" style="border:0;background:transparent;font:inherit;font-size:20px;cursor:pointer;color:#191F28;padding:2px 4px">☰</button>'
       +(L.previewMenu?'<div style="position:absolute;top:calc(100% + 2px);right:14px;z-index:6;background:#fff;border:1px solid #EEF0F3;border-radius:16px;box-shadow:0 16px 40px rgba(25,31,40,.16);padding:8px;min-width:210px">'
         +menuPages.map(function(pg){return '<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:'+(L.firstPage===pg[0]?'700':'600')+';color:'+(L.firstPage===pg[0]?L.design.color:'#191F28')+'">'+esc(pg[1])+(L.firstPage===pg[0]?' <small>첫 화면</small>':'')+'</div>';}).join('')
