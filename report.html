@@ -20,6 +20,12 @@
 .scoreTop b{font-size:30px;letter-spacing:-.03em}.scoreTop b span{font-size:14px;color:#6b7684}
 .lights{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .light2{background:#fff;border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.anchorbtn{display:block;width:100%;border:0;background:#eef4ff;color:var(--acc,#1b64da);font:inherit;font-weight:900;font-size:13.5px;padding:13px;border-radius:12px;cursor:pointer;margin-top:12px;text-align:left}
+.minilink{display:block;width:100%;border:0;background:transparent;color:var(--acc,#1b64da);font:inherit;font-weight:800;font-size:13px;padding:12px 4px 2px;cursor:pointer;text-align:center}
+.ctabar .sub{display:block;width:100%;border:0;background:transparent;color:#6b7684;font:inherit;font-weight:800;font-size:12.5px;padding:8px 4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+.sheet .choice{display:block;width:100%;text-align:left;border:1px solid #e5e8eb;background:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.55;padding:14px;border-radius:13px;cursor:pointer;margin-bottom:9px;color:#191f28;word-break:keep-all}
+.sheet .prefill{background:#f7f8fa;border-radius:12px;padding:13px;font-size:13px;line-height:1.65;color:#4e5968;margin-bottom:12px;white-space:pre-wrap;word-break:keep-all}
+.anchors button{align-items:center;text-align:left}.anchors button small{display:block;font-size:11px;font-weight:700;opacity:.75;margin-top:2px}
 .weakline{margin-top:12px;font-size:12.5px;color:#4e5968;line-height:1.6}.weakline b{color:#d92d20}
 .ctabar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:8;width:min(520px,100%);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid #eef0f3;padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:none}
 .ctabar button{display:block;width:100%;border:0;background:var(--acc,#3182f6);color:#fff;font:inherit;font-weight:900;font-size:15px;padding:15px;border-radius:14px;cursor:pointer;box-shadow:0 10px 24px rgba(49,130,246,.35)}
@@ -136,8 +142,8 @@
   </div>
 </div>
 <div class="light" id="light"><div class="lightBox" id="lightBox"></div></div>
-<div class="ctabar" id="ctabar"><button type="button" id="ctaBtn">부족한 부분 1분 요약 받기</button></div>
-<div class="sheetwrap" id="sheetwrap"><div class="sheet" role="dialog" aria-label="요약 받기"><h4>부족한 부분, 1분 요약으로 받아보세요</h4><p id="sheetDesc"></p><button type="button" class="kbtn" id="sheetKakao"></button><a class="sbtn" id="sheetTel" href="#">전화로 요약 받기</a><button type="button" class="sbtn cbtn" id="sheetClose">닫기</button></div></div>
+<div class="ctabar" id="ctabar"><button type="button" id="ctaBtn">1분 핵심 요약 받기</button><button type="button" class="sub" id="ctaCall">3분 통화 요청</button></div>
+<div class="sheetwrap" id="sheetwrap"><div class="sheet" role="dialog" aria-label="요약 받기" id="sheetBox"></div></div>
 <script>
 var ID=new URLSearchParams(location.search).get('id')||'';
 var DATA=null, curPage='home', claimSel={};
@@ -226,7 +232,7 @@ function itemHtml(it){
     var cards=(DATA.needCards||[]).map(function(c){
       return '<div class="needwrap"><div class="needscale">'+needHtml(c.html)+'</div></div>';
     }).join('');
-    return cards?'<div class="gray" id="sec-need">'+cards+'</div>':'';
+    return cards?'<div class="gray" id="sec-need">'+cards+'<button type="button" class="minilink" data-open-sheet="main">내 보장 기준 맞는지 물어보기 ›</button></div>':'';
   }
   if(it.id==='must')return '<div class="gray" id="sec-must"><h3 style="margin:0">항목별 보장 현황</h3>'+mustGroupsHtml(DATA.mustRows)+'</div>';
   if(it.id==='overview'){
@@ -237,10 +243,10 @@ function itemHtml(it){
     +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>업데이트가 필요하시면 요청 주세요.</div>'
     +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
     +'<div class="stat"><small>매달 보험료</small><b>'+(DATA.monthlyPremium>0?won(DATA.monthlyPremium)+'<span>원</span>':'미확인')+'</b></div></div>'
-    +'<div class="anchors"><button type="button" data-ov="sec-cover" aria-expanded="false">보장 한눈에 <span class="chev">⌄</span></button>'
-    +'<button type="button" data-ov="sec-list" aria-expanded="false">가입 내역 <span class="chev">⌄</span></button>'
-    +(hasCal?'<button type="button" data-ov="sec-cal" aria-expanded="false">내 보험 달력 <span class="chev">⌄</span></button>':'')
-    +'<button type="button" data-ov="sec-scen" aria-expanded="false">보장 시나리오 <span class="chev">⌄</span></button></div></div>'
+    +'<div class="anchors"><button type="button" data-ov="sec-cover" aria-expanded="false"><span>보장 한눈에<small>요약 보기</small></span><span class="chev">⌄</span></button>'
+    +'<button type="button" data-ov="sec-list" aria-expanded="false"><span>가입 내역<small>'+won(DATA.contractCount)+'건 확인</small></span><span class="chev">⌄</span></button>'
+    +(hasCal?'<button type="button" data-ov="sec-cal" aria-expanded="false"><span>내 보험 달력<small>챙길 일정</small></span><span class="chev">⌄</span></button>':'')
+    +'<button type="button" data-ov="sec-scen" aria-expanded="false"><span>보장 시나리오<small>상황별 금액</small></span><span class="chev">⌄</span></button></div></div>'
     +'<div class="pcard ovsec" id="sec-cover"><h3>보장 한눈에</h3><p class="desc">항목마다 받을 수 있는 금액을 모두 더했어요. 누르면 어느 보험에서 얼마인지 보여요.</p>'+accHtml(DATA.coverAcc)+'</div>'
     +'<div class="pcard ovsec" id="sec-list"><h3>가입 내역</h3><p class="desc">보험을 누르면 그 보험에 든 보장이 모두 보여요.</p>'+accHtml(DATA.contractAcc)+'</div>'
     +(hasCal?'<div class="pcard ovsec" id="sec-cal"><h3>내 보험 달력</h3><p class="desc">앞으로 챙길 일을 종류별로 모았어요. 누르면 날짜 차례로 보여요.</p>'
@@ -439,11 +445,13 @@ function summaryOf(rows,contractCount){
     if(r.status==='부족'||r.status==='미가입')byName[g].bad++;
     if(r.status==='과잉')byName[g].over++;
   });
+  var weak=rows.filter(function(r){return r.status==='부족'||r.status==='미가입';});
+  var pending=contractCount>0&&weak.length===rows.length;
   groups.forEach(function(g){
+    if(pending&&g.bad===g.total){g.light='미확인';g.cls='mp-none';return;}
     g.light=g.bad===0?(g.over?'과잉':'좋음'):(g.bad>=Math.ceil(g.total/2)?'부족':'주의');
     g.cls=g.light==='좋음'?'mp-ok':g.light==='부족'?'mp-bad':'mp-over';
   });
-  var weak=rows.filter(function(r){return r.status==='부족'||r.status==='미가입';});
   var diagWeak=weak.filter(function(r){return /뇌|심장/.test(r.label);});
   var sil=groups.filter(function(g){return g.name==='실비';})[0];
   var hero;
@@ -460,7 +468,7 @@ function summaryOf(rows,contractCount){
   }else{
     hero='대부분 준비됐지만,<br>'+esc(weak[0].label)+' 부분은 '+(weak[0].status==='미가입'?'비어 있어요':'부족해요');
   }
-  return {score:score,hero:hero,groups:groups,total:rows.length,
+  return {score:score,hero:hero,groups:groups,total:rows.length,pending:pending,
     weakText:weak.slice(0,3).map(function(r){return '<b>'+esc(r.label)+' '+esc(r.status)+'</b>';}).join(' · ')};
 }
 function summaryHtml(){
@@ -473,34 +481,81 @@ function summaryHtml(){
     +'<div class="lights">'+sm.groups.map(function(g){
         return '<div class="light2">'+esc(g.name)+'<span class="mustpill '+g.cls+'">'+g.light+'</span></div>';}).join('')+'</div>'
     +(sm.weakText?'<div class="weakline">먼저 볼 곳 · '+sm.weakText+'</div>':'')
+    +'<button type="button" class="anchorbtn" data-jump-must="1">가장 먼저 볼 곳 · 항목별 보장 현황에서 보기 ›</button>'
     +'</div>';
 }
+var CATEGORY_OPTIONS={
+  '실비부족':['실비 한도가 부족한 건 아닌지 걱정돼요','병원비를 실제로 얼마나 돌려받을 수 있는지 궁금해요','지금 실비가 있는지 없는지도 잘 모르겠어요'],
+  '보장부족':['암·뇌·심장 같은 큰 병 진단비가 부족한 건 아닌지 걱정돼요','수술비·입원비처럼 목돈 드는 항목이 빠진 건 아닌지 궁금해요','어떤 보장이 부족한지 정확히 모르겠어요'],
+  '보장과잉':['보험료를 너무 많이 내고 있는 건 아닌지 걱정돼요','같은 보장을 여러 번 중복 가입한 건 아닌지 궁금해요','어떤 특약을 줄여야 할지 모르겠어요'],
+  '또래월보험비교':['또래들보다 보험료를 더 내고 있는 건 아닌지 궁금해요','또래들은 어떤 보장을 채워놨는지 궁금해요','제 보험료 수준이 적정한지 전혀 감이 안 와요'],
+  '종합분석':['매달 나가는 보험료가 너무 부담돼요','나중에 아플 때 제대로 보장받을 수 있을지 불안해요','사실 내가 무슨 보험에 들었는지 잘 모르겠어요']
+};
 function bindCta(){
-  var bar=document.getElementById('ctabar'),wrap=document.getElementById('sheetwrap');
+  var bar=document.getElementById('ctabar'),wrap=document.getElementById('sheetwrap'),box=document.getElementById('sheetBox');
   var inKakao=/kakaotalk/i.test(navigator.userAgent||'');
   var phone=String(DATA.phone||'').replace(/[^0-9+]/g,'');
+  var name=DATA.customerName||'고객';
   bar.style.display='block';
-  document.getElementById('sheetDesc').textContent=inKakao
-    ?'누르면 이 화면이 닫히고 원래 카카오톡 대화방으로 돌아가요. 돌아가서 번호만 답장해 주시면 핵심만 정리해 드려요.'
-    :'카카오톡 대화방에서 열어주신 게 아니라 바로 돌아갈 수 없어요. 아래 문구를 복사해 대화방에 붙여넣어 주세요.';
-  var kbtn=document.getElementById('sheetKakao');
-  kbtn.textContent=inKakao?'카카오톡 대화방으로 돌아가기':'요약 요청 문구 복사하기';
-  kbtn.onclick=function(){
-    if(inKakao){
-      var ios=/iPad|iPhone|iPod/.test(navigator.userAgent||'');
-      location.href=ios?'kakaoweb://closeBrowser':'kakaotalk://inappbrowser/close';
-    }else{
-      var t='부족한 부분 1분 요약 받고 싶어요.';
-      var done=function(){kbtn.textContent='복사됐어요. 대화방에 붙여넣어 주세요';};
-      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){prompt('아래 문구를 복사해 주세요.',t);});
-      else prompt('아래 문구를 복사해 주세요.',t);
-    }
-  };
-  var tel=document.getElementById('sheetTel');
-  if(phone)tel.href='tel:'+phone; else tel.style.display='none';
-  document.getElementById('ctaBtn').onclick=function(){wrap.classList.add('open');};
-  document.getElementById('sheetClose').onclick=function(){wrap.classList.remove('open');};
-  wrap.onclick=function(e){if(e.target===wrap)wrap.classList.remove('open');};
+  function closeSheet(){wrap.classList.remove('open');}
+  function copyText(t,done){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done,function(){prompt('아래 문구를 복사해 주세요.',t);done();});
+    }else{prompt('아래 문구를 복사해 주세요.',t);done();}
+  }
+  function copyAndReturn(t){
+    copyText(t,function(){
+      if(inKakao){
+        var ios=/iPad|iPhone|iPod/.test(navigator.userAgent||'');
+        setTimeout(function(){location.href=ios?'kakaoweb://closeBrowser':'kakaotalk://inappbrowser/close';},350);
+      }else{
+        box.innerHTML='<h4>문구가 복사됐어요</h4><p>카카오톡 대화방 입력창에 붙여넣어 보내주세요.</p>'
+          +'<button type="button" class="sbtn cbtn" data-sheet-close="1">닫기</button>';
+        bindSheetButtons();
+      }
+    });
+  }
+  function bindSheetButtons(){
+    box.querySelectorAll('[data-sheet-close]').forEach(function(b){b.onclick=closeSheet;});
+    box.querySelectorAll('[data-choice]').forEach(function(b){b.onclick=function(){showPrefill(Number(b.dataset.choice));};});
+    var back=box.querySelector('[data-sheet-back]'); if(back)back.onclick=showMain;
+  }
+  function showMain(){
+    var opts=CATEGORY_OPTIONS[DATA.category]||CATEGORY_OPTIONS['보장부족'];
+    box.innerHTML='<h4>어떤 부분이 가장 궁금하세요?</h4><p>고르시면 보낼 문구가 복사되고 '
+      +(inKakao?'원래 카카오톡 대화방으로 돌아가요. 입력창에 붙여넣어 보내기만 하면 돼요.':'대화방 입력창에 붙여넣어 보내면 돼요.')+'</p>'
+      +opts.map(function(o,i){return '<button type="button" class="choice" data-choice="'+i+'">'+(i+1)+'번 · '+esc(o)+'</button>';}).join('')
+      +'<button type="button" class="sbtn cbtn" data-sheet-close="1">닫기</button>';
+    bindSheetButtons(); wrap.classList.add('open');
+  }
+  function showPrefill(i){
+    var opts=CATEGORY_OPTIONS[DATA.category]||CATEGORY_OPTIONS['보장부족'];
+    var t=name+' 보장 분석 리포트 보고 '+(i+1)+'번으로 문의드려요. '+opts[i]+' 핵심만 요약해 주세요.';
+    box.innerHTML='<h4>이 문구가 복사돼요</h4><div class="prefill">'+esc(t)+'</div>'
+      +'<p>'+(inKakao?'복사 후 원래 카카오톡 대화방으로 돌아가요. 입력창에 붙여넣어 보내주세요.':'대화방 입력창에 붙여넣어 보내주세요.')+'</p>'
+      +'<button type="button" class="kbtn" id="sheetGo">'+(inKakao?'복사하고 대화방으로 돌아가기':'문구 복사하기')+'</button>'
+      +'<button type="button" class="sbtn cbtn" data-sheet-back="1">다시 고르기</button>';
+    bindSheetButtons();
+    document.getElementById('sheetGo').onclick=function(){copyAndReturn(t);};
+  }
+  function showCall(){
+    var t=name+' 리포트 관련해서 3분 정도만 통화로 핵심 설명 듣고 싶어요. 편하신 시간대에 연락 주세요.';
+    box.innerHTML='<h4>3분 통화 요청</h4><div class="prefill">'+esc(t)+'</div>'
+      +'<p>문구를 복사해 '+(inKakao?'원래 대화방으로 돌아가 붙여넣어 보내주세요.':'대화방에 붙여넣어 보내주세요.')+(phone?' 바로 전화하셔도 돼요.':'')+'</p>'
+      +'<button type="button" class="kbtn" id="sheetGo">'+(inKakao?'복사하고 대화방으로 돌아가기':'문구 복사하기')+'</button>'
+      +(phone?'<a class="sbtn" href="tel:'+phone+'">지금 바로 전화하기</a>':'')
+      +'<button type="button" class="sbtn cbtn" data-sheet-close="1">닫기</button>';
+    bindSheetButtons(); wrap.classList.add('open');
+    document.getElementById('sheetGo').onclick=function(){copyAndReturn(t);};
+  }
+  document.getElementById('ctaBtn').onclick=showMain;
+  document.getElementById('ctaCall').onclick=showCall;
+  document.querySelectorAll('[data-open-sheet]').forEach(function(b){b.onclick=showMain;});
+  document.querySelectorAll('[data-jump-must]').forEach(function(b){b.onclick=function(){
+    var t=document.getElementById('sec-must');
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  };});
+  wrap.onclick=function(e){if(e.target===wrap)closeSheet();};
 }
 function render(expiresAt){
   document.getElementById('state').style.display='none';
