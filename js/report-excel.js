@@ -3273,6 +3273,10 @@ window.initRptExcelModule = function () {
       logo:logo,photo:photo,
       design:{color:'#3182f6',radius:'18px',font:'1',bg:'#ffffff'},
       pages:['guide','pension','claim','faq'],
+      menus:[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},
+        {id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},
+        {id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}],
+      firstPage:'home',thanksMode:'section',scenarioInsurerDetail:true,previewThanksSeen:false,
       days:'7',passMode:'none',password:'',
       created:null,busy:false,msg:''
     };
@@ -3336,10 +3340,24 @@ window.initRptExcelModule = function () {
         +'<button type="button" onclick="window.rptExLinkMove('+i+',1)" aria-label="아래로">↓</button></span></div></div>';
     }).join('');
     var colors=['#3182f6','#12b76a','#7c5cff','#f79009','#f04452','#191f28'];
-    var pageChk=[['guide','보장 가이드'],['pension','연금·저축 가이드'],['claim','보험금 청구 서류 안내'],['faq','FAQ']].map(function(p){
-      return '<label class="rptex-link-chk"><input type="checkbox" '+(L.pages.indexOf(p[0])>=0?'checked':'')
-        +' onchange="window.rptExLinkPage(\''+p[0]+'\',this.checked)">'+p[1]+'</label>';
-    }).join('');
+    if(!L.menus)L.menus=[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},{id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},{id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}];
+    var pageChk=L.menus.map(function(m,mi){
+      return '<div draggable="true" ondragstart="window.rptExLinkMenuDragStart(event,'+mi+')" ondragover="event.preventDefault()" ondrop="window.rptExLinkMenuDrop(event,'+mi+')" '
+        +'style="display:flex;gap:7px;align-items:center;padding:8px 9px;border:1px solid rgba(125,211,252,.35);border-radius:11px;margin:7px 0;opacity:'+(m.on?'1':'.45')+'">'
+        +'<span title="끌어서 순서 변경" style="cursor:grab;opacity:.6;font-weight:900">⠿</span>'
+        +'<input type="checkbox" '+(m.on?'checked':'')+' onchange="window.rptExLinkMenuToggle('+mi+',this.checked)" aria-label="메뉴 넣기" style="width:20px;height:20px;accent-color:#0EA5E9">'
+        +'<input type="text" value="'+esc(m.label)+'" maxlength="20" oninput="window.rptExLinkMenuLabel('+mi+',this.value)" aria-label="메뉴 이름" style="flex:1;min-width:0">'
+        +'<button type="button" onclick="window.rptExLinkMenuMove('+mi+',-1)" aria-label="위로">↑</button>'
+        +'<button type="button" onclick="window.rptExLinkMenuMove('+mi+',1)" aria-label="아래로">↓</button>'
+        +'<button type="button" class="'+(L.firstPage===m.id?'rptex-link-primary':'')+'" onclick="window.rptExLinkFirstPage('+mi+')">'+(L.firstPage===m.id?'첫 화면':'첫 화면으로')+'</button></div>';
+    }).join('')
+      +'<label>가입 감사 위치</label><div class="rptex-link-seg">'
+      +[['section','메인 맨 위 섹션'],['page','별도 페이지']].map(function(o){
+        return '<button type="button" class="'+((L.thanksMode||'section')===o[0]?'on':'')+'" onclick="window.rptExLinkThanksMode(\''+o[0]+'\')">'+o[1]+'</button>';
+      }).join('')+'</div>'
+      +'<label class="rptex-link-chk"><input type="checkbox" '+(L.scenarioInsurerDetail!==false?'checked':'')
+      +' onchange="window.rptExLinkScenarioDetail(this.checked)">보장 시나리오 펼친 목록에 보험사별 금액 표시</label>'
+      +'<div class="rptex-link-note">순서·이름·첫 화면을 바꾸면 오른쪽 고객 미리보기 메뉴에 바로 반영돼요. 이미 만든 링크는 ‘같은 링크에 반영’을 눌러야 새 메뉴와 시나리오 규칙이 들어가요.</div>';
     var created=L.created;
     var phoneCollapsed=(L.previewCollapsed===true)||(L.previewCollapsed===undefined&&window.innerWidth<=980);
     var greetEl=document.getElementById('rptex-flow-greet');
@@ -3394,8 +3412,7 @@ window.initRptExcelModule = function () {
       +'<label>바탕</label><div class="rptex-link-seg">'+[['#ffffff','흰색'],['#f2f4f6','밝은 회색']].map(function(o){
         return '<button type="button" class="'+(L.design.bg===o[0]?'on':'')+'" onclick="window.rptExLinkDesign(\'bg\',\''+o[0]+'\')">'+o[1]+'</button>';
       }).join('')+'</div></div>'
-      +'<div class="rptex-link-card"><h4><span>4</span>메뉴에 넣을 페이지</h4>'
-      +'<label class="rptex-link-chk"><input type="checkbox" checked disabled>메인 첫 화면<small>항상 포함</small></label>'+pageChk+'</div>'
+      +'<div class="rptex-link-card"><h4><span>4</span>더보기 메뉴 편집</h4>'+pageChk+'</div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
@@ -3492,18 +3509,21 @@ window.initRptExcelModule = function () {
       }
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
-    var menuPages=[['guide','보장 가이드'],['pension','연금·저축 가이드'],['claim','보험금 청구 서류 안내'],['faq','FAQ']]
-      .filter(function(pg){return L.pages.indexOf(pg[0])>=0;});
+    var menuPages=(L.menus||[]).filter(function(m){return m.on;}).map(function(m){return [m.id,m.label];});
     el.innerHTML='<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
       +'<button type="button" aria-label="더보기 메뉴" aria-expanded="'+(!!L.previewMenu)+'" onclick="window.rptExLinkPreviewMenu()" style="border:0;background:transparent;font:inherit;font-size:20px;cursor:pointer;color:#191F28;padding:2px 4px">☰</button>'
       +(L.previewMenu?'<div style="position:absolute;top:calc(100% + 2px);right:14px;z-index:6;background:#fff;border:1px solid #EEF0F3;border-radius:16px;box-shadow:0 16px 40px rgba(25,31,40,.16);padding:8px;min-width:210px">'
-        +'<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:700;color:'+L.design.color+'">메인</div>'
-        +menuPages.map(function(pg){return '<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:600;color:#191F28">'+pg[1]+'</div>';}).join('')
+        +menuPages.map(function(pg){return '<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:'+(L.firstPage===pg[0]?'700':'600')+';color:'+(L.firstPage===pg[0]?L.design.color:'#191F28')+'">'+esc(pg[1])+(L.firstPage===pg[0]?' <small>첫 화면</small>':'')+'</div>';}).join('')
         +'</div>':'')
       +'</div>'
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님께</div>'
       +'<div class="rptex-link-hero">소중한 보험,<br>한곳에서 챙겨드릴게요</div>'
       +'<div style="color:#6B7684;line-height:1.65;margin-bottom:20px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
+      +((L.thanksMode||'section')==='section'
+        ?'<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b>가입해 주셔서 감사합니다</b><div style="color:#6B7684;font-size:.9em;line-height:1.65;margin-top:6px">궁금한 점이 생기면 언제든 편하게 연락 주세요.</div></div>'
+        :(!L.previewThanksSeen
+          ?'<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:20px;margin-bottom:24px"><b style="font-size:1.25em">가입해 주셔서 감사합니다</b><div style="color:#6B7684;font-size:.92em;line-height:1.65;margin:8px 0 14px">가입 내용과 앞으로 챙길 일정을 한곳에서 확인할 수 있어요.</div><button type="button" onclick="window.rptExLinkPreviewThanksGo()" style="border:0;background:'+L.design.color+';color:#fff;font:inherit;font-weight:800;padding:12px 16px;border-radius:12px;cursor:pointer">내 보험 한눈에 보기</button></div>'
+          :''))
       +main.map(itemCard).join('')
       +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">아래에서 바로 확인해 보세요.</div>'+more.map(itemCard).join('')+'</div>':'')
       +'<div><div class="rptex-link-agent"><span class="rptex-link-avatar">'
@@ -3534,6 +3554,19 @@ window.initRptExcelModule = function () {
   };
   window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;renderReportLink();};
   window.rptExLinkPage=function(p,on){var L=linkState();var i=L.pages.indexOf(p);if(on&&i<0)L.pages.push(p);if(!on&&i>=0)L.pages.splice(i,1);};
+  function linkSyncPages(L){L.pages=(L.menus||[]).filter(function(m){return m.on&&['guide','pension','claim','faq'].indexOf(m.id)>=0;}).map(function(m){return m.id;});}
+  window.rptExLinkMenuToggle=function(i,on){var L=linkState();if(!L.menus[i])return;L.menus[i].on=!!on;
+    if(!on&&L.firstPage===L.menus[i].id)L.firstPage='home';linkSyncPages(L);renderReportLink();};
+  window.rptExLinkMenuLabel=function(i,v){var L=linkState();if(!L.menus[i])return;L.menus[i].label=String(v||'').slice(0,20)||'메뉴';paintLinkPreview();};
+  window.rptExLinkMenuMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.menus.length)return;var t=L.menus[i];L.menus[i]=L.menus[j];L.menus[j]=t;renderReportLink();};
+  var linkMenuDragFrom=null;
+  window.rptExLinkMenuDragStart=function(e,i){linkMenuDragFrom=i;try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i));}catch(x){}};
+  window.rptExLinkMenuDrop=function(e,i){e.preventDefault();var L=linkState();var from=linkMenuDragFrom;linkMenuDragFrom=null;
+    if(from==null||from===i||!L.menus[from])return;var m=L.menus.splice(from,1)[0];L.menus.splice(i,0,m);renderReportLink();};
+  window.rptExLinkFirstPage=function(i){var L=linkState();if(!L.menus[i])return;L.menus[i].on=true;L.firstPage=L.menus[i].id;linkSyncPages(L);renderReportLink();};
+  window.rptExLinkThanksMode=function(v){var L=linkState();L.thanksMode=v;L.previewThanksSeen=false;renderReportLink();};
+  window.rptExLinkPreviewThanksGo=function(){linkState().previewThanksSeen=true;paintLinkPreview();};
+  window.rptExLinkScenarioDetail=function(on){linkState().scenarioInsurerDetail=!!on;paintLinkPreview();};
   window.rptExLinkDesign=function(k,v){linkState().design[k]=v;renderReportLink();};
   function linkResizeImg(file,maxPx,kind){
     return new Promise(function(resolve,reject){
@@ -3659,18 +3692,44 @@ window.initRptExcelModule = function () {
       exState.sangryeongDate?['상령일','다음 상령일 '+linkYmText(exState.sangryeongDate),
         '보험 나이가 바뀌는 날이에요. 가입을 생각하신다면 이 날짜 전에 살펴보는 게 좋아요.']:null
     ].filter(Boolean);
-    // 보장 시나리오: 상황마다 대표 보장과 외 N개, 펼치면 해당 보장 목록
-    var scen=[['암 진단을 받으면',/암/],['뇌 · 심장 질병으로 진단받으면',/뇌|심장|허혈/],
-      ['수술을 받으면',/수술/],['입원하거나 간병인을 쓰면',/입원|간병/],
-      ['병원비를 돌려받을 때(실손)',/실손|의료비/],['다치거나 뼈가 부러지면',/골절|화상|상해|후유장해/],
-      ['교통사고가 나면',/교통|운전자|자동차/]].map(function(s){
-        var list=rows.filter(function(r){return (r.customerSum||0)>0&&s[1].test(String(r.label||''));})
-          .sort(function(a,b){return (b.customerSum||0)-(a.customerSum||0);});
-        if(!list.length)return [s[0],'준비된 보장이 없어요','이 부분은 비어 있어 상담 때 같이 살펴보면 좋아요.'];
-        var top=list[0];
-        return [s[0],top.label+' '+linkManText(top.customerSum||0)+(list.length>1?' 외 '+(list.length-1)+'개':''),
-          list.map(rowLine).join('\n')+'\n실제 지급은 보험마다 약관에 적힌 조건을 따라요.'];
+    // 보장 시나리오(v514): 대분류 범위 제한+제외 규칙으로 선별, 대표 항목은 카테고리 순서 첫 항목.
+    // 실손은 합산하지 않고 계약별 최대 한도, 입원일당·간병인은 '하루' 표기.
+    function scenIncludedVals(r){
+      return (r.perProduct||[]).map(function(v,i){return (!gState.premiums[i]||gState.premiums[i].excluded)?0:(v||0);});
+    }
+    function scenAmountText(kind,r){
+      if(kind==='silson'){
+        var vals=scenIncludedVals(r).filter(function(v){return v>0;});
+        var mx=vals.length?Math.max.apply(null,vals):(r.customerSum||0);
+        return linkManText(mx)+' 한도';
+      }
+      if(kind==='daily')return '하루 '+linkManText(r.customerSum||0);
+      return linkManText(r.customerSum||0);
+    }
+    function scenRowLine(kind,r){
+      var parts=(r.perProduct||[]).map(function(v,i){return (!gState.premiums[i]||gState.premiums[i].excluded||!v)?'':insurerOf(i)+' '+linkManText(v);}).filter(Boolean);
+      var detail=(L.scenarioInsurerDetail!==false&&parts.length>1)?'\n  '+parts.join(' · '):'';
+      return '· '+r.label+' '+scenAmountText(kind,r)+detail;
+    }
+    var scenDefs=[
+      ['암 진단을 받으면','normal',/3대진단|치료비|수술비|항암/,/암/,/뇌|심장|허혈/],
+      ['뇌 · 심장 질병으로 진단받으면','normal',/3대진단|치료비/,/뇌|심장|허혈|순환/,/암/],
+      ['수술을 받으면','normal',/수술비/,/수술/,/암.*수술|수술.*암/],
+      ['입원하거나 간병인을 쓰면','daily',/입원일당|간병/,/입원|간병/,null],
+      ['병원비를 돌려받을 때(실손)','silson',/실비|실손/,/실손|실비|의료비|입원비|통원비/,null],
+      ['다치거나 뼈가 부러지면','normal',/골절|화상|후유장해/,/골절|화상|후유장해/,null],
+      ['교통사고가 나면','normal',/운전자/,/교통|운전자|벌금|변호사|자동차|형사/,null]
+    ];
+    var scen=scenDefs.map(function(s){
+      var list=rows.filter(function(r){
+        var cat=String(r.cat||'').replace(/\s+/g,''),label=String(r.label||'');
+        return (r.customerSum||0)>0&&s[2].test(cat)&&s[3].test(label)&&!(s[4]&&s[4].test(label));
       });
+      if(!list.length)return [s[0],'가입한 보험에 해당하는 보장이 없어요','이 부분은 비어 있어 상담 때 같이 살펴보면 좋아요.'];
+      var top=list[0];
+      return [s[0],top.label+' '+scenAmountText(s[1],top)+(list.length>1?' 외 '+(list.length-1)+'개':''),
+        list.map(function(r){return scenRowLine(s[1],r);}).join('\n')+'\n실제 지급은 보험마다 약관에 적힌 조건을 따라요.'];
+    });
     var mustRows=linkMustRows();
     var coverRows=rows.filter(function(r){return r.recommend!==undefined;}).slice(0,8).map(function(r){
       return {label:r.label,sum:r.customerSum||0,rec:r.recommend,amountText:r.customerSum?linkRowAmount(r):'미가입'};
@@ -3689,7 +3748,11 @@ window.initRptExcelModule = function () {
       needCards:(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})
         ?linkNeedSel(L).map(function(j){return {title:j.title,html:j.build()};}):[]),
       items:L.items.map(function(x){return {id:x.id,place:x.place};}),
-      pages:L.pages.slice(),pagesChosen:true,design:L.design,
+      pages:(L.menus||[]).filter(function(m){return m.on&&['guide','pension','claim','faq'].indexOf(m.id)>=0;}).map(function(m){return m.id;}),
+      pagesChosen:true,design:L.design,menuVersion:2,
+      menus:(L.menus||[]).map(function(m){return {id:m.id,label:String(m.label||'메뉴').slice(0,20),on:!!m.on};}),
+      firstPage:L.firstPage||'home',thanksMode:L.thanksMode||'section',
+      scenarioInsurerDetail:L.scenarioInsurerDetail!==false,
       mustRows:(L.items.some(function(x){return x.id==='must'&&x.place!=='off';})?mustRows:[]),coverRows:[],
       coverAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?coverAcc:[]),
       contractAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?contractAcc:[]),
