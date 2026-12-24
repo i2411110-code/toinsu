@@ -748,12 +748,20 @@
     var who = (advisorName && advisorName !== '어드바이저')
       ? advisorName + ' 어드바이저입니다.' : '어드바이저입니다.';
     var lines = [];
-    lines.push('안녕하세요, ' + name + '님.');
+    lines.push('안녕하세요! ' + name + '님.');
+    lines.push('');
     lines.push('토스 앱으로 신청하신 ' + purpose + ' 상담을 맡은 ' + who);
     lines.push('');
     lines.push(loadBizCard()
-      ? '먼저 제 명함을 함께 보내드립니다. 궁금한 점은 편하게 물어보세요.'
-      : '궁금한 점은 편하게 물어보세요.');
+      ? '먼저 제 명함 보내드리며, 기존 보험 분석 결과도 함께 정리했습니다.'
+      : '기존 보험 분석 결과를 정리했습니다.');
+    lines.push('아래 카드의 [자세히 보기]를 누르시면 한눈에 보실 수 있습니다!');
+    try {
+      var L = linkState();
+      if (L.passMode === 'birth') lines.push('', '열람 비밀번호는 생년월일 6자리예요.');
+      else if (L.passMode === 'custom' && String(L.password || '').trim())
+        lines.push('', '열람 비밀번호는 ' + String(L.password).trim() + '예요.');
+    } catch (e) {}
     return lines.join('\n');
   }
 
@@ -821,19 +829,16 @@
     },
   };
 
-  function buildQuestionMsg(category) {
+  function buildQuestionMsg(category, name) {
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
-    var ask = CATEGORY_ASK[category] || CATEGORY_ASK['종합분석'];
     var lines = [];
-    lines.push(ask);
+    lines.push((name ? name + '님, ' : '') + '분석표를 보시고 가장 신경 쓰이는 부분이 있으신가요?');
     lines.push('');
     lines.push('1️⃣ ' + meta.options[0]);
     lines.push('2️⃣ ' + meta.options[1]);
     lines.push('3️⃣ ' + meta.options[2]);
-    lines.push('4️⃣ 지금은 괜찮아요 / 나중에 볼게요');
     lines.push('');
-    lines.push('번호만 답장해 주셔도 돼요. 답장 주신 방향으로 핵심만 정리해 드릴게요.');
-    lines.push('전화와 카카오톡 중 편하신 쪽을 알려주시면 그쪽으로 이어가겠습니다.');
+    lines.push('번호만 편하게 답장해 주시면, 해당 부분 핵심만 쏙 뽑아 정리해 드릴게요!');
     lines.push('(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)');
     return lines.join('\n');
   }
@@ -853,7 +858,7 @@
     if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
 
     var qEl = document.getElementById('rptex-flow-q') || document.getElementById('rptex-flow-q-legacy');
-    if (qEl) qEl.value = buildQuestionMsg(gState.category);
+    if (qEl) qEl.value = buildQuestionMsg(gState.category, gState.customerName);
 
     refreshMsg();
     var imgEl = document.getElementById('rptex-flow-imgmsg');
@@ -3550,13 +3555,11 @@ window.initRptExcelModule = function () {
           +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div>'
           :'<div class="rptex-link-note">카카오 카드 전송이 안 되면 링크 복사로 보내세요.</div>')
         +'</div></div>':'')
-      +'<label>링크 보낸 후 안내 멘트</label><textarea id="rptex-link-guide" rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
-      +'<div class="rptex-link-actions"><button type="button" '+(created?'':'disabled title="링크를 만든 뒤 복사할 수 있어요" ')+'onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button>'
-      +(created?'':'<span class="rptex-link-note">링크를 만들고 카드나 링크를 보낸 뒤 복사해 붙여넣으세요.</span>')+'</div>'
+      +'<div class="rptex-link-note">카드 안내는 첫 인삿말에 들어가 있어요. 카드를 보낸 뒤에는 아래 상담 질문만 이어서 보내면 돼요.</div>'
       +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요. 이미 만든 링크는 수정 후 ‘같은 링크에 반영’을 눌러야 새 내용이 들어가요.</div>'
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>6</span>상담 질문</h4>'
-      +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="5">'+esc(buildQuestionMsg(gState.category))+'</textarea>'
+      +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="5">'+esc(buildQuestionMsg(gState.category, gState.customerName))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-flow-q\')">상담 질문 복사</button>'
       +'<button type="button" onclick="window.rptExCopyAgeGuideImage()">연령대별 가이드 이미지 복사</button></div>'
       +'<div class="rptex-link-note">상담 질문은 링크에 넣지 않고 필요할 때만 복사해 보내요.</div></div></div>'
@@ -3592,9 +3595,9 @@ window.initRptExcelModule = function () {
     };
     var itemCard=function(x){
       if(x.id==='need'){var sel=linkNeedSel(L);
-        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">니즈환기 카드</b>'
-          +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;border-radius:13px;background:#fff;margin:'+(i?'10px':'12px')+' 0 0;line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
-            :'<div style="color:#8B95A1;font-size:.9em;margin-top:12px">고른 카드가 없어요.</div>')+'</div>';}
+        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px">'
+          +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;border-radius:13px;background:#fff;margin:'+(i?'10px':'0')+' 0 0;line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
+            :'<div style="color:#8B95A1;font-size:.9em">고른 카드가 없어요.</div>')+'</div>';}
       if(x.id==='must'){
         return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">필수보장, 이만큼 준비됐어요</b>'+linkMustGroupsHtml()+'</div>';}
       if(x.id==='overview'){
@@ -3624,17 +3627,18 @@ window.initRptExcelModule = function () {
         +menuPages.map(function(pg){return '<div style="padding:11px 12px;border-radius:10px;font-size:14px;font-weight:'+(L.firstPage===pg[0]?'700':'600')+';color:'+(L.firstPage===pg[0]?L.design.color:'#191F28')+'">'+esc(pg[1])+(L.firstPage===pg[0]?' <small>첫 화면</small>':'')+'</div>';}).join('')
         +'</div>':'')
       +'</div>'
-      +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님께</div>'
-      +'<div class="rptex-link-hero">소중한 보험,<br>한곳에서 챙겨드릴게요</div>'
-      +'<div style="color:#6B7684;line-height:1.65;margin-bottom:20px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
+      +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님, 분석 결과예요</div>'
+      +'<div class="rptex-link-hero">'+((linkSummaryOf(linkMustRows())||{}).hero||'소중한 보험,<br>한곳에서 챙겨드릴게요')+'</div>'
+      +'<div style="color:#6B7684;line-height:1.65;margin-bottom:16px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
+      +linkSummaryHtml(L)
       +main.map(itemCard).join('')
       +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">아래에서 바로 확인해 보세요.</div>'+more.map(itemCard).join('')+'</div>':'')
       +'<div><div class="rptex-link-agent"><span class="rptex-link-avatar">'
       +(L.photo?'<img src="'+L.photo+'" alt="">':esc((linkAffilShort(L.affiliation)||'담').charAt(0)))+'</span>'
       +'<span><b>'+esc(getCurrentAdvisorName())+'</b><small style="display:block;color:#8B95A1">'+esc(linkAffilShort(L.affiliation))+(L.phone?' · '+esc(L.phone):'')+'</small></span></div>'
-      +'<div style="margin-top:16px"><b>궁금한 점이 있으신가요?</b><span style="display:block;text-align:center;background:'+L.design.color+';color:#fff;font-weight:800;padding:13px;border-radius:12px;margin-top:10px">전화로 물어보기</span>'
-      +'<span style="display:block;text-align:center;background:#EEF4FF;color:#1B64DA;font-weight:800;padding:12px;border-radius:12px;margin-top:8px">카카오톡으로 문의하기</span></div></div>'
-      +'</div>';
+      +'</div></div>'
+      +'<div style="position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.94);border-top:1px solid #EEF0F3;padding:10px 14px 14px">'
+      +'<span style="display:block;text-align:center;background:'+L.design.color+';color:#fff;font-weight:900;font-size:15px;padding:15px;border-radius:14px;box-shadow:0 10px 24px rgba(49,130,246,.35)">부족한 부분 1분 요약 받기</span></div>';
     el.querySelectorAll('.rptex-link-needwrap').forEach(function(w){
       var inner=w.querySelector('.rptex-link-needscale');if(!inner)return;
       inner.style.transform='none';inner.style.width='100%';w.style.height='auto';
@@ -3709,6 +3713,57 @@ window.initRptExcelModule = function () {
         amountText:it.amount||'미가입',status:it.status||'미가입'});
     });});
     return out;
+  }
+  function linkSummaryOf(rows){
+    rows=rows||[]; if(!rows.length)return null;
+    var pts={'적정':100,'과잉':80,'부족':40};
+    var score=Math.round(rows.reduce(function(a,r){return a+(pts[r.status]||0);},0)/rows.length);
+    var short={'실비보험':'실비','3대 진단비 (암/뇌/심장)':'3대 진단비','운전자 보험':'운전자'};
+    var groups=[],byName={};
+    rows.forEach(function(r){var g=r.group||'필수보장';
+      if(!byName[g]){byName[g]={name:short[g]||g,total:0,bad:0,over:0};groups.push(byName[g]);}
+      byName[g].total++;
+      if(r.status==='부족'||r.status==='미가입')byName[g].bad++;
+      if(r.status==='과잉')byName[g].over++;
+    });
+    groups.forEach(function(g){
+      g.light=g.bad===0?(g.over?'과잉':'좋음'):(g.bad>=Math.ceil(g.total/2)?'부족':'주의');
+      g.pill=g.light==='좋음'?['#E8F7EE','#0A7A42']:g.light==='부족'?['#FEEBEE','#D92D20']:['#FFF4E5','#B54708'];
+    });
+    var weak=rows.filter(function(r){return r.status==='부족'||r.status==='미가입';});
+    var diagWeak=weak.filter(function(r){return /뇌|심장/.test(r.label);});
+    var sil=groups.filter(function(g){return g.name==='실비';})[0];
+    var hero;
+    if(!weak.length){
+      hero=groups.some(function(g){return g.light==='과잉';})
+        ?'보장은 넉넉한데,<br>겹치는 부분이 있어요'
+        :'큰 병 진단비까지<br>대부분 잘 준비돼 있어요';
+    }else if(sil&&sil.light==='좋음'&&diagWeak.length){
+      hero='실손은 튼튼하지만,<br>'+(diagWeak.length>=2?'뇌·심장 진단비가':esc(diagWeak[0].label)+' 보장이')+' 비어 있어요';
+    }else if(weak.length>=Math.ceil(rows.length/2)){
+      hero='비어 있는 보장이 많아<br>먼저 채울 곳부터 봐야 해요';
+    }else{
+      hero='대부분 준비됐지만,<br>'+esc(weak[0].label)+' 부분은 '+(weak[0].status==='미가입'?'비어 있어요':'부족해요');
+    }
+    return {score:score,hero:hero,groups:groups,total:rows.length,
+      weakText:weak.slice(0,3).map(function(r){return '<b style="color:#D92D20">'+esc(r.label)+' '+esc(r.status)+'</b>';}).join(' · ')};
+  }
+  function linkSummaryHtml(L){
+    var sm=linkSummaryOf(linkMustRows()); if(!sm)return '';
+    return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:16px;margin-bottom:24px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px">'
+      +'<div><small style="color:#8B95A1;font-weight:700;font-size:12px;display:block">필수보장 점수</small>'
+      +'<b style="font-size:30px;letter-spacing:-.03em">'+sm.score+'<span style="font-size:14px;color:#6B7684">점</span></b></div>'
+      +'<small style="color:#8B95A1;font-weight:700;font-size:12px">필수보장 '+sm.total+'개 기준</small></div>'
+      +'<div style="height:9px;background:#E5E8EB;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+sm.score+'%;background:'+L.design.color+';border-radius:99px"></div></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'
+      +sm.groups.map(function(g){
+          return '<div style="background:#fff;border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800">'+esc(g.name)
+            +'<span style="font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:99px;background:'+g.pill[0]+';color:'+g.pill[1]+'">'+g.light+'</span></div>';
+        }).join('')
+      +'</div>'
+      +(sm.weakText?'<div style="margin-top:12px;font-size:12.5px;color:#4E5968;line-height:1.6">먼저 볼 곳 · '+sm.weakText+'</div>':'')
+      +'</div>';
   }
   function linkMustGroupsHtml(){
     var rows=linkMustRows();var groups=[],byName={};
