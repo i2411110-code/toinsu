@@ -202,7 +202,7 @@ Firebase(Google, 회원 인증·데이터 저장), Vercel(호스팅), 카카오(
 ========================================== */
 const KAKAO_JS_KEY = '509f19a52ba65d320ed2d19fa7086553'; // 가온 원 카카오 앱 JavaScript 키 (카카오 로그인 전용)
 const KAKAO_SHARE_JS_KEY = '3265699a3702433bad5b76e2cf36fa69'; // 공유 전용 카카오 앱 JavaScript 키 (카드 하단 앱 이름 분리용)
-const KAKAO_REDIRECT_URI = window.location.origin + window.location.pathname;
+const KAKAO_REDIRECT_URI = 'https://gaoninsu.vercel.app/'; // 진입 경로(/, /index.html, PWA)에 따라 달라지면 KOE006이 나므로 고정
 
 // 카카오 SDK는 한 번에 하나의 앱으로만 초기화되므로, 로그인/공유 직전에 필요한 앱으로 전환한다.
 // 공유 후에는 공유 앱 상태로 남아 있어도 다음 카카오 로그인 직전에 로그인 앱으로 되돌린다.
