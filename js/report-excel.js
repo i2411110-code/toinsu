@@ -3258,28 +3258,117 @@ window.initRptExcelModule = function () {
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
   ];
   function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
+  // v517 설정 기억: 제작 설정만 로그인 계정별로 이 기기에 저장한다.
+  // 고객 이름·보장 내용·링크·비밀번호 값은 저장하지 않는다(비밀번호 방식만 저장).
+  var LINK_CARD_GREETING='자세히 보기를 눌러 확인해 주세요.';
+  function linkSettingsKey(){
+    var acct=String(window.__currentUserEmail||'').trim().toLowerCase()||getCurrentAdvisorName();
+    return 'rptex-report-link-settings:v1:'+acct;
+  }
+  function linkDefaultSettings(){
+    return {
+      items:JSON.parse(JSON.stringify(LINK_ITEMS)),
+      needCards:null,
+      greeting:LINK_CARD_GREETING,
+      design:{color:'#3182f6',radius:'18px',font:'1',bg:'#ffffff'},
+      menus:[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},
+        {id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},
+        {id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}],
+      firstPage:'home',scenarioInsurerDetail:true,
+      days:'7',passMode:'none'
+    };
+  }
+  function linkSanitizeSettings(raw){
+    var d=linkDefaultSettings();
+    if(!raw||typeof raw!=='object')return d;
+    if(Array.isArray(raw.items)){
+      var byId={};LINK_ITEMS.forEach(function(it){byId[it.id]=it;});
+      var seen={},items=[];
+      raw.items.forEach(function(x){
+        if(!x||!byId[x.id]||seen[x.id])return;seen[x.id]=1;
+        var it=JSON.parse(JSON.stringify(byId[x.id]));
+        it.place=['main','more','off'].indexOf(x.place)>=0?x.place:it.place;
+        items.push(it);
+      });
+      LINK_ITEMS.forEach(function(it){if(!seen[it.id])items.push(JSON.parse(JSON.stringify(it)));});
+      d.items=items;
+    }
+    if(Array.isArray(raw.needCards))d.needCards=raw.needCards.filter(function(x){return typeof x==='string';}).slice(0,30);
+    if(typeof raw.greeting==='string'&&raw.greeting.trim()){
+      d.greeting=raw.greeting.trim()==='상담 내용 정리해서 보내드려요. 천천히 살펴보세요.'
+        ?LINK_CARD_GREETING:raw.greeting.trim().slice(0,80);
+    }
+    if(raw.design&&typeof raw.design==='object'){
+      if(['#3182f6','#12b76a','#7c5cff','#f79009','#f04452','#191f28'].indexOf(raw.design.color)>=0)d.design.color=raw.design.color;
+      if(['6px','18px','28px'].indexOf(raw.design.radius)>=0)d.design.radius=raw.design.radius;
+      if(['1','1.12'].indexOf(String(raw.design.font))>=0)d.design.font=String(raw.design.font);
+      if(['#ffffff','#f2f4f6'].indexOf(raw.design.bg)>=0)d.design.bg=raw.design.bg;
+    }
+    if(Array.isArray(raw.menus)){
+      var defById={},seenM={},menus=[];
+      d.menus.forEach(function(m){defById[m.id]=m;});
+      raw.menus.forEach(function(m){
+        if(!m||!defById[m.id]||seenM[m.id])return;seenM[m.id]=1;
+        menus.push({id:m.id,label:String(m.label||defById[m.id].label).trim().slice(0,20)||defById[m.id].label,on:!!m.on});
+      });
+      d.menus.forEach(function(m){if(!seenM[m.id])menus.push(m);});
+      d.menus=menus;
+    }
+    var fp=d.menus.filter(function(m){return m.id===raw.firstPage&&m.on;})[0];
+    d.firstPage=fp?fp.id:'home';
+    d.scenarioInsurerDetail=raw.scenarioInsurerDetail!==false;
+    if(['3','7','30'].indexOf(String(raw.days))>=0)d.days=String(raw.days);
+    if(['none','birth','custom'].indexOf(raw.passMode)>=0)d.passMode=raw.passMode;
+    return d;
+  }
+  function linkLoadSettings(){
+    try{return linkSanitizeSettings(JSON.parse(localStorage.getItem(linkSettingsKey())||'null'));}
+    catch(e){return linkDefaultSettings();}
+  }
+  function linkSaveSettings(L){
+    L=L||linkState();
+    try{
+      localStorage.setItem(linkSettingsKey(),JSON.stringify({
+        items:(L.items||[]).map(function(x){return {id:x.id,place:x.place};}),
+        needCards:Array.isArray(L.needCards)?L.needCards.slice():null,
+        greeting:L.greeting||LINK_CARD_GREETING,
+        design:L.design,menus:L.menus,firstPage:L.firstPage,
+        scenarioInsurerDetail:L.scenarioInsurerDetail!==false,
+        days:String(L.days||'7'),passMode:L.passMode||'none'
+      }));
+    }catch(e){}
+  }
+  window.rptExLinkResetSettings=function(){
+    if(!confirm('고객 링크 제작 설정을 기본값으로 되돌릴까요? 로고·사진·명함은 그대로예요.'))return;
+    try{localStorage.removeItem(linkSettingsKey());}catch(e){}
+    var L=linkState(),d=linkDefaultSettings();
+    L.items=d.items;L.needCards=d.needCards;L.greeting=d.greeting;L.design=d.design;
+    L.menus=d.menus;L.firstPage=d.firstPage;L.scenarioInsurerDetail=d.scenarioInsurerDetail;
+    L.days=d.days;L.passMode=d.passMode;L.password='';
+    linkSyncPages(L);renderReportLink();showToast('제작 설정을 기본값으로 되돌렸어요.');
+  };
   function initLinkState(){
     var advisor=getCurrentAdvisorName();
     var logo='',photo='';
     try{logo=localStorage.getItem('rptex-report-logo:'+advisor)||'';photo=localStorage.getItem('rptex-report-photo:'+advisor)||'';}catch(e){}
     var greetEl=document.getElementById('rptex-flow-greet');
+    var st=linkLoadSettings();
     exState.link={
-      items:JSON.parse(JSON.stringify(LINK_ITEMS)),
-      needCards:null,
+      items:st.items,
+      needCards:st.needCards,
       greetMent:(greetEl&&greetEl.value)||(gState?buildGreetingMsg(gState):''),
-      greeting:'상담 내용 정리해서 보내드려요. 천천히 살펴보세요.', guideMent:'',
+      greeting:st.greeting, guideMent:'',
       phone:window.currentUserPhone||'',
       affiliation:window.currentUserAffiliation||'',
       logo:logo,photo:photo,
-      design:{color:'#3182f6',radius:'18px',font:'1',bg:'#ffffff'},
+      design:st.design,
       pages:['guide','pension','claim','faq'],
-      menus:[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},
-        {id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},
-        {id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}],
-      firstPage:'home',scenarioInsurerDetail:true,
-      days:'7',passMode:'none',password:'',
-      created:null,busy:false,msg:''
+      menus:st.menus,
+      firstPage:st.firstPage,scenarioInsurerDetail:st.scenarioInsurerDetail,
+      days:st.days,passMode:st.passMode,password:'',
+      created:null,busy:false,busyMode:'',msg:''
     };
+    linkSyncPages(exState.link);
     return exState.link;
   }
   function linkState(){return exState.link||initLinkState();}
@@ -3293,7 +3382,7 @@ window.initRptExcelModule = function () {
     var L=linkState();linkNeedSel(L);var j=linkNeedJobs()[i];if(!j)return;
     var k=L.needCards.indexOf(j.file);
     if(k>=0)L.needCards.splice(k,1);else L.needCards.push(j.file);
-    renderReportLink();
+    linkSaveSettings(L);renderReportLink();
   };
   window.rptExLinkCopyDomain=async function(){
     try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 공유 전용 카카오 앱에서 ① JavaScript SDK 도메인과 ② 제품 링크 관리 웹 도메인 두 곳에 등록하고, 제품 링크 관리 웹 도메인에도 이 주소를 추가해 주세요.');}
@@ -3371,7 +3460,9 @@ window.initRptExcelModule = function () {
     var directGreet=(greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState);
     var biz=loadBizCard();
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
-      +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>첫 인삿말·명함은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div></div></div>'
+      +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>첫 인삿말·명함은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
+      +'<div class="rptex-link-note" style="margin-top:6px">디자인·메뉴·자료 선택 같은 제작 설정은 이 기기에 자동 저장돼 다음 고객부터 그대로 불러와요. 고객 정보와 비밀번호 값은 저장하지 않아요.</div></div>'
+      +'<button type="button" onclick="window.rptExLinkResetSettings()">설정 기본값으로</button></div>'
       +'<div class="rptex-link-card"><h4><span>먼저</span>첫 인삿말·명함 직접 보내기</h4>'
       +'<div class="rptex-link-note" style="margin-top:0">① 첫 인삿말 복사 → 붙여넣기, ② 명함 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
       +'<label>첫 인삿말</label><textarea id="rptex-link-greet-direct" rows="4" oninput="window.rptExLinkDirectGreet(this.value)">'+esc(directGreet)+'</textarea>'
@@ -3431,9 +3522,11 @@ window.initRptExcelModule = function () {
       }).join('')+'</select></div></div>'
       +(L.passMode!=='none'?'<label>'+(L.passMode==='birth'?'고객 생년월일 6자리':'비밀번호')+'</label>'
         +'<input type="text" inputmode="numeric" autocomplete="off" value="'+esc(L.password)+'" placeholder="'+(L.passMode==='birth'?'예) 900101':'비밀번호 입력')+'" oninput="window.rptExLinkField(\'password\',this.value)">':'')
-      +'<label>인사말</label><input type="text" value="'+esc(L.greeting)+'" oninput="window.rptExLinkField(\'greeting\',this.value)">'
-      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" '+(L.busy?'disabled':'')+' onclick="window.rptExLinkCreate()">'
-      +(L.busy?'만드는 중…':created?'같은 링크에 반영':'링크 만들기')+'</button>'
+      +'<label>카드 설명</label><input type="text" maxlength="80" value="'+esc(L.greeting)+'" oninput="window.rptExLinkField(\'greeting\',this.value)">'
+      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" '+(L.busy?'disabled':'')+' onclick="window.rptExLinkCreateAndKakao()">'
+      +(L.busy&&L.busyMode==='send'?'만들고 보내는 중…':created?'같은 링크에 반영하고 카카오로 보내기':'링크 만들고 카카오로 보내기')+'</button>'
+      +'<button type="button" '+(L.busy?'disabled':'')+' onclick="window.rptExLinkCreate()">'
+      +(L.busy&&L.busyMode!=='send'?'만드는 중…':created?'같은 링크에 반영':'링크 만들기')+'</button>'
       +(created?'<button type="button" onclick="window.rptExLinkStatus()">열람 확인</button><button type="button" onclick="window.rptExLinkDelete()">링크 끄기</button>':'')
       +'</div>'
       +(L.msg?'<div class="rptex-link-msg">'+esc(L.msg)+'</div>':'')
@@ -3544,8 +3637,8 @@ window.initRptExcelModule = function () {
     var ml=document.getElementById('rptex-link-msg-logo'); if(ml)ml.innerHTML=L.logo?'<img src="'+L.logo+'" alt="첨부 이미지">':esc(linkAffilShort(L.affiliation)||'소속');
   }
   window.rptExLinkDirectGreet=function(v){var L=linkState();L.greetMent=v;var el=document.getElementById('rptex-flow-greet');if(el)el.value=v;};
-  window.rptExLinkField=function(k,v,rerender){var L=linkState();L[k]=v;if(rerender)renderReportLink();else paintLinkPreview();};
-  window.rptExLinkPlace=function(i,v){linkState().items[i].place=v;renderReportLink();};
+  window.rptExLinkField=function(k,v,rerender){var L=linkState();L[k]=v;if(['days','passMode','greeting'].indexOf(k)>=0)linkSaveSettings(L);if(rerender)renderReportLink();else paintLinkPreview();};
+  window.rptExLinkPlace=function(i,v){var L=linkState();L.items[i].place=v;linkSaveSettings(L);renderReportLink();};
   window.rptExLinkPreviewOv=function(k){var L=linkState();L.previewOv=(L.previewOv===k?'':k);paintLinkPreview();};
   window.rptExLinkPreviewMenu=function(){var L=linkState();L.previewMenu=!L.previewMenu;paintLinkPreview();};
   window.rptExLinkPreviewToggle=function(btn){
@@ -3555,20 +3648,20 @@ window.initRptExcelModule = function () {
     btn.textContent=collapsed?'펼치기':'접기';
     btn.setAttribute('aria-expanded',String(!collapsed));
   };
-  window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;renderReportLink();};
+  window.rptExLinkMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.items.length)return;var t=L.items[i];L.items[i]=L.items[j];L.items[j]=t;linkSaveSettings(L);renderReportLink();};
   window.rptExLinkPage=function(p,on){var L=linkState();var i=L.pages.indexOf(p);if(on&&i<0)L.pages.push(p);if(!on&&i>=0)L.pages.splice(i,1);};
   function linkSyncPages(L){L.pages=(L.menus||[]).filter(function(m){return m.on&&['guide','pension','claim','faq'].indexOf(m.id)>=0;}).map(function(m){return m.id;});}
   window.rptExLinkMenuToggle=function(i,on){var L=linkState();if(!L.menus[i])return;L.menus[i].on=!!on;
-    if(!on&&L.firstPage===L.menus[i].id)L.firstPage='home';linkSyncPages(L);renderReportLink();};
-  window.rptExLinkMenuLabel=function(i,v){var L=linkState();if(!L.menus[i])return;L.menus[i].label=String(v||'').slice(0,20)||'메뉴';paintLinkPreview();};
-  window.rptExLinkMenuMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.menus.length)return;var t=L.menus[i];L.menus[i]=L.menus[j];L.menus[j]=t;renderReportLink();};
+    if(!on&&L.firstPage===L.menus[i].id)L.firstPage='home';linkSyncPages(L);linkSaveSettings(L);renderReportLink();};
+  window.rptExLinkMenuLabel=function(i,v){var L=linkState();if(!L.menus[i])return;L.menus[i].label=String(v||'').slice(0,20)||'메뉴';linkSaveSettings(L);paintLinkPreview();};
+  window.rptExLinkMenuMove=function(i,d){var L=linkState(),j=i+d;if(j<0||j>=L.menus.length)return;var t=L.menus[i];L.menus[i]=L.menus[j];L.menus[j]=t;linkSaveSettings(L);renderReportLink();};
   var linkMenuDragFrom=null;
   window.rptExLinkMenuDragStart=function(e,i){linkMenuDragFrom=i;try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i));}catch(x){}};
   window.rptExLinkMenuDrop=function(e,i){e.preventDefault();var L=linkState();var from=linkMenuDragFrom;linkMenuDragFrom=null;
-    if(from==null||from===i||!L.menus[from])return;var m=L.menus.splice(from,1)[0];L.menus.splice(i,0,m);renderReportLink();};
-  window.rptExLinkFirstPage=function(i){var L=linkState();if(!L.menus[i])return;L.menus[i].on=true;L.firstPage=L.menus[i].id;linkSyncPages(L);renderReportLink();};
-  window.rptExLinkScenarioDetail=function(on){linkState().scenarioInsurerDetail=!!on;paintLinkPreview();};
-  window.rptExLinkDesign=function(k,v){linkState().design[k]=v;renderReportLink();};
+    if(from==null||from===i||!L.menus[from])return;var m=L.menus.splice(from,1)[0];L.menus.splice(i,0,m);linkSaveSettings(L);renderReportLink();};
+  window.rptExLinkFirstPage=function(i){var L=linkState();if(!L.menus[i])return;L.menus[i].on=true;L.firstPage=L.menus[i].id;linkSyncPages(L);linkSaveSettings(L);renderReportLink();};
+  window.rptExLinkScenarioDetail=function(on){var L=linkState();L.scenarioInsurerDetail=!!on;linkSaveSettings(L);paintLinkPreview();};
+  window.rptExLinkDesign=function(k,v){var L=linkState();L.design[k]=v;linkSaveSettings(L);renderReportLink();};
   function linkResizeImg(file,maxPx,kind){
     return new Promise(function(resolve,reject){
       var reader=new FileReader();reader.onerror=reject;
@@ -3815,13 +3908,14 @@ window.initRptExcelModule = function () {
     if(!u)throw new Error('로그인이 필요해요.');
     return u.getIdToken();
   }
-  window.rptExLinkCreate=async function(){
-    var L=linkState();if(L.busy)return;
+  async function linkCreateCore(mode){
+    var L=linkState();if(L.busy)return false;
     if(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})&&!linkNeedSel(L).length){
-      showToast('니즈환기 카드를 골라주세요. 안 보낼 거면 제외로 바꿔주세요.');return;}
-    if(L.passMode!=='none'&&!String(L.password||'').trim()){showToast('열람 비밀번호를 입력해 주세요.');return;}
-    if(L.passMode==='birth'&&!/^\d{6}$/.test(String(L.password||'').trim())){showToast('생년월일 6자리를 입력해 주세요.');return;}
-    L.busy=true;L.msg='';renderReportLink();
+      showToast('니즈환기 카드를 골라주세요. 안 보낼 거면 제외로 바꿔주세요.');return false;}
+    if(L.passMode!=='none'&&!String(L.password||'').trim()){showToast('열람 비밀번호를 입력해 주세요.');return false;}
+    if(L.passMode==='birth'&&!/^\d{6}$/.test(String(L.password||'').trim())){showToast('생년월일 6자리를 입력해 주세요.');return false;}
+    L.busy=true;L.busyMode=mode||'create';L.msg='';renderReportLink();
+    var ok=false;
     try{
       var data=linkPayload(await linkBizCardData());
       data.shareImage=await linkShareImageData(L.logo);
@@ -3841,8 +3935,15 @@ window.initRptExcelModule = function () {
         url:location.origin+'/report.html?id='+encodeURIComponent(j.id),
         shareUrl:location.origin+'/api/report-link?share='+encodeURIComponent(j.id)};
       L.msg=isUpdate?'같은 링크에 반영했어요.':'링크를 만들었어요.';
+      linkSaveSettings(L);ok=true;
     }catch(e){L.msg=e.message||'링크를 만들지 못했어요.';}
-    L.busy=false;renderReportLink();
+    L.busy=false;L.busyMode='';renderReportLink();
+    return ok;
+  }
+  window.rptExLinkCreate=async function(){await linkCreateCore('create');};
+  window.rptExLinkCreateAndKakao=async function(){
+    var L=linkState();if(L.busy)return;
+    if(await linkCreateCore('send'))await window.rptExLinkKakao();
   };
   window.rptExLinkStatus=async function(){
     var L=linkState();if(!L.created)return;
@@ -3882,7 +3983,8 @@ window.initRptExcelModule = function () {
   window.rptExLinkKakao=async function(){
     var L=linkState();if(!L.created)return;
     if(!(await linkRefreshShareImage(L))){
-      showToast('카드 이미지를 새로 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');return;
+      await window.rptExLinkCopy();
+      showToast('카드 이미지를 새로 만들지 못해 링크를 복사했어요. 붙여넣어 보내세요.');return;
     }
     var title=(linkAffilShort(L.affiliation)||'')+' · 분석 결과';
     var img='https://gaoninsu.vercel.app/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
