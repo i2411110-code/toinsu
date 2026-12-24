@@ -1237,3 +1237,43 @@ body.cb-mode .exp-fill {
     font-size: 14px;
     line-height: 1.7;
 }
+
+/* v538 mobile HUD: HP + passives centered at the bottom, weapons in one row
+   left of the special button, so the two groups never overlap. */
+@media (pointer: coarse) {
+    #bottomLeft {
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(260px, 32vw);
+        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    #bottomLeft .hp-bar {
+        width: 100%;
+    }
+    #passiveIcons {
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+    .weapon-icons {
+        right: calc(92px + env(safe-area-inset-right, 0px));
+        bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+        max-width: 166px;
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+}
+@media (pointer: coarse) and (max-width: 760px) {
+    #bottomLeft {
+        width: 28vw;
+    }
+    #passiveIcons .chip,
+    .weapon-icons .chip {
+        width: 26px;
+        height: 26px;
+        font-size: 13px;
+    }
+    .weapon-icons {
+        right: calc(82px + env(safe-area-inset-right, 0px));
+        max-width: 146px;
+    }
+}
