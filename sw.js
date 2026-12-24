@@ -3,7 +3,7 @@
 //  ✅ 배포 시마다 CACHE_VERSION 숫자만 +1 하세요
 //     → 아이콘·매니페스트 기존 사용자 기기에서도 강제 갱신됨
 // ════════════════════════════════════════════════════
-const CACHE_VERSION = 'v499';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
+const CACHE_VERSION = 'v500';                        // ← 로고·매니페스트 변경 시 여기만 올리면 됩니다
 const CACHE_NAME    = `gaon-portal-${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -21,7 +21,6 @@ const ASSETS_TO_CACHE = [
   '/icons/icon-192.png',
   '/icons/icon-384.png',
   '/icons/icon-512.png',
-  '/icons/menu-icons-sprite.png'
 ];
 
 // ── 1. 설치: 새 캐시에 핵심 파일 저장 ──────────────
@@ -71,45 +70,55 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// ── 3. Fetch 전략: 아이콘·매니페스트는 항상 네트워크 우선 ──
+// ── 3. Fetch 전략 (v500 모바일 로딩 최적화) ──
+// 버전 쿼리(?v=)가 붙은 JS/CSS와 이미지·아이콘은 캐시 우선 + 뒤에서 갱신,
+// 컴포넌트 HTML은 캐시를 먼저 보여주고 뒤에서 갱신, 페이지 이동은 네트워크 우선.
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
-  // manifest.json 과 /icons/* 는 항상 네트워크 우선 → 실패 시 캐시 폴백
-  const isIconOrManifest =
-    url.pathname === '/manifest.json' ||
-    url.pathname.startsWith('/icons/');
+  const putCache = (res) => {
+    if (res && res.status === 200) {
+      const clone = res.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(req, clone)).catch(() => {});
+    }
+    return res;
+  };
+  const revalidate = () => fetch(req).then(putCache).catch(() => null);
 
-  if (isIconOrManifest) {
+  if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
-        .then(networkRes => {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-          return networkRes;
-        })
-        .catch(() => caches.match(event.request))
+      fetch(req).then(putCache).catch(() =>
+        caches.match(req, { ignoreSearch: true })
+          .then(cached => cached || caches.match('/index.html')))
     );
     return;
   }
 
-  // 그 외 파일: 네트워크 우선 (HTML/JS/CSS/컴포넌트는 HTTP 캐시도 우회해 배포 즉시 반영)
-  const isCode = event.request.mode === 'navigate' ||
-    /\.(?:html|js|css|json)$/.test(url.pathname) ||
-    url.pathname.startsWith('/components/');
-  event.respondWith(
-    fetch(event.request, isCode ? { cache: 'no-store' } : undefined)
-      .then(networkRes => {
-        if (event.request.method === 'GET' && networkRes.status === 200) {
-          const clone = networkRes.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        }
-        return networkRes;
+  const versionedCode = /\.(?:js|css)$/.test(url.pathname) && url.searchParams.has('v');
+  const isImage = /\.(?:png|jpe?g|webp|avif|gif|svg|ico)$/.test(url.pathname);
+  const isComponent = url.pathname.startsWith('/components/');
+  const isManifest = url.pathname === '/manifest.json';
+
+  if (versionedCode || isImage || isComponent || isManifest) {
+    event.respondWith(
+      caches.match(req).then(cached => {
+        const network = revalidate();
+        return cached || network.then(res => res ||
+          new Response('', { status: 504, statusText: 'offline' }));
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: isCode })
-        .then(cached => cached || (event.request.mode === 'navigate'
-          ? caches.match('/index.html')
-          : new Response('', { status: 504, statusText: 'offline' }))))
+    );
+    return;
+  }
+
+  // 그 외 코드(버전 없는 JS/CSS/HTML): 네트워크 우선, 실패 시 캐시
+  event.respondWith(
+    fetch(req).then(putCache).catch(() =>
+      caches.match(req, { ignoreSearch: true })
+        .then(cached => cached || new Response('', { status: 504, statusText: 'offline' })))
   );
 });
 

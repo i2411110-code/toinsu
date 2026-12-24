@@ -127,13 +127,12 @@ html.gaon-logged-in #gd-top-login,html.gaon-logged-in #gd-top-signup{display:non
 html.gaon-logged-in #gd-top-logout{display:inline-flex !important;align-items:center;}
 /* v429: 자리 예약 제거 — 빈 뉴스 위젯 등 실제보다 큰 min-height가 메뉴~광고 사이 180px 공백을 만들었음. 캐시 페인트·프리로드·로그인 힌트는 유지 */
 </style>
-<link rel="preload" as="image" href="icons/menu-icons-sprite.png?v=356">
 <link rel="preload" as="image" href="./icons/my-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
+        <script defer src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js"></script>
         
         <link rel="stylesheet" href="css/style.css">
         <link rel="stylesheet" href="css/medical-analysis.css?v=483">
@@ -727,8 +726,8 @@ html:not(.gaon-dark) body :where(.nav-menu-btn,button[class*="tab-btn" i]):not(.
 </style>
 </head>
     <body>
-        <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-        <script src="https://unpkg.com/@pdf-lib/fontkit@0.0.4/dist/fontkit.umd.min.js"></script>
+        <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+        <script defer src="https://unpkg.com/@pdf-lib/fontkit@0.0.4/dist/fontkit.umd.min.js"></script>
         
 
         <!-- ================================================================
@@ -1934,8 +1933,8 @@ html:not(.gaon-dark) body :where(.nav-menu-btn,button[class*="tab-btn" i]):not(.
 </script>
 
         <!-- FullCalendar -->
-        <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/ko.global.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/ko.global.min.js"></script>
 
         <!-- 캘린더 + 청구서류 통합 로직 -->
         <script>
@@ -2817,9 +2816,7 @@ window.navTool = function (page, arg) {
 
         <script src="./js/access-crypto.js?v=478"></script>
         <script src="./js/app.js?v=495" type="module"></script>
-        <script src="./js/gaon-pet/gaon-wallet.js" type="module"></script>
-        <script type="module" src="./js/gaon-pet/gaon-match.js"></script>
-    <style id="gaon-dark-css">
+                    <style id="gaon-dark-css">
 html.gaon-dark body{background:#081A36 !important;color:#F1F5F9 !important;}
 html.gaon-dark .sub-page,html.gaon-dark .toss-card,html.gaon-dark .office-box,html.gaon-dark .cal-card,html.gaon-dark .todo-side-panel,html.gaon-dark #cal-fc-wrap,html.gaon-dark #cal-user-my,html.gaon-dark #cal-admin-all{background:#10294E !important;color:#F1F5F9 !important;border-color:#1E3E6E !important;}
 html.gaon-dark header,html.gaon-dark .header,html.gaon-dark .nav-bar,html.gaon-dark .top-bar{background:#081A36 !important;color:#F1F5F9 !important;}
@@ -2891,17 +2888,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
 })();
 </script>
         <!-- ✅ 청구 관련 스크립트: claim-coords → claim → claim-dashboard → app 순서 로드 -->
-        <script src="./js/claim-coords.js"></script>
-        <script src="./js/claim-form-map.js?v=440"></script>
-        <script src="./js/claim-spec.js?v=440"></script>
-        <script src="./js/claim.js?v=440"></script>
-        <script src="./js/claim-dashboard.js?v=478"></script>
-        <script src="./js/report.js?v=383"></script>
-        <script src="./js/report-excel.js?v=499"></script>
-        <script src="./js/workmenu.js?v=427"></script>
-        <script src="./js/work-tools.js?v=449"></script>
-        <script src="./js/update-check.js"></script>
-        <script src="./js/medical-analysis.js?v=483"></script>
+        <script defer src="./js/claim-coords.js"></script>
+        <script defer src="./js/claim-form-map.js?v=440"></script>
+        <script defer src="./js/claim-spec.js?v=440"></script>
+        <script defer src="./js/claim.js?v=440"></script>
+        <script defer src="./js/claim-dashboard.js?v=478"></script>
+        <script defer src="./js/report.js?v=383"></script>
+        <script defer src="./js/report-excel.js?v=499"></script>
+        <script defer src="./js/workmenu.js?v=427"></script>
+        <script defer src="./js/work-tools.js?v=449"></script>
+        <script defer src="./js/update-check.js"></script>
+        <script defer src="./js/medical-analysis.js?v=483"></script>
     <script>
 window.GaonPetConfig = {
   bottom: 76,
@@ -2919,8 +2916,7 @@ window.GaonPetConfig = {
   }
 };
 </script>
-        <script src="./js/gaon-pet/fish-100.js"></script>
-        <script>
+                <script>
 /* 가온이 초기 위치: 드래그로 옮긴 저장 위치가 없으면 오른쪽 구석(우하단)에서 시작.
    defaultRight 표시가 있는 동안은 켤 때마다 현재 화면 너비 기준 우하단으로 다시 맞추고,
    사용자가 드래그하면 gaon-pet.js가 표시 없는 위치로 덮어써 그 위치가 유지된다. */
@@ -2936,10 +2932,7 @@ window.GaonPetConfig = {
   } catch (e) {}
 })();
 </script>
-        <script src="./js/gaon-pet/gaon-pet.js"></script>
-        <script src="./js/gaon-pet/gaon-farm.js"></script>
-        </script>
-        <script>
+                <script>
 /* 보장분석 리포트 AI: 패널이 나중에 그려지거나 초기화 타이밍이 어긋나도 자동으로 초기화 */
 (function () {
     function tryInit() {
@@ -3151,7 +3144,6 @@ setInterval(function(){
   });
 },800);
 </script>
-<script src="js/gaon-pet/gaon-dungeon.js?v=7"></script>
 <script>
 </script>
 <script>
@@ -3163,7 +3155,6 @@ setInterval(function(){
  var old=document.getElementById('gaon-dungeon-btn'); if(old)old.remove();
 },700);
 </script>
-<script src="js/gaon-pet/gaon-house.js?v=7"></script>
 <script>
 setInterval(function(){
  var f=document.querySelector('[data-p="fortune"]');
@@ -7948,7 +7939,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v499'; window.GAON_VERSION=VER;
+var VER='v500'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8333,7 +8324,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v499',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v500',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8341,7 +8332,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v499'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v500'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8607,6 +8598,23 @@ window.addEventListener('scroll',function(){if(isOpen()&&openBtn)place(openBtn)}
  html body .v475-up-head h3:not(#gd-none){min-width:0!important;flex-basis:100%!important}
 }
 </style>
+<script>
+/* v500 모바일 로딩: 가온이 묶음(약 5.5MB)은 첫 화면 뒤 유휴 시간에 순서대로 불러온다.
+   지갑·대전 모듈이 먼저, 그다음 물고기 도감·가온이·농장 순서(기존 로드 순서 유지). */
+(function(){
+  var started=false;
+  function load(src,module){return new Promise(function(res){var el=document.createElement('script');if(module)el.type='module';el.src=src;el.onload=res;el.onerror=res;document.body.appendChild(el);});}
+  function start(){if(started)return;started=true;
+    load('./js/gaon-pet/gaon-wallet.js',true)
+    .then(function(){return load('./js/gaon-pet/gaon-match.js',true);})
+    .then(function(){return load('./js/gaon-pet/fish-100.js');})
+    .then(function(){return load('./js/gaon-pet/gaon-pet.js');})
+    .then(function(){return load('./js/gaon-pet/gaon-farm.js');});
+  }
+  function idle(){if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:2500});else setTimeout(start,1200);}
+  if(document.readyState==='complete')idle();else window.addEventListener('load',idle,{once:true});
+})();
+</script>
 </body>
 
 
