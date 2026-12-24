@@ -191,8 +191,9 @@ function mustGroupsHtml(rows){
     var body=g.rows.map(function(r){
       var st=r.status||((r.sum||0)>0?'확인':'미가입');
       var cls=st==='적정'?'mp-ok':st==='부족'?'mp-bad':st==='과잉'?'mp-over':'mp-none';
-      return '<div class="mustrow"><span>'+esc(r.label)+'</span><span class="amt">'+esc(r.amountText||((r.sum||0).toLocaleString()+'만원'))+'</span>'
-        +'<span class="mustpill '+cls+'">'+esc(st)+'</span></div>';
+      return '<div class="mustrow"><span>'+esc(r.label)+'</span>'
+        +(st==='미가입'?'':'<span class="amt">'+esc(r.amountText||((r.sum||0).toLocaleString()+'만원'))+'</span>')
+        +'<span class="mustpill '+cls+'"'+(st==='미가입'?' style="margin-left:auto"':'')+'>'+esc(st)+'</span></div>';
     }).join('');
     return '<div class="mustgrp"><h4>'+esc(g.name)+(g.desc?'<small>'+esc(g.desc)+'</small>':'')+'</h4>'+body+'</div>';
   }).join('');
@@ -227,7 +228,7 @@ function itemHtml(it){
     }).join('');
     return cards?'<div class="gray" id="sec-need">'+cards+'</div>':'';
   }
-  if(it.id==='must')return '<div class="gray" id="sec-must"><h3 style="margin:0">필수보장, 이만큼 준비됐어요</h3>'+mustGroupsHtml(DATA.mustRows)+'</div>';
+  if(it.id==='must')return '<div class="gray" id="sec-must"><h3 style="margin:0">항목별 보장 현황</h3>'+mustGroupsHtml(DATA.mustRows)+'</div>';
   if(it.id==='overview'){
     var calAcc=DATA.calendarAcc||[];
     var cal=DATA.calendar||[];
@@ -235,7 +236,7 @@ function itemHtml(it){
     return '<div class="gray" id="sec-overview"><h3 style="margin:0 0 12px">내 보험 한눈에</h3>'
     +'<div class="basis"><b>조회 기준</b>&nbsp; '+esc(DATA.basisDate||'')+'<br>업데이트가 필요하시면 요청 주세요.</div>'
     +'<div class="stats"><div class="stat"><small>가입한 보험</small><b>'+won(DATA.contractCount)+'<span>개</span></b></div>'
-    +'<div class="stat"><small>매달 보험료</small><b>'+won(DATA.monthlyPremium)+'<span>원</span></b></div></div>'
+    +'<div class="stat"><small>매달 보험료</small><b>'+(DATA.monthlyPremium>0?won(DATA.monthlyPremium)+'<span>원</span>':'미확인')+'</b></div></div>'
     +'<div class="anchors"><button type="button" data-ov="sec-cover" aria-expanded="false">보장 한눈에 <span class="chev">⌄</span></button>'
     +'<button type="button" data-ov="sec-list" aria-expanded="false">가입 내역 <span class="chev">⌄</span></button>'
     +(hasCal?'<button type="button" data-ov="sec-cal" aria-expanded="false">내 보험 달력 <span class="chev">⌄</span></button>':'')
@@ -426,7 +427,7 @@ function paintMenu(){
   }).join('');
   document.querySelectorAll('#menu [data-page]').forEach(function(b){b.onclick=function(){showPage(b.dataset.page);};});
 }
-function summaryOf(rows){
+function summaryOf(rows,contractCount){
   rows=rows||[]; if(!rows.length)return null;
   var pts={'적정':100,'과잉':80,'부족':40};
   var score=Math.round(rows.reduce(function(a,r){return a+(pts[r.status]||0);},0)/rows.length);
@@ -452,6 +453,8 @@ function summaryOf(rows){
       :'큰 병 진단비까지<br>대부분 잘 준비돼 있어요';
   }else if(sil&&sil.light==='좋음'&&diagWeak.length){
     hero='실손은 튼튼하지만,<br>'+(diagWeak.length>=2?'뇌·심장 진단비가':esc(diagWeak[0].label)+' 보장이')+' 비어 있어요';
+  }else if(contractCount>0&&weak.length===rows.length){
+    hero='계약은 확인됐지만<br>담보 내역을 확인 중이에요';
   }else if(weak.length>=Math.ceil(rows.length/2)){
     hero='비어 있는 보장이 많아<br>먼저 채울 곳부터 봐야 해요';
   }else{
@@ -461,10 +464,12 @@ function summaryOf(rows){
     weakText:weak.slice(0,3).map(function(r){return '<b>'+esc(r.label)+' '+esc(r.status)+'</b>';}).join(' · ')};
 }
 function summaryHtml(){
-  var sm=summaryOf(DATA.mustRows); if(!sm)return '';
+  var sm=summaryOf(DATA.mustRows,DATA.contractCount); if(!sm)return '';
   return '<div class="scorebox"><div class="scoreTop"><div><small>필수보장 점수</small><b>'+sm.score+'<span>점</span></b></div>'
     +'<small>필수보장 '+sm.total+'개 기준</small></div>'
     +'<div class="bar"><i style="width:'+sm.score+'%"></i></div>'
+    +'<div style="font-size:11.5px;color:#8b95a1;margin-top:7px">적정 100 · 과잉 80 · 부족 40 · 미가입 0점 평균이에요</div>'
+    +((DATA.contractCount>0&&sm.score===0)?'<div class="weakline">계약 '+DATA.contractCount+'건은 확인됐지만 담보 내역이 아직 반영되지 않았어요. 담당자가 확인 후 다시 안내드릴게요.</div>':'')
     +'<div class="lights">'+sm.groups.map(function(g){
         return '<div class="light2">'+esc(g.name)+'<span class="mustpill '+g.cls+'">'+g.light+'</span></div>';}).join('')+'</div>'
     +(sm.weakText?'<div class="weakline">먼저 볼 곳 · '+sm.weakText+'</div>':'')
@@ -520,7 +525,7 @@ function render(expiresAt){
   var more=sorted.filter(function(x){return x.id!=='overview'&&x.place==='more';});
   var home=document.getElementById('page-home');
   var cal=DATA.calendar||[];
-  var smTop=summaryOf(DATA.mustRows);
+  var smTop=summaryOf(DATA.mustRows,DATA.contractCount);
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님, 분석 결과예요</div>'
     +'<p class="hero">'+(smTop?smTop.hero:'소중한 보험,<br>한곳에서 챙겨드릴게요')+'</p>'
     +'<p class="herosub">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</p>'
@@ -529,7 +534,7 @@ function render(expiresAt){
     +main.map(itemHtml).join('')
     +(more.length?'<div class="pcard" id="sec-more"><h3>더보기 자료</h3><p class="desc">아래에서 바로 확인해 보세요.</p></div>'+more.map(itemHtml).join(''):'')
     +agentHtml()
-    +'<p class="foot">본 분석은 가입 내역 기준의 참고 자료이며, 실제 보장 내용은 약관을 기준으로 합니다.'
+    +'<p class="foot">'+esc(DATA.affiliationShort||'')+' 담당자가 보내드린 보장 분석 리포트예요.<br>본 분석은 가입 내역 기준의 참고 자료이며, 실제 보장 내용은 약관을 기준으로 합니다.'
     +(expiresAt?'<br>이 링크는 '+new Date(expiresAt).toLocaleDateString('ko-KR')+'까지 열 수 있어요.':'')+'</p>';
 
   if(DATA.menuVersion>=2){

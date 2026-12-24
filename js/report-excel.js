@@ -1031,7 +1031,7 @@
         if (!it.manualAmount) it.sum = sum;
         it.rec = (rec === undefined ? null : rec);
         if (!it.manualAmount) {
-          it.amount = sum > 0 ? sum.toLocaleString() + '만원' : '미가입';
+          it.amount = sum > 0 ? fmtMan(sum) : '미가입';
         }
         if (!it.manualStatus) {
           if (!(sum > 0)) it.status = '미가입';
@@ -3599,7 +3599,7 @@ window.initRptExcelModule = function () {
           +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;border-radius:13px;background:#fff;margin:'+(i?'10px':'0')+' 0 0;line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
             :'<div style="color:#8B95A1;font-size:.9em">고른 카드가 없어요.</div>')+'</div>';}
       if(x.id==='must'){
-        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">필수보장, 이만큼 준비됐어요</b>'+linkMustGroupsHtml()+'</div>';}
+        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">항목별 보장 현황</b>'+linkMustGroupsHtml()+'</div>';}
       if(x.id==='overview'){
         var ovBtns=[['cover','보장 한눈에','항목마다 받을 수 있는 금액을 모두 더했어요. 누르면 어느 보험에서 얼마인지 보여요.'],
           ['list','가입 내역','보험을 누르면 그 보험에 든 보장이 모두 보여요.'],
@@ -3610,7 +3610,7 @@ window.initRptExcelModule = function () {
           +'<div style="background:#fff;border-radius:12px;padding:12px 14px;font-size:.87em;line-height:1.65;color:#4E5968;margin:12px 0"><b>조회 기준</b>&nbsp; '+basis+'<br>업데이트가 필요하시면 요청 주세요.</div>'
           +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">'
           +'<div style="background:#fff;border-radius:13px;padding:13px"><small style="color:#8B95A1;font-weight:700">가입한 보험</small><b style="display:block;font-size:1.3em;margin-top:4px">'+included.length+'<span style="font-size:.6em;color:#6B7684">개</span></b></div>'
-          +'<div style="background:#fff;border-radius:13px;padding:13px"><small style="color:#8B95A1;font-weight:700">매달 보험료</small><b style="display:block;font-size:1.3em;margin-top:4px">'+total.toLocaleString()+'<span style="font-size:.6em;color:#6B7684">원</span></b></div></div>'
+          +'<div style="background:#fff;border-radius:13px;padding:13px"><small style="color:#8B95A1;font-weight:700">매달 보험료</small><b style="display:block;font-size:1.3em;margin-top:4px">'+(total>0?total.toLocaleString()+'<span style="font-size:.6em;color:#6B7684">원</span>':'미확인')+'</b></div></div>'
           +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px">'
           +ovBtns.map(function(b){var on=openOv===b[0];
             return '<button type="button" aria-expanded="'+on+'" onclick="window.rptExLinkPreviewOv(\''+b[0]+'\')" style="border:0;background:'+(on?L.design.color:'#EEF4FF')+';color:'+(on?'#fff':'#1B64DA')+';font:inherit;font-size:.92em;font-weight:800;padding:13px;border-radius:12px;cursor:pointer;display:flex;justify-content:space-between">'+b[1]+'<span>'+(on?'⌃':'⌄')+'</span></button>';}).join('')
@@ -3628,7 +3628,7 @@ window.initRptExcelModule = function () {
         +'</div>':'')
       +'</div>'
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님, 분석 결과예요</div>'
-      +'<div class="rptex-link-hero">'+((linkSummaryOf(linkMustRows())||{}).hero||'소중한 보험,<br>한곳에서 챙겨드릴게요')+'</div>'
+      +'<div class="rptex-link-hero">'+((linkSummaryOf(linkMustRows(),included.length)||{}).hero||'소중한 보험,<br>한곳에서 챙겨드릴게요')+'</div>'
       +'<div style="color:#6B7684;line-height:1.65;margin-bottom:16px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
       +linkSummaryHtml(L)
       +main.map(itemCard).join('')
@@ -3714,7 +3714,7 @@ window.initRptExcelModule = function () {
     });});
     return out;
   }
-  function linkSummaryOf(rows){
+  function linkSummaryOf(rows,contractCount){
     rows=rows||[]; if(!rows.length)return null;
     var pts={'적정':100,'과잉':80,'부족':40};
     var score=Math.round(rows.reduce(function(a,r){return a+(pts[r.status]||0);},0)/rows.length);
@@ -3740,6 +3740,8 @@ window.initRptExcelModule = function () {
         :'큰 병 진단비까지<br>대부분 잘 준비돼 있어요';
     }else if(sil&&sil.light==='좋음'&&diagWeak.length){
       hero='실손은 튼튼하지만,<br>'+(diagWeak.length>=2?'뇌·심장 진단비가':esc(diagWeak[0].label)+' 보장이')+' 비어 있어요';
+    }else if(contractCount>0&&weak.length===rows.length){
+      hero='계약은 확인됐지만<br>담보 내역을 확인 중이에요';
     }else if(weak.length>=Math.ceil(rows.length/2)){
       hero='비어 있는 보장이 많아<br>먼저 채울 곳부터 봐야 해요';
     }else{
@@ -3749,13 +3751,14 @@ window.initRptExcelModule = function () {
       weakText:weak.slice(0,3).map(function(r){return '<b style="color:#D92D20">'+esc(r.label)+' '+esc(r.status)+'</b>';}).join(' · ')};
   }
   function linkSummaryHtml(L){
-    var sm=linkSummaryOf(linkMustRows()); if(!sm)return '';
+    var sm=linkSummaryOf(linkMustRows(),(gState.premiums||[]).filter(function(p){return !p.excluded;}).length); if(!sm)return '';
     return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:16px;margin-bottom:24px">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px">'
       +'<div><small style="color:#8B95A1;font-weight:700;font-size:12px;display:block">필수보장 점수</small>'
       +'<b style="font-size:30px;letter-spacing:-.03em">'+sm.score+'<span style="font-size:14px;color:#6B7684">점</span></b></div>'
       +'<small style="color:#8B95A1;font-weight:700;font-size:12px">필수보장 '+sm.total+'개 기준</small></div>'
       +'<div style="height:9px;background:#E5E8EB;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+sm.score+'%;background:'+L.design.color+';border-radius:99px"></div></div>'
+      +'<div style="font-size:11.5px;color:#8B95A1;margin-top:7px">적정 100 · 과잉 80 · 부족 40 · 미가입 0점 평균이에요</div>'
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'
       +sm.groups.map(function(g){
           return '<div style="background:#fff;border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800">'+esc(g.name)
@@ -3778,14 +3781,14 @@ window.initRptExcelModule = function () {
     return groups.map(function(g){
       var body=g.rows.map(function(r,i){
         return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;'+(i?'border-top:1px solid #F2F4F6;':'')+'font-size:.93em;word-break:keep-all">'
-          +'<span>'+esc(r.label)+'</span><span style="font-weight:800;white-space:nowrap;margin-left:auto">'+esc(r.amountText)+'</span>'+pill(r.status)+'</div>';
+          +'<span>'+esc(r.label)+'</span>'+(r.status==='미가입'?'<span style="margin-left:auto">'+pill(r.status)+'</span>':'<span style="font-weight:800;white-space:nowrap;margin-left:auto">'+esc(r.amountText)+'</span>'+pill(r.status))+'</div>';
       }).join('');
       return '<div style="background:#fff;border-radius:13px;padding:13px 14px;margin-top:10px">'
         +'<div style="font-weight:800;font-size:.95em;margin-bottom:8px">'+esc(g.name)
         +(g.desc?'<small style="color:#8B95A1;font-weight:600;display:block;margin-top:2px;font-size:.82em">'+esc(g.desc)+'</small>':'')+'</div>'+body+'</div>';
     }).join('');
   }
-  function linkRowAmount(r){return (r.customerSum||0).toLocaleString()+'만원';}
+  function linkRowAmount(r){return fmtMan(r.customerSum||0);}
   function linkManText(v){v=Math.round(Number(v)||0);if(v>=10000){var e=Math.floor(v/10000),rest=v%10000;return e+'억'+(rest?(' '+rest.toLocaleString()+'만원'):'원');}return v.toLocaleString()+'만원';}
   function linkDateParts(s){var m=String(s||'').match(/(\d{4})[-./](\d{1,2})(?:[-./](\d{1,2}))?/);return m?{y:Number(m[1]),m:Number(m[2]),d:Number(m[3]||1)}:null;}
   function linkYmText(s){var p=linkDateParts(s);return p?(p.y+'년 '+p.m+'월'):String(s||'');}
@@ -4238,7 +4241,7 @@ window.initRptExcelModule = function () {
     for (var i = 0; i < rows.length; i++) if (rows[i].label === label) return rows[i];
     return null;
   }
-  function fmtMan(n) { return (Math.round((n || 0) * 10) / 10).toLocaleString('ko-KR') + '만원'; }
+  function fmtMan(n) { n = Math.round((n || 0) * 10) / 10; if (n >= 10000) { var e = Math.floor(n / 10000), r = Math.round(n % 10000); return e.toLocaleString('ko-KR') + '억' + (r ? ' ' + r.toLocaleString('ko-KR') + '만원' : '원'); } return n.toLocaleString('ko-KR') + '만원'; }
   function monthsLabel(m) {
     if (!(m >= 1)) return '1개월 미만';
     if (m >= 12) {
@@ -4292,7 +4295,7 @@ window.initRptExcelModule = function () {
     var cells = items.map(function (it) {
       return '<div style="width:' + (100 / cols).toFixed(2) + '%;box-sizing:border-box;padding:6px 6px;text-align:center;">'
         + '<div style="font-size:13px;font-weight:700;color:#4E5968;">' + esc(it.name) + '</div>'
-        + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-0.3px;">' + (it.sum > 0 ? fmtMan(it.sum) : '미가입') + '</div>'
+        + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-0.3px;">' + (it.sum > 0 ? fmtMan(it.sum) : '—') + '</div>'
         + pill(it.status)
         + '</div>';
     }).join('');
@@ -4989,7 +4992,8 @@ if (nextBud !== curBud) {
           +   '<div style="font-size:13px;font-weight:800;color:#4E5968;">실비 가입 (5세대 기준 가정)</div>'
           +   '<div style="font-size:12px;color:#8B95A1;margin-top:8px;">보험금으로 돌려받아요</div>'
           +   '<div style="font-size:26px;font-weight:800;color:#3182F6;letter-spacing:-0.5px;margin-top:2px;">' + fmtMan(refund) + '</div>'
-          +   '<div style="font-size:12px;color:#4E5968;margin-top:6px;">내 부담 ' + fmtMan(mine) + '</div>'
+          +   '<div style="font-size:12.5px;font-weight:800;color:#3182F6;margin-top:6px;">미가입보다 ' + fmtMan(refund) + ' 절감</div>'
+          +   '<div style="font-size:12px;color:#4E5968;margin-top:3px;">내 부담 ' + fmtMan(mine) + '</div>'
           + '</div></div>'
           + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:10px;">가정: ' + esc(ex.rateNote) + ' · ' + esc(ex.special) + '. 실제 금액은 가입 세대·특약·치료 내용에 따라 달라요.</div>');
       });
@@ -4999,7 +5003,7 @@ if (nextBud !== curBud) {
         return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #EDF0F3;">'
           + '<div style="font-size:14px;font-weight:800;color:#191F28;">' + esc(it.name) + '</div>'
           + '<div style="text-align:right;font-size:12.5px;color:#4E5968;font-weight:700;">현재 ' + (it.sum > 0 ? fmtMan(it.sum) : '미가입')
-          + (it.rec !== undefined ? ' / 권장 ' + fmtMan(it.rec) : '') + ' ' + pill(it.status) + '</div></div>';
+          + (it.rec !== undefined ? ' / 권장 ' + fmtMan(it.rec) : '') + (it.sum > 0 ? ' ' + pill(it.status) : '') + '</div></div>';
       }).join('');
       body += card(cardTitle('🔍 먼저 확인이 필요한 항목') + '<div style="margin-top:8px;">' + list + '</div>');
     } else {
