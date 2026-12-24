@@ -195,17 +195,48 @@ Firebase(Google, 회원 인증·데이터 저장), Vercel(호스팅), 카카오(
 /* ==========================================
    카카오 로그인 (Redirect 방식 — 2026-07-24 카카오 팝업 로그인 지원 종료에 따라 전환)
    - KAKAO_JS_KEY는 카카오 개발자 콘솔 > 내 애플리케이션 > 앱 키 > "JavaScript 키" 값입니다.
-     (가온 원 카카오 앱의 JS 키입니다. 카카오 로그인 Redirect URI와 JavaScript SDK 도메인·제품 링크 관리에 배포 도메인이 등록돼 있어야 합니다.)
+     (로그인은 가온 원 앱, 고객 리포트 카드 공유는 공유 전용 앱을 따로 씁니다. 두 앱 모두 JavaScript SDK 도메인에 배포 도메인이 등록돼 있어야 하고, 공유 앱은 제품 링크 관리에도 등록돼 있어야 합니다.)
    - 카카오 개발자 콘솔 > 카카오 로그인 > Redirect URI 메뉴에 아래 KAKAO_REDIRECT_URI 값을
      "정확히 그대로" 등록해야 합니다.
    - 카카오 개발자 콘솔 > 앱 설정 > 플랫폼에 이 사이트의 실제 배포 도메인을 등록해야 합니다.
 ========================================== */
-const KAKAO_JS_KEY = '509f19a52ba65d320ed2d19fa7086553'; // 가온 원 카카오 앱 JavaScript 키
+const KAKAO_JS_KEY = '509f19a52ba65d320ed2d19fa7086553'; // 가온 원 카카오 앱 JavaScript 키 (카카오 로그인 전용)
+const KAKAO_SHARE_JS_KEY = '3265699a3702433bad5b76e2cf36fa69'; // 공유 전용 카카오 앱 JavaScript 키 (카드 하단 앱 이름 분리용)
 const KAKAO_REDIRECT_URI = window.location.origin + window.location.pathname;
 
-if (window.Kakao && !window.Kakao.isInitialized()) {
-    window.Kakao.init(KAKAO_JS_KEY);
+// 카카오 SDK는 한 번에 하나의 앱으로만 초기화되므로, 로그인/공유 직전에 필요한 앱으로 전환한다.
+// 공유 후에는 공유 앱 상태로 남아 있어도 다음 카카오 로그인 직전에 로그인 앱으로 되돌린다.
+let gaonKakaoCurrentKey = '';
+function gaonEnsureKakaoApp(key) {
+    if (!window.Kakao) return false;
+    try {
+        if (window.Kakao.isInitialized() && gaonKakaoCurrentKey === key) return true;
+        if (window.Kakao.isInitialized() && typeof window.Kakao.cleanup === 'function') {
+            window.Kakao.cleanup();
+        }
+        if (window.Kakao.isInitialized()) return false; // 다른 앱으로 남은 상태면 잘못 보내지 않는다
+        window.Kakao.init(key);
+        gaonKakaoCurrentKey = key;
+        return window.Kakao.isInitialized();
+    } catch (e) {
+        return false;
+    }
 }
+gaonEnsureKakaoApp(KAKAO_JS_KEY);
+
+// 고객 리포트 카드 공유는 공유 전용 앱으로 보낸다(로그인 앱 이름이 카드 하단에 뜨지 않게).
+window.gaonKakaoShareSendDefault = function(feed) {
+    if (!gaonEnsureKakaoApp(KAKAO_SHARE_JS_KEY)) return false;
+    if (window.Kakao.Share && window.Kakao.Share.sendDefault) {
+        window.Kakao.Share.sendDefault(feed);
+        return true;
+    }
+    if (window.Kakao.Link && window.Kakao.Link.sendDefault) {
+        window.Kakao.Link.sendDefault(feed);
+        return true;
+    }
+    return false;
+};
 
 window.handleKakaoLogin = function() {
     const errorMsg = document.getElementById('kakao-login-error');
@@ -216,6 +247,11 @@ window.handleKakaoLogin = function() {
         return;
     }
 
+    // 공유 전용 앱으로 전환된 상태일 수 있어 로그인 앱으로 되돌린 뒤 진행합니다.
+    if (!gaonEnsureKakaoApp(KAKAO_JS_KEY)) {
+        if (errorMsg) { errorMsg.innerText = '❌ 카카오 SDK 초기화에 실패했습니다. 새로고침 후 다시 시도해주세요.'; errorMsg.style.display = 'block'; }
+        return;
+    }
     // 팝업 대신 페이지 전체가 카카오 로그인 화면으로 이동했다가 redirectUri로 돌아옵니다.
     window.Kakao.Auth.authorize({
     redirectUri: KAKAO_REDIRECT_URI,

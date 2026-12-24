@@ -2763,7 +2763,7 @@ window.initRptExcelModule = function () {
     renderReportLink();
   };
   window.rptExLinkCopyDomain=async function(){
-    try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 카카오 콘솔에서 이 사이트 카카오 앱을 열고 [앱] > [플랫폼 키] > [JavaScript 키] > JavaScript SDK 도메인에 붙여넣어 등록해 주세요.');}
+    try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 카카오 콘솔에서 공유 전용 카카오 앱을 열고 [앱] > [플랫폼 키] > [JavaScript 키] > JavaScript SDK 도메인에 붙여넣어 등록해 주세요.');}
     catch(e){prompt('아래 주소를 복사해 JavaScript SDK 도메인에 등록해 주세요.','https://gaoninsu.vercel.app');}
   };
   function linkLogoHtml(L){
@@ -2891,7 +2891,7 @@ window.initRptExcelModule = function () {
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
         +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
-        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면 카카오 개발자 콘솔에서 <b>이 사이트 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣어야 해요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
+        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨면 카카오 개발자 콘솔에서 <b>공유 전용 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣어야 해요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
         +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div></div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
@@ -3253,8 +3253,7 @@ window.initRptExcelModule = function () {
       buttons:[{title:'자세히 보기',link:{mobileWebUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id),webUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id)}}]
     };
     try{
-      if(window.Kakao&&window.Kakao.Share&&window.Kakao.Share.sendDefault){window.Kakao.Share.sendDefault(feed);return;}
-      if(window.Kakao&&window.Kakao.Link&&window.Kakao.Link.sendDefault){window.Kakao.Link.sendDefault(feed);return;}
+      if(window.gaonKakaoShareSendDefault&&window.gaonKakaoShareSendDefault(feed))return;
       throw new Error('kakao-unavailable');
     }catch(e){
       await window.rptExLinkCopy();
