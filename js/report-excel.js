@@ -1880,10 +1880,31 @@ window.initRptExcelModule = function () {
       'html.gaon-dark .rptex-link-dots button.on{box-shadow:0 0 0 2px #EAF1FC;}',
       'html.gaon-dark .rptex-link-phone-label{color:#9DB9E4 !important;opacity:1;}',
       '.rptex-link-phone-label{font-size:12px;font-weight:800;opacity:.7;margin-bottom:9px;}',
-      '.rptex-link-needchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}',
-      '.rptex-link-needchips button{border:1px solid rgba(125,211,252,.5);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:99px;cursor:pointer;}',
-      '.rptex-link-needchips button:hover{background:rgba(56,189,248,.14);}',
-      '.rptex-link-needchips button.on{background:#3182F6;border-color:#3182F6;color:#fff;}',
+      '.rptex-need-tools{display:flex;gap:8px;margin-top:10px;}',
+      '.rptex-need-search{flex:1;min-width:0;border:1px solid rgba(125,211,252,.4);background:rgba(127,160,210,.08);color:inherit;font:inherit;font-size:13px;padding:9px 12px;border-radius:11px;}',
+      '.rptex-need-only{border:1px solid rgba(125,211,252,.4);background:transparent;color:inherit;font:inherit;font-weight:800;font-size:12.5px;padding:0 13px;border-radius:11px;cursor:pointer;}',
+      '.rptex-need-only.on{background:#3182F6;border-color:#3182F6;color:#fff;}',
+      '.rptex-need-gtitle{font-size:12px;font-weight:900;color:#2F7DE1;margin:15px 2px 7px;}',
+      'html.gaon-dark .rptex-need-gtitle{color:#7DD3FC !important;}',
+      '.rptex-need-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}',
+      '@media(max-width:640px){.rptex-need-grid{grid-template-columns:1fr;}}',
+      '.rptex-need-row{display:flex;align-items:center;gap:9px;width:100%;height:100%;text-align:left;border:1px solid rgba(125,211,252,.3);background:rgba(127,160,210,.05);color:inherit;font:inherit;padding:10px 11px;border-radius:12px;cursor:pointer;}',
+      '.rptex-need-row.on{background:#1D4ED8 !important;border-color:#60A5FA !important;color:#fff !important;box-shadow:0 4px 16px rgba(49,130,246,.45);}',
+      '.rptex-need-chk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(96,165,250,.75);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;}',
+      '.rptex-need-row.on .rptex-need-chk{background:#fff;border-color:#fff;color:#1D4ED8;}',
+      '.rptex-need-tt{flex:1;min-width:0;}',
+      '.rptex-need-tt b{display:block;font-size:13.5px;line-height:1.35;}',
+      '.rptex-need-tt small{display:block;opacity:.68;font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+      '.rptex-need-eye{flex:none;border:1px solid rgba(96,165,250,.6);background:transparent;color:#2F7DE1;font:inherit;font-weight:800;font-size:11.5px;padding:6px 10px;border-radius:99px;cursor:pointer;}',
+      'html.gaon-dark .rptex-need-eye{color:#BFDBFE !important;}',
+      '.rptex-need-row.on .rptex-need-eye{border-color:rgba(255,255,255,.75);color:#fff !important;}',
+      '.rptex-need-fold{width:100%;text-align:left;border:0;background:transparent;color:inherit;opacity:.75;font:inherit;font-weight:800;font-size:12.5px;padding:8px 2px;cursor:pointer;}',
+      '.rptex-need-count{font-size:12.5px;font-weight:800;color:#2F7DE1;margin:10px 2px 0;}',
+      'html.gaon-dark .rptex-need-count{color:#BFDBFE !important;}',
+      '.rptex-need-modal{position:fixed;inset:0;background:rgba(4,10,20,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;}',
+      '.rptex-need-sheet{background:#fff;color:#191F28;width:min(460px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:16px;}',
+      '.rptex-need-sheet h4{margin:0 0 10px;font-size:15.5px;}',
+      '.rptex-need-close{width:100%;border:0;background:#3182F6;color:#fff;font:inherit;font-weight:900;padding:13px;border-radius:12px;cursor:pointer;margin-top:12px;}',
       'html.gaon-dark .rptex-link-screen{background:#ffffff !important;color:#191F28 !important;color-scheme:light;}',
       'html.gaon-dark .rptex-link-screen .rptex-link-phead,html.gaon-dark .rptex-link-screen .rptex-link-hero,html.gaon-dark .rptex-link-screen .rptex-link-agent b,html.gaon-dark .rptex-link-screen .rptex-link-pbody>b{color:#191F28 !important;}',
       'html.gaon-dark .rptex-link-share{background:#ffffff !important;color:#191F28 !important;color-scheme:light;}',
@@ -3406,6 +3427,29 @@ window.initRptExcelModule = function () {
     if(k>=0)L.needCards.splice(k,1);else L.needCards.push(j.file);
     linkSaveSettings(L);renderReportLink();
   };
+  window.rptExLinkNeedOnly=function(){var L=linkState();L.needOnly=!L.needOnly;renderReportLink();};
+  window.rptExLinkNeedFold=function(g){var L=linkState();L.needOpen=L.needOpen||{};L.needOpen[g]=!L.needOpen[g];renderReportLink();};
+  window.rptExLinkNeedSearch=function(v){
+    var L=linkState();L.needQ=v;var q=String(v||'').trim();
+    document.querySelectorAll('.rptex-need-row').forEach(function(r){
+      r.style.display=(!q||r.getAttribute('data-title').indexOf(q)>=0)?'':'none';});
+    document.querySelectorAll('.rptex-need-group').forEach(function(g){
+      var any=false;g.querySelectorAll('.rptex-need-row').forEach(function(r){if(r.style.display!=='none')any=true;});
+      g.style.display=any?'':'none';});
+  };
+  window.rptExLinkNeedPreview=function(i){
+    var j=linkNeedJobs()[i];if(!j)return;
+    var old=document.getElementById('rptex-need-modal');if(old)old.remove();
+    var m=document.createElement('div');m.id='rptex-need-modal';m.className='rptex-need-modal';
+    m.innerHTML='<div class="rptex-need-sheet"><h4>'+esc(j.title)+'</h4>'
+      +'<div id="rptex-need-pvwrap" style="overflow:hidden"><div id="rptex-need-pv" style="width:640px;transform-origin:top left">'+j.build()+'</div></div>'
+      +'<button type="button" class="rptex-need-close" onclick="document.getElementById(\'rptex-need-modal\').remove()">닫기</button></div>';
+    m.onclick=function(e){if(e.target===m)m.remove();};
+    document.body.appendChild(m);
+    var pv=document.getElementById('rptex-need-pv'),wrap=document.getElementById('rptex-need-pvwrap');
+    var scale=Math.min(1,wrap.clientWidth/640);
+    pv.style.transform='scale('+scale+')';wrap.style.height=(pv.scrollHeight*scale)+'px';
+  };
   window.rptExLinkCopyDomain=async function(){
     try{await navigator.clipboard.writeText('https://gaoninsu.vercel.app');showToast('주소가 복사됐어요. 공유 전용 카카오 앱에서 ① JavaScript SDK 도메인과 ② 제품 링크 관리 웹 도메인 두 곳에 등록하고, 제품 링크 관리 웹 도메인에도 이 주소를 추가해 주세요.');}
     catch(e){prompt('아래 주소를 복사해 JavaScript SDK 도메인과 제품 링크 관리 웹 도메인에도 등록해 주세요.','https://gaoninsu.vercel.app');}
@@ -3446,12 +3490,32 @@ window.initRptExcelModule = function () {
       var needChips='';
       if(it.id==='need'){
         var selFiles=linkNeedSel(L).map(function(j){return j.file;});
-        needChips='<div class="rptex-link-needchips">'+linkNeedJobs().map(function(j,ji){
-          var on=selFiles.indexOf(j.file)>=0;
-          return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" title="'+esc(j.desc||j.title)+'" onclick="window.rptExLinkNeedToggle('+ji+')">'
-            +(j.recommended?'⭐ ':'')+esc(j.title)+(on?' ✓':'')+'</button>';
-        }).join('')+'</div>'
-        +'<small>'+(selFiles.length?'고른 카드 '+selFiles.length+'장만 링크에 들어가요.':'고른 카드가 없어요. 보낼 카드를 눌러 골라주세요.')+'</small>';
+        var GROUP_OF=function(j){
+          if(['peer.png','healthy.png','renewal.png'].indexOf(j.file)>=0)return 0;
+          if(['cancer-cost.png','female-cost.png','male-cost.png','cancer-stage.png','brain.png','heart.png'].indexOf(j.file)>=0)return 1;
+          if(['medical.png','fire.png','driver.png'].indexOf(j.file)>=0)return 2;
+          return /^(Beta|미분류|기타)/.test(j.title)?4:3;
+        };
+        var GNAMES=['추천 · 또래/갱신','질병 · 치료','실손 · 화재 · 운전자','카테고리별 점검','기타'];
+        var jobsAll=linkNeedJobs().map(function(j,ji){return {j:j,ji:ji,g:GROUP_OF(j)};});
+        if(L.needOnly)jobsAll=jobsAll.filter(function(x){return selFiles.indexOf(x.j.file)>=0;});
+        needChips='<div class="rptex-need-tools"><input type="search" class="rptex-need-search" placeholder="카드 이름으로 찾기" value="'+esc(L.needQ||'')+'" oninput="window.rptExLinkNeedSearch(this.value)">'
+          +'<button type="button" class="rptex-need-only'+(L.needOnly?' on':'')+'" onclick="window.rptExLinkNeedOnly()">고른 것만</button></div>'
+          +'<div class="rptex-need-count">'+(selFiles.length?'고른 카드 '+selFiles.length+'장만 링크에 들어가요.':'고른 카드가 없어요. 보낼 카드를 눌러 골라주세요.')+'</div>'
+          +GNAMES.map(function(gn,g){
+            var items=jobsAll.filter(function(x){return x.g===g;});
+            if(!items.length)return '';
+            var foldable=g>=3,open=!foldable||(L.needOpen&&L.needOpen[g])||L.needOnly||(L.needQ||'').trim();
+            var head='<div class="rptex-need-gtitle">'+gn+' · '+items.length+'장</div>';
+            if(!open)return '<div class="rptex-need-group">'+head+'<button type="button" class="rptex-need-fold" onclick="window.rptExLinkNeedFold('+g+')">펼쳐서 보기 ⌄</button></div>';
+            return '<div class="rptex-need-group">'+head+'<div class="rptex-need-grid">'+items.map(function(x){
+              var on=selFiles.indexOf(x.j.file)>=0;
+              return '<div class="rptex-need-row'+(on?' on':'')+'" data-title="'+esc(x.j.title)+'" role="button" tabindex="0" aria-pressed="'+on+'" onclick="window.rptExLinkNeedToggle('+x.ji+')">'
+                +'<span class="rptex-need-chk">'+(on?'✓':'')+'</span>'
+                +'<span class="rptex-need-tt"><b>'+(x.j.recommended?'⭐ ':'')+esc(x.j.title)+'</b><small>'+esc(x.j.desc||'')+'</small></span>'
+                +'<button type="button" class="rptex-need-eye" onclick="event.stopPropagation();window.rptExLinkNeedPreview('+x.ji+')">미리보기</button></div>';
+            }).join('')+'</div>'+(foldable?'<button type="button" class="rptex-need-fold" onclick="window.rptExLinkNeedFold('+g+')">접기 ⌃</button>':'')+'</div>';
+          }).join('');
       }
       return '<div class="rptex-link-src"><div><b>'+esc(it.name)+'</b><span class="rptex-link-tag">'+esc(it.tag)+'</span></div>'
         +'<small>'+esc(it.desc)+'</small>'+needChips+'<div class="rptex-link-ctl"><div class="rptex-link-seg">'+seg+'</div>'
