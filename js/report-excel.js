@@ -3421,8 +3421,11 @@ window.initRptExcelModule = function () {
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
         +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
-        +'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨거나, <b>자세히 보기를 눌렀는데 고객 리포트가 아닌 다른 사이트로 가면</b> 카카오 개발자 콘솔에서 <b>공유 전용 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣고, 특히 <b>제품 링크 관리 웹 도메인에 이 주소가 없으면</b> 자세히 보기 링크가 기본 도메인으로 등록된 다른 사이트로 바꿔 보내져요. 이 주소를 추가하면 자세히 보기는 고객 리포트로 가고, 카드 하단 출처는 기본 도메인 사이트로 그대로 가요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
-        +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div></div></div>':'')
+        +((window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())
+          ?'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨거나, <b>자세히 보기를 눌렀는데 고객 리포트가 아닌 다른 사이트로 가면</b> 카카오 개발자 콘솔에서 <b>공유 전용 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣고, 특히 <b>제품 링크 관리 웹 도메인에 이 주소가 없으면</b> 자세히 보기 링크가 기본 도메인으로 등록된 다른 사이트로 바꿔 보내져요. 이 주소를 추가하면 자세히 보기는 고객 리포트로 가고, 카드 하단 출처는 기본 도메인 사이트로 그대로 가요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
+          +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div>'
+          :'<div class="rptex-link-note">카카오 카드 전송이 안 되면 링크 복사로 보내세요.</div>')
+        +'</div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
       +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요. 이미 만든 링크는 수정 후 ‘같은 링크에 반영’을 눌러야 새 내용이 들어가요.</div>'
