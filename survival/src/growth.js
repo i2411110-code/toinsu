@@ -155,7 +155,7 @@ export function weaponDamageMult(mods, weaponId) {
 // 캐릭터 전용 기본 공격: 무기 칸을 차지하지 않고 레벨업 카드로 Lv.1~5 강화,
 // Lv.5 + 지정 패시브 Lv.3에서 진화한다.
 export const BASIC_DEFS = {
-  gaon:   { id: 'gaon', name: '북극 포효', evoName: '대지진 포효', mat: 'max_hp', matName: '체력', color: '#38bdf8', mark: '포', cd: 3.2, dmg: 18, range: 170,
+  gaon:   { id: 'gaon', name: '북극 포효', evoName: '대지진 포효', mat: 'max_hp', matName: '체력', color: '#38bdf8', mark: '포', cd: 3.2, dmg: 22, range: 170,
     levels: ['주변 적에게 충격파 피해와 밀어내기', '피해 +22%, 반경 +8%, 쿨다운 -6%', '밀어내기 강화, 보스에게 둔화', '피해·반경·쿨다운 추가 강화', '충격파 2연속'],
     evoDesc: '충격파 3연속, 마지막 파동에 0.5초 기절' },
   fisher: { id: 'fisher', name: '찌 던지기', evoName: '황금 낚싯바늘', mat: 'magnet', matName: '자석', color: '#0ea5e9', mark: '찌', cd: 2.2, dmg: 22, range: 520,
@@ -170,7 +170,7 @@ export const BASIC_DEFS = {
   shadow: { id: 'shadow', name: '그림자 분신', evoName: '무영참', mat: 'luck', matName: '행운', color: '#a78bfa', mark: '분', cd: 2.6, dmg: 30, range: 560,
     levels: ['분신이 돌진해 베기, 치명타 가능', '피해 +22%, 사거리 +8%, 쿨다운 -6%', '분신 2연속 베기', '쿨다운 추가 -12%, 치명타 피해 강화', '분신 3연속, 체력 낮은 적 추가 피해'],
     evoDesc: '처치하면 쿨다운 초기화, 다음 베기 치명타 확정' },
-  golden: { id: 'golden', name: '황금 종소리', evoName: '황금 종탑', mat: 'growth', matName: '성장', color: '#f59e0b', mark: '종', cd: 3.6, dmg: 14, range: 230,
+  golden: { id: 'golden', name: '황금 종소리', evoName: '황금 종탑', mat: 'growth', matName: '성장', color: '#f59e0b', mark: '종', cd: 3.6, dmg: 17, range: 230,
     levels: ['주변 적 약화, 가끔 서리 조각 +1', '피해 +22%, 반경 +8%, 쿨다운 -6%', '약화 강화, 서리 조각 확률 증가', '경험치 구슬 끌어당김, 쿨다운 추가 -12%', '종소리 2연속, 서리 조각 상한 증가'],
     evoDesc: '행운 폭발 추가 피해, 서리 조각·경험치 보너스 강화' },
 };
@@ -183,6 +183,7 @@ export class BasicAttack {
     this.level = 1; this.evolved = false;
     this.timer = 1.2; this.fx = []; this.zones = []; this.queue = [];
     this.bellShards = 0; this.healTimer = 30; this.nextCrit = false;
+    this.zoneTime = 0; this.zoneHitAt = new WeakMap();
   }
   get def() { return BASIC_DEFS[this.charId]; }
   get displayName() { return this.evolved ? this.def.evoName : this.def.name; }
@@ -217,6 +218,12 @@ export class BasicAttack {
   }
   addFx(x, y, size, dur = .55) { this.fx.push({ x, y, size, t: 0, dur }); }
   later(delay, fn) { this.queue.push({ t: delay, fn }); }
+  // 한 번의 발동(cast) 안에서 같은 적의 두 번째 타격부터 50%만 적용한다.
+  hit(cast, enemy, dmg) {
+    const repeated = cast.has(enemy);
+    cast.add(enemy);
+    enemy.takeDamage(repeated ? dmg * .5 : dmg);
+  }
   pullOrbs(game, maxD, dist, boost) {
     const p = game.player;
     for (const o of game.expOrbs || []) {
@@ -236,20 +243,28 @@ export class BasicAttack {
     const due = this.queue.filter((q) => q.t <= 0);
     this.queue = this.queue.filter((q) => q.t > 0);
     for (const q of due) q.fn();
-    // 덩굴 존 지속 피해
+    // 덩굴 존 지속 피해: 지대가 겹쳐도 적마다 0.5초에 가장 강한 지대 한 번만 적용한다.
+    this.zoneTime += dt;
+    let zoneDue = false;
     for (const z of this.zones) {
       z.t -= dt; z.tick -= dt; z.age += dt;
-      if (z.tick <= 0) {
-        z.tick = .5;
-        for (const e of game.enemies) {
-          if (Math.hypot(e.x - z.x, e.y - z.y) >= z.radius) continue;
+      if (z.tick <= 0) { z.tick = .5; zoneDue = true; }
+    }
+    if (zoneDue) {
+      for (const e of game.enemies) {
+        const covering = this.zones.filter((z) => Math.hypot(e.x - z.x, e.y - z.y) < z.radius);
+        if (!covering.length) continue;
+        const strongest = covering.reduce((best, z) => z.dmg > best.dmg ? z : best);
+        const bind = covering.some((z) => z.bind && z.age < 1);
+        const pct = Math.max(...covering.map((z) => bind ? (e.boss ? .6 : .95) : (e.boss ? .4 : z.slowPct)));
+        e.slowTimer = Math.max(e.slowTimer || 0, .6);
+        e.slowPct = Math.max(e.slowPct || 0, pct);
+        const lastHit = this.zoneHitAt.get(e);
+        if (lastHit === undefined || this.zoneTime - lastHit >= .5 - 1e-9) {
           const before = e.hp;
-          e.takeDamage(z.dmg);
+          e.takeDamage(strongest.dmg);
+          this.zoneHitAt.set(e, this.zoneTime);
           if (this.evolved && before > 0 && e.hp <= 0) p.heal?.(1);
-          const bind = z.bind && z.age < 1;
-          const pct = bind ? (e.boss ? .6 : .95) : (e.boss ? .4 : z.slowPct);
-          e.slowTimer = Math.max(e.slowTimer || 0, .6);
-          e.slowPct = Math.max(e.slowPct || 0, pct);
         }
       }
     }
@@ -263,13 +278,14 @@ export class BasicAttack {
   }
   fire(game, st) {
     const p = game.player, lv = this.level, evo = this.evolved;
+    const cast = new Set(); // 지연 큐의 연속 타격도 같은 발동으로 묶는다.
     if (this.charId === 'gaon') {
       const waves = evo ? 3 : lv >= 5 ? 2 : 1;
       for (let i = 0; i < waves; i++) this.later(i * .28, () => {
         for (const e of game.enemies) {
           const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
           if (d >= st.range) continue;
-          e.takeDamage(st.dmg);
+          this.hit(cast, e, st.dmg);
           if (!e.boss && d > 1 && i === 0) { const kb = lv >= 3 ? 110 : 70; e.x += (dx / d) * kb; e.y += (dy / d) * kb; }
           if (e.boss && lv >= 3) { e.slowTimer = Math.max(e.slowTimer || 0, 1); e.slowPct = Math.max(e.slowPct || 0, .35); }
           if (evo && i === waves - 1) { e.slowTimer = Math.max(e.slowTimer || 0, e.boss ? .25 : .5); e.slowPct = 1; }
@@ -283,19 +299,22 @@ export class BasicAttack {
       const targets = this.nearestList(game, st.range, n);
       if (!targets.length) return false;
       const pulled = [];
+      // 찌 본타격을 먼저 모두 적용해 물보라·충돌 피해보다 우선한다.
       for (const t of targets) {
-        t.takeDamage(st.dmg);
+        this.hit(cast, t, st.dmg);
         this.addFx(t.x, t.y, 90);
         const dx = p.x - t.x, dy = p.y - t.y, d = Math.hypot(dx, dy) || 1;
         if (!t.boss) {
           const pull = Math.min(Math.max(0, d - 80), 150 * (lv >= 2 ? 1.15 : 1));
           t.x += (dx / d) * pull; t.y += (dy / d) * pull; pulled.push(t);
         } else if (evo) { t.x += (dx / d) * 40; t.y += (dy / d) * 40; }
-        if (lv >= 4) for (const e of game.enemies) {
-          if (e !== t && Math.hypot(e.x - t.x, e.y - t.y) < 90) e.takeDamage(st.dmg * .5);
+      }
+      if (lv >= 4) for (const t of targets) {
+        for (const e of game.enemies) {
+          if (e !== t && Math.hypot(e.x - t.x, e.y - t.y) < 90) this.hit(cast, e, st.dmg * .5);
         }
       }
-      if (lv >= 5 && pulled.length >= 2) for (const t of pulled) t.takeDamage(st.dmg * .4); // 충돌 피해
+      if (lv >= 5 && pulled.length >= 2) for (const t of pulled) this.hit(cast, t, st.dmg * .4); // 충돌 피해
       if (evo) this.pullOrbs(game, st.range, 220, false);
       return true;
     }
@@ -321,7 +340,7 @@ export class BasicAttack {
           for (const e of game.enemies) {
             if (Math.hypot(e.x - tx, e.y - ty) >= st.range) continue;
             const frozen = (e.slowPct || 0) >= .9 && (e.slowTimer || 0) > 0;
-            e.takeDamage(st.dmg * (evo && frozen ? 1.6 : 1));
+            this.hit(cast, e, st.dmg * (evo && frozen ? 1.6 : 1));
             const freeze = lv >= 5 && Math.random() < .2;
             e.slowTimer = Math.max(e.slowTimer || 0, (freeze ? 1 : 1.6) * (1 + (this.mods.slow || 0)));
             e.slowPct = Math.max(e.slowPct || 0, freeze ? .95 : .45);
@@ -343,7 +362,7 @@ export class BasicAttack {
         let dmg = st.dmg * (crit ? (lv >= 4 ? 2.38 : 55 / 30) : 1);
         if (lv >= 5 && t.maxHp && t.hp < t.maxHp * .3) dmg *= 1.6;
         const before = t.hp;
-        t.takeDamage(dmg);
+        this.hit(cast, t, dmg);
         if (crit) game.createFloatingText?.('치명타!', t.x, t.y - 30, '#c084fc');
         this.addFx(t.x, t.y, 120);
         if (evo && before > 0 && t.hp <= 0) { this.timer = Math.min(this.timer, .1); this.nextCrit = true; }
@@ -355,8 +374,8 @@ export class BasicAttack {
     for (let i = 0; i < waves; i++) this.later(i * .3, () => {
       for (const e of game.enemies) {
         if (Math.hypot(e.x - p.x, e.y - p.y) >= st.range) continue;
-        e.takeDamage(st.dmg);
-        if (evo) e.takeDamage(st.dmg * .8); // 행운 폭발
+        this.hit(cast, e, st.dmg);
+        if (evo) this.hit(cast, e, st.dmg * .8); // 행운 폭발
         e.slowTimer = Math.max(e.slowTimer || 0, 1.2);
         e.slowPct = Math.max(e.slowPct || 0, lv >= 3 ? .4 : .25); // 약화
       }
