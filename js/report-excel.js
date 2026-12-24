@@ -3593,15 +3593,15 @@ window.initRptExcelModule = function () {
         .replace(/margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;(background:#[0-9A-Fa-f]{6};)?/g,'margin-top:0;background:transparent;border-radius:0;padding:14px 0;border-bottom:1px solid #EEF0F3;')
         .replace(/border-radius:18px;padding:22px 24px/g,'border-radius:14px;padding:16px')
         .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:5px 0 8px;white-space:nowrap')
-        .replace(/width:(\d+\.\d\d)%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:calc($1% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border:1px solid #E5E8EB;border-radius:12px;margin:3px')
-        .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:1px solid #E5E8EB;border-radius:12px;padding:10px 4px;text-align:center')
-        .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border:1px solid #E5E8EB;border-radius:12px;padding:10px 6px;text-align:center')
-        .replace(/(width:49%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};/g,'$1background:transparent;border:1px solid #E5E8EB;')
+        .replace(/width:(\d+\.\d\d)%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:calc($1% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border:1px solid #D1D6DB;border-radius:12px;margin:3px')
+        .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:1px solid #D1D6DB;border-radius:12px;padding:10px 4px;text-align:center')
+        .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border:1px solid #D1D6DB;border-radius:12px;padding:10px 6px;text-align:center')
+        .replace(/(width:49%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};/g,'$1background:transparent;border:1px solid #D1D6DB;')
         .replace(/margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px/g,'margin-top:0;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid #F2F4F6');
     };
     var itemCard=function(x){
       if(x.id==='need'){var sel=linkNeedSel(L);
-        return '<div style="background:#fff;border-radius:'+L.design.radius+';padding:6px 16px 12px;margin-bottom:24px">'
+        return '<div style="background:transparent;padding:2px 0 12px;margin-bottom:24px">'
           +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;background:transparent;margin:'+(i?'10px':'0')+' 0 0;'+(i?'border-top:1px solid #E5E8EB;padding-top:10px;':'')+'line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
             :'<div style="color:#8B95A1;font-size:.9em">고른 카드가 없어요.</div>')
           +'<div style="text-align:center;color:#1B64DA;font-weight:800;font-size:13px;padding:12px 4px 2px">내 보장 기준 맞는지 물어보기 ›</div></div>';}
