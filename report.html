@@ -102,7 +102,6 @@
 .back{border:0;background:#eef4ff;color:var(--acc,#1b64da);border-radius:999px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;margin-bottom:16px}
 .field{margin:13px 0}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.field input{width:100%;border:1px solid #e5e8eb;border-radius:11px;padding:12px;font:inherit;font-size:16px}
 .calcResult{background:#eef4ff;border-radius:15px;padding:16px;line-height:1.7;color:#4e5968}.calcResult b{font-size:1.25em;color:var(--acc,#1b64da)}
-.thanksCard{background:#f7f8fa;border-radius:var(--rad,16px);padding:18px;margin-bottom:26px}.thanksCard b{font-size:1.08em}.thanksCard p{color:#6b7684;line-height:1.65;margin:7px 0 0}
 @media(max-width:420px){.ppage{padding-left:16px;padding-right:16px}.pages{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div class="wrap" id="wrap">
@@ -116,7 +115,6 @@
     <section class="ppage" id="page-pension"></section>
     <section class="ppage" id="page-claim"></section>
     <section class="ppage" id="page-faq"></section>
-    <section class="ppage" id="page-thanks"></section>
     <section class="ppage" id="page-insight"></section>
     <section class="ppage" id="page-doc"></section>
   </div>
@@ -125,7 +123,7 @@
 <script>
 var ID=new URLSearchParams(location.search).get('id')||'';
 var DATA=null, curPage='home', claimSel={};
-var PAGE_NAMES={home:'메인',guide:'보장 가이드',pension:'연금·저축 가이드',claim:'보험금 청구 서류 안내',faq:'FAQ',insight:'담당자 소개',thanks:'가입 감사'};
+var PAGE_NAMES={home:'메인',guide:'보장 가이드',pension:'연금·저축 가이드',claim:'보험금 청구 서류 안내',faq:'FAQ',insight:'담당자 소개'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function won(n){return Number(n||0).toLocaleString('ko-KR');}
 function showState(title,msg,needPass){
@@ -379,22 +377,11 @@ function showPage(p){
   document.getElementById('page-'+p).classList.add('on');
   document.getElementById('menu').classList.remove('open');
   window.scrollTo({top:0});
-  var thanksEl=document.getElementById('page-thanks');
-  thanksEl.innerHTML='<p class="hero">가입해 주셔서<br>감사합니다</p>'
-    +'<p class="herosub">가입 내용과 앞으로 챙길 일정을 한곳에서 확인할 수 있습니다.</p>'
-    +'<div class="thanksCard"><b>다음 확인</b><p>증권과 보장 내용을 확인하고 궁금한 점을 남겨 주세요.</p></div>'
-    +'<button class="doc" type="button" id="thanksGo"><span>내 보험 한눈에 보기<small>메인으로 이동</small></span><span>›</span></button>'
-    +agentHtml();
-  document.getElementById('thanksGo').onclick=function(){showPage('home');};
   var insightEl=document.getElementById('page-insight');
   insightEl.innerHTML='<div class="who">담당자 소개</div><p class="hero" style="font-size:1.5em">담당자 소개</p>'
     +'<p class="herosub">상담 방식과 연락 방법을 소개합니다.</p>'+agentHtml();
   bindCopyPhone(document);
   paintMenu();
-  if(DATA.menuVersion>=2){
-    if(DATA.thanksMode==='page')showPage('thanks');
-    else if(DATA.firstPage&&menuList().some(function(m){return m.id===DATA.firstPage;}))showPage(DATA.firstPage);
-  }
   scaleNeedCards();
 }
 function scaleNeedCards(){
@@ -413,7 +400,7 @@ function jump(id){
 }
 function menuList(){
   if(DATA.menuVersion>=2&&Array.isArray(DATA.menus)&&DATA.menus.length){
-    return DATA.menus.filter(function(m){return m&&m.on&&document.getElementById('page-'+m.id);})
+    return DATA.menus.filter(function(m){return m&&m.id!=='thanks'&&m.on&&document.getElementById('page-'+m.id);})
       .map(function(m){return {id:m.id,label:String(m.label||PAGE_NAMES[m.id]||'메뉴')};});
   }
   var chosen=DATA.pagesChosen?(DATA.pages||[]):['guide','pension','claim','faq'];
@@ -444,7 +431,7 @@ function render(expiresAt){
 
   var items=DATA.items||[];
   var order={overview:0,need:1,must:2};
-  var sorted=items.filter(function(x){return x.place!=='off';}).slice()
+  var sorted=items.filter(function(x){return x.id!=='thanks'&&x.place!=='off';}).slice()
     .sort(function(a,b){return (order[a.id]==null?9:order[a.id])-(order[b.id]==null?9:order[b.id]);});
   var main=sorted.filter(function(x){return x.id==='overview'||x.place==='main';});
   var more=sorted.filter(function(x){return x.id!=='overview'&&x.place==='more';});
@@ -453,8 +440,6 @@ function render(expiresAt){
   home.innerHTML='<div class="who">'+esc(DATA.customerName||'고객')+'님께</div>'
     +'<p class="hero">소중한 보험,<br>한곳에서 챙겨드릴게요</p>'
     +'<p class="herosub">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</p>'
-    +(DATA.menuVersion>=2&&(DATA.thanksMode||'section')==='section'
-      ?'<div class="thanksCard"><b>가입해 주셔서 감사합니다</b><p>궁금한 점이 생기면 언제든 편하게 연락 주세요.</p></div>':'')
     +((!items.some(function(x){return x.id==='overview'&&x.place!=='off';})&&((DATA.coverAcc||[]).length||(DATA.contractAcc||[]).length||(DATA.scenarioAcc||[]).length||(DATA.calendarAcc||[]).length))?itemHtml({id:'overview'}):'')
     +main.map(itemHtml).join('')
     +(more.length?'<div class="pcard" id="sec-more"><h3>더보기 자료</h3><p class="desc">아래에서 바로 확인해 보세요.</p></div>'+more.map(itemHtml).join(''):'')
@@ -519,6 +504,7 @@ function render(expiresAt){
     };
   });
   paintMenu();
+  if(DATA.menuVersion>=2&&DATA.firstPage&&DATA.firstPage!=='home'&&menuList().some(function(m){return m.id===DATA.firstPage;}))showPage(DATA.firstPage);
   scaleNeedCards();
   requestAnimationFrame(scaleNeedCards);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scaleNeedCards);

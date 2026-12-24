@@ -3276,7 +3276,7 @@ window.initRptExcelModule = function () {
       menus:[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},
         {id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},
         {id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}],
-      firstPage:'home',thanksMode:'section',scenarioInsurerDetail:true,previewThanksSeen:false,
+      firstPage:'home',scenarioInsurerDetail:true,
       days:'7',passMode:'none',password:'',
       created:null,busy:false,msg:''
     };
@@ -3341,6 +3341,9 @@ window.initRptExcelModule = function () {
     }).join('');
     var colors=['#3182f6','#12b76a','#7c5cff','#f79009','#f04452','#191f28'];
     if(!L.menus)L.menus=[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},{id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},{id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}];
+    L.menus=L.menus.filter(function(m){return m&&m.id!=='thanks';});
+    if(L.firstPage==='thanks')L.firstPage='home';
+    delete L.thanksMode; delete L.previewThanksSeen;
     var pageChk=L.menus.map(function(m,mi){
       return '<div draggable="true" ondragstart="window.rptExLinkMenuDragStart(event,'+mi+')" ondragover="event.preventDefault()" ondrop="window.rptExLinkMenuDrop(event,'+mi+')" '
         +'style="display:flex;gap:7px;align-items:center;padding:8px 9px;border:1px solid rgba(125,211,252,.35);border-radius:11px;margin:7px 0;opacity:'+(m.on?'1':'.45')+'">'
@@ -3351,10 +3354,6 @@ window.initRptExcelModule = function () {
         +'<button type="button" onclick="window.rptExLinkMenuMove('+mi+',1)" aria-label="아래로">↓</button>'
         +'<button type="button" class="'+(L.firstPage===m.id?'rptex-link-primary':'')+'" onclick="window.rptExLinkFirstPage('+mi+')">'+(L.firstPage===m.id?'첫 화면':'첫 화면으로')+'</button></div>';
     }).join('')
-      +'<label>가입 감사 위치</label><div class="rptex-link-seg">'
-      +[['section','메인 맨 위 섹션'],['page','별도 페이지']].map(function(o){
-        return '<button type="button" class="'+((L.thanksMode||'section')===o[0]?'on':'')+'" onclick="window.rptExLinkThanksMode(\''+o[0]+'\')">'+o[1]+'</button>';
-      }).join('')+'</div>'
       +'<label class="rptex-link-chk"><input type="checkbox" '+(L.scenarioInsurerDetail!==false?'checked':'')
       +' onchange="window.rptExLinkScenarioDetail(this.checked)">보장 시나리오 펼친 목록에 보험사별 금액 표시</label>'
       +'<div class="rptex-link-note">순서·이름·첫 화면을 바꾸면 오른쪽 고객 미리보기 메뉴에 바로 반영돼요. 이미 만든 링크는 ‘같은 링크에 반영’을 눌러야 새 메뉴와 시나리오 규칙이 들어가요.</div>';
@@ -3509,7 +3508,7 @@ window.initRptExcelModule = function () {
       }
       return '<div style="margin-bottom:22px"><b>'+esc(x.name)+'</b><div style="border:1px solid #EEF0F3;border-radius:12px;padding:14px;margin-top:9px;color:#6B7684;font-size:.9em">눌러서 한 화면에 크게 봐요.</div></div>';
     };
-    var menuPages=(L.menus||[]).filter(function(m){return m.on;}).map(function(m){return [m.id,m.label];});
+    var menuPages=(L.menus||[]).filter(function(m){return m.id!=='thanks'&&m.on;}).map(function(m){return [m.id,m.label];});
     el.innerHTML='<div class="rptex-link-phead" style="position:relative"><div>'+linkLogoHtml(L)+'</div>'
       +'<button type="button" aria-label="더보기 메뉴" aria-expanded="'+(!!L.previewMenu)+'" onclick="window.rptExLinkPreviewMenu()" style="border:0;background:transparent;font:inherit;font-size:20px;cursor:pointer;color:#191F28;padding:2px 4px">☰</button>'
       +(L.previewMenu?'<div style="position:absolute;top:calc(100% + 2px);right:14px;z-index:6;background:#fff;border:1px solid #EEF0F3;border-radius:16px;box-shadow:0 16px 40px rgba(25,31,40,.16);padding:8px;min-width:210px">'
@@ -3519,11 +3518,6 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님께</div>'
       +'<div class="rptex-link-hero">소중한 보험,<br>한곳에서 챙겨드릴게요</div>'
       +'<div style="color:#6B7684;line-height:1.65;margin-bottom:20px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
-      +((L.thanksMode||'section')==='section'
-        ?'<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b>가입해 주셔서 감사합니다</b><div style="color:#6B7684;font-size:.9em;line-height:1.65;margin-top:6px">궁금한 점이 생기면 언제든 편하게 연락 주세요.</div></div>'
-        :(!L.previewThanksSeen
-          ?'<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:20px;margin-bottom:24px"><b style="font-size:1.25em">가입해 주셔서 감사합니다</b><div style="color:#6B7684;font-size:.92em;line-height:1.65;margin:8px 0 14px">가입 내용과 앞으로 챙길 일정을 한곳에서 확인할 수 있어요.</div><button type="button" onclick="window.rptExLinkPreviewThanksGo()" style="border:0;background:'+L.design.color+';color:#fff;font:inherit;font-weight:800;padding:12px 16px;border-radius:12px;cursor:pointer">내 보험 한눈에 보기</button></div>'
-          :''))
       +main.map(itemCard).join('')
       +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">아래에서 바로 확인해 보세요.</div>'+more.map(itemCard).join('')+'</div>':'')
       +'<div><div class="rptex-link-agent"><span class="rptex-link-avatar">'
@@ -3564,8 +3558,6 @@ window.initRptExcelModule = function () {
   window.rptExLinkMenuDrop=function(e,i){e.preventDefault();var L=linkState();var from=linkMenuDragFrom;linkMenuDragFrom=null;
     if(from==null||from===i||!L.menus[from])return;var m=L.menus.splice(from,1)[0];L.menus.splice(i,0,m);renderReportLink();};
   window.rptExLinkFirstPage=function(i){var L=linkState();if(!L.menus[i])return;L.menus[i].on=true;L.firstPage=L.menus[i].id;linkSyncPages(L);renderReportLink();};
-  window.rptExLinkThanksMode=function(v){var L=linkState();L.thanksMode=v;L.previewThanksSeen=false;renderReportLink();};
-  window.rptExLinkPreviewThanksGo=function(){linkState().previewThanksSeen=true;paintLinkPreview();};
   window.rptExLinkScenarioDetail=function(on){linkState().scenarioInsurerDetail=!!on;paintLinkPreview();};
   window.rptExLinkDesign=function(k,v){linkState().design[k]=v;renderReportLink();};
   function linkResizeImg(file,maxPx,kind){
@@ -3747,11 +3739,11 @@ window.initRptExcelModule = function () {
       greeting:L.greeting,
       needCards:(L.items.some(function(x){return x.id==='need'&&x.place!=='off';})
         ?linkNeedSel(L).map(function(j){return {title:j.title,html:j.build()};}):[]),
-      items:L.items.map(function(x){return {id:x.id,place:x.place};}),
+      items:L.items.filter(function(x){return x.id!=='thanks';}).map(function(x){return {id:x.id,place:x.place};}),
       pages:(L.menus||[]).filter(function(m){return m.on&&['guide','pension','claim','faq'].indexOf(m.id)>=0;}).map(function(m){return m.id;}),
       pagesChosen:true,design:L.design,menuVersion:2,
-      menus:(L.menus||[]).map(function(m){return {id:m.id,label:String(m.label||'메뉴').slice(0,20),on:!!m.on};}),
-      firstPage:L.firstPage||'home',thanksMode:L.thanksMode||'section',
+      menus:(L.menus||[]).filter(function(m){return m&&m.id!=='thanks';}).map(function(m){return {id:m.id,label:String(m.label||'메뉴').slice(0,20),on:!!m.on};}),
+      firstPage:(L.firstPage&&L.firstPage!=='thanks')?L.firstPage:'home',
       scenarioInsurerDetail:L.scenarioInsurerDetail!==false,
       mustRows:(L.items.some(function(x){return x.id==='must'&&x.place!=='off';})?mustRows:[]),coverRows:[],
       coverAcc:(L.items.some(function(x){return x.id==='overview'&&x.place!=='off';})?coverAcc:[]),

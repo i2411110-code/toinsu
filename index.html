@@ -2904,7 +2904,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim.js?v=440"></script>
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=383"></script>
-        <script defer src="./js/report-excel.js?v=514"></script>
+        <script defer src="./js/report-excel.js?v=515"></script>
         <script defer src="./js/workmenu.js?v=427"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
@@ -2934,6 +2934,13 @@ window.GaonPetConfig = {
   try {
     var p = null;
     try { p = JSON.parse(localStorage.getItem('gaonPet:pos') || 'null'); } catch (e) {}
+    /* v515: 옛 기본값(bottom 76)으로 저장된 위치는 새 기본값 176으로 옮긴다.
+       gaon-pet.js는 저장된 bottom을 인라인 스타일로 적용해 GaonPetConfig.bottom을 덮으므로,
+       기본값만 바꿔서는 드래그 이력이 있는 화면에서 위치가 바뀌지 않았다. */
+    if (p && typeof p.bottom === 'number' && p.bottom <= 76) {
+      p.bottom = 176;
+      try { localStorage.setItem('gaonPet:pos', JSON.stringify(p)); } catch (e) {}
+    }
     if (p && typeof p.x === 'number' && !p.defaultRight) return;
     var size = (window.GaonPetConfig && window.GaonPetConfig.size) || 110;
     var w = Math.round(256 * size / 220);   // gaon-pet.js 루트 너비(W) 계산과 동일
@@ -7873,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v514'; window.GAON_VERSION=VER;
+var VER='v515'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8258,7 +8265,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v514',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v515',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8266,7 +8273,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v514'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v515'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8567,14 +8574,26 @@ html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-menu>span:not(.
 html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:64px !important;}
 @media(min-width:1001px){
  html body.gaon-analysis-collapsed #gof-db:not(#gd-none){padding-right:40px !important;}
- /* v513: 독 본체는 화면 밖으로 완전히 숨기고 펼치기 버튼만 가장자리에 남긴다 */
- html body.gaon-analysis-collapsed .gd-dock:not(#gd-none){right:0 !important;transform:translate(calc(100% + 28px),-50%) !important;visibility:hidden !important;pointer-events:none !important;transition:transform .28s ease,visibility 0s linear .28s !important;}
- html body.gaon-analysis-collapsed.gaon-dock-open .gd-dock:not(#gd-none){transform:translate(-18px,-50%) !important;visibility:visible !important;pointer-events:auto !important;transition:transform .28s ease !important;}
- .gd-dock .gdock-edge{display:none !important;}
- #gdock-expand-btn{display:none;}
- html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn{display:grid !important;place-items:center;position:fixed;right:0;top:50%;transform:translateY(-50%);width:28px;height:76px;padding:0;color:#E0F2FE;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#123A6E,#0B2447);border:1px solid rgba(125,211,252,.55);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 20px rgba(2,10,26,.35);z-index:9001;}
- html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn:hover{width:32px;color:#fff;}
 }
+/* v515: 독 숨김은 화면 폭과 무관하게 적용한다. 기존에는 min-width:1001px 안에만 있어
+   1000px 이하(줌·폴드·좁은 창)에서는 하단 독이 그대로 보였다.
+   transform만이 아니라 visibility·opacity·pointer-events까지 함께 꺼서 본체가 남지 않게 한다. */
+html body.gaon-analysis-collapsed:not(.gaon-dock-open) .gd-dock:not(#gd-none):not(#gd-none2){visibility:hidden !important;opacity:0 !important;pointer-events:none !important;transition:transform .28s ease,opacity .2s ease,visibility 0s linear .28s !important;}
+html body.gaon-analysis-collapsed.gaon-dock-open .gd-dock:not(#gd-none):not(#gd-none2){visibility:visible !important;opacity:1 !important;pointer-events:auto !important;transition:transform .28s ease,opacity .2s ease !important;}
+@media(min-width:1001px){
+ html body.gaon-analysis-collapsed:not(.gaon-dock-open) .gd-dock:not(#gd-none):not(#gd-none2){right:0 !important;transform:translate(calc(100% + 28px),-50%) !important;}
+ html body.gaon-analysis-collapsed.gaon-dock-open .gd-dock:not(#gd-none):not(#gd-none2){right:0 !important;transform:translate(-18px,-50%) !important;}
+}
+@media(max-width:1000px){
+ html body.gaon-analysis-collapsed:not(.gaon-dock-open) .gd-dock:not(#gd-none):not(#gd-none2){transform:translate(50%,calc(100% + 28px)) !important;}
+ html body.gaon-analysis-collapsed.gaon-dock-open .gd-dock:not(#gd-none):not(#gd-none2){transform:translateX(50%) !important;}
+}
+.gd-dock .gdock-edge{display:none !important;}
+#gdock-expand-btn{display:none;}
+html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn{display:grid !important;place-items:center;position:fixed;right:0;top:50%;transform:translateY(-50%);width:28px;height:76px;padding:0;color:#E0F2FE;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#123A6E,#0B2447);border:1px solid rgba(125,211,252,.55);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 20px rgba(2,10,26,.35);z-index:9001;}
+html body.gaon-analysis-collapsed:not(.gaon-dock-open) #gdock-expand-btn:hover{width:32px;color:#fff;}
+/* 가온이가 오른쪽 가운데 숨기기(peek) 상태면 펼치기 버튼을 위로 비켜 겹치지 않게 한다 */
+html body.gaon-analysis-collapsed.gaon-pet-peek:not(.gaon-dock-open) #gdock-expand-btn{top:calc(50% - 112px);}
 /* v513: 고객 미리보기·공유 카드는 다크모드에서도 흰 배경 원본 고정. 전역 다크 규칙이 인라인 밝은 색을 네이비로 바꾸므로 폰/공유 카드 안쪽만 원래 색으로 복원한다. */
 html.gaon-dark body .rptex-link-screen:not(#gd-none):not(#gd-none2),html.gaon-dark body .rptex-link-share:not(#gd-none):not(#gd-none2){background:#ffffff !important;color:#191F28 !important;color-scheme:light !important;}
 html.gaon-dark body .rptex-link-screen .rptex-link-phead:not(#gd-none):not(#gd-none2){background:#ffffff !important;color:#191F28 !important;}
@@ -8649,8 +8668,27 @@ html body .rptex-link-share .rptex-link-share-body>a:hover:not(#gd-none):not(#gd
   function dbVisible(){
     var db=document.getElementById('gof-db');
     if(!db||db.hidden)return false;
-    var cs=getComputedStyle(db);
-    return cs.display!=='none'&&cs.visibility!=='hidden';
+    /* 자기 자신만이 아니라 조상이 숨겨진 경우(다른 오피스 메뉴)도 보이지 않는 것으로 본다 */
+    for(var el=db;el&&el!==document.body;el=el.parentElement){
+      var cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden')return false;
+    }
+    return db.getClientRects().length>0;
+  }
+  function syncPetClearance(on){
+    var pet=document.getElementById('gaon-pet');
+    document.body.classList.toggle('gaon-pet-peek',!!(on&&pet&&pet.classList.contains('gp-peek')));
+    if(!pet)return;
+    if(on&&!pet.classList.contains('gp-peek')){
+      var cur=parseFloat(getComputedStyle(pet).bottom)||0;
+      if(cur<176){pet.style.bottom='176px';pet.dataset.gaonDockLifted='1';}
+    }else if(pet.dataset.gaonDockLifted){
+      delete pet.dataset.gaonDockLifted;
+      var saved=null;
+      try{saved=JSON.parse(localStorage.getItem('gaonPet:pos')||'null');}catch(e){}
+      if(saved&&typeof saved.bottom==='number'&&saved.bottom>76)pet.style.bottom=saved.bottom+'px';
+      else pet.style.bottom='';
+    }
   }
   var closeTimer=null;
   function openDock(){if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}document.body.classList.add('gaon-dock-open');}
@@ -8663,15 +8701,15 @@ html body .rptex-link-share .rptex-link-share-body>a:hover:not(#gd-none):not(#gd
       var b=document.createElement('button');
       b.type='button';b.id='gdock-expand-btn';b.textContent='‹';
       b.setAttribute('aria-label','메뉴 펼치기');
-      b.addEventListener('mouseenter',openDock);
-      b.addEventListener('mouseleave',closeDockSoon);
+      /* v515: hover로 열면 버튼에 닿는 순간 독이 다시 나타나 '숨겨지지 않은 것'처럼 보인다.
+         펼치기는 클릭으로만 열고, 독에서 벗어나거나 바깥을 누르면 닫는다. */
       b.addEventListener('click',function(e){e.stopPropagation();openDock();});
       document.body.appendChild(b);
     }
     if(!document.__gaonDockOutsideBound){document.__gaonDockOutsideBound=true;document.addEventListener('click',function(e){var d=document.getElementById('gd-dock');if(d&&!d.contains(e.target))document.body.classList.remove('gaon-dock-open');});}
     if(dock&&!dock.__gaonDockHoverBound){
       dock.__gaonDockHoverBound=true;
-      dock.addEventListener('mouseenter',openDock);
+      dock.addEventListener('mouseenter',function(){if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}});
       dock.addEventListener('mouseleave',closeDockSoon);
     }
   }
@@ -8680,6 +8718,7 @@ html body .rptex-link-share .rptex-link-share-body>a:hover:not(#gd-none):not(#gd
     var on=!!window.__gaonAnalysisLoaded&&dbVisible();
     document.body.classList.toggle('gaon-analysis-collapsed',on);
     if(!on)document.body.classList.remove('gaon-dock-open');
+    syncPetClearance(on);
   };
   setInterval(window.__gaonSyncAnalysisCollapse,600);
   window.__gaonSyncAnalysisCollapse();
