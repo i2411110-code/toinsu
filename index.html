@@ -2904,7 +2904,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim.js?v=440"></script>
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=383"></script>
-        <script defer src="./js/report-excel.js?v=506"></script>
+        <script defer src="./js/report-excel.js?v=507"></script>
         <script defer src="./js/workmenu.js?v=427"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
@@ -7873,7 +7873,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v506'; window.GAON_VERSION=VER;
+var VER='v507'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8258,7 +8258,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v506',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v507',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8266,7 +8266,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v506'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v507'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }
@@ -8547,6 +8547,56 @@ window.addEventListener('scroll',function(){if(isOpen()&&openBtn)place(openBtn)}
   }
   function idle(){if('requestIdleCallback' in window)requestIdleCallback(start,{timeout:2500});else setTimeout(start,1200);}
   if(document.readyState==='complete')idle();else window.addEventListener('load',idle,{once:true});
+})();
+</script>
+
+<style id="gaon-v507-css">
+/* v507: 분석 결과 로드 시 오피스 좌측 메뉴 아이콘 레일(64px)+우측 독 가장자리 탭으로 접어 표 폭 확보.
+   전역 !important 폭 규칙(230px)과 같은 우선순위 이상으로 얹는다. hover 시 본문 위에 겹쳐 임시 펼침. */
+html body.gaon-analysis-collapsed .gof-wrap:not(#gd-none){position:relative !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:not(#gd-none){position:absolute !important;left:0 !important;top:0 !important;bottom:0 !important;z-index:60 !important;width:64px !important;flex:0 0 64px !important;padding:22px 9px !important;overflow:hidden !important;transition:width .28s ease,padding .28s ease !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover:not(#gd-none){width:230px !important;padding:22px 14px !important;box-shadow:18px 0 36px rgba(2,10,26,.45) !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-title:not(#gd-none),
+html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-sub:not(#gd-none){display:none !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-title:not(#gd-none),
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-sub:not(#gd-none){display:block !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-menu:not(#gd-none){justify-content:center !important;padding:12px 0 !important;white-space:nowrap !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-menu:not(#gd-none){justify-content:flex-start !important;padding:14px !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side .gof-menu>span:not(.gof-mico):not(#gd-none){display:none !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-side:hover .gof-menu>span:not(.gof-mico):not(#gd-none){display:block !important;}
+html body.gaon-analysis-collapsed .gof-wrap .gof-main:not(#gd-none){margin-left:64px !important;}
+@media(min-width:1001px){
+ html body.gaon-analysis-collapsed #gof-db:not(#gd-none){padding-right:46px !important;}
+ html body.gaon-analysis-collapsed .gd-dock:not(#gd-none){right:0 !important;transform:translate(calc(100% - 30px),-50%) !important;transition:transform .28s ease !important;}
+ html body.gaon-analysis-collapsed .gd-dock:hover:not(#gd-none){transform:translate(-18px,-50%) !important;}
+ .gd-dock .gdock-edge{display:none;}
+ html body.gaon-analysis-collapsed .gd-dock .gdock-edge:not(#gd-none){display:grid !important;place-items:center;position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:74px;color:#BAE6FD;font-size:13px;font-weight:900;writing-mode:vertical-rl;letter-spacing:2px;pointer-events:none;}
+}
+</style>
+<script id="gaon-v507-js">
+/* v507: 분석 로드 상태(window.__gaonAnalysisLoaded)이고 DB 자동화 화면이 보일 때만 접힘 적용.
+   콜 스크립트 등 다른 메뉴로 가거나 오피스를 나가면 자동 복원, 돌아오면 다시 접힘. */
+(function(){
+  function dbVisible(){
+    var db=document.getElementById('gof-db');
+    if(!db||db.hidden)return false;
+    var cs=getComputedStyle(db);
+    return cs.display!=='none'&&cs.visibility!=='hidden';
+  }
+  function ensureEdge(){
+    var dock=document.getElementById('gd-dock');
+    if(dock&&!dock.querySelector('.gdock-edge')){
+      var e=document.createElement('span');
+      e.className='gdock-edge';e.textContent='‹ 메뉴';
+      dock.appendChild(e);
+    }
+  }
+  window.__gaonSyncAnalysisCollapse=function(){
+    ensureEdge();
+    document.body.classList.toggle('gaon-analysis-collapsed',!!window.__gaonAnalysisLoaded&&dbVisible());
+  };
+  setInterval(window.__gaonSyncAnalysisCollapse,600);
+  window.__gaonSyncAnalysisCollapse();
 })();
 </script>
 </body>

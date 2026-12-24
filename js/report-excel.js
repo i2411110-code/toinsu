@@ -1525,8 +1525,8 @@ window.initRptExcelModule = function () {
   }
 
   function injectStyles() {
-    if (!document.getElementById('rptex-v506-styles')) {
-      var vs = document.createElement('style'); vs.id = 'rptex-v506-styles';
+    if (!document.getElementById('rptex-v507-styles')) {
+      var vs = document.createElement('style'); vs.id = 'rptex-v507-styles';
       vs.textContent = [
         '.rptex-step2-tabs{display:flex;gap:6px;margin:14px 0 6px;background:rgba(148,163,184,.16);border-radius:12px;padding:4px;}',
         '.rptex-step2-tabs button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:800;padding:9px 10px;border-radius:9px;cursor:pointer;opacity:.75;}',
@@ -1541,45 +1541,78 @@ window.initRptExcelModule = function () {
         '#rptex-full-edit-count{font-size:12.5px;font-weight:800;color:#0284C7;}',
         'html.gaon-dark #rptex-full-edit-count{color:#7DD3FC;}',
         '.rptex-full-derived{font-size:12.5px;line-height:1.65;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,.1);margin:10px 0;}',
-        '.rptex-full-scroll{overflow-x:auto;border:1px solid rgba(125,211,252,.35);border-radius:12px;}',
-        '.rptex-full-table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px;}',
-        '.rptex-full-table th,.rptex-full-table td{border-bottom:1px solid rgba(125,211,252,.22);padding:7px 8px;text-align:center;white-space:nowrap;}',
-        '.rptex-full-table thead th{background:rgba(37,99,235,.14);font-weight:800;position:sticky;top:0;}',
-        '.rptex-full-label-th,.rptex-full-label{text-align:left!important;min-width:190px;white-space:normal!important;word-break:keep-all;}',
-        '.rptex-full-sum{font-weight:900;}',
-        '.rptex-full-catrow td{background:rgba(56,189,248,.1);text-align:left!important;padding:6px 8px;}',
-        '.rptex-full-catbtn{border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:4px 2px;}',
-        '.rptex-full-catbtn span{font-weight:600;opacity:.7;font-size:12px;}',
-        '.rptex-full-contract-head{display:flex;gap:6px;align-items:center;justify-content:center;max-width:170px;white-space:normal;word-break:keep-all;font-size:11.5px;cursor:pointer;}',
+        '.rptex-full-density{display:inline-flex;gap:4px;flex-wrap:wrap;}',
+        '.rptex-full-density button{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:9px;cursor:pointer;}',
+        '.rptex-full-density button:hover{background:rgba(56,189,248,.14);}',
+        '.rptex-full-density button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
+        '.rptex-full-cellbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:38px;padding:7px 12px;margin:8px 0;border:1px solid rgba(56,189,248,.5);border-radius:10px;background:rgba(56,189,248,.12);font-size:13px;}',
+        '.rptex-full-cellbar b{color:#0369A1;}',
+        'html.gaon-dark .rptex-full-cellbar b{color:#7DD3FC;}',
+        '.rptex-full-cellbar .rptex-full-hint{margin-left:auto;font-size:11.5px;opacity:.7;}',
+        '.rptex-full-topscroll{overflow-x:auto;overflow-y:hidden;height:16px;border:1px solid rgba(125,211,252,.35);border-bottom:0;border-radius:12px 12px 0 0;background:rgba(56,189,248,.06);}',
+        '.rptex-full-topscroll>div{height:1px;}',
+        '.rptex-full-scroll{overflow:auto;height:min(58vh,560px);min-height:380px;border:1px solid rgba(125,211,252,.35);border-radius:0 0 12px 12px;cursor:grab;--rptex-pad:7px;--rptex-fs:12.5px;}',
+        '.rptex-full-scroll[data-density="roomy"]{--rptex-pad:11px;--rptex-fs:14px;}',
+        '.rptex-full-scroll[data-density="tight"]{--rptex-pad:3px;--rptex-fs:12px;}',
+        '.rptex-full-scroll.dragging{cursor:grabbing;user-select:none;}',
+        '.rptex-full-scroll::-webkit-scrollbar,.rptex-full-topscroll::-webkit-scrollbar,.rptex-full-mobile-scroll::-webkit-scrollbar{width:14px;height:14px;}',
+        '.rptex-full-scroll::-webkit-scrollbar-thumb,.rptex-full-topscroll::-webkit-scrollbar-thumb,.rptex-full-mobile-scroll::-webkit-scrollbar-thumb{background:rgba(56,189,248,.55);border-radius:8px;border:3px solid transparent;background-clip:content-box;}',
+        '.rptex-full-scroll::-webkit-scrollbar-track,.rptex-full-topscroll::-webkit-scrollbar-track,.rptex-full-mobile-scroll::-webkit-scrollbar-track{background:rgba(56,189,248,.08);}',
+        '.rptex-full-table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:var(--rptex-fs,12.5px);}',
+        '.rptex-full-table th,.rptex-full-table td{border-bottom:1px solid rgba(125,211,252,.22);border-right:1px solid rgba(125,211,252,.12);padding:var(--rptex-pad,7px) 8px;text-align:center;white-space:nowrap;background:#FFFFFF;box-sizing:border-box;}',
+        'html.gaon-dark .rptex-full-table th,html.gaon-dark .rptex-full-table td{background:#10294E;border-bottom-color:rgba(125,211,252,.2);border-right-color:rgba(125,211,252,.12);}',
+        '.rptex-full-table thead th{position:sticky;top:0;z-index:30;background:#E3EDFB;font-weight:800;font-size:12px;line-height:1.35;white-space:normal;word-break:keep-all;box-shadow:0 2px 0 rgba(56,189,248,.35);}',
+        'html.gaon-dark .rptex-full-table thead th{background:#173763;}',
+        '.rptex-full-table .rptex-fx1{position:sticky;left:0;z-index:20;width:96px;}',
+        '.rptex-full-table .rptex-fx2{position:sticky;left:96px;z-index:20;width:204px;text-align:left;white-space:normal;word-break:keep-all;font-weight:700;}',
+        '.rptex-full-table .rptex-fx3{position:sticky;left:300px;z-index:20;width:96px;font-weight:900;box-shadow:6px 0 8px -4px rgba(2,10,26,.45);}',
+        '.rptex-full-table thead .rptex-fx1,.rptex-full-table thead .rptex-fx2,.rptex-full-table thead .rptex-fx3{z-index:40;background:#CFE0F7;}',
+        'html.gaon-dark .rptex-full-table thead .rptex-fx1,html.gaon-dark .rptex-full-table thead .rptex-fx2,html.gaon-dark .rptex-full-table thead .rptex-fx3{background:#1D4479;}',
+        '.rptex-full-table td.rptex-fx1{font-weight:900;font-size:12px;color:#0369A1;white-space:normal;word-break:keep-all;}',
+        'html.gaon-dark .rptex-full-table td.rptex-fx1{color:#7DD3FC;}',
+        '.rptex-full-catbtn{border:0;background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;padding:2px;text-align:left;word-break:keep-all;}',
+        '.rptex-full-catbtn span{display:block;font-weight:600;opacity:.7;font-size:11px;margin-top:2px;}',
+        '.rptex-full-table tr.rptex-group-start td{border-top:2px solid rgba(56,189,248,.45);}',
+        '.rptex-full-table tr.rptex-full-edited-row td{background-image:linear-gradient(rgba(245,158,11,.09),rgba(245,158,11,.09));}',
+        '.rptex-full-table tr.rptex-row-hl td{background-image:linear-gradient(rgba(56,189,248,.14),rgba(56,189,248,.14));}',
+        '.rptex-full-table td.rptex-col-hl,.rptex-full-table th.rptex-col-hl{background-image:linear-gradient(rgba(56,189,248,.17),rgba(56,189,248,.17));}',
+        '.rptex-full-table td.rptex-cell-on{outline:2px solid #38BDF8;outline-offset:-2px;}',
+        '.rptex-full-contract-head{display:flex;gap:6px;align-items:center;justify-content:center;white-space:normal;word-break:keep-all;font-size:11.5px;cursor:pointer;}',
         '.rptex-full-contract-head input{width:17px;height:17px;accent-color:#0EA5E9;flex:none;}',
         '.rptex-full-excluded{opacity:.42;}',
-        '.rptex-full-cell{width:86px;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(125,211,252,.4);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;text-align:right;}',
-        '.rptex-full-cell:focus{outline:2px solid rgba(56,189,248,.55);border-color:#38BDF8;}',
-        '.rptex-full-cell.is-edited{border-color:#F59E0B;background:rgba(245,158,11,.12);font-weight:800;}',
-        '.rptex-full-edited-row{background:rgba(245,158,11,.07);}',
+        '.rptex-full-cell{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(125,211,252,.4);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;text-align:right;}',
+        '.rptex-full-cell:focus{outline:2px solid rgba(56,189,248,.65);border-color:#38BDF8;background:rgba(56,189,248,.08);}',
+        '.rptex-full-cell.is-edited{border-color:#F59E0B;background:rgba(245,158,11,.14);font-weight:800;}',
         '.rptex-full-edited-tag{display:inline-block;margin-left:7px;font-size:10.5px;font-weight:900;color:#B45309;background:#FEF3C7;border-radius:99px;padding:2px 7px;vertical-align:middle;}',
         'html.gaon-dark .rptex-full-edited-tag{color:#FCD34D;background:rgba(245,158,11,.2);}',
-        '.rptex-full-added{display:flex;gap:6px;align-items:center;}',
-        '.rptex-full-added select{max-width:110px;padding:6px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;}',
-        '.rptex-full-label-input{min-width:120px;padding:6px 8px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;}',
+        '.rptex-full-added{display:flex;flex-direction:column;gap:5px;align-items:stretch;}',
+        '.rptex-full-added select{max-width:100%;padding:6px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;}',
+        '.rptex-full-label-input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;}',
         '.rptex-full-actions button,.rptex-full-mini{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;margin-left:4px;}',
         '.rptex-full-actions button:hover,.rptex-full-mini:hover{background:rgba(56,189,248,.14);}',
         '.rptex-full-empty{padding:22px!important;text-align:center!important;opacity:.7;}',
         '.rptex-full-mobile{display:none;}',
-        '@media(max-width:700px){.rptex-full-desktop{display:none;}.rptex-full-mobile{display:block;}}',
-        '.rptex-full-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;}',
+        '@media(max-width:700px){.rptex-full-desktop{display:none;}.rptex-full-mobile{display:block;}.rptex-full-density{display:none;}.rptex-full-cellbar .rptex-full-hint{display:none;}}',
+        '.rptex-full-mobile-scroll{overflow:auto;height:min(56vh,520px);min-height:360px;border:1px solid rgba(125,211,252,.35);border-radius:12px;--rptex-mpad:10px;}',
+        '.rptex-full-mobile-scroll[data-density="roomy"]{--rptex-mpad:14px;}',
+        '.rptex-full-mobile-scroll[data-density="tight"]{--rptex-mpad:6px;}',
+        '.rptex-full-chips{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#E3EDFB;border-bottom:1px solid rgba(125,211,252,.3);}',
+        'html.gaon-dark .rptex-full-chips{background:#12305E;}',
         '.rptex-full-chips button{flex:none;border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:999px;cursor:pointer;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
         '.rptex-full-chips button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
-        '.rptex-full-mcat{display:block;width:100%;text-align:left;border:0;background:rgba(56,189,248,.1);color:inherit;font:inherit;font-size:13px;font-weight:900;padding:10px 12px;border-radius:10px;margin:12px 0 6px;cursor:pointer;}',
+        '.rptex-full-mcat{position:sticky;top:57px;z-index:20;display:block;width:100%;text-align:left;border:0;background:#DCE9FA;color:inherit;font:inherit;font-size:13px;font-weight:900;padding:9px 12px;cursor:pointer;}',
+        'html.gaon-dark .rptex-full-mcat{background:#173763;}',
         '.rptex-full-mcat span{font-weight:600;opacity:.7;font-size:12px;}',
-        '.rptex-full-mrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 2px;border-bottom:1px dashed rgba(125,211,252,.25);}',
+        '.rptex-full-mrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:var(--rptex-mpad,10px) 12px;border-bottom:1px dashed rgba(125,211,252,.25);}',
+        '.rptex-full-mrow.rptex-full-edited-row{background:rgba(245,158,11,.08);}',
         '.rptex-full-mlabel{flex:1;min-width:150px;word-break:keep-all;}',
         '.rptex-full-mlabel span{display:block;font-size:12px;opacity:.72;margin-top:3px;}',
-        '.rptex-full-mcell{display:flex;flex-direction:column;gap:4px;font-size:11px;opacity:.85;}',
-        '#rptex-call-float{position:fixed;right:98px;bottom:24px;z-index:999;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563EB,#0EA5E9);box-shadow:0 12px 28px rgba(37,99,235,.45);transition:transform .15s,filter .15s;}',
+        '.rptex-full-mcell{display:flex;flex-direction:column;gap:4px;font-size:11px;opacity:.85;width:104px;flex:none;}',
+        '#rptex-call-float{position:fixed;right:98px;bottom:24px;z-index:999;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563EB,#0EA5E9);box-shadow:0 12px 28px rgba(37,99,235,.45);transition:right .28s ease,transform .15s,filter .15s;}',
+        'body.gaon-analysis-collapsed #rptex-call-float{right:46px;}',
         '#rptex-call-float:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);}',
         '#rptex-call-float:disabled{background:#94A3B8;box-shadow:none;cursor:not-allowed;opacity:.75;}',
-        '@media(max-width:900px){#rptex-call-float{right:16px;bottom:96px;padding:11px 17px;font-size:13.5px;}}'
+        '@media(max-width:900px){#rptex-call-float,body.gaon-analysis-collapsed #rptex-call-float{right:16px;bottom:96px;padding:11px 17px;font-size:13.5px;}}'
       ].join('\n');
       document.head.appendChild(vs);
     }
@@ -2571,6 +2604,7 @@ window.initRptExcelModule = function () {
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
 
     exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0; exState.openStep=1; exState.link=null;
+    window.__gaonAnalysisLoaded=true; if(window.__gaonSyncAnalysisCollapse)window.__gaonSyncAnalysisCollapse();
     renderAnalysisTable();
     renderPremiumTable();
     renderChecklist(); renderContracts();
@@ -2822,7 +2856,8 @@ window.initRptExcelModule = function () {
   window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
   // ── v506 ② 전체 보장 수정 표 ──
   function fullEditState(){
-    if(!exState.edit)exState.edit={tab:'contracts',query:'',filter:'all',collapsed:{},mobileCi:0};
+    if(!exState.edit)exState.edit={tab:'contracts',query:'',filter:'all',collapsed:{},mobileCi:0,density:'normal',sel:null};
+    if(!exState.edit.density)exState.edit.density='normal';
     return exState.edit;
   }
   window.rptExStep2Tab=function(tab){fullEditState().tab=tab;renderContracts();};
@@ -2833,6 +2868,88 @@ window.initRptExcelModule = function () {
     st.collapsed[cat]=!st.collapsed[cat];renderFullEditTable();
   };
   window.rptExFullMobileCi=function(ci){fullEditState().mobileCi=ci;renderFullEditTable();};
+  window.rptExFullDensity=function(v){
+    fullEditState().density=v;
+    document.querySelectorAll('.rptex-full-density button').forEach(function(b){b.classList.toggle('on',b.dataset.density===v);});
+    document.querySelectorAll('.rptex-full-scroll,.rptex-full-mobile-scroll').forEach(function(el){el.dataset.density=v;});
+  };
+  function fullCellbarHtml(){
+    var st=fullEditState(),sel=st.sel;
+    if(!sel||!exState.rows[sel.i]||!gState||!gState.premiums[sel.ci])
+      return '<span>셀을 누르면 어떤 보험의 어떤 담보인지 여기 표시돼요.</span><span class="rptex-full-hint">Enter 아래 칸 · Tab 오른쪽 칸 · Esc 취소</span>';
+    var r=exState.rows[sel.i],p=gState.premiums[sel.ci];
+    var meta=ROW_STATUS_META[r.status]||ROW_STATUS_META.none;
+    var v=r.perProduct[sel.ci]||0;
+    return '<span><b>'+esc(p.name||('계약 '+(sel.ci+1)))+'</b> · '+esc(r.cat)+' · <b>'+esc(r.label)+'</b> · '
+      +(v?v.toLocaleString()+'만원':'미가입')
+      +' (합계 '+(r.customerSum?r.customerSum.toLocaleString()+'만원':'미가입')
+      +(r.recommend!==undefined?' · 권장 '+r.recommend.toLocaleString()+'만원':'')
+      +' · '+meta.label+')</span><span class="rptex-full-hint">Enter 아래 칸 · Tab 오른쪽 칸 · Esc 취소</span>';
+  }
+  function highlightFullCell(i,ci){
+    var t=document.querySelector('.rptex-full-table');if(!t)return;
+    t.querySelectorAll('.rptex-row-hl').forEach(function(el){el.classList.remove('rptex-row-hl');});
+    t.querySelectorAll('.rptex-col-hl').forEach(function(el){el.classList.remove('rptex-col-hl');});
+    t.querySelectorAll('.rptex-cell-on').forEach(function(el){el.classList.remove('rptex-cell-on');});
+    var tr=t.querySelector('tr[data-row="'+i+'"]');if(tr)tr.classList.add('rptex-row-hl');
+    t.querySelectorAll('[data-col="'+ci+'"]').forEach(function(el){el.classList.add('rptex-col-hl');});
+    var inp=t.querySelector('input.rptex-full-cell[data-row="'+i+'"][data-ci="'+ci+'"]');
+    if(inp&&inp.closest('td'))inp.closest('td').classList.add('rptex-cell-on');
+  }
+  window.rptExFullCellFocus=function(el,i,ci){
+    fullEditState().sel={i:i,ci:ci};
+    el.dataset.before=el.value;
+    setTimeout(function(){try{el.select();}catch(e){}},0);
+    highlightFullCell(i,ci);
+    var bar=document.getElementById('rptex-full-cellbar');if(bar)bar.innerHTML=fullCellbarHtml();
+  };
+  window.rptExFullCellKey=function(ev,el,i,ci){
+    if(ev.key==='Escape'){
+      ev.preventDefault();el.value=el.dataset.before||'';el.blur();return;
+    }
+    if(ev.key!=='Enter'&&ev.key!=='Tab')return;
+    ev.preventDefault();
+    var mobile=!!el.closest('.rptex-full-mobile');
+    var scope=document.querySelector(mobile?'.rptex-full-mobile':'.rptex-full-desktop');
+    var inputs=scope?Array.prototype.slice.call(scope.querySelectorAll('input.rptex-full-cell')):[];
+    var idx=inputs.indexOf(el),target=null;
+    if(ev.key==='Enter'){
+      target=mobile?inputs[idx+1]:inputs.filter(function(x){return +x.dataset.ci===ci&&+x.dataset.row>i;})[0];
+    }else{
+      target=inputs[idx+(ev.shiftKey?-1:1)];
+    }
+    var ti=target?+target.dataset.row:null,tci=target?+target.dataset.ci:null;
+    window.rptExFullCell(el,i,ci);
+    if(ti===null)return;
+    var next=document.querySelector((mobile?'.rptex-full-mobile':'.rptex-full-desktop')+' input.rptex-full-cell[data-row="'+ti+'"][data-ci="'+tci+'"]');
+    if(next){next.focus();if(next.scrollIntoView)next.scrollIntoView({block:'nearest',inline:'nearest'});}
+  };
+  function bindFullTableScroll(){
+    var sc=document.querySelector('.rptex-full-scroll'),top=document.querySelector('.rptex-full-topscroll');
+    if(!sc||!top)return;
+    var inner=top.querySelector('div'),table=sc.querySelector('table');
+    var syncWidth=function(){if(inner&&table)inner.style.width=table.scrollWidth+'px';};
+    syncWidth();requestAnimationFrame(syncWidth);
+    if(sc.dataset.bound)return;sc.dataset.bound='1';
+    var syncing=false;
+    sc.addEventListener('scroll',function(){if(syncing)return;syncing=true;top.scrollLeft=sc.scrollLeft;syncing=false;});
+    top.addEventListener('scroll',function(){if(syncing)return;syncing=true;sc.scrollLeft=top.scrollLeft;syncing=false;});
+    sc.addEventListener('wheel',function(e){
+      if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();sc.scrollLeft+=(e.deltaX||e.deltaY);}
+    },{passive:false});
+    var drag=null;
+    sc.addEventListener('pointerdown',function(e){
+      if(e.target.closest&&e.target.closest('input,button,label,select,a'))return;
+      drag={x:e.clientX,y:e.clientY,sl:sc.scrollLeft,st:sc.scrollTop};
+      sc.classList.add('dragging');
+    });
+    window.addEventListener('pointermove',function(e){
+      if(!drag)return;
+      sc.scrollLeft=drag.sl-(e.clientX-drag.x);
+      sc.scrollTop=drag.st-(e.clientY-drag.y);
+    });
+    window.addEventListener('pointerup',function(){drag=null;sc.classList.remove('dragging');});
+  }
   window.rptExFullCell=function(el,i,ci){
     var r=exState.rows[i];if(!r)return;
     var v=parseFloat(String(el.value).replace(/,/g,''))||0;
@@ -2913,6 +3030,9 @@ window.initRptExcelModule = function () {
   function renderFullEditTable(){
     var box=document.getElementById('rptex-full-edit');if(!box||!gState)return;
     var st=fullEditState();
+    // 다시 그려도 보던 위치 유지 (셀 수정·토글 때 맨 위로 튀지 않게)
+    var oldSc=box.querySelector('.rptex-full-scroll'),oldTop=box.querySelector('.rptex-full-topscroll'),oldMo=box.querySelector('.rptex-full-mobile-scroll');
+    var keep={sl:oldSc?oldSc.scrollLeft:0,st:oldSc?oldSc.scrollTop:0,msl:oldMo?oldMo.scrollLeft:0,mst:oldMo?oldMo.scrollTop:0};
     var cats=[];
     exState.rows.forEach(function(r){if(cats.indexOf(r.cat)<0)cats.push(r.cat);});
     var essLow=0,essNone=0;
@@ -2923,13 +3043,15 @@ window.initRptExcelModule = function () {
     var derived='<div class="rptex-full-derived">필수보장 부족 <b>'+essLow+'</b> · 미가입 <b>'+essNone+'</b>'
       +(recJob?' · 니즈카드 추천 <b>'+esc(recJob.title)+'</b>':'')
       +' · 수정값은 필수보장·니즈카드·내 보험 한눈에에 바로 반영돼요.</div>';
-    // PC 표
-    var head='<tr><th class="rptex-full-label-th">보장</th><th>합계<br>(만원)</th><th>권장<br>(만원)</th><th>상태</th>'
+    var cellbar='<div class="rptex-full-cellbar" id="rptex-full-cellbar">'+fullCellbarHtml()+'</div>';
+    // PC 표: 대분류·소분류·합계 열 왼쪽 고정 + 계약명 헤더 위쪽 고정
+    var head='<tr><th class="rptex-fx1">대분류</th><th class="rptex-fx2">소분류(담보)</th><th class="rptex-fx3">합계<br>(만원)</th>'
+      +'<th style="width:84px">권장<br>(만원)</th><th style="width:92px">상태</th>'
       +gState.premiums.map(function(p,ci){
-        return '<th class="'+(p.excluded?'rptex-full-excluded':'')+'"><label class="rptex-full-contract-head">'
+        return '<th style="width:150px" data-col="'+ci+'" class="'+(p.excluded?'rptex-full-excluded':'')+'"><label class="rptex-full-contract-head">'
           +'<input type="checkbox" '+(p.excluded?'':'checked')+' onchange="window.rptExToggleContract('+ci+',this.checked)">'
           +'<span>'+esc(p.name||('계약 '+(ci+1)))+'</span></label></th>';
-      }).join('')+'<th></th></tr>';
+      }).join('')+'<th style="width:86px"></th></tr>';
     var body='',shown=0;
     cats.forEach(function(cat){
       var idxs=[];
@@ -2938,11 +3060,17 @@ window.initRptExcelModule = function () {
       shown+=idxs.length;
       var needCnt=idxs.filter(function(i){return exState.rows[i].status==='low'||exState.rows[i].status==='unregistered';}).length;
       var collapsed=!!st.collapsed[cat]&&!st.query&&st.filter==='all';
-      body+='<tr class="rptex-full-catrow"><td colspan="'+(5+gState.premiums.length)+'">'
-        +'<button type="button" class="rptex-full-catbtn" data-cat="'+esc(cat)+'" onclick="window.rptExFullToggleCat(this)">'
-        +(collapsed?'▸':'▾')+' '+esc(cat)+' <span>'+idxs.length+'개'+(needCnt?' · 부족·미가입 '+needCnt:'')+'</span></button></td></tr>';
-      if(collapsed)return;
-      idxs.forEach(function(i){
+      var catBtn='<button type="button" class="rptex-full-catbtn" data-cat="'+esc(cat)+'" onclick="window.rptExFullToggleCat(this)" title="눌러서 접기/펼치기">'
+        +(collapsed?'▸':'▾')+' '+esc(cat)+'<span>'+idxs.length+'개'+(needCnt?' · 부족·미가입 '+needCnt:'')+'</span></button>';
+      if(collapsed){
+        var groupSum=idxs.reduce(function(sum,i){return sum+(exState.rows[i].customerSum||0);},0);
+        body+='<tr class="rptex-group-start"><td class="rptex-fx1">'+catBtn+'</td>'
+          +'<td class="rptex-fx2" style="opacity:.7">접혀 있어요</td>'
+          +'<td class="rptex-fx3">'+(groupSum?groupSum.toLocaleString():'-')+'</td>'
+          +'<td colspan="'+(3+gState.premiums.length)+'"></td></tr>';
+        return;
+      }
+      idxs.forEach(function(i,k){
         var r=exState.rows[i],edited=rowEdited(r);
         var labelHtml=r.added
           ?'<div class="rptex-full-added"><select onchange="window.rptExFullCat(this,'+i+')" aria-label="대분류">'
@@ -2950,14 +3078,15 @@ window.initRptExcelModule = function () {
               return '<option value="'+esc(c)+'"'+(c===r.cat?' selected':'')+'>'+esc(c)+'</option>';}).join('')
             +'</select><input class="rptex-full-label-input" data-row="'+i+'" value="'+esc(r.label)+'" onchange="window.rptExFullLabel(this,'+i+')" aria-label="담보명"></div>'
           :esc(r.label);
-        body+='<tr class="'+(edited?'rptex-full-edited-row':'')+'">'
-          +'<td class="rptex-full-label">'+labelHtml+(edited?'<span class="rptex-full-edited-tag">수정됨</span>':'')+'</td>'
-          +'<td class="rptex-full-sum">'+(r.customerSum?r.customerSum.toLocaleString():'-')+'</td>'
+        body+='<tr data-row="'+i+'" class="'+(k===0?'rptex-group-start ':'')+(edited?'rptex-full-edited-row':'')+'">'
+          +'<td class="rptex-fx1">'+(k===0?catBtn:'')+'</td>'
+          +'<td class="rptex-fx2">'+labelHtml+(edited?'<span class="rptex-full-edited-tag">수정됨</span>':'')+'</td>'
+          +'<td class="rptex-fx3">'+(r.customerSum?r.customerSum.toLocaleString():'-')+'</td>'
           +'<td>'+(r.recommend!==undefined?r.recommend.toLocaleString():'-')+'</td>'
           +'<td>'+fullStatusBtn(r,i)+'</td>'
           +gState.premiums.map(function(p,ci){
             var v=r.perProduct[ci]||0,cellEdited=v!==((r.origPerProduct||[])[ci]||0);
-            return '<td class="'+(p.excluded?'rptex-full-excluded':'')+'"><input class="rptex-full-cell'+(cellEdited?' is-edited':'')+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" placeholder="-" aria-label="'+esc(r.label)+' 계약별 금액(만원)" onchange="window.rptExFullCell(this,'+i+','+ci+')"></td>';
+            return '<td data-col="'+ci+'" class="'+(p.excluded?'rptex-full-excluded':'')+'"><input class="rptex-full-cell'+(cellEdited?' is-edited':'')+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" placeholder="-" data-row="'+i+'" data-ci="'+ci+'" aria-label="'+esc(r.label)+' 계약별 금액(만원)" onfocus="window.rptExFullCellFocus(this,'+i+','+ci+')" onkeydown="window.rptExFullCellKey(event,this,'+i+','+ci+')" onchange="window.rptExFullCell(this,'+i+','+ci+')"></td>';
           }).join('')
           +'<td class="rptex-full-actions">'
           +(edited?'<button type="button" onclick="window.rptExFullRevertRow('+i+')">되돌리기</button>':'')
@@ -2965,9 +3094,13 @@ window.initRptExcelModule = function () {
           +'</td></tr>';
       });
     });
-    if(!shown)body='<tr><td colspan="'+(5+gState.premiums.length)+'" class="rptex-full-empty">조건에 맞는 담보가 없어요.</td></tr>';
-    var desktop='<div class="rptex-full-desktop"><div class="rptex-full-scroll"><table class="rptex-full-table"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
-    // 모바일: 계약 선택 칩 + 항목 목록
+    var colCount=6+gState.premiums.length;
+    if(!shown)body='<tr><td class="rptex-fx1"></td><td class="rptex-fx2 rptex-full-empty">조건에 맞는 담보가 없어요.</td><td class="rptex-fx3"></td><td colspan="'+(colCount-3)+'"></td></tr>';
+    var tableWidth=96+204+96+84+92+150*gState.premiums.length+86;
+    var desktop='<div class="rptex-full-desktop">'
+      +'<div class="rptex-full-topscroll"><div></div></div>'
+      +'<div class="rptex-full-scroll" data-density="'+esc(st.density)+'"><table class="rptex-full-table" style="width:'+tableWidth+'px"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+    // 모바일: 계약 선택 칩 + 항목 목록 (칩 줄·대분류 줄 고정)
     if(st.mobileCi>=gState.premiums.length)st.mobileCi=0;
     var chips='<div class="rptex-full-chips">'+gState.premiums.map(function(p,ci){
       return '<button type="button" class="'+(ci===st.mobileCi?'on':'')+'" onclick="window.rptExFullMobileCi('+ci+')">'+esc(p.name||('계약 '+(ci+1)))+(p.excluded?' (제외)':'')+'</button>';
@@ -2988,16 +3121,23 @@ window.initRptExcelModule = function () {
         mBody+='<div class="rptex-full-mrow'+(edited?' rptex-full-edited-row':'')+'"><div class="rptex-full-mlabel">'+labelHtml
           +'<span>합계 '+(r.customerSum?r.customerSum.toLocaleString()+'만원':'미가입')+(r.recommend!==undefined?' · 권장 '+r.recommend.toLocaleString()+'만원':'')+'</span></div>'
           +fullStatusBtn(r,i)
-          +'<label class="rptex-full-mcell"><span>선택 계약(만원)</span><input class="rptex-full-cell" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" placeholder="-" onchange="window.rptExFullCell(this,'+i+','+ci+')"></label>'
+          +'<label class="rptex-full-mcell"><span>선택 계약(만원)</span><input class="rptex-full-cell'+(v!==((r.origPerProduct||[])[ci]||0)?' is-edited':'')+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" placeholder="-" data-row="'+i+'" data-ci="'+ci+'" aria-label="'+esc(r.label)+' 금액(만원)" onfocus="window.rptExFullCellFocus(this,'+i+','+ci+')" onkeydown="window.rptExFullCellKey(event,this,'+i+','+ci+')" onchange="window.rptExFullCell(this,'+i+','+ci+')"></label>'
           +(edited?'<button type="button" class="rptex-full-mini" onclick="window.rptExFullRevertRow('+i+')">되돌리기</button>':'')
           +(r.added?'<button type="button" class="rptex-full-mini" onclick="window.rptExFullDeleteRow('+i+')">삭제</button>':'')
           +'</div>';
       });
     });
     if(!shown)mBody+='<div class="rptex-full-empty">조건에 맞는 담보가 없어요.</div>';
-    box.innerHTML=derived+desktop+'<div class="rptex-full-mobile">'+chips+mBody+'</div>';
+    box.innerHTML=derived+cellbar+desktop
+      +'<div class="rptex-full-mobile"><div class="rptex-full-mobile-scroll" data-density="'+esc(st.density)+'">'+chips+mBody+'</div></div>';
     var cnt=document.getElementById('rptex-full-edit-count');
     if(cnt)cnt.textContent='수정 '+editedRowCount()+'곳';
+    bindFullTableScroll();
+    var sc=box.querySelector('.rptex-full-scroll'),tp=box.querySelector('.rptex-full-topscroll'),mo=box.querySelector('.rptex-full-mobile-scroll');
+    if(sc){sc.scrollLeft=keep.sl;sc.scrollTop=keep.st;}
+    if(tp)tp.scrollLeft=keep.sl;
+    if(mo){mo.scrollLeft=keep.msl;mo.scrollTop=keep.mst;}
+    if(st.sel)highlightFullCell(st.sel.i,st.sel.ci);
   }
   function renderContracts(){
     var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
@@ -3028,10 +3168,14 @@ window.initRptExcelModule = function () {
         +[['all','전체'],['need','부족·미가입만'],['edited','수정됨만']].map(function(f){
           return '<button type="button" class="'+(st.filter===f[0]?'on':'')+'" onclick="window.rptExFullFilter(\''+f[0]+'\')">'+f[1]+'</button>';
         }).join('')+'</div>'
+        +'<div class="rptex-full-density">'
+        +[['roomy','편하게'],['normal','기본'],['tight','촘촘']].map(function(d){
+          return '<button type="button" data-density="'+d[0]+'" class="'+(st.density===d[0]?'on':'')+'" onclick="window.rptExFullDensity(\''+d[0]+'\')">'+d[1]+'</button>';
+        }).join('')+'</div>'
         +'<span id="rptex-full-edit-count">수정 '+editedRowCount()+'곳</span>'
         +'<button type="button" onclick="window.rptExFullAddRow()">+ 행 추가</button>'
         +'<button type="button" onclick="window.rptExFullRevertAll()">전체 되돌리기</button></div>'
-        +'<div style="font-size:12.5px;opacity:.75;margin:8px 0">계약별 금액(만원)을 고치면 합계와 고객 화면이 바로 바뀌어요. 상태 알약을 누르면 수동 지정돼요.</div>'
+        +'<div style="font-size:12.5px;opacity:.75;margin:8px 0">계약별 금액(만원)을 고치면 합계와 고객 화면이 바로 바뀌어요. 표 안을 끌어서 좌우로 움직일 수 있어요.</div>'
         +'<div id="rptex-full-edit"></div>';
     }
     box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.05)">'
@@ -5576,6 +5720,7 @@ if (nextBud !== curBud) {
   window.rptExReset = function() {
     exState = { customerName:'', companies:[], rows:[], premiumAmounts:[], gender:'', driverStarts:[], sangryeongDate:'' };
     gState  = null;
+    window.__gaonAnalysisLoaded=false; if(window.__gaonSyncAnalysisCollapse)window.__gaonSyncAnalysisCollapse();
     custInfo = null;
     livingManual = false;
     IMG_JOBS = [];
