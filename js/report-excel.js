@@ -3152,6 +3152,26 @@ window.initRptExcelModule = function () {
     };
   }
   async function linkBizCardData(){return '';}
+  // 카카오 카드 이미지: 로고 원본을 그대로 보내면 카드 비율(가로형)에 맞춰 잘리므로
+  // 1200x630 흰 캔버스 가운데에 여백을 두고 넣어 잘리지 않게 만든다.
+  function linkShareImageData(logo){
+    return new Promise(function(resolve){
+      if(!logo){resolve('');return;}
+      var img=new Image();
+      img.onerror=function(){resolve('');};
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');c.width=1200;c.height=630;
+          var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,1200,630);
+          var s=Math.min(960/img.width,420/img.height,1.4);
+          var w=Math.round(img.width*s),h=Math.round(img.height*s);
+          ctx.drawImage(img,Math.round((1200-w)/2),Math.round((630-h)/2),w,h);
+          resolve(c.toDataURL('image/jpeg',0.9));
+        }catch(e){resolve('');}
+      };
+      img.src=logo;
+    });
+  }
   async function linkIdToken(){
     if(!window.__firestoreDb)throw new Error('로그인 정보를 확인할 수 없어요. 새로고침 후 다시 시도해 주세요.');
     var am=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');
@@ -3168,6 +3188,7 @@ window.initRptExcelModule = function () {
     L.busy=true;L.msg='';renderReportLink();
     try{
       var data=linkPayload(await linkBizCardData());
+      data.shareImage=await linkShareImageData(L.logo);
       if(JSON.stringify(data).length>850000)throw new Error('내용이 너무 커요. 로고·사진을 줄이거나 항목을 제외해 주세요.');
       var token=await linkIdToken();
       var isUpdate=!!L.created;

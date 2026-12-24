@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && req.query && req.query.og) {
       const snap = await col.doc(String(req.query.og)).get();
       if (!snap.exists || isExpired(snap.data())) return res.status(404).send('not found');
-      const logo = String((snap.data().data || {}).logo || '');
+      const logo = String((snap.data().data || {}).shareImage || (snap.data().data || {}).logo || '');
       const m = logo.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/);
       if (m) {
         res.setHeader('Cache-Control', 'public, max-age=86400');
