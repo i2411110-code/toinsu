@@ -649,6 +649,82 @@ html.gaon-dark #auth-overlay .gaon-intro-link a{color:#7FB2FF;}
 }
 </style>
 <style id="gaon-v479-css">#v475-upcoming{position:fixed;opacity:0;visibility:hidden;pointer-events:none}</style>
+
+<style id="v498-btn-css">
+/* v498 밝은/다크 버튼 공통 규칙 — 고객 미리보기·공유 카드는 제외(흰 원본 유지) */
+html body button{cursor:pointer}
+html body button:disabled{cursor:not-allowed}
+html body button:focus-visible{outline:2px solid #3182F6;outline-offset:2px}
+html body button:not(:disabled){transition:background-color .15s,color .15s,border-color .15s,filter .15s}
+html body button:hover:not(:disabled){filter:brightness(1.07)}
+html body button:active:not(:disabled){filter:brightness(.96)}
+/* 보조(연한 파랑) 버튼: 다크에서는 네이비 배경+밝은 파랑 글자 */
+html.gaon-dark body button[style*="background:#EEF4FF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #EEF4FF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#EEF2FA" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #EEF2FA" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#E8F3FF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #E8F3FF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#EFF6FF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #EFF6FF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#EAF2FE" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #EAF2FE" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#DBEAFE" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #DBEAFE" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#E0EAFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #E0EAFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#E3EDFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #E3EDFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[class*="ghost" i]:not([class*="danger" i]):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#16325E !important;border:1px solid #2A4A7A !important;color:#93C5FD !important}
+html:not(.gaon-dark) body button[class*="ghost" i]:not([class*="danger" i]):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#EEF4FF !important;border:1px solid #CFE0FA !important;color:#1B64DA !important}
+/* 일반 버튼: 밝은 모드 테두리 한 단계 진하게 */
+html:not(.gaon-dark) body button[style*="border:1px solid #E5E8EB" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border: 1px solid #E5E8EB" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border:1px solid #EEF0F3" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border: 1px solid #EEF0F3" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border:1px solid #E2E8F0" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border: 1px solid #E2E8F0" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border:1px solid #E8ECF1" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border: 1px solid #E8ECF1" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border:1px solid #EDF0F3" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="border: 1px solid #EDF0F3" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){border-color:#C9D4E3 !important}
+html:not(.gaon-dark) body :where(.btn-secondary,.btn-cancel,.cancel-btn):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#fff !important;border:1px solid #D6DEE9 !important;color:#191F28 !important}
+html.gaon-dark body :where(.btn-secondary,.btn-cancel,.cancel-btn):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#10294E !important;border:1px solid #2A4A7A !important;color:#F1F5F9 !important}
+/* 칩·세그먼트 미선택: 배경·테두리 구분 (달력 종류 색상 칩은 제외) */
+html.gaon-dark body :where(button[class*="chip" i],.tag-btn,.h-category-btn):not(.on):not(.active):not([aria-pressed="true"]):not([class*="cal-type"]):not([style*="background"]):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#10294E !important;border:1px solid #2A4A7A !important;color:#C9D9F2 !important}
+html:not(.gaon-dark) body :where(button[class*="chip" i],.tag-btn,.h-category-btn):not(.on):not(.active):not([aria-pressed="true"]):not([class*="cal-type"]):not([style*="background"]):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#fff !important;border:1px solid #CBD5E1 !important;color:#334155 !important}
+/* 아이콘 버튼: 연한 원형 배경+테두리 */
+html.gaon-dark body :where(.portal-modal-close,button[class*="icon-btn" i],button[class*="btn-icon" i],button[class*="eye-btn" i],button[class*="close-btn" i]):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:rgba(125,211,252,.12) !important;border:1px solid rgba(125,211,252,.35) !important;color:#EAF1FC !important;border-radius:999px}
+html:not(.gaon-dark) body :where(.portal-modal-close,button[class*="icon-btn" i],button[class*="btn-icon" i],button[class*="eye-btn" i],button[class*="close-btn" i]):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#EEF2F7 !important;border:1px solid #D6DEE9 !important;color:#334155 !important;border-radius:999px}
+/* 위험 버튼(연한 빨강 배경): 다크에서 어두운 빨강 배경+밝은 빨강 글자 */
+html.gaon-dark body button[style*="background:#FEF2F2" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #FEF2F2" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#FFF0F0" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #FFF0F0" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#FEEBEE" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #FEEBEE" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#FFF5F5" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #FFF5F5" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background:#FFF1F2" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html.gaon-dark body button[style*="background: #FFF1F2" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){background:#3A1620 !important;border:1px solid #7A2A35 !important;color:#FDA4AF !important}
+/* 비활성: 투명도 대신 배경·글자 색을 따로 지정해 읽히게 */
+html.gaon-dark body button:disabled:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3):not([class*="gaon-pet"] button){opacity:1 !important;background:#10294E !important;border-color:#2A4A7A !important;color:#7C93B8 !important;box-shadow:none !important;transform:none !important;filter:none !important}
+html:not(.gaon-dark) body button:disabled:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3):not([class*="gaon-pet"] button){opacity:1 !important;background:#F2F4F6 !important;border-color:#E2E8F0 !important;color:#8B95A1 !important;box-shadow:none !important;transform:none !important;filter:none !important}
+/* 링크형 텍스트 버튼: 밝은 모드 진한 파랑, 호버 밑줄 */
+html:not(.gaon-dark) body button[style*="background:transparent" i][style*="color:#3182F6" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background: transparent" i][style*="color: #3182F6" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background:none" i][style*="color:#3182F6" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background:transparent" i][style*="color:#60A5FA" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background: transparent" i][style*="color: #60A5FA" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background:none" i][style*="color:#60A5FA" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background:transparent" i][style*="color:#4C9AFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background: transparent" i][style*="color: #4C9AFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3),
+html:not(.gaon-dark) body button[style*="background:none" i][style*="color:#4C9AFF" i]:not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){color:#1B64DA !important}
+html body button[style*="background:transparent" i]:not([aria-label]):hover:not(:disabled):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){text-decoration:underline}
+/* 탭·메뉴 미선택 글자 한 단계 또렷하게 (우측 독은 기존 네이비 유지) */
+html.gaon-dark body :where(.nav-menu-btn,button[class*="tab-btn" i]):not(.on):not(.active):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){color:#DCE7F7 !important}
+html:not(.gaon-dark) body :where(.nav-menu-btn,button[class*="tab-btn" i]):not(.on):not(.active):not(.rptex-link-screen button):not(.rptex-link-share button):not(#gd-none):not(#gd-none2):not(#gd-none3){color:#334155 !important}
+</style>
 </head>
     <body>
         <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -2821,7 +2897,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script src="./js/claim.js?v=440"></script>
         <script src="./js/claim-dashboard.js?v=478"></script>
         <script src="./js/report.js?v=383"></script>
-        <script src="./js/report-excel.js?v=497"></script>
+        <script src="./js/report-excel.js?v=498"></script>
         <script src="./js/workmenu.js?v=427"></script>
         <script src="./js/work-tools.js?v=449"></script>
         <script src="./js/update-check.js"></script>
@@ -7872,7 +7948,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v497'; window.GAON_VERSION=VER;
+var VER='v498'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8257,7 +8333,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v497',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v498',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8265,7 +8341,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v497'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v498'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }

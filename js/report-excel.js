@@ -1652,7 +1652,7 @@ window.initRptExcelModule = function () {
       '.rptex-link-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}',
       '.rptex-link-actions .rptex-link-primary{background:#3182F6;border-color:#3182F6;color:#fff;padding:9px 16px;}',
       '.rptex-link-actions .rptex-link-primary:hover{background:#1B64DA;}',
-      '.rptex-link-actions button:disabled{opacity:.5;cursor:not-allowed;}',
+      '.rptex-link-actions button:disabled{opacity:1;cursor:not-allowed;}',
       '.rptex-link-msg{margin-top:12px;font-size:13px;font-weight:700;color:#0284C7;}',
       'html.gaon-dark .rptex-link-msg{color:#7DD3FC;}',
       '.rptex-link-share{margin-top:16px;border:1px solid rgba(125,211,252,.35);border-radius:16px;overflow:hidden;background:#fff;color:#191F28;}',
@@ -2919,20 +2919,18 @@ window.initRptExcelModule = function () {
       return String(html||'')
         .replace(/width:(640|660)px/g,'width:100%')
         .replace(/min-height:860px;?/g,'')
-        .replace(/border-radius:24px/g,'border-radius:0')
-        .replace(/padding:24px;/g,'padding:16px;')
-        .replace(/font-size:([0-9.]+)px/g,function(m,v){
-          var n=parseFloat(v),f=n>=20?1.05:(n>=16?1.1:1.2);
-          return 'font-size:'+(Math.round(n*f*10)/10)+'px';
-        });
+        .replace(/background:#fff;border-radius:16px;padding:18px 18px 16px/g,'background:#F7F8FA;border-radius:13px;padding:14px')
+        .replace(/background:#F2F4F6;border-radius:24px;padding:24px/g,'background:#fff;border-radius:13px;padding:14px')
+        .replace(/border-radius:24px/g,'border-radius:13px')
+        .replace(/padding:24px;/g,'padding:14px;');
     };
     var itemCard=function(x){
       if(x.id==='need'){var sel=linkNeedSel(L);
-        return '<div style="margin:0 -18px 22px">'
-          +(sel.length?sel.map(function(j){return '<div class="rptex-link-needwrap" style="overflow:hidden;border:0;border-radius:0;background:transparent;margin:0;line-height:1.5"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
-            :'<div style="color:#8B95A1;font-size:.9em;padding:0 18px">고른 카드가 없어요.</div>')+'</div>';}
+        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">니즈환기 카드</b>'
+          +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;border-radius:13px;background:#fff;margin:'+(i?'10px':'12px')+' 0 0;line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
+            :'<div style="color:#8B95A1;font-size:.9em;margin-top:12px">고른 카드가 없어요.</div>')+'</div>';}
       if(x.id==='must'){
-        return '<div style="margin-bottom:22px"><b style="font-size:1.1em">필수보장, 이만큼 준비됐어요</b>'+linkMustTableHtml()+'</div>';}
+        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px"><b style="font-size:1.1em">필수보장, 이만큼 준비됐어요</b>'+linkMustGroupsHtml()+'</div>';}
       if(x.id==='overview'){
         var ovBtns=[['cover','보장 한눈에','항목마다 받을 수 있는 금액을 모두 더했어요. 누르면 어느 보험에서 얼마인지 보여요.'],
           ['list','가입 내역','보험을 누르면 그 보험에 든 보장이 모두 보여요.'],
@@ -3025,25 +3023,30 @@ window.initRptExcelModule = function () {
     var rows=exState.rows||[];var out=[];
     (ESSENTIAL_GROUPS||[]).forEach(function(g){g.items.forEach(function(it){
       var r=rows.filter(function(x){return x.label===it.dataKey;})[0];
-      out.push({group:g.title,label:it.name,sum:r?(r.customerSum||0):0,rec:r?r.recommend:null,
+      out.push({group:g.title,groupDesc:g.desc||'',label:it.name,sum:r?(r.customerSum||0):0,rec:r?r.recommend:null,
         amountText:it.amount||'미가입',status:it.status||'미가입'});
     });});
     return out;
   }
-  function linkMustTableHtml(){
-    var rows=linkMustRows();var last='';
-    var body=rows.map(function(r){
-      var head=r.group!==last?'<tr><td colspan="3" style="background:#F2F4F6;font-weight:800;padding:8px 10px;border:1px solid #E5E8EB">'+esc(r.group)+'</td></tr>':'';
-      last=r.group;
-      var color=r.status==='적정'?'#1B64DA':r.status==='부족'?'#F04452':r.status==='과잉'?'#E8590C':'#8B95A1';
-      return head+'<tr><td style="padding:8px 10px;border:1px solid #E5E8EB">'+esc(r.label)+'</td>'
-        +'<td style="padding:8px 10px;border:1px solid #E5E8EB;text-align:right;white-space:nowrap">'+esc(r.amountText)+'</td>'
-        +'<td style="padding:8px 10px;border:1px solid #E5E8EB;text-align:center;font-weight:800;color:'+color+'">'+esc(r.status)+'</td></tr>';
+  function linkMustGroupsHtml(){
+    var rows=linkMustRows();var groups=[],byName={};
+    rows.forEach(function(r){
+      if(!byName[r.group]){byName[r.group]={name:r.group,desc:r.groupDesc||'',rows:[]};groups.push(byName[r.group]);}
+      byName[r.group].rows.push(r);
+    });
+    var pill=function(st){
+      var c=st==='적정'?['#EEF4FF','#1B64DA']:st==='부족'?['#FEEBEE','#D92D20']:st==='과잉'?['#FFF4E5','#B54708']:['#F2F4F6','#6B7684'];
+      return '<span style="font-size:.8em;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap;background:'+c[0]+';color:'+c[1]+'">'+esc(st)+'</span>';
+    };
+    return groups.map(function(g){
+      var body=g.rows.map(function(r,i){
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;'+(i?'border-top:1px solid #F2F4F6;':'')+'font-size:.93em;word-break:keep-all">'
+          +'<span>'+esc(r.label)+'</span><span style="font-weight:800;white-space:nowrap;margin-left:auto">'+esc(r.amountText)+'</span>'+pill(r.status)+'</div>';
+      }).join('');
+      return '<div style="background:#fff;border-radius:13px;padding:13px 14px;margin-top:10px">'
+        +'<div style="font-weight:800;font-size:.95em;margin-bottom:8px">'+esc(g.name)
+        +(g.desc?'<small style="color:#8B95A1;font-weight:600;display:block;margin-top:2px;font-size:.82em">'+esc(g.desc)+'</small>':'')+'</div>'+body+'</div>';
     }).join('');
-    return '<table style="width:100%;border-collapse:collapse;font-size:.88em;margin-top:10px;background:#fff">'
-      +'<thead><tr><th style="text-align:left;padding:8px 10px;border:1px solid #E5E8EB;background:#F7F8FA">항목</th>'
-      +'<th style="text-align:right;padding:8px 10px;border:1px solid #E5E8EB;background:#F7F8FA">지금 보장</th>'
-      +'<th style="padding:8px 10px;border:1px solid #E5E8EB;background:#F7F8FA">상태</th></tr></thead><tbody>'+body+'</tbody></table>';
   }
   function linkRowAmount(r){return (r.customerSum||0).toLocaleString()+'만원';}
   function linkManText(v){v=Math.round(Number(v)||0);if(v>=10000){var e=Math.floor(v/10000),rest=v%10000;return e+'억'+(rest?(' '+rest.toLocaleString()+'만원'):'원');}return v.toLocaleString()+'만원';}
