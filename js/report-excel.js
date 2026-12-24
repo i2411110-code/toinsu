@@ -2829,7 +2829,7 @@ window.initRptExcelModule = function () {
     if(exState.openStep===undefined)exState.openStep=1;
     if(exState.openStep!==1){box.innerHTML=stepHeadHtml(1,'검수',exState.checkDone?'검수 완료':'확인 필요 '+left+'개');applyFlowStage();return}
     box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.07)">'
-      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>분석 전 검수</b><span style="font-size:12.5px;opacity:.8">'+(left?('확인 필요 '+left+'개 — 정리 전에는 멘트 복사가 열리지 않아요'):'모두 확인됐어요')+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>분석 전 검수</b><span style="font-size:12.5px;opacity:.8">'+(left?('확인 필요 '+left+'개 — 정리 전에는 다음 단계가 열리지 않아요'):'모두 확인됐어요')+'</span></div>'
       +items.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25)"><div><b style="font-size:13.5px">'+x[1]+'</b><div style="font-size:12.5px;opacity:.75">'+esc(x[2])+'</div></div>'
         +(x[3]?'<span style="color:#22C55E;font-weight:800;font-size:12.5px">확인됨</span>'
               :(x[0]==='dup'?'<button type="button" class="rptex-sumbar-btn" onclick="window.rptExConfirmCheck(\'dup\')">중복 아님으로 확인</button>'
@@ -3304,11 +3304,19 @@ window.initRptExcelModule = function () {
       :esc(linkAffilShort(L.affiliation)||'소속');
   }
   function linkGuideDefault(L){
-    return (gState.customerName||'고객')+'님, 분석 결과 보내드렸어요. 위 카드의 자세히 보기를 눌러 천천히 살펴보세요. 궁금한 부분은 편하게 말씀해 주세요.'
-      +(L.phone?'\n'+(linkAffilShort(L.affiliation)||'')+' '+getCurrentAdvisorName()+' · '+L.phone:'');
+    var name=String((gState&&gState.customerName)||'').trim();
+    var t=(name?name+'님, ':'')+'분석 결과 보내드렸어요.\n\n위 카드의 자세히 보기를 눌러 천천히 살펴보시고,\n궁금한 부분은 편하게 말씀해 주세요.';
+    if(L.passMode==='birth')t+='\n\n열람 비밀번호는 생년월일 6자리예요.';
+    else if(L.passMode==='custom'&&String(L.password||'').trim())t+='\n\n열람 비밀번호는 '+String(L.password).trim()+'예요.';
+    return t;
   }
+  window.rptExLinkPassword=function(v){
+    var L=linkState();L.password=v;
+    if(!L.guideMent){var el=document.getElementById('rptex-link-guide');if(el)el.value=linkGuideDefault(L);}
+  };
   window.rptExLinkGuideCopy=async function(){
-    var L=linkState();var t=L.guideMent||linkGuideDefault(L);
+    var L=linkState();if(!L.created){showToast('링크를 먼저 만들어 주세요.');return;}
+    var t=L.guideMent||linkGuideDefault(L);
     try{await navigator.clipboard.writeText(t);showToast('안내 멘트가 복사됐어요.');}
     catch(e){prompt('안내 멘트를 복사해 주세요.',t);}
   };
@@ -3442,8 +3450,9 @@ window.initRptExcelModule = function () {
           +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div>'
           :'<div class="rptex-link-note">카카오 카드 전송이 안 되면 링크 복사로 보내세요.</div>')
         +'</div></div>':'')
-      +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
-      +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
+      +'<label>링크 보낸 후 안내 멘트</label><textarea id="rptex-link-guide" rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
+      +'<div class="rptex-link-actions"><button type="button" '+(created?'':'disabled title="링크를 만든 뒤 복사할 수 있어요" ')+'onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button>'
+      +(created?'':'<span class="rptex-link-note">링크를 만들고 카드나 링크를 보낸 뒤 복사해 붙여넣으세요.</span>')+'</div>'
       +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요. 이미 만든 링크는 수정 후 ‘같은 링크에 반영’을 눌러야 새 내용이 들어가요.</div>'
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>6</span>상담 질문</h4>'
