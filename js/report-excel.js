@@ -2350,14 +2350,15 @@ window.initRptExcelModule = function () {
   function crmDriverStarts(parsed) {
     var out = [];
     parsed.contracts.forEach(function (c) {
-      if (c.status !== '정상') return;
+      if (/해지|실효|만기|소멸/.test(String(c.status || ''))) return;
       var isDriverProduct = /운전자/.test(String(c.name || ''));
       var starts = [];
-      c.coverages.forEach(function (v) {
-        var t = String(v.rawName || '');
+      (c.coverages || []).forEach(function (v) {
+        var t = String(v.rawName || '') + ' ' + String(v.title || '') + ' ' + String(v.minor || '') + ' ' + String(v.major || '');
         if (/화재/.test(t)) return;
-        if ((isDriverProduct || CRM_DRIVER_RE.test(t)) && v.start) starts.push(v.start);
+        if ((isDriverProduct || CRM_DRIVER_RE.test(t)) && (v.start || c.contractDate)) starts.push(v.start || c.contractDate);
       });
+      if (!starts.length && isDriverProduct && c.contractDate) starts.push(c.contractDate);
       if (starts.length) {
         starts.sort();
         out.push({ name: (crmShortInsurer(c.insurer) + ' ' + crmCleanName(c.name)).trim(), start: starts[0] });
@@ -3602,6 +3603,7 @@ window.initRptExcelModule = function () {
         .replace(/margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;(background:#[0-9A-Fa-f]{6};)?/g,'margin-top:0;background:transparent;border-radius:0;padding:14px 0;border-bottom:1px solid #EEF0F3;')
         .replace(/border-radius:18px;padding:22px 24px/g,'border-radius:14px;padding:16px')
         .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:5px 0 8px;white-space:nowrap')
+        .replace(/font-size:13px;font-weight:700;color:#4E5968;/g,'font-size:13px;font-weight:700;color:#4E5968;min-height:2.7em;display:flex;align-items:center;justify-content:center;')
         .replace(/width:(\d+\.\d\d)%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:calc($1% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border:1px solid #D1D6DB;border-radius:12px;margin:3px')
         .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:1px solid #D1D6DB;border-radius:12px;padding:10px 4px;text-align:center')
         .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border:1px solid #D1D6DB;border-radius:12px;padding:10px 6px;text-align:center')
