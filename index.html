@@ -2904,7 +2904,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim.js?v=440"></script>
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=383"></script>
-        <script defer src="./js/report-excel.js?v=505"></script>
+        <script defer src="./js/report-excel.js?v=506"></script>
         <script defer src="./js/workmenu.js?v=427"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
@@ -5641,84 +5641,8 @@ html.gaon-dark body #report-app:not(#gd-none) .rptex-seq button:focus-visible,ht
 }
 </style>
 
-<style id="gof-db-summary-style">
-#gof-db.gds-on{display:grid!important;grid-template-columns:minmax(0,7fr) minmax(0,3fr)!important;gap:16px;align-items:start;width:100%}
-#gof-db.gds-on>#report-app{grid-column:1!important;grid-row:1!important;min-width:0!important;width:auto!important}
-#gof-db-summary{grid-column:2!important;grid-row:1!important;position:sticky;top:76px;width:auto;margin:4px 0 16px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px 18px;box-sizing:border-box}
-#gof-db-summary h4{margin:0 0 4px;font-size:15px;color:#001E42}
-#gof-db-summary .gds-sub{font-size:11px;color:#94A3B8;margin-bottom:10px}
-#gof-db-summary .gds-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #EEF2F7;font-size:13px}
-#gof-db-summary .gds-k{color:#64748B;white-space:nowrap}
-#gof-db-summary .gds-v{font-weight:700;color:#191F28;text-align:right;word-break:keep-all}
-#gof-db-summary .gds-sec{margin:12px 0 2px;font-size:12px;font-weight:800;color:#3182F6}
-#gof-db-summary .gds-low{color:#E03131}
-#gof-db-summary .gds-callbtn{display:block;width:100%;margin-top:10px;padding:9px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:.15s;box-shadow:0 8px 18px rgba(37,99,235,.35)}
-#gof-db-summary .gds-callbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-#gof-db-summary .gds-callbtn:active{transform:scale(.98)}
-html.gaon-dark #gof-db-summary{background:#10294E;border-color:#1E3E6E}
-html.gaon-dark #gof-db-summary h4,html.gaon-dark #gof-db-summary .gds-v{color:#EAF1FC}
-html.gaon-dark #gof-db-summary .gds-k,html.gaon-dark #gof-db-summary .gds-sub{color:#9DB9E4}
-html.gaon-dark #gof-db-summary .gds-row{border-top-color:#1E3E6E}
-/* v487: 고객 링크 선택 시 요약은 오른쪽 좁은 레일로 접히고 본문이 넓어짐 */
-#gof-db.gds-on.gds-collapsed{grid-template-columns:minmax(0,1fr) 76px!important}
-#gof-db.gds-on.gds-collapsed>#gof-db-summary{padding:12px 8px!important}
-#gof-db-summary .gds-rail{display:flex;flex-direction:column;align-items:center;gap:10px}
-#gof-db-summary .gds-rail-btn{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:4px 0}
-#gof-db-summary .gds-rail-btn:hover{opacity:.75}
-#gof-db-summary .gds-rail-title{writing-mode:vertical-rl;font-size:13px;font-weight:800;letter-spacing:.08em}
-#gof-db-summary .gds-rail-meta{font-size:11px;opacity:.75;line-height:1.5;text-align:center;word-break:keep-all}
-#gof-db-summary .gds-rail .gds-callbtn{margin-top:2px;padding:9px 4px;font-size:12px;line-height:1.45;word-break:keep-all}
-@media(max-width:768px){#gof-db.gds-on,#gof-db.gds-on.gds-collapsed{grid-template-columns:minmax(0,1fr)!important}#gof-db-summary{grid-column:1!important;grid-row:2!important;width:auto;margin:0 0 16px;position:static}#gof-db-summary .gds-rail-title{writing-mode:horizontal-tb}}
-</style>
-<script id="gof-db-summary-script">
-(function(){
-function num(t){var n=parseFloat(String(t||'').replace(/[^0-9.]/g,''));return isNaN(n)?null:n}
-function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function rowVal(label){
- var trs=document.querySelectorAll('#gof-db #rptex-analysis-table tbody tr');
- for(var i=0;i<trs.length;i++){var tds=trs[i].querySelectorAll('td');
-  for(var j=0;j<tds.length;j++){if(tds[j].textContent.trim()===label){
-   var cells=[].slice.call(tds).slice(j+1).map(function(c){return c.textContent.trim()});
-   return {sum:num(cells[0]),rec:num(cells[1])};}}}
- return null}
-function lack(label,name){
- var r=rowVal(label);if(!r)return '<div class="gds-row"><span>'+name+'</span><span class="gds-chip info">확인 필요</span></div>';
- if(r.rec==null)return '<div class="gds-row"><span>'+name+'</span><span class="gds-chip '+(r.sum?'info':'bad')+'">'+(r.sum?r.sum.toLocaleString()+'만원':'미가입')+'</span></div>';
- var d=r.rec-(r.sum||0);
- return '<div class="gds-row"><span>'+name+'</span><span class="gds-chip '+(d>0?'bad':'ok')+'">'+(d>0?d.toLocaleString()+'만원 부족':'충족')+'</span></div>'}
-function tick(){
- var db=document.getElementById('gof-db');if(!db)return;
- var res=db.querySelector('#rptex-result');
- var old=document.getElementById('gof-db-summary');
- var show=res&&res.style.display!=='none'&&db.offsetParent!==null&&!db.hidden;
- if(!show){if(old)old.remove();db.classList.remove('gds-on');db.classList.remove('gds-collapsed');return}
- var cat=db.querySelector('#rptex-category'),age=db.querySelector('#rptex-age'),dt=db.querySelector('#rptex-apply-dt');
- var tot=db.querySelector('#rptex-prem-total-cell');
- var th=db.querySelectorAll('#rptex-analysis-table thead th');
- var contracts=th.length>5?(th.length-5)+'건':'확인 필요';
- var sil=window.__gaonDbSilson?window.__gaonDbSilson.label:'확인 필요';
- var silGen=sil.replace(/\s*\(.*$/,''),silDate=(sil.match(/\(([^)]+)\)/)||[])[1]||'';
- var money=tot?tot.textContent.trim():'확인 필요';
- var moneyNum=money.replace(/원\s*$/,'');
- var html=window.__gaonSummaryCollapsed
- ?'<div class="gds-rail"><button type="button" class="gds-rail-btn" title="분석 결과 요약 펼치기" onclick="if(window.rptExToggleSummary)window.rptExToggleSummary()"><span style="opacity:.7">‹</span><span class="gds-rail-title">분석 결과 요약</span><span class="gds-rail-meta">'+esc(contracts)+'<br>매달<br>'+esc(money)+'</span></button>'
- +'<button type="button" class="gds-callbtn" onclick="if(window.rptExStartCallFromDb)window.rptExStartCallFromDb()">이 결과로 콜 시작</button></div>'
- :'<div class="gds-eyebrow">분석 결과 요약</div>'
- +'<div style="margin-top:10px"><span class="gds-cat">'+esc(cat&&cat.value?cat.value:'확인 필요')+'</span></div>'
- +'<div class="gds-money"><div class="gds-ml">월 보험료 합계</div><div class="gds-mv">'+esc(moneyNum)+(moneyNum!==money?'<small>원</small>':'')+'</div></div>'
- +'<div class="gds-kpis"><div class="gds-kpi"><div class="gds-kl">보험나이</div><div class="gds-kv">'+esc(age&&age.value?age.value:'확인 필요')+(age&&age.value?'<small>세</small>':'')+'</div></div>'
- +'<div class="gds-kpi"><div class="gds-kl">보유 계약</div><div class="gds-kv">'+esc(contracts.replace(/건$/,''))+(contracts.indexOf('건')>=0?'<small>건</small>':'')+'</div></div></div>'
- +'<div class="gds-rows">'
- +lack('일반암진단','암 진단비')+lack('뇌혈관질환진단','뇌혈관 진단비')+lack('허혈성심장질환진단','심장 진단비')
- +'<div class="gds-row"><span>실손 세대</span><span class="gds-chip info">'+esc(silGen)+'</span></div></div>'
- +'<div class="gds-meta">신청 일시 · '+esc(dt&&dt.value?dt.value:'확인 필요')+(silDate?'<br>실손 가입일 · '+esc(silDate.replace(/\s*가입$/,'')):'')+'</div>'
- +'<button type="button" class="gds-callbtn" onclick="if(window.rptExStartCallFromDb)window.rptExStartCallFromDb()">이 결과로 콜 시작</button>';
- if(!old){old=document.createElement('aside');old.id='gof-db-summary';db.insertBefore(old,db.firstChild)}
- db.classList.add('gds-on');db.classList.toggle('gds-collapsed',!!window.__gaonSummaryCollapsed);if(old.innerHTML!==html)old.innerHTML=html;
-}
-setInterval(tick,800);document.addEventListener('input',tick,true);document.addEventListener('change',tick,true);
-})();
-</script>
+<!-- v506: 오른쪽 분석 요약 패널/레일 제거, 본문 전체 폭 -->
+
 <style id="gaon-side-light-v387">
 /* v387: 밝은 모드 왼쪽 서브메뉴(고객관리·가온오피스/보장분석 리포트)는 밝게.
    v375 네이비 패널 규칙이 테마 구분 없이 적용돼 밝은 모드에서도 네이비였던 것 수정.
@@ -7949,7 +7873,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v505'; window.GAON_VERSION=VER;
+var VER='v506'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8334,7 +8258,7 @@ function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&w
 function runRegress(cb){
  var checks=[];
  function add(name,ok,note){checks.push({name:name,ok:!!ok,note:note||''})}
- add('버전 표시',window.GAON_VERSION==='v505',window.GAON_VERSION||'없음');
+ add('버전 표시',window.GAON_VERSION==='v506',window.GAON_VERSION||'없음');
  add('로그인 화면 요소',!!document.getElementById('auth-overlay'));
  add('고객관리 진입 함수',typeof window.renderCombinedCrmList==='function'||typeof window.openCrmCalendarPage==='function');
  add('청구 진입 함수',typeof window.navTool==='function');
@@ -8342,7 +8266,7 @@ function runRegress(cb){
  add('다가오는 일정',!!document.getElementById('v475-upcoming')||!document.querySelector('.gaon-hero'));
  add('가로 넘침 없음',document.documentElement.scrollWidth<=window.innerWidth+2,document.documentElement.scrollWidth+'/'+window.innerWidth);
  fetch('sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  add('라이브 배포 버전',t.indexOf("'v505'")>-1);
+  add('라이브 배포 버전',t.indexOf("'v506'")>-1);
   cb(checks);
  }).catch(function(){add('라이브 배포 버전',false,'확인 실패');cb(checks)});
 }

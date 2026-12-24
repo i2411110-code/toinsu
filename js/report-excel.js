@@ -77,6 +77,33 @@
     return 'ok';
   }
 
+  // v506: 자주 쓰는 항목 권장기준 보완 (표에 뜨지만 기준없음이던 행 판정용)
+  function recommendFor(label) {
+    if (RECOMMEND[label] !== undefined) return RECOMMEND[label];
+    var t = String(label || '').replace(/\s+/g, '');
+    if (/간호간병통합/.test(t)) return 7;
+    if (/간병인.*(사용|일당)|간병.*일당/.test(t)) return 20;
+    if (/중증치매.*진단/.test(t)) return 3000;
+    if (/치매.*진단/.test(t)) return 2000;
+    if (/치매.*간병/.test(t)) return 1000;
+    if (/중환자실.*입원/.test(t)) return 10;
+    if (/요양병원.*입원/.test(t)) return 2;
+    if (/(질병|상해|재해)입원일당/.test(t)) return 3;
+    if (/입원일당/.test(t)) return 3;
+    if (/응급실/.test(t)) return 10;
+    if (/깁스/.test(t)) return 20;
+    if (/골절.*수술|화상.*수술/.test(t)) return 100;
+    if (/질병수술비/.test(t)) return 50;
+    if (/상해수술비|재해수술비/.test(t)) return 100;
+    if (/임플란트/.test(t)) return 100;
+    if (/크라운/.test(t)) return 50;
+    if (/틀니/.test(t)) return 100;
+    if (/화재.*(손해|보험금|벌금)/.test(t)) return 2000;
+    if (/가전.*수리/.test(t)) return 100;
+    if (/누수|급배수/.test(t)) return 500;
+    return undefined;
+  }
+
   function evalLevel(age, total) {
     const s = PREMIUM_STD.find(r => age <= r.maxAge) || PREMIUM_STD[PREMIUM_STD.length - 1];
     if (total < s.low)   return { label: '부족',     emoji: '🔴', cls: 'lv-low'  };
@@ -611,8 +638,7 @@
         + '</div>'
       : '<div class="rptex-flow-note" style="display:block;margin-bottom:8px;">등록된 명함이 없어요. 한 번만 등록해 두면 계속 쓸 수 있어요.</div>'
         + '<button class="btn-action" style="width:auto;padding:8px 18px;background:#3182F6;" onclick="window.rptExPickBizCard()"><i class="bi bi-upload"></i> 내 명함 등록</button>';
-    if (typeof renderSeq === 'function') renderSeq();
-    if (typeof exState !== 'undefined' && exState && exState.openStep === 4 && typeof renderReportLink === 'function') renderReportLink();
+    if (typeof exState !== 'undefined' && exState && exState.openStep === 3 && typeof renderReportLink === 'function') renderReportLink();
   }
 
   window.rptExPickBizCard = function () {
@@ -826,14 +852,13 @@
     var timeEl = document.getElementById('rptex-flow-time');
     if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
 
-    var qEl = document.getElementById('rptex-flow-q');
+    var qEl = document.getElementById('rptex-flow-q') || document.getElementById('rptex-flow-q-legacy');
     if (qEl) qEl.value = buildQuestionMsg(gState.category);
 
     refreshMsg();
     var imgEl = document.getElementById('rptex-flow-imgmsg');
     if (imgEl && !imgEl.dataset.dirty) imgEl.value = buildImgFollowMsg(gState);
-    if (typeof renderSeq === 'function') renderSeq();
-    if (typeof exState !== 'undefined' && exState && exState.openStep === 4 && typeof renderReportLink === 'function') renderReportLink();
+    if (typeof exState !== 'undefined' && exState && exState.openStep === 3 && typeof renderReportLink === 'function') renderReportLink();
   }
 
   // ─── 내부 상태 ───
@@ -913,25 +938,102 @@
     return JSON.parse(JSON.stringify(ESSENTIAL_TEMPLATE));
   }
 
-  // ─── 분석표 rows 를 기반으로 필수 보장 카드에 자동 매핑 ───
+  // ─── 분석표 rows 를 기반으로 필수 보장 카드에 자동 매핑 (v506 동의어 확장) ───
+  function essNorm(t) { return String(t || '').replace(/\s+/g, '').replace(/[·ㆍ]/g, ''); }
+  // 필수보장 항목에 맞는 행 이름인지 판정. 뇌출혈/뇌졸중·급성심근경색은 범위가 좁아 자동 합산 제외,
+  // 구분 없는 '벌금' 단독도 자동 배정하지 않는다(수동 수정 대상).
+  function essentialRowMatches(groupKey, itemName, label) {
+    var t = essNorm(label);
+    if (!t) return false;
+    if (groupKey === '실비') {
+      if (/처방|조제|간병|수술|진단/.test(t)) return false;
+      var disease = /질병/.test(t), injury = /상해|재해/.test(t);
+      var wantDisease = itemName.indexOf('질병') === 0;
+      if (wantDisease ? !disease : !injury) return false;
+      if (itemName.indexOf('입원') >= 0) {
+        if (/외래|통원/.test(t)) return false;
+        return /(입원의료비|입원실손|실손.*입원|입원비$)/.test(t);
+      }
+      return /(외래|통원)/.test(t) && /(의료비|실손|실비|외래비|통원비)/.test(t);
+    }
+    if (groupKey === '3대진단') {
+      if (itemName === '일반암') return /^(일반암|암)진단비?$/.test(t);
+      if (itemName === '유사암') return /^(유사암|소액암)(진단비?)?$/.test(t) || /^소액암\(유사암\)진단비?$/.test(t);
+      if (itemName === '뇌혈관질환') return /^뇌혈관질환진단비?$/.test(t);
+      if (itemName === '허혈성심장질환') return /^허혈성심장질환진단비?$/.test(t);
+      return false;
+    }
+    if (groupKey === '항암') {
+      if (itemName.indexOf('표적항암') === 0) return /표적항암/.test(t);
+      if (itemName.indexOf('중입자') === 0) return /중입자/.test(t);
+      if (itemName.indexOf('세기조절') === 0) return /세기조절/.test(t);
+      if (itemName.indexOf('양성자') === 0) return /양성자/.test(t);
+      if (itemName.indexOf('CAR-T') === 0) return /카티|CAR-?T|면역항암/i.test(t);
+      if (itemName.indexOf('로봇') === 0) return /(로봇|다빈치).*암|암.*(로봇|다빈치)/.test(t);
+      if (itemName === '암 수술비') {
+        var s2 = t.replace(/(유사암|소액암|특정암)제외/g, '');
+        return /암.*수술/.test(s2) && !/(로봇|다빈치|유사암|소액암|갑상선|제자리|경계성)/.test(s2);
+      }
+      if (itemName.indexOf('항암방사선') === 0) return /항암방사선|항암약물치료/.test(t) && !/허가|표적|면역|카티|CAR/i.test(t);
+      return false;
+    }
+    if (groupKey === '운전자') {
+      if (/화재/.test(t)) return false;
+      if (itemName === '교통사고처리지원금') return /교통사고처리지원금|형사합의금|교통사고합의지원금|형사합의지원금/.test(t);
+      if (itemName === '벌금(대인)') return /벌금/.test(t) && /대인/.test(t);
+      if (itemName === '벌금(대물)') return /벌금/.test(t) && /대물/.test(t);
+      if (itemName === '변호사선임비용') return /변호사.*(선임|비용)|선임비용/.test(t);
+      return false;
+    }
+    return false;
+  }
+  function essIncludedCell(r, ci) {
+    if (gState && gState.premiums && gState.premiums[ci] && gState.premiums[ci].excluded) return 0;
+    return (r.perProduct && r.perProduct[ci]) || 0;
+  }
+  // 합산 규칙: 실비는 중복 보상 불가라 가장 큰 금액 1개, 항암·운전자 합의금은 계약 안 최댓값·계약끼리 합산,
+  // 나머지는 같은 이름 행까지 모두 합산(덮어쓰기 금지).
+  function essentialMappedSum(groupKey, itemName, rows) {
+    var matched = (rows || []).filter(function (r) { return essentialRowMatches(groupKey, itemName, r.label); });
+    if (!matched.length) return 0;
+    var n = 0;
+    matched.forEach(function (r) { n = Math.max(n, (r.perProduct || []).length); });
+    if (groupKey === '실비') {
+      var best = 0;
+      matched.forEach(function (r) {
+        for (var ci = 0; ci < n; ci++) best = Math.max(best, essIncludedCell(r, ci));
+        if (!n) best = Math.max(best, r.customerSum || 0);
+      });
+      return best;
+    }
+    if (groupKey === '항암' || (groupKey === '운전자' && itemName === '교통사고처리지원금')) {
+      var total = 0;
+      for (var ci2 = 0; ci2 < n; ci2++) {
+        var b = 0;
+        matched.forEach(function (r) { b = Math.max(b, essIncludedCell(r, ci2)); });
+        total += b;
+      }
+      if (!n) total = Math.max.apply(null, matched.map(function (r) { return r.customerSum || 0; }));
+      return total;
+    }
+    return matched.reduce(function (s, r) { return s + (r.customerSum || 0); }, 0);
+  }
   function autoMapEssential(rows) {
-    var byLabel = {};
-    (rows || []).forEach(function(r) { byLabel[r.label] = r; });
-    // 토스 표기 차이 대응: '암수술' ↔ '암수술비' ↔ '암 수술비'
-    var cancerSurg = byLabel['암수술'] || byLabel['암수술비'] || byLabel['암 수술비'];
-    if (cancerSurg) byLabel['암수술'] = cancerSurg;
-
-    ESSENTIAL_GROUPS.forEach(function(g) {
-      g.items.forEach(function(it) {
-        if (!it.dataKey) return; // 수동 입력 유지 항목
-        var r = byLabel[it.dataKey];
-        if (r && r.customerSum > 0) {
-          it.amount = r.customerSum.toLocaleString() + '만원';
-          it.status = r.status === 'excess' ? '과잉' : r.status === 'ok' ? '적정' : '부족';
-        } else {
-          // 항목이 없거나 고객 보장합산이 0원 → 미가입
-          it.amount = '미가입';
-          it.status = '미가입';
+    ESSENTIAL_GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) {
+        var sum = essentialMappedSum(g.key, it.name, rows);
+        var rec = recommendFor(it.dataKey);
+        if (!it.manualAmount) it.sum = sum;
+        it.rec = (rec === undefined ? null : rec);
+        if (!it.manualAmount) {
+          it.amount = sum > 0 ? sum.toLocaleString() + '만원' : '미가입';
+        }
+        if (!it.manualStatus) {
+          if (!(sum > 0)) it.status = '미가입';
+          else {
+            var st = computeRowStatus(sum, rec);
+            it.status = st === 'excess' ? '과잉' : st === 'low' ? '부족' : '적정';
+          }
         }
       });
     });
@@ -970,7 +1072,7 @@
 
   function getEssentialHTML() {
     var groupsHtml = ESSENTIAL_GROUPS.map(function (g, gi) { return essentialGroupHTML(g, gi); }).join('');
-    return '<p class="rptex-sec-note">📌 CRM 데이터에서 자동으로 채워집니다 · 금액 직접 입력 · 상태버튼 클릭 시 적정 → 부족 → 미가입 → 과잉 순으로 전환됩니다. (② 탭의 필수보장 이미지에 반영돼요)</p>'
+    return '<p class="rptex-sec-note">금액·상태를 직접 고치면 자동 매핑이 덮지 않아요. <button type="button" class="rptex-sumbar-btn" style="color:inherit;border-color:rgba(125,211,252,.5)" onclick="window.rptExEssResetManual()">자동값으로 되돌리기</button></p>'
       + '<div id="rptex-essential-wrap">' + groupsHtml + '</div>';
   }
 
@@ -978,6 +1080,7 @@
     var item = ESSENTIAL_GROUPS[gi].items[ii];
     var idx = ESSENTIAL_STATUS_CYCLE.indexOf(item.status);
     item.status = ESSENTIAL_STATUS_CYCLE[(idx + 1) % ESSENTIAL_STATUS_CYCLE.length];
+    item.manualStatus = true;
     var btn = document.querySelector(
       '.rptex-ess-item-btn[data-g="' + gi + '"][data-i="' + ii + '"]'
     );
@@ -986,6 +1089,7 @@
       btn.textContent = item.status;
     }
     if (gState) gState.essentialGroups = ESSENTIAL_GROUPS;
+    if (document.getElementById('rptex-link-preview')) paintLinkPreview();
   };
 
   // 숫자만 남기고 천 단위 콤마 + '만원' 단위를 붙여 표기 (예: 1000 → "1,000만원")
@@ -1003,7 +1107,10 @@
       el.value = val;
     }
     g.items[ii].amount = val;
+    g.items[ii].manualAmount = true;
+    g.items[ii].sum = parseFloat(String(val).replace(/[^\d.]/g, '')) || 0;
     if (gState) gState.essentialGroups = ESSENTIAL_GROUPS;
+    if (document.getElementById('rptex-link-preview')) paintLinkPreview();
   };
 
   function renderEssentialGrid() {
@@ -1012,6 +1119,11 @@
     wrap.innerHTML = ESSENTIAL_GROUPS.map(function (g, gi) { return essentialGroupHTML(g, gi); }).join('');
     if (gState) gState.essentialGroups = ESSENTIAL_GROUPS;
   }
+  window.rptExEssResetManual = function () {
+    ESSENTIAL_GROUPS.forEach(function (g) { g.items.forEach(function (it) { delete it.manualAmount; delete it.manualStatus; }); });
+    autoMapEssential(exState.rows); renderEssentialGrid();
+    if (typeof paintLinkPreview === 'function') paintLinkPreview();
+  };
   // ================================================================
   // ✅ 필수 보장 분석 섹션 끝
   // ================================================================
@@ -1282,11 +1394,9 @@ window.initRptExcelModule = function () {
       + '<div id="rptex-meta-warn" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#B45309;font-size:12.5px;font-weight:600;line-height:1.6;"></div>'
       + '</div>'
 
-      + '<div id="rptex-step-pills"></div><div id="rptex-checklist"></div><div id="rptex-contracts"></div><div id="rptex-method"></div>'
+      + '<div id="rptex-step-pills"></div><div id="rptex-checklist"></div><div id="rptex-contracts"></div>'
       /* ── ✅ 카톡 발송 순서 (탭 방식) ── */
       + '<div id="rptex-step3-head"></div><div class="rptex-flow-wrap" id="rptex-flow-wrap" style="display:none;">'
-      + '<div class="rptex-flow-title">카톡 발송 <span class="rptex-flow-sub">— 순서대로 복사하거나, 아래 탭에서 수정·검수하세요</span></div>'
-      + '<div class="rptex-seq" id="rptex-seq"></div>'
       + '<div class="rptex-tabbar" id="rptex-tabbar"><div class="rptex-tab-thumb" id="rptex-tab-thumb"></div>'
       + '<button type="button" class="rptex-tab active" data-tab="1" onclick="window.rptExSwitchTab(1)">① 인사·신청내역</button>'
       + '<button type="button" class="rptex-tab" data-tab="2" onclick="window.rptExSwitchTab(2)">② 분석 이미지</button>'
@@ -1298,7 +1408,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-tabpanel" id="rptex-tabpanel-1">'
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">1</span>인사 멘트</div>'
-      + '<textarea id="rptex-flow-greet" class="rptex-flow-ta" oninput="window.rptExSeqRefresh()"></textarea>'
+      + '<textarea id="rptex-flow-greet" class="rptex-flow-ta" ></textarea>'
       + '<div class="rptex-flow-actions">'
       + '<button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-greet\')"><i class="bi bi-clipboard-check"></i> 멘트 복사</button>'
       + '<span class="rptex-flow-note">① 멘트 붙여넣기 → ② 아래 명함 복사 후 붙여넣기 순서로 보내세요.</span>'
@@ -1310,7 +1420,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">2</span>신청 내역 체크 멘트</div>'
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "신청 일시" 값을 기준으로 멘트가 생성됩니다.</div>'
-      + '<textarea id="rptex-flow-time" class="rptex-flow-ta" oninput="window.rptExSeqRefresh()"></textarea>'
+      + '<textarea id="rptex-flow-time" class="rptex-flow-ta" ></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-time\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(2)">다음: 분석 이미지 →</button></div>'
@@ -1346,7 +1456,7 @@ window.initRptExcelModule = function () {
       + '<div class="rptex-flow-step">'
       + '<div class="rptex-flow-step-head"><span class="rptex-flow-num">5</span>상담 질문 멘트</div>'
       + '<div class="rptex-flow-note" style="display:block;margin-bottom:10px;">📎 위의 "상담 카테고리" 선택값에 맞춰 멘트가 자동으로 바뀝니다. 전화·카카오톡은 고객이 고르게 안내했어요.<br>📞 답장이 없으면 예고 없는 전화 대신 카카오톡으로 한 번 더 안내하세요.</div>'
-      + '<textarea id="rptex-flow-q" class="rptex-flow-ta" oninput="window.rptExSeqRefresh()"></textarea>'
+      + '<textarea id="rptex-flow-q-legacy" class="rptex-flow-ta"></textarea>'
       + '<div class="rptex-flow-actions"><button class="btn-action" style="width:auto;padding:8px 18px;" onclick="window.rptExCopyFlow(\'rptex-flow-q\')"><i class="bi bi-clipboard-check"></i> 복사</button></div>'
       + '</div>'
       + '<div class="rptex-flow-actions"><button type="button" class="rptex-tab-next" onclick="window.rptExSwitchTab(4)">다음: 추가 자료 →</button></div>'
@@ -1408,12 +1518,71 @@ window.initRptExcelModule = function () {
       + '</div>'
 
       + '</div>'
-      + '<div id="rptex-step4-head"></div><div id="rptex-report-link"></div>'
+      + '<div id="rptex-report-link"></div>'
+      + '<button type="button" id="rptex-call-float" disabled title="분석 후 사용할 수 있어요" onclick="window.rptExStartCallFromDb()">☎ 이 결과로 콜 시작</button>'
 
       + '</div></div>';
   }
 
   function injectStyles() {
+    if (!document.getElementById('rptex-v506-styles')) {
+      var vs = document.createElement('style'); vs.id = 'rptex-v506-styles';
+      vs.textContent = [
+        '.rptex-step2-tabs{display:flex;gap:6px;margin:14px 0 6px;background:rgba(148,163,184,.16);border-radius:12px;padding:4px;}',
+        '.rptex-step2-tabs button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:800;padding:9px 10px;border-radius:9px;cursor:pointer;opacity:.75;}',
+        '.rptex-step2-tabs button.on{background:#2563EB;color:#fff;opacity:1;box-shadow:0 6px 16px rgba(37,99,235,.35);}',
+        '.rptex-step2-tabs button:hover{opacity:1;}',
+        '.rptex-full-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;}',
+        '.rptex-full-toolbar input[type=search]{flex:1;min-width:170px;padding:9px 12px;border:1px solid rgba(125,211,252,.45);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13.5px;}',
+        '.rptex-full-toolbar>button,.rptex-full-filters button{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:9px;cursor:pointer;}',
+        '.rptex-full-toolbar>button:hover,.rptex-full-filters button:hover{background:rgba(56,189,248,.14);}',
+        '.rptex-full-filters{display:inline-flex;gap:4px;flex-wrap:wrap;}',
+        '.rptex-full-filters button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
+        '#rptex-full-edit-count{font-size:12.5px;font-weight:800;color:#0284C7;}',
+        'html.gaon-dark #rptex-full-edit-count{color:#7DD3FC;}',
+        '.rptex-full-derived{font-size:12.5px;line-height:1.65;padding:10px 12px;border-radius:10px;background:rgba(56,189,248,.1);margin:10px 0;}',
+        '.rptex-full-scroll{overflow-x:auto;border:1px solid rgba(125,211,252,.35);border-radius:12px;}',
+        '.rptex-full-table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px;}',
+        '.rptex-full-table th,.rptex-full-table td{border-bottom:1px solid rgba(125,211,252,.22);padding:7px 8px;text-align:center;white-space:nowrap;}',
+        '.rptex-full-table thead th{background:rgba(37,99,235,.14);font-weight:800;position:sticky;top:0;}',
+        '.rptex-full-label-th,.rptex-full-label{text-align:left!important;min-width:190px;white-space:normal!important;word-break:keep-all;}',
+        '.rptex-full-sum{font-weight:900;}',
+        '.rptex-full-catrow td{background:rgba(56,189,248,.1);text-align:left!important;padding:6px 8px;}',
+        '.rptex-full-catbtn{border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:900;cursor:pointer;padding:4px 2px;}',
+        '.rptex-full-catbtn span{font-weight:600;opacity:.7;font-size:12px;}',
+        '.rptex-full-contract-head{display:flex;gap:6px;align-items:center;justify-content:center;max-width:170px;white-space:normal;word-break:keep-all;font-size:11.5px;cursor:pointer;}',
+        '.rptex-full-contract-head input{width:17px;height:17px;accent-color:#0EA5E9;flex:none;}',
+        '.rptex-full-excluded{opacity:.42;}',
+        '.rptex-full-cell{width:86px;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(125,211,252,.4);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;text-align:right;}',
+        '.rptex-full-cell:focus{outline:2px solid rgba(56,189,248,.55);border-color:#38BDF8;}',
+        '.rptex-full-cell.is-edited{border-color:#F59E0B;background:rgba(245,158,11,.12);font-weight:800;}',
+        '.rptex-full-edited-row{background:rgba(245,158,11,.07);}',
+        '.rptex-full-edited-tag{display:inline-block;margin-left:7px;font-size:10.5px;font-weight:900;color:#B45309;background:#FEF3C7;border-radius:99px;padding:2px 7px;vertical-align:middle;}',
+        'html.gaon-dark .rptex-full-edited-tag{color:#FCD34D;background:rgba(245,158,11,.2);}',
+        '.rptex-full-added{display:flex;gap:6px;align-items:center;}',
+        '.rptex-full-added select{max-width:110px;padding:6px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;}',
+        '.rptex-full-label-input{min-width:120px;padding:6px 8px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;}',
+        '.rptex-full-actions button,.rptex-full-mini{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;margin-left:4px;}',
+        '.rptex-full-actions button:hover,.rptex-full-mini:hover{background:rgba(56,189,248,.14);}',
+        '.rptex-full-empty{padding:22px!important;text-align:center!important;opacity:.7;}',
+        '.rptex-full-mobile{display:none;}',
+        '@media(max-width:700px){.rptex-full-desktop{display:none;}.rptex-full-mobile{display:block;}}',
+        '.rptex-full-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;}',
+        '.rptex-full-chips button{flex:none;border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:999px;cursor:pointer;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.rptex-full-chips button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
+        '.rptex-full-mcat{display:block;width:100%;text-align:left;border:0;background:rgba(56,189,248,.1);color:inherit;font:inherit;font-size:13px;font-weight:900;padding:10px 12px;border-radius:10px;margin:12px 0 6px;cursor:pointer;}',
+        '.rptex-full-mcat span{font-weight:600;opacity:.7;font-size:12px;}',
+        '.rptex-full-mrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 2px;border-bottom:1px dashed rgba(125,211,252,.25);}',
+        '.rptex-full-mlabel{flex:1;min-width:150px;word-break:keep-all;}',
+        '.rptex-full-mlabel span{display:block;font-size:12px;opacity:.72;margin-top:3px;}',
+        '.rptex-full-mcell{display:flex;flex-direction:column;gap:4px;font-size:11px;opacity:.85;}',
+        '#rptex-call-float{position:fixed;right:98px;bottom:24px;z-index:999;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563EB,#0EA5E9);box-shadow:0 12px 28px rgba(37,99,235,.45);transition:transform .15s,filter .15s;}',
+        '#rptex-call-float:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);}',
+        '#rptex-call-float:disabled{background:#94A3B8;box-shadow:none;cursor:not-allowed;opacity:.75;}',
+        '@media(max-width:900px){#rptex-call-float{right:16px;bottom:96px;padding:11px 17px;font-size:13.5px;}}'
+      ].join('\n');
+      document.head.appendChild(vs);
+    }
     if (document.getElementById('rptex-styles')) return;
     var s = document.createElement('style');
     s.id = 'rptex-styles';
@@ -1547,74 +1716,8 @@ window.initRptExcelModule = function () {
       '.rptex-ageguide-hl{background:#EFF6FF;}',
       '.rptex-ageguide-tag{display:inline-block;font-size:9.5px;font-weight:700;color:#3182F6;background:#DCEBFF;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:middle;}',
       '.rptex-card-wrap{margin-top:14px;padding-top:14px;border-top:1px dashed #E2E8F0;}',
-      /* ── 순서대로 복사 모드 ── */
-      '.rptex-seq{background:#fff;border:1.5px solid #E2E8F0;border-radius:16px;padding:20px;margin-bottom:14px;}',
-      '.rptex-seq-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:16px;font-weight:800;color:#191F28;}',
-      '.rptex-seq-count{font-size:12.5px;font-weight:600;color:#64748B;}',
-      '.rptex-seq-bar{height:8px;border-radius:99px;background:#E2E8F0;margin:14px 0 18px;overflow:hidden;}',
-      '.rptex-seq-bar i{display:block;height:100%;background:#2563EB;border-radius:99px;transition:width .3s;}',
-      '.rptex-seq-cols{display:grid;grid-template-columns:250px 1fr;gap:18px;}',
-      '@media(max-width:700px){.rptex-seq-cols{grid-template-columns:1fr;}.rptex-seq{padding:16px;}}',
-      '.rptex-seq-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}',
-      '.rptex-seq-steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:13.5px;cursor:pointer;border:1px solid transparent;color:#334155;}',
-      '.rptex-seq-steps li .ic{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#EEF2F7;}',
-      '.rptex-seq-steps li.cur{border-color:#2563EB;background:rgba(37,99,235,.08);font-weight:700;}',
-      '.rptex-seq-steps li.cur .ic{background:#2563EB;color:#fff;}',
-      '.rptex-seq-steps li.done{opacity:.75;}',
-      '.rptex-seq-steps li.done .ic{background:#16A34A;color:#fff;}',
-      '.rptex-seq-steps li.skip{opacity:.5;}',
-      '.rptex-seq-steps li.skip .ic{background:#64748B;color:#fff;}',
-      '.rptex-seq-steps li .tag{margin-left:auto;font-size:11px;color:#94A3B8;white-space:nowrap;}',
-      '.rptex-seq-now{font-size:13px;color:#64748B;margin-bottom:6px;}',
-      '.rptex-seq-now b{color:#2563EB;}',
-      '.rptex-seq-preview{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;min-height:190px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:keep-all;color:#334155;box-sizing:border-box;}',
-      '.rptex-seq-preview .cap{font-size:11.5px;color:#94A3B8;margin-bottom:8px;white-space:normal;}',
-      '.rptex-seq-preview img{max-width:340px;width:100%;border:1px solid #E2E8F0;border-radius:10px;display:block;}',
-      '.rptex-seq-choice{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;max-height:168px;overflow-y:auto;padding:2px;}',
-      '.rptex-seq-choice button{border:1.5px solid #BAD7FB;background:#F8FBFF;color:#3182F6;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
-      '.rptex-seq-choice button.on{background:#2563EB;border-color:#2563EB;color:#fff;}',
-      '.rptex-seq-guide{margin-top:12px;font-size:13px;line-height:1.65;padding:11px 14px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;color:#334155;}',
-      '.rptex-seq-big{width:100%;margin-top:12px;padding:11px;font-size:14.5px;font-weight:800;border-radius:14px;background:#2563EB;border:1px solid #2563EB;color:#fff;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
-      '.rptex-seq-big:hover{background:#1D4ED8;}',
-      '.rptex-seq-big:disabled{opacity:.55;cursor:default;}',
-      '.rptex-seq-subbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}',
-      '.rptex-seq-subbtns button{flex:1;min-width:90px;border:1px solid #CBD5E1;background:transparent;color:#334155;border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
-      '.rptex-seq-subbtns button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}',
-      /* 호버·포커스 피드백 (되는 버튼인지 한눈에) */
-      '.rptex-seq button{transition:background .15s,border-color .15s,color .15s,transform .15s,box-shadow .15s;}',
-      '.rptex-seq-choice button{padding:7px 12px;font-size:12px;}',
-      '.rptex-seq-choice button:hover:not(:disabled){background:#DBEAFE;border-color:#2563EB;color:#1D4ED8;transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,99,235,.22);}',
-      '.rptex-seq-choice button.on:hover:not(:disabled){background:#1D4ED8;border-color:#1D4ED8;color:#fff;}',
-      '.rptex-seq-big:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,.35);}',
-      '.rptex-seq-big:active:not(:disabled){transform:translateY(0);box-shadow:none;}',
-      '.rptex-seq-subbtns button:hover:not(:disabled){background:#EFF6FF;border-color:#2563EB;color:#1D4ED8;transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,99,235,.18);}',
-      '.rptex-seq-steps li{transition:background .15s,border-color .15s,transform .15s;}',
-      '.rptex-seq-steps li:hover{border-color:#93C5FD;background:rgba(37,99,235,.06);transform:translateX(2px);}',
-      '.rptex-seq button:focus-visible,.rptex-seq-steps li:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px;}',
-      '.rptex-seq-done{text-align:center;padding:26px 10px;}',
-      '.rptex-seq-done .ck{width:58px;height:58px;border-radius:50%;background:#16A34A;color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}',
-      '.rptex-seq-done h2{margin:0 0 8px;font-size:20px;color:#191F28;}',
-      '.rptex-seq-done p{color:#64748B;font-size:14px;line-height:1.65;margin:0 0 18px;}',
-      /* ── v486 고객 리포트 링크 ── */
-      '.rptex-method-box{border:2px solid #7DD3FC;border-radius:16px;padding:16px;margin:12px 0;background:#EFF6FF;color:#0F2A52;}',
-      '.rptex-method-box>b{font-size:17px;color:#0F2A52;}',
-      '.rptex-method-sub{font-size:13px;color:#405A7D;margin:6px 0 12px;line-height:1.6;}',
-      '.rptex-method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}',
-      '.rptex-method-btn{text-align:left;border-radius:14px;padding:14px;cursor:pointer;font:inherit;border:2px solid #93C5FD;background:#fff;color:#0F2A52;box-shadow:0 4px 14px rgba(15,42,82,.08);}',
-      '.rptex-method-btn:hover{border-color:#2563EB;transform:translateY(-1px);}',
-      '.rptex-method-btn.on{border-color:#2563EB;background:#DBEAFE;box-shadow:0 0 0 3px rgba(37,99,235,.22);}',
-      '.rptex-method-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2563EB;color:#fff;font-weight:900;margin-right:7px;}',
-      '.rptex-method-title{font-size:16px;font-weight:900;color:#0F2A52;}',
-      '.rptex-method-desc{display:block;font-size:13px;color:#334155;margin-top:8px;line-height:1.65;}',
-      '.rptex-method-go{display:block;margin-top:12px;font-size:13.5px;font-weight:900;color:#1D4ED8;}',
-      '.rptex-method-on{float:right;background:#2563EB;color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:900;}',
-      'html.gaon-dark .rptex-method-box{background:#0D2347 !important;border-color:#2E5AA8 !important;color:#EAF1FC !important;}',
-      'html.gaon-dark .rptex-method-box>b,html.gaon-dark .rptex-method-title{color:#FFFFFF !important;}',
-      'html.gaon-dark .rptex-method-sub{color:#C9D9F2 !important;}',
-      'html.gaon-dark .rptex-method-btn{background:#10294E !important;border-color:#2E5AA8 !important;color:#EAF1FC !important;}',
-      'html.gaon-dark .rptex-method-btn.on{background:#1E3A6E !important;border-color:#38BDF8 !important;}',
-      'html.gaon-dark .rptex-method-desc{color:#D7E6FB !important;}',
-      'html.gaon-dark .rptex-method-go{color:#7DD3FC !important;}',
+      /* ── 고객 리포트 링크 ── */
+
       '.rptex-link-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;margin:14px 0;}',
       '@media(max-width:980px){.rptex-link-wrap{grid-template-columns:1fr;}}',
       '.rptex-link-head{margin-bottom:12px;}.rptex-link-head b{font-size:16px;}.rptex-link-head div div{font-size:12.5px;opacity:.75;margin-top:4px;}',
@@ -2076,7 +2179,7 @@ window.initRptExcelModule = function () {
   // 분석표에 쓰는 '권장기준 없는 수동 행' (가입하면 적정, 아니면 미가입 / 상태는 클릭으로 전환 가능)
   function crmManualRow(cat, label, per) {
     var total = per.reduce(function (s, v) { return s + (v || 0); }, 0);
-    var rec = RECOMMEND[label];   // 상단 RECOMMEND에 기준금액을 넣으면 자동 판정
+    var rec = recommendFor(label);   // 상단 RECOMMEND에 기준금액을 넣으면 자동 판정
     return { cat: cat, label: label, customerSum: total, recommend: rec, manual: true,
       status: rec !== undefined ? computeRowStatus(total, rec) : (total > 0 ? 'ok' : 'unregistered'),
       perProduct: per };
@@ -2113,6 +2216,33 @@ window.initRptExcelModule = function () {
     } else {
       extra.push(crmManualRow(NS_CAT, 'n대·종 수술비', parsed.contracts.map(function () { return 0; })));
     }
+    // (3) 상품별 보장목록에만 있고 카테고리 표에 없는 담보 → '미분류' 행으로 끌어오기 (v506)
+    var known = {};
+    existingRows.concat(extra).forEach(function (r) { known[essNorm(r.label)] = 1; });
+    var essItems = [];
+    ESSENTIAL_TEMPLATE.forEach(function (g) { g.items.forEach(function (it) { essItems.push([g.key, it.name]); }); });
+    var uncl = {}, unclOrder = [];
+    parsed.contracts.forEach(function (c, ci) {
+      if (c.status !== '정상') return;
+      (c.coverages || []).forEach(function (v) {
+        if (!((v.amountMan || 0) > 0)) return;
+        var minor = String(v.minor || '').trim(), title = String(v.title || v.rawName || '').trim();
+        var label = (minor && minor !== '-' && minor.length >= 3) ? minor : title;
+        if (!label) return;
+        var nl = essNorm(label), nt = essNorm(title);
+        if (known[nl] || known[nt]) return;
+        var represented = Object.keys(known).some(function (k) {
+          return k.length >= 4 && (nl.indexOf(k) >= 0 || k.indexOf(nl) >= 0 || nt.indexOf(k) >= 0);
+        });
+        if (represented) return;
+        if (essItems.some(function (e) { return essentialRowMatches(e[0], e[1], label) || essentialRowMatches(e[0], e[1], title); })) return;
+        if (CRM_CANCER_ORDER.some(function (nm) { return CRM_CANCER_RULES[nm](v.rawName || title); })) return;
+        if (crmNSurgeryKey(v)) return;
+        if (!uncl[nl]) { uncl[nl] = { label: label, per: parsed.contracts.map(function () { return 0; }) }; unclOrder.push(nl); }
+        if ((v.amountMan || 0) > uncl[nl].per[ci]) uncl[nl].per[ci] = v.amountMan;
+      });
+    });
+    unclOrder.forEach(function (k) { extra.push(crmManualRow('미분류', uncl[k].label, uncl[k].per)); });
     return extra;
   }
 
@@ -2177,7 +2307,7 @@ window.initRptExcelModule = function () {
       return (c.status === '정상' && c.payStatus === '납입중') ? (c.monthlyPremium || 0) : 0;
     });
     var rows = parsed.matrix.map(function (m) {
-      var rec = RECOMMEND[m.minor];
+      var rec = recommendFor(m.minor);
       return { cat: m.major || '', label: m.minor, customerSum: m.totalMan, recommend: rec,
         status: computeRowStatus(m.totalMan, rec), perProduct: crmFit(m.byContract, n) };
     });
@@ -2343,7 +2473,56 @@ window.initRptExcelModule = function () {
   // ✅ 토스 CRM 화면 붙여넣기 끝
   // ================================================================
 
+  // ── v506 전체 보장 수정: 계약별 셀을 원본으로 삼는 파생 계산 ──
+  function normalizeRows() {
+    var n = (exState.companies || []).length;
+    (exState.rows || []).forEach(function (r) {
+      r.perProduct = crmFit(r.perProduct, n);
+      if (r.recommend === undefined) r.recommend = recommendFor(r.label);
+      r.origPerProduct = r.perProduct.slice();
+      r.origCat = r.cat; r.origLabel = r.label;
+      r.manualStatus = null; r.added = !!r.added;
+    });
+    exState.edit = { tab: 'contracts', query: '', filter: 'all', collapsed: {}, mobileCi: 0 };
+    recomputeAllRows();
+  }
+  function recomputeRow(r) {
+    r.customerSum = (r.perProduct || []).reduce(function (s, v, ci) {
+      return s + ((gState && gState.premiums[ci] && gState.premiums[ci].excluded) ? 0 : (v || 0));
+    }, 0);
+    if (r.manualStatus) r.status = r.manualStatus;
+    else if (r.recommend !== undefined) r.status = computeRowStatus(r.customerSum, r.recommend);
+    else if (r.manual || r.added) r.status = r.customerSum > 0 ? 'ok' : 'unregistered';
+    else r.status = 'none';
+    return r;
+  }
+  function recomputeAllRows() { (exState.rows || []).forEach(recomputeRow); }
+  function rowEdited(r) {
+    if (r.added || r.manualStatus) return true;
+    if (r.cat !== r.origCat || r.label !== r.origLabel) return true;
+    return (r.perProduct || []).some(function (v, i) { return (v || 0) !== ((r.origPerProduct || [])[i] || 0); });
+  }
+  function editedRowCount() { return (exState.rows || []).filter(rowEdited).length; }
+  // 수정 즉시 필수보장·니즈카드·내 보험 한눈에(링크 미리보기)·분석표에 반영.
+  // 수동 수정값(계약별 셀·상태·필수보장 수동값)은 여기서 덮지 않는다.
+  function refreshCoverageDerived() {
+    recomputeAllRows();
+    if (gState) {
+      gState.lowItems = exState.rows.filter(function (r) { return r.status === 'low'; });
+      gState.excessItems = exState.rows.filter(function (r) { return r.status === 'excess'; });
+    }
+    autoMapEssential(exState.rows);
+    renderEssentialGrid();
+    renderAnalysisTable();
+    refreshMsg();
+    if (document.getElementById('rptex-link-preview')) paintLinkPreview();
+    var cnt = document.getElementById('rptex-full-edit-count');
+    if (cnt) cnt.textContent = '수정 ' + editedRowCount() + '곳';
+  }
+
   function render() {
+    gState = null; // 이전 고객 제외 상태가 새 표 합계에 섞이지 않게
+    normalizeRows();
     var rows = exState.rows, companies = exState.companies, customerName = exState.customerName;
     var premiumAmounts = exState.premiumAmounts || [];
     var lowItems  = rows.filter(function(r){ return r.status === 'low'; });
@@ -2391,7 +2570,7 @@ window.initRptExcelModule = function () {
 
     syncLivingToAge(true);   // 고객 나이에 맞는 연령대 평균 생활비로 초기화
 
-    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0; exState.openStep=1; exState.link=null; exState.method=0; window.__gaonSummaryCollapsed=false;
+    exState.excluded={}; exState.checkConfirmed={}; exState.checkDone=0; exState.contractsDone=0; exState.openStep=1; exState.link=null;
     renderAnalysisTable();
     renderPremiumTable();
     renderChecklist(); renderContracts();
@@ -2406,7 +2585,6 @@ window.initRptExcelModule = function () {
     var imgMsgInit = document.getElementById('rptex-flow-imgmsg');
     if (imgMsgInit) delete imgMsgInit.dataset.dirty;
 
-    seqReset();
     refreshFlowMessages();   // (내부에서 refreshMsg → 카테고리별 이미지 목록도 갱신)
 
     // on* 속성 방식으로 등록 → 고객을 여러 번 분석해도 리스너가 중복 쌓이지 않음
@@ -2428,7 +2606,7 @@ window.initRptExcelModule = function () {
       gState.applyDateTime = this.value;
       var timeEl = document.getElementById('rptex-flow-time');
       if (timeEl) timeEl.value = buildTimeCheckMsg(gState);
-      refreshFlowWarn(); renderSeq(); renderChecklist();
+      refreshFlowWarn(); renderChecklist();
     };
     if (livEl) livEl.oninput = function() { livingManual = true; renderImageJobs(); };
   }
@@ -2478,7 +2656,7 @@ window.initRptExcelModule = function () {
       var amtCls = (r.status === 'low' || r.status === 'excess') ? 'rptex-amt-low' : '';
       var stLbl  = meta.label;
       var stCls  = meta.cls;
-      var toggleAttr = r.status !== 'none' ? ' onclick="window.rptExToggleStatus(' + i + ')"' : '';
+      var toggleAttr = ' onclick="window.rptExToggleStatus(' + i + ')" title="눌러서 상태 수동 지정"';
       html += '<td class="rptex-label">' + esc(r.label) + '</td>';
       html += '<td class="rptex-editable-cell ' + amtCls + '" id="rptex-amt-' + i + '"'
             + ' contenteditable="true" spellcheck="false"'
@@ -2521,56 +2699,37 @@ window.initRptExcelModule = function () {
   }
 
   window.rptExToggleStatus = function(rowIdx) {
-    var r = exState.rows[rowIdx];
-    if (r.status === 'none') return;
-    var idx = ROW_STATUS_CYCLE.indexOf(r.status);
-    r.status = ROW_STATUS_CYCLE[(idx + 1) % ROW_STATUS_CYCLE.length];
-    var meta = ROW_STATUS_META[r.status];
-    var stEl = document.getElementById('rptex-st-' + rowIdx);
-    if (stEl) { stEl.className = 'rptex-status ' + meta.cls; stEl.textContent = meta.label; }
-    var amtEl = document.getElementById('rptex-amt-' + rowIdx);
-    if (amtEl) amtEl.className = 'rptex-editable-cell' + ((r.status === 'low' || r.status === 'excess') ? ' rptex-amt-low' : '');
-    gState.lowItems = exState.rows.filter(function(r){ return r.status === 'low'; });
-    gState.excessItems = exState.rows.filter(function(r){ return r.status === 'excess'; });
-    autoMapEssential(exState.rows);
-    renderEssentialGrid();
-    refreshMsg();
+    var r = exState.rows[rowIdx]; if (!r) return;
+    var cycle = ['ok', 'low', 'unregistered', 'excess'];
+    if (!r.manualStatus) r.manualStatus = 'ok';
+    else {
+      var idx = cycle.indexOf(r.manualStatus);
+      r.manualStatus = idx >= cycle.length - 1 ? null : cycle[idx + 1];
+    }
+    refreshCoverageDerived();
+    if (typeof renderFullEditTable === 'function') renderFullEditTable();
   };
 
   window.rptExCellEdit = function(el, rowIdx) {
-    var raw = el.innerText.replace(/,/g,'').trim();
-    var val = parseFloat(raw) || 0;
-    var r = exState.rows[rowIdx];
-    r.customerSum = val;
-    el.innerText = val ? val.toLocaleString() : '-';
-
-    var changed = false;
-    if (r.recommend !== undefined) {
-      r.status = computeRowStatus(val, r.recommend);
-      changed = true;
-    } else if (r.manual) {
-      // 권장기준이 없는 항목(항암 치료비·n대 수술비): 금액이 있으면 적정, 없으면 미가입
-      r.status = val > 0 ? 'ok' : 'unregistered';
-      changed = true;
+    var r = exState.rows[rowIdx]; if (!r) return;
+    var val = parseFloat(String(el.innerText).replace(/,/g, '').trim()) || 0;
+    recomputeRow(r);
+    var delta = val - (r.customerSum || 0);
+    if (delta) {
+      var ci = -1;
+      for (var i = 0; i < (r.perProduct || []).length; i++) {
+        if (!(gState.premiums[i] && gState.premiums[i].excluded)) { ci = i; break; }
+      }
+      if (ci < 0) ci = 0;
+      if (!r.perProduct.length) r.perProduct = [0];
+      r.perProduct[ci] = Math.max(0, (r.perProduct[ci] || 0) + delta);
     }
-    if (changed) {
-      var meta = ROW_STATUS_META[r.status];
-      var stEl = document.getElementById('rptex-st-' + rowIdx);
-      if (stEl) { stEl.className = 'rptex-status ' + meta.cls; stEl.textContent = meta.label; }
-      el.className = 'rptex-editable-cell' + ((r.status === 'low' || r.status === 'excess') ? ' rptex-amt-low' : '');
-      gState.lowItems = exState.rows.filter(function(r){ return r.status === 'low'; });
-      gState.excessItems = exState.rows.filter(function(r){ return r.status === 'excess'; });
-      // 통합 분석표를 수정했을 때 필수 보장 카드도 함께 갱신
-      autoMapEssential(exState.rows);
-      renderEssentialGrid();
-      refreshMsg();
-    } else {
-      renderImageJobs();
-    }
+    refreshCoverageDerived();
+    if (typeof renderFullEditTable === 'function') renderFullEditTable();
   };
 
 
-  // ── v484 단계 간소화(알약·접기) · v483 검수→계약→순서대로 복사 단계 · 콜 시작은 오른쪽 요약 카드 · 계약 포함/제외 · DB로 콜 시작 ──
+  // ── v506 고객 링크 메인 통일: ① 검수 → ② 계약·전체 보장 수정 → ③ 고객 링크 ──
   function dupCompanies(){var seen={},dups=[];(exState.companies||[]).forEach(function(c){var k=String(c||'').trim();if(!k)return;if(seen[k]&&dups.indexOf(k)<0)dups.push(k);seen[k]=1});return dups}
   function renderChecklist(){
     var box=document.getElementById('rptex-checklist'); if(!box||!gState)return;
@@ -2606,7 +2765,7 @@ window.initRptExcelModule = function () {
       +'</div></div>';
     applyFlowStage();
   }
-  function stepUnlocked(n){return n===1||(n===2&&exState.checkDone)||((n===3||n===4)&&exState.contractsDone)}
+  function stepUnlocked(n){return n===1||(n===2&&exState.checkDone)||(n===3&&exState.contractsDone)}
   function stepHeadHtml(n,title,sum){
     var done=(n===1&&exState.checkDone)||(n===2&&exState.contractsDone);
     var lock=!stepUnlocked(n);
@@ -2618,7 +2777,7 @@ window.initRptExcelModule = function () {
   }
   function renderStepPills(){
     var box=document.getElementById('rptex-step-pills'); if(!box||!exState)return;
-    var names=['검수','계약 포함·제외','순서대로 복사','고객 링크'];
+    var names=['검수','계약·전체 보장 수정','고객 링크'];
     box.innerHTML='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 4px">'
       +names.map(function(name,i){var n=i+1;var done=(n===1&&exState.checkDone)||(n===2&&exState.contractsDone);var on=exState.openStep===n;var lock=!stepUnlocked(n);
         return (i?'<span style="opacity:.6;font-size:12px">›</span>':'')
@@ -2629,41 +2788,24 @@ window.initRptExcelModule = function () {
   window.rptExGoStep=function(n){
     if(!stepUnlocked(n)){showToast('이전 단계를 먼저 완료해 주세요.');return}
     exState.openStep=(exState.openStep===n)?0:n;
-    if(exState.openStep===3){exState.method=1;window.__gaonSummaryCollapsed=false;} if(exState.openStep===4){exState.method=2;window.__gaonSummaryCollapsed=true;}
     renderChecklist(); renderContracts();
-    if(exState.openStep===4)renderReportLink();
+    if(exState.openStep===3)renderReportLink();
   };
   function applyFlowStage(){
     renderStepPills();
     var fw=document.getElementById('rptex-flow-wrap');
-    var show=!!(exState&&exState.contractsDone&&exState.openStep===3);
-    if(fw)fw.style.display=show?'':'none';
+    if(fw)fw.style.display='none'; // v506: 순서대로 복사·탭 발송 화면 제거(멘트 원본 DOM만 유지)
+    var showLink=!!(exState&&exState.contractsDone&&exState.openStep===3);
     var h3=document.getElementById('rptex-step3-head');
-    if(h3)h3.innerHTML=(show||(exState.contractsDone&&!exState.method))?'':stepHeadHtml(3,'순서대로 복사',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
-    if(show&&typeof renderSeq==='function')renderSeq();
-    var h4=document.getElementById('rptex-step4-head');
-    var showLink=!!(exState&&exState.contractsDone&&exState.openStep===4);
-    if(h4)h4.innerHTML=(showLink||(exState.contractsDone&&!exState.method))?'':stepHeadHtml(4,'고객 링크',exState.contractsDone?'눌러서 열기':'계약 확정 후 열려요');
+    if(h3)h3.innerHTML=showLink?'':stepHeadHtml(3,'고객 링크',exState.contractsDone?'눌러서 열기':'계약·전체 보장 확정 후 열려요');
     var linkBox=document.getElementById('rptex-report-link');
     if(linkBox&&!showLink)linkBox.innerHTML='';
-    var mb=document.getElementById('rptex-method');
-    if(mb){
-      if(!(exState&&exState.contractsDone)){mb.innerHTML='';}
-      else{
-        var mbtn=function(m,t,d){var on=exState.method===m;
-          return '<button type="button" class="rptex-method-btn'+(on?' on':'')+'" onclick="window.rptExChooseMethod('+m+')" aria-pressed="'+(on?'true':'false')+'">'
-          +(on?'<span class="rptex-method-on">✓ 선택됨</span>':'')
-          +'<span class="rptex-method-num">'+m+'</span><span class="rptex-method-title">'+t+'</span>'
-          +'<span class="rptex-method-desc">'+d+'</span>'
-          +'<span class="rptex-method-go">'+m+'번으로 진행하기 →</span></button>';};
-        mb.innerHTML='<div class="rptex-method-box">'
-          +'<b>고객에게 어떻게 보낼까요?</b>'
-          +'<div class="rptex-method-sub">아래 <b>1번·2번 중 하나</b>를 눌러 진행하세요. 첫 인삿말과 명함은 두 방법 모두 링크에 넣지 않고 직접 복사해서 보내요.</div>'
-          +'<div class="rptex-method-grid">'
-          +mbtn(1,'기존 방법 — 순서대로 복사','인삿말·명함·니즈카드·필수보장·상담질문을 <b>1 / 6 단계부터 하나씩 복사</b>해 카카오톡에 붙여넣어 보내요.')
-          +mbtn(2,'고객 링크 — 링크 하나로 보내기','넣을 자료만 골라 <b>고객 안내 페이지</b>를 만들고, 로고 카드와 <b>자세히 보기 버튼</b>이 있는 링크로 보내요.')
-          +'</div></div>';
-      }
+    var callBtn=document.getElementById('rptex-call-float');
+    if(callBtn){
+      var ready=!!gState;
+      callBtn.disabled=!ready;
+      callBtn.classList.toggle('is-ready',ready);
+      callBtn.title=ready?'이 결과로 콜 시작':'분석 후 사용할 수 있어요';
     }
   }
   window.rptExDoneCheck=function(){
@@ -2671,48 +2813,244 @@ window.initRptExcelModule = function () {
     exState.checkDone=1; exState.openStep=2; renderChecklist(); renderContracts();
     var c=document.getElementById('rptex-contracts'); if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
   };
-  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;exState.openStep=1;exState.method=0;window.__gaonSummaryCollapsed=false;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
+  window.rptExReopenCheck=function(){exState.checkDone=0;exState.contractsDone=0;exState.openStep=1;renderChecklist();renderContracts()};
   window.rptExDoneContracts=function(){
-    exState.contractsDone=1; exState.openStep=0; exState.method=0; renderChecklist(); renderContracts();
-    var mb=document.getElementById('rptex-method'); if(mb)mb.scrollIntoView({behavior:'smooth',block:'center'});
+    exState.contractsDone=1; exState.openStep=3; renderChecklist(); renderContracts(); renderReportLink();
+    var lb=document.getElementById('rptex-report-link'); if(lb)lb.scrollIntoView({behavior:'smooth',block:'start'});
   };
-  window.rptExChooseMethod=function(m){
-    exState.method=m;
-    if(m===2){exState.openStep=4;window.__gaonSummaryCollapsed=true;renderChecklist();renderContracts();renderReportLink();
-      var lb=document.getElementById('rptex-report-link'); if(lb)lb.scrollIntoView({behavior:'smooth',block:'start'});}
-    else{exState.openStep=3;window.__gaonSummaryCollapsed=false;renderChecklist();renderContracts();seqReset();
-      var fw=document.getElementById('rptex-flow-wrap'); if(fw)fw.scrollIntoView({behavior:'smooth',block:'start'});}
-  };
-  window.rptExToggleSummary=function(){window.__gaonSummaryCollapsed=!window.__gaonSummaryCollapsed;};
-  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;exState.method=0;window.__gaonSummaryCollapsed=false;if(exState.link)exState.link.created=null;renderChecklist();renderContracts()};
+  window.rptExReopenContracts=function(){exState.contractsDone=0;exState.openStep=2;renderChecklist();renderContracts()};
   window.rptExConfirmCheck=function(k){exState.checkConfirmed=exState.checkConfirmed||{};exState.checkConfirmed[k]=1;renderChecklist()};
+  // ── v506 ② 전체 보장 수정 표 ──
+  function fullEditState(){
+    if(!exState.edit)exState.edit={tab:'contracts',query:'',filter:'all',collapsed:{},mobileCi:0};
+    return exState.edit;
+  }
+  window.rptExStep2Tab=function(tab){fullEditState().tab=tab;renderContracts();};
+  window.rptExFullSearch=function(v){fullEditState().query=String(v||'');renderFullEditTable();};
+  window.rptExFullFilter=function(v){fullEditState().filter=v;renderFullEditTable();};
+  window.rptExFullToggleCat=function(el){
+    var st=fullEditState(),cat=el&&el.dataset?el.dataset.cat:'';
+    st.collapsed[cat]=!st.collapsed[cat];renderFullEditTable();
+  };
+  window.rptExFullMobileCi=function(ci){fullEditState().mobileCi=ci;renderFullEditTable();};
+  window.rptExFullCell=function(el,i,ci){
+    var r=exState.rows[i];if(!r)return;
+    var v=parseFloat(String(el.value).replace(/,/g,''))||0;
+    if(v<0)v=0;
+    r.perProduct[ci]=v;
+    refreshCoverageDerived();renderFullEditTable();renderChecklist();
+  };
+  window.rptExFullLabel=function(el,i){
+    var r=exState.rows[i];if(!r||!r.added)return;
+    r.label=String(el.value||'').trim()||'새 담보';
+    r.recommend=recommendFor(r.label);
+    refreshCoverageDerived();renderFullEditTable();
+  };
+  window.rptExFullCat=function(el,i){
+    var r=exState.rows[i];if(!r||!r.added)return;
+    r.cat=el.value;refreshCoverageDerived();renderFullEditTable();
+  };
+  window.rptExFullStatus=function(i){
+    var r=exState.rows[i];if(!r)return;
+    var cycle=['ok','low','unregistered','excess'];
+    if(!r.manualStatus)r.manualStatus='ok';
+    else{
+      var idx=cycle.indexOf(r.manualStatus);
+      r.manualStatus=idx>=cycle.length-1?null:cycle[idx+1];
+    }
+    refreshCoverageDerived();renderFullEditTable();
+  };
+  window.rptExFullAddRow=function(){
+    var st=fullEditState();st.query='';st.filter='all';delete st.collapsed['미분류'];
+    var r={cat:'미분류',label:'새 담보',customerSum:0,recommend:undefined,manual:true,added:true,
+      status:'unregistered',perProduct:(exState.companies||[]).map(function(){return 0;}),
+      origPerProduct:(exState.companies||[]).map(function(){return 0;}),
+      origCat:'미분류',origLabel:'새 담보',manualStatus:null};
+    exState.rows.push(r);
+    refreshCoverageDerived();renderContracts();
+    var inp=document.querySelector('.rptex-full-label-input[data-row="'+(exState.rows.length-1)+'"]');
+    if(inp){inp.focus();inp.select();}
+  };
+  window.rptExFullDeleteRow=function(i){
+    var r=exState.rows[i];if(!r||!r.added)return;
+    exState.rows.splice(i,1);
+    refreshCoverageDerived();renderFullEditTable();renderChecklist();
+  };
+  window.rptExFullRevertRow=function(i){
+    var r=exState.rows[i];if(!r)return;
+    if(r.added){window.rptExFullDeleteRow(i);return;}
+    r.perProduct=(r.origPerProduct||[]).slice();r.cat=r.origCat;r.label=r.origLabel;r.manualStatus=null;
+    r.recommend=recommendFor(r.label);
+    refreshCoverageDerived();renderFullEditTable();renderChecklist();
+  };
+  window.rptExFullRevertAll=function(){
+    exState.rows=exState.rows.filter(function(r){return !r.added;});
+    exState.rows.forEach(function(r){
+      r.perProduct=(r.origPerProduct||[]).slice();r.cat=r.origCat;r.label=r.origLabel;r.manualStatus=null;
+      r.recommend=recommendFor(r.label);
+    });
+    refreshCoverageDerived();renderFullEditTable();renderChecklist();
+  };
+  window.rptExContractPremium=function(el,i){
+    if(!gState||!gState.premiums[i])return;
+    gState.premiums[i].amount=parseFloat(String(el.value).replace(/,/g,''))||0;
+    refreshPremiumSummary();refreshAnalysisPremiumRow();refreshMsg();renderChecklist();
+    if(document.getElementById('rptex-link-preview'))paintLinkPreview();
+  };
+  function fullRowVisible(r,st){
+    if(st.query){
+      var q=st.query.replace(/\s+/g,'');
+      if(String(r.cat+' '+r.label).replace(/\s+/g,'').indexOf(q)<0)return false;
+    }
+    if(st.filter==='need'&&!(r.status==='low'||r.status==='unregistered'))return false;
+    if(st.filter==='edited'&&!rowEdited(r))return false;
+    return true;
+  }
+  function fullStatusBtn(r,i){
+    var meta=ROW_STATUS_META[r.status]||ROW_STATUS_META.none;
+    return '<button type="button" class="rptex-status '+meta.cls+'" title="눌러서 상태 수동 지정 (한 바퀴 돌면 자동)" onclick="window.rptExFullStatus('+i+')">'+meta.label+(r.manualStatus?' ·':'')+'</button>';
+  }
+  function renderFullEditTable(){
+    var box=document.getElementById('rptex-full-edit');if(!box||!gState)return;
+    var st=fullEditState();
+    var cats=[];
+    exState.rows.forEach(function(r){if(cats.indexOf(r.cat)<0)cats.push(r.cat);});
+    var essLow=0,essNone=0;
+    ESSENTIAL_GROUPS.forEach(function(g){g.items.forEach(function(it){
+      if(it.status==='부족')essLow++;else if(it.status==='미가입')essNone++;
+    });});
+    var recJob=(IMG_JOBS||[]).filter(function(j){return j.recommended;})[0];
+    var derived='<div class="rptex-full-derived">필수보장 부족 <b>'+essLow+'</b> · 미가입 <b>'+essNone+'</b>'
+      +(recJob?' · 니즈카드 추천 <b>'+esc(recJob.title)+'</b>':'')
+      +' · 수정값은 필수보장·니즈카드·내 보험 한눈에에 바로 반영돼요.</div>';
+    // PC 표
+    var head='<tr><th class="rptex-full-label-th">보장</th><th>합계<br>(만원)</th><th>권장<br>(만원)</th><th>상태</th>'
+      +gState.premiums.map(function(p,ci){
+        return '<th class="'+(p.excluded?'rptex-full-excluded':'')+'"><label class="rptex-full-contract-head">'
+          +'<input type="checkbox" '+(p.excluded?'':'checked')+' onchange="window.rptExToggleContract('+ci+',this.checked)">'
+          +'<span>'+esc(p.name||('계약 '+(ci+1)))+'</span></label></th>';
+      }).join('')+'<th></th></tr>';
+    var body='',shown=0;
+    cats.forEach(function(cat){
+      var idxs=[];
+      exState.rows.forEach(function(r,i){if(r.cat===cat&&fullRowVisible(r,st))idxs.push(i);});
+      if(!idxs.length)return;
+      shown+=idxs.length;
+      var needCnt=idxs.filter(function(i){return exState.rows[i].status==='low'||exState.rows[i].status==='unregistered';}).length;
+      var collapsed=!!st.collapsed[cat]&&!st.query&&st.filter==='all';
+      body+='<tr class="rptex-full-catrow"><td colspan="'+(5+gState.premiums.length)+'">'
+        +'<button type="button" class="rptex-full-catbtn" data-cat="'+esc(cat)+'" onclick="window.rptExFullToggleCat(this)">'
+        +(collapsed?'▸':'▾')+' '+esc(cat)+' <span>'+idxs.length+'개'+(needCnt?' · 부족·미가입 '+needCnt:'')+'</span></button></td></tr>';
+      if(collapsed)return;
+      idxs.forEach(function(i){
+        var r=exState.rows[i],edited=rowEdited(r);
+        var labelHtml=r.added
+          ?'<div class="rptex-full-added"><select onchange="window.rptExFullCat(this,'+i+')" aria-label="대분류">'
+            +cats.concat(cats.indexOf('미분류')<0?['미분류']:[]).map(function(c){
+              return '<option value="'+esc(c)+'"'+(c===r.cat?' selected':'')+'>'+esc(c)+'</option>';}).join('')
+            +'</select><input class="rptex-full-label-input" data-row="'+i+'" value="'+esc(r.label)+'" onchange="window.rptExFullLabel(this,'+i+')" aria-label="담보명"></div>'
+          :esc(r.label);
+        body+='<tr class="'+(edited?'rptex-full-edited-row':'')+'">'
+          +'<td class="rptex-full-label">'+labelHtml+(edited?'<span class="rptex-full-edited-tag">수정됨</span>':'')+'</td>'
+          +'<td class="rptex-full-sum">'+(r.customerSum?r.customerSum.toLocaleString():'-')+'</td>'
+          +'<td>'+(r.recommend!==undefined?r.recommend.toLocaleString():'-')+'</td>'
+          +'<td>'+fullStatusBtn(r,i)+'</td>'
+          +gState.premiums.map(function(p,ci){
+            var v=r.perProduct[ci]||0,cellEdited=v!==((r.origPerProduct||[])[ci]||0);
+            return '<td class="'+(p.excluded?'rptex-full-excluded':'')+'"><input class="rptex-full-cell'+(cellEdited?' is-edited':'')+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" placeholder="-" aria-label="'+esc(r.label)+' 계약별 금액(만원)" onchange="window.rptExFullCell(this,'+i+','+ci+')"></td>';
+          }).join('')
+          +'<td class="rptex-full-actions">'
+          +(edited?'<button type="button" onclick="window.rptExFullRevertRow('+i+')">되돌리기</button>':'')
+          +(r.added?'<button type="button" onclick="window.rptExFullDeleteRow('+i+')">삭제</button>':'')
+          +'</td></tr>';
+      });
+    });
+    if(!shown)body='<tr><td colspan="'+(5+gState.premiums.length)+'" class="rptex-full-empty">조건에 맞는 담보가 없어요.</td></tr>';
+    var desktop='<div class="rptex-full-desktop"><div class="rptex-full-scroll"><table class="rptex-full-table"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+    // 모바일: 계약 선택 칩 + 항목 목록
+    if(st.mobileCi>=gState.premiums.length)st.mobileCi=0;
+    var chips='<div class="rptex-full-chips">'+gState.premiums.map(function(p,ci){
+      return '<button type="button" class="'+(ci===st.mobileCi?'on':'')+'" onclick="window.rptExFullMobileCi('+ci+')">'+esc(p.name||('계약 '+(ci+1)))+(p.excluded?' (제외)':'')+'</button>';
+    }).join('')+'</div>';
+    var mBody='';
+    cats.forEach(function(cat){
+      var idxs=[];
+      exState.rows.forEach(function(r,i){if(r.cat===cat&&fullRowVisible(r,st))idxs.push(i);});
+      if(!idxs.length)return;
+      var collapsed=!!st.collapsed[cat]&&!st.query&&st.filter==='all';
+      mBody+='<button type="button" class="rptex-full-mcat" data-cat="'+esc(cat)+'" onclick="window.rptExFullToggleCat(this)">'+(collapsed?'▸':'▾')+' '+esc(cat)+' <span>'+idxs.length+'개</span></button>';
+      if(collapsed)return;
+      idxs.forEach(function(i){
+        var r=exState.rows[i],ci=st.mobileCi,v=r.perProduct[ci]||0,edited=rowEdited(r);
+        var labelHtml=r.added
+          ?'<input class="rptex-full-label-input" data-row="'+i+'" value="'+esc(r.label)+'" onchange="window.rptExFullLabel(this,'+i+')" aria-label="담보명">'
+          :'<b>'+esc(r.label)+'</b>';
+        mBody+='<div class="rptex-full-mrow'+(edited?' rptex-full-edited-row':'')+'"><div class="rptex-full-mlabel">'+labelHtml
+          +'<span>합계 '+(r.customerSum?r.customerSum.toLocaleString()+'만원':'미가입')+(r.recommend!==undefined?' · 권장 '+r.recommend.toLocaleString()+'만원':'')+'</span></div>'
+          +fullStatusBtn(r,i)
+          +'<label class="rptex-full-mcell"><span>선택 계약(만원)</span><input class="rptex-full-cell" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" placeholder="-" onchange="window.rptExFullCell(this,'+i+','+ci+')"></label>'
+          +(edited?'<button type="button" class="rptex-full-mini" onclick="window.rptExFullRevertRow('+i+')">되돌리기</button>':'')
+          +(r.added?'<button type="button" class="rptex-full-mini" onclick="window.rptExFullDeleteRow('+i+')">삭제</button>':'')
+          +'</div>';
+      });
+    });
+    if(!shown)mBody+='<div class="rptex-full-empty">조건에 맞는 담보가 없어요.</div>';
+    box.innerHTML=derived+desktop+'<div class="rptex-full-mobile">'+chips+mBody+'</div>';
+    var cnt=document.getElementById('rptex-full-edit-count');
+    if(cnt)cnt.textContent='수정 '+editedRowCount()+'곳';
+  }
   function renderContracts(){
     var box=document.getElementById('rptex-contracts'); if(!box||!gState)return;
-    if(!exState.checkDone){box.innerHTML=stepHeadHtml(2,'계약 포함·제외','검수 후 열려요');applyFlowStage();return}
-    if(exState.openStep!==2){var t2=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);box.innerHTML=stepHeadHtml(2,'계약 포함·제외','포함 '+gState.premiums.filter(function(p){return !p.excluded}).length+'건 · 월 '+t2.toLocaleString()+'원');applyFlowStage();return}
+    if(!exState.checkDone){box.innerHTML=stepHeadHtml(2,'계약·전체 보장 수정','검수 후 열려요');applyFlowStage();return}
     var total=gState.premiums.reduce(function(s,p){return s+(p.excluded?0:(p.amount||0))},0);
-    var cancer=exState.rows.filter(function(r){return r.label==='일반암진단'})[0];
+    var included=gState.premiums.filter(function(p){return !p.excluded}).length;
+    if(exState.openStep!==2){
+      box.innerHTML=stepHeadHtml(2,'계약·전체 보장 수정','포함 '+included+'건 · 월 '+total.toLocaleString()+'원'+(editedRowCount()?' · 수정 '+editedRowCount()+'곳':''));
+      applyFlowStage();return;
+    }
+    var st=fullEditState();
+    var tabs='<div class="rptex-step2-tabs" role="tablist">'
+      +'<button type="button" role="tab" aria-selected="'+(st.tab==='contracts')+'" class="'+(st.tab==='contracts'?'on':'')+'" onclick="window.rptExStep2Tab(\'contracts\')">계약 포함·제외</button>'
+      +'<button type="button" role="tab" aria-selected="'+(st.tab==='full')+'" class="'+(st.tab==='full'?'on':'')+'" onclick="window.rptExStep2Tab(\'full\')">전체 보장 수정</button></div>';
+    var body='';
+    if(st.tab==='contracts'){
+      body=gState.premiums.map(function(p,i){
+        return '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25);opacity:'+(p.excluded?'.45':'1')+'">'
+          +'<span style="min-width:0"><b style="font-size:13.5px">'+esc(p.name||('계약 '+(i+1)))+'</b>'
+          +'<span style="display:flex;gap:6px;align-items:center;margin-top:5px;font-size:12.5px;opacity:.85">월 <input type="number" min="0" value="'+(p.amount||'')+'" placeholder="0" onchange="window.rptExContractPremium(this,'+i+')" style="width:110px;padding:5px 8px;border:1px solid rgba(125,211,252,.45);border-radius:8px;background:transparent;color:inherit;font:inherit">원</span></span>'
+          +'<label style="display:flex;gap:7px;align-items:center;font-size:12.5px;font-weight:700;white-space:nowrap"><input type="checkbox" '+(p.excluded?'':'checked')+' onchange="window.rptExToggleContract('+i+',this.checked)" style="width:22px;height:22px;accent-color:#0EA5E9">포함</label></div>';
+      }).join('')
+      +'<div style="font-size:12.5px;opacity:.75;margin-top:10px">제외한 계약은 필수보장·니즈카드·내 보험 한눈에 계산에서 빠집니다. 전체 보장 수정값은 그대로 유지돼요.</div>';
+    }else{
+      body='<div class="rptex-full-toolbar">'
+        +'<input type="search" value="'+esc(st.query)+'" placeholder="담보명 검색" oninput="window.rptExFullSearch(this.value)" aria-label="담보명 검색">'
+        +'<div class="rptex-full-filters">'
+        +[['all','전체'],['need','부족·미가입만'],['edited','수정됨만']].map(function(f){
+          return '<button type="button" class="'+(st.filter===f[0]?'on':'')+'" onclick="window.rptExFullFilter(\''+f[0]+'\')">'+f[1]+'</button>';
+        }).join('')+'</div>'
+        +'<span id="rptex-full-edit-count">수정 '+editedRowCount()+'곳</span>'
+        +'<button type="button" onclick="window.rptExFullAddRow()">+ 행 추가</button>'
+        +'<button type="button" onclick="window.rptExFullRevertAll()">전체 되돌리기</button></div>'
+        +'<div style="font-size:12.5px;opacity:.75;margin:8px 0">계약별 금액(만원)을 고치면 합계와 고객 화면이 바로 바뀌어요. 상태 알약을 누르면 수동 지정돼요.</div>'
+        +'<div id="rptex-full-edit"></div>';
+    }
     box.innerHTML='<div style="border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin:14px 0;background:rgba(56,189,248,.05)">'
-      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>계약 포함·제외</b><span style="font-size:12.5px;opacity:.8">포함 '+gState.premiums.filter(function(p){return !p.excluded}).length+'건 · 월 '+total.toLocaleString()+'원'+(cancer?(' · 암 '+(cancer.customerSum||0).toLocaleString()+'만원'):'')+'</span></div>'
-      +gState.premiums.map(function(p,i){return '<label style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25);opacity:'+(p.excluded?'.45':'1')+'"><span><b style="font-size:13.5px">'+esc(p.name||('계약 '+(i+1)))+'</b><span style="display:block;font-size:12.5px;opacity:.75">월 '+(p.amount?p.amount.toLocaleString()+'원':'-')+'</span></span><input type="checkbox" '+(p.excluded?'':'checked')+' onchange="window.rptExToggleContract('+i+',this.checked)" style="width:22px;height:22px;accent-color:#0EA5E9"></label>'}).join('')
-      +'<div style="font-size:12.5px;opacity:.75;margin-top:10px">제외한 계약은 요약·부족액·이미지 카드 계산에서 빠집니다. 원본 붙여넣기는 바꾸지 않습니다.</div>'
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
-      +(exState.contractsDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">계약 포함·제외 완료</span><button type="button" class="rptex-sumbar-btn" onclick="window.rptExReopenContracts()">다시 조정</button>'
-            :'<button type="button" class="btn-action" style="width:auto;padding:7px 16px;font-size:13px" onclick="window.rptExDoneContracts()">계약 포함·제외 완료</button>')
+      +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>계약·전체 보장 수정</b>'
+      +'<span style="font-size:12.5px;opacity:.8">포함 '+included+'건 · 월 '+total.toLocaleString()+'원</span></div>'
+      +tabs+body
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px">'
+      +(exState.contractsDone
+        ?'<span style="color:#22C55E;font-weight:800;font-size:13px">확정됨</span><button type="button" class="btn-action" style="width:auto;padding:7px 16px;font-size:13px" onclick="window.rptExDoneContracts()">고객 링크로 돌아가기</button>'
+        :'<button type="button" class="btn-action" style="width:auto;padding:7px 16px;font-size:13px" onclick="window.rptExDoneContracts()">확정하고 고객 링크 만들기</button>')
       +'</div></div>';
+    if(st.tab==='full')renderFullEditTable();
     applyFlowStage();
   }
   window.rptExToggleContract=function(i,on){
     if(!gState||!gState.premiums[i])return;
     gState.premiums[i].excluded=!on;
-    exState.rows.forEach(function(r){
-      if(r.perProduct&&r.perProduct.length){r.customerSum=r.perProduct.reduce(function(s,v,ci){return s+((gState.premiums[ci]&&gState.premiums[ci].excluded)?0:(v||0))},0);
-        r.status=r.recommend!==undefined?computeRowStatus(r.customerSum,r.recommend):(r.customerSum>0?'ok':'unregistered');}
-    });
-    gState.lowItems=exState.rows.filter(function(r){return r.status==='low'});
-    gState.excessItems=exState.rows.filter(function(r){return r.status==='excess'});
-    ESSENTIAL_GROUPS=cloneEssentialTemplate(); autoMapEssential(exState.rows);
-    renderAnalysisTable(); renderEssentialGrid(); refreshPremiumSummary(); refreshMsg(); renderChecklist(); renderContracts();
+    refreshCoverageDerived();
+    renderChecklist(); renderContracts();
   };
   window.rptExStartCallFromDb=function(){
     if(!gState)return;
@@ -2722,7 +3060,7 @@ window.initRptExcelModule = function () {
     if(window.switchGaonOfficeMenu)window.switchGaonOfficeMenu('call');
   };
 
-  // ── v486 고객 리포트 링크: 검수→계약→순서대로 복사→고객 링크 ──
+  // ── v506 고객 리포트 링크: 검수→계약·전체 보장 수정→고객 링크 ──
   var LINK_ITEMS=[
     {id:'overview',name:'내 보험 한눈에',tag:'기본 표시',desc:'제일 위에 기본으로 떠요. 안의 버튼을 누르면 보장 한눈에·가입 내역·내 보험 달력·보장 시나리오가 각각 열려요.',place:'main'},
     {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'보낼 카드를 골라요. 고른 카드만 링크에 들어가요.',place:'main'},
@@ -2781,7 +3119,7 @@ window.initRptExcelModule = function () {
   };
   function renderReportLink(){
     var box=document.getElementById('rptex-report-link'); if(!box||!gState)return;
-    if(exState.openStep!==4){box.innerHTML='';return;}
+    if(exState.openStep!==3){box.innerHTML='';return;}
     var L=linkState();
     if(['3','7','30'].indexOf(String(L.days))<0)L.days='7';
     var included=gState.premiums.filter(function(p){return !p.excluded;});
@@ -2818,7 +3156,7 @@ window.initRptExcelModule = function () {
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
       +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>첫 인삿말·명함은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div></div></div>'
       +'<div class="rptex-link-card"><h4><span>먼저</span>첫 인삿말·명함 직접 보내기</h4>'
-      +'<div class="rptex-link-note" style="margin-top:0">기존 방법과 똑같이 ① 첫 인삿말 복사 → 붙여넣기, ② 명함 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
+      +'<div class="rptex-link-note" style="margin-top:0">① 첫 인삿말 복사 → 붙여넣기, ② 명함 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
       +'<label>첫 인삿말</label><textarea id="rptex-link-greet-direct" rows="4" oninput="window.rptExLinkDirectGreet(this.value)">'+esc(directGreet)+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-link-greet-direct\')">첫 인삿말 복사</button></div>'
       +'<label>내 명함</label>'
@@ -2895,8 +3233,13 @@ window.initRptExcelModule = function () {
         +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div></div></div>':'')
       +'<label>링크 보낸 후 안내 멘트</label><textarea rows="4" oninput="window.rptExLinkField(\'guideMent\',this.value)">'+esc(L.guideMent||linkGuideDefault(L))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkGuideCopy()">안내 멘트 복사하기</button></div>'
-      +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요.</div>'
-      +'</div></div>'
+      +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요. 이미 만든 링크는 수정 후 ‘같은 링크에 반영’을 눌러야 새 내용이 들어가요.</div>'
+      +'</div>'
+      +'<div class="rptex-link-card"><h4><span>6</span>상담 질문</h4>'
+      +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="5">'+esc(buildQuestionMsg(gState.category))+'</textarea>'
+      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-flow-q\')">상담 질문 복사</button>'
+      +'<button type="button" onclick="window.rptExCopyAgeGuideImage()">연령대별 가이드 이미지 복사</button></div>'
+      +'<div class="rptex-link-note">상담 질문은 링크에 넣지 않고 필요할 때만 복사해 보내요.</div></div></div>'
       +'<div class="rptex-link-phone"><div class="rptex-link-phone-label">고객이 보는 화면</div><div class="rptex-link-screen" id="rptex-link-preview"></div></div>'
       +'</div>';
     paintLinkPreview();
@@ -3022,8 +3365,7 @@ window.initRptExcelModule = function () {
   function linkMustRows(){
     var rows=exState.rows||[];var out=[];
     (ESSENTIAL_GROUPS||[]).forEach(function(g){g.items.forEach(function(it){
-      var r=rows.filter(function(x){return x.label===it.dataKey;})[0];
-      out.push({group:g.title,groupDesc:g.desc||'',label:it.name,sum:r?(r.customerSum||0):0,rec:r?r.recommend:null,
+      out.push({group:g.title,groupDesc:g.desc||'',label:it.name,sum:(it.sum||0),rec:(it.rec==null?null:it.rec),
         amountText:it.amount||'미가입',status:it.status||'미가입'});
     });});
     return out;
@@ -3082,9 +3424,9 @@ window.initRptExcelModule = function () {
       var c=x.c, paid=/완료|납입완료/.test(String(c.payStatus||''))||!(c.monthlyPremium||0);
       var sub=(c.renewalType==='renewal'||c.renewalType==='mixed'?'갱신형 · ':'')+(c.name||'계약')
         +(paid?'\n보험료를 모두 냈어요':'\n매달 '+(c.monthlyPremium||0).toLocaleString()+'원'+(c.payEnd?' · '+linkYmText(c.payEnd)+'까지':''));
-      var covs=(c.coverages||[]).filter(function(v){return (v.amountMan||0)>0;})
-        .sort(function(a,b){return (b.amountMan||0)-(a.amountMan||0);});
-      var body=covs.length?covs.map(function(v){return '· '+v.title+' '+linkManText(v.amountMan);}).join('\n')
+      var covs=rows.filter(function(r){return ((r.perProduct||[])[x.i]||0)>0;})
+        .sort(function(a,b){return ((b.perProduct||[])[x.i]||0)-((a.perProduct||[])[x.i]||0);});
+      var body=covs.length?covs.map(function(r){return '· '+r.label+' '+linkManText((r.perProduct||[])[x.i]);}).join('\n')
         :'이 보험의 보장 내역은 상담 때 같이 확인해요.';
       return [c.insurer||insurerOf(x.i),sub,body];
     }):included.map(function(p){return [p.name||'계약','매달 '+(p.amount||0).toLocaleString()+'원','월 보험료 '+(p.amount||0).toLocaleString()+'원이에요.'];});
@@ -5263,10 +5605,10 @@ if (nextBud !== curBud) {
     if (ageGuideBody) ageGuideBody.style.display = 'none';
     if (ageGuideBtn) ageGuideBtn.classList.remove('open');
 
-    ['rptex-checklist','rptex-contracts','rptex-step4-head','rptex-report-link'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='';});
+    ['rptex-checklist','rptex-contracts','rptex-step3-head','rptex-report-link'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='';});
     var fw0=document.getElementById('rptex-flow-wrap'); if(fw0)fw0.style.display='none';
     window.__rptexCheckLeft=0;
-    seqReset();
+    var cb=document.getElementById('rptex-call-float'); if(cb){cb.disabled=true;cb.classList.remove('is-ready');cb.title='분석 후 사용할 수 있어요';}
     crmPasteReset();
     window.rptExSwitchTab(1, true);
     setCrmCollapsed(false);
@@ -5278,161 +5620,7 @@ if (nextBud !== curBud) {
   };
 
   // ================================================================
-  // ✅ 순서대로 복사 모드 (발송 전용 · 기존 탭은 수정·검수용으로 유지)
-  // ================================================================
-  var seq = { idx: 0, state: {}, busy: false, imgSel: null, imgCopied: 0, imgCopiedKeys: {} };
-  function seqReset() { seq = { idx: 0, state: {}, busy: false, imgSel: null, imgCopied: 0, imgCopiedKeys: {} }; renderSeq(); }
-  function seqSteps() {
-    var list = [
-      { id: 'greet', label: '① 인사 멘트', kind: 'text', ta: 'rptex-flow-greet' },
-      { id: 'card', label: '명함 이미지', kind: 'card' },
-      { id: 'time', label: '① 신청내역 멘트', kind: 'text', ta: 'rptex-flow-time' },
-      { id: 'img', label: '② 분석 이미지', kind: 'img' },
-      { id: 'line', label: '② 한 줄 멘트', kind: 'text', ta: 'rptex-flow-imgmsg' },
-      { id: 'q', label: '③ 상담 질문', kind: 'text', ta: 'rptex-flow-q' }
-    ];
-    return list.filter(function (s) { return s.id !== 'card' || !!loadBizCard(); });
-  }
-  function seqRecIdx() {
-    for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].recommended) return i;
-    return IMG_JOBS.length ? 0 : -1;
-  }
-  // 선택 카드: seq.imgSel = 'ess'(필수보장) | 카드 file | null(추천 기본)
-  function seqSelIdx() {
-    if (seq.imgSel && seq.imgSel !== 'ess') {
-      for (var i = 0; i < IMG_JOBS.length; i++) if (IMG_JOBS[i].file === seq.imgSel) return i;
-    }
-    return seqRecIdx();
-  }
-  function seqSelTopic() {
-    if (seq.imgSel === 'ess') return '필수 보장 분석';
-    var j = IMG_JOBS[seqSelIdx()];
-    return j ? j.title : null;
-  }
-  function seqSyncImgMsg() {
-    var el = document.getElementById('rptex-flow-imgmsg');
-    if (el && !el.dataset.dirty && gState) el.value = buildImgFollowMsg(gState, seqSelTopic());
-  }
-  function seqPreviewHtml(s) {
-    if (s.kind === 'text') {
-      var el = document.getElementById(s.ta);
-      return '<div class="cap">복사될 내용 · 아래 탭에서 수정하면 여기도 바로 반영돼요</div>' + esc(el ? el.value : '');
-    }
-    if (s.kind === 'card') {
-      return '<div class="cap">복사될 이미지 · 등록된 내 명함</div><img src="' + loadBizCard() + '" alt="내 명함">';
-    }
-    // ② 분석 이미지: 니즈환기 카드 전부 + 필수보장 선택
-    var selIdx = seqSelIdx();
-    var chips = IMG_JOBS.map(function (j, i) {
-      var on = seq.imgSel !== 'ess' && i === selIdx;
-      var copied = seq.imgCopiedKeys[j.file] ? ' ✓' : '';
-      return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" title="' + esc(j.desc || j.title) + '" onclick="window.rptExSeqImgChoice(\'' + j.file + '\')">'
-        + j.icon + ' ' + (j.recommended ? '⭐ ' : '') + esc(j.title) + copied + '</button>';
-    }).join('');
-    chips += '<button type="button" class="' + (seq.imgSel === 'ess' ? 'on' : '') + '" aria-pressed="' + (seq.imgSel === 'ess') + '" onclick="window.rptExSeqImgChoice(\'ess\')">🛡️ 필수보장' + (seq.imgCopiedKeys.ess ? ' ✓' : '') + '</button>';
-    var choice = '<div class="cap">보낼 카드를 고르세요 · ⭐ 추천이 기본 선택 · 여러 장은 복사 후 카드 바꿔 한 장 더 복사</div>'
-      + '<div class="rptex-seq-choice">' + chips + '</div>';
-    if (seq.imgSel === 'ess') {
-      return choice + '<div class="cap">복사될 이미지 · 필수 보장 분석 (실비 · 3대진단 · 항암 · 운전자)</div>'
-        + '필수보장 이미지 한 장이 복사돼요.';
-    }
-    var sel = IMG_JOBS[selIdx];
-    return choice + '<div class="cap">복사될 이미지 · ' + (sel && sel.recommended ? '⭐ 추천 카드' : '선택한 카드') + '</div>'
-      + (sel ? (sel.icon + ' <b>' + esc(sel.title) + '</b>\n' + esc(sel.desc || '')) : '분석 이미지가 아직 없어요. 분석이 끝났는지 확인해 주세요.');
-  }
-  function renderSeq() {
-    var box = document.getElementById('rptex-seq');
-    if (!box) return;
-    var list = seqSteps();
-    if (seq.idx > list.length) seq.idx = list.length;
-    if (seq.idx < 0) seq.idx = 0;
-    var doneCount = list.filter(function (s) { return seq.state[s.id]; }).length;
-    var pct = list.length ? Math.round(doneCount / list.length * 100) : 0;
-    var stepsHtml = list.map(function (s, i) {
-      var st = seq.state[s.id];
-      var cls = st === 'done' ? 'done' : st === 'skip' ? 'skip' : (i === seq.idx ? 'cur' : '');
-      var ic = st === 'done' ? '✓' : st === 'skip' ? '–' : (i + 1);
-      var tag = st === 'done' ? '복사 완료' : st === 'skip' ? '건너뜀' : (i === seq.idx ? '지금 복사할 차례' : '대기');
-      return '<li class="' + cls + '" tabindex="0" role="button" aria-label="' + s.label + ' 단계로 이동" onclick="window.rptExSeqJump(' + i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();window.rptExSeqJump(' + i + ');}"><span class="ic">' + ic + '</span>' + s.label + '<span class="tag">' + tag + '</span></li>';
-    }).join('');
-    var main;
-    if (seq.idx >= list.length) {
-      var skipped = list.filter(function (s) { return seq.state[s.id] === 'skip'; }).length;
-      main = '<div class="rptex-seq-done"><div class="ck">✓</div><h2>전송 완료</h2>'
-        + '<p>' + list.length + '단계 중 ' + (list.length - skipped) + '개를 복사했어요' + (skipped ? ' · ' + skipped + '개 건너뜀' : '') + '.<br>다음 고객은 초기화 후 새 분석을 붙여넣으면 순서가 처음부터 시작돼요.</p>'
-        + '<button type="button" class="rptex-seq-big" style="max-width:340px;" onclick="window.rptExReset()">다음 고객으로 초기화</button></div>';
-    } else {
-      var s = list[seq.idx];
-      var imgDone = s.id === 'img' && seq.state.img === 'done';
-      var guide = imgDone
-        ? '✅ 분석 이미지 ' + seq.imgCopied + '장 복사했어요. <b>카카오톡에 붙여넣기(Ctrl+V)</b>로 보내세요. 한 장 더 보내려면 위에서 카드를 바꿔 <b>한 장 더 복사</b>, 다 보냈으면 <b>다음 단계로</b>를 누르세요.'
-        : '버튼을 누르면 이 내용이 클립보드에 들어가요. <b>카카오톡 채팅창에 붙여넣기(Ctrl+V)</b>로 보낸 뒤 돌아와서 또 누르면 다음 순서가 복사돼요.';
-      main = '<div class="rptex-seq-now">지금 복사할 차례 · <b>' + (seq.idx + 1) + ' / ' + list.length + ' ' + s.label + '</b></div>'
-        + '<div class="rptex-seq-preview">' + seqPreviewHtml(s) + '</div>'
-        + '<div class="rptex-seq-guide">' + guide + '</div>'
-        + '<button type="button" class="rptex-seq-big" id="rptex-seq-big" onclick="window.rptExSeqCopy()" ' + (seq.busy ? 'disabled' : '') + '>'
-        + (seq.busy ? '⏳ 생성 중...' : imgDone ? '다음 단계로 → ② 한 줄 멘트' : '다음 복사 · ' + s.label) + '</button>'
-        + '<div class="rptex-seq-subbtns">'
-        + (imgDone ? '<button type="button" onclick="window.rptExSeqImgMore()" ' + (seq.busy ? 'disabled' : '') + '>🖼 한 장 더 복사</button>' : '')
-        + '<button type="button" onclick="window.rptExSeqPrev()" ' + (seq.idx === 0 || seq.busy ? 'disabled' : '') + '>← 이전 단계</button>'
-        + '<button type="button" onclick="window.rptExSeqSkip()" ' + (seq.busy ? 'disabled' : '') + '>건너뛰기</button>'
-        + '<button type="button" onclick="window.rptExSeqRestart()" ' + (seq.busy ? 'disabled' : '') + '>처음부터</button></div>';
-    }
-    box.innerHTML = '<div class="rptex-seq-title"><span>순서대로 복사</span>'
-      + '<span class="rptex-seq-count">' + (seq.idx >= list.length ? '완료' : (seq.idx + 1) + ' / ' + list.length + ' 단계') + '</span></div>'
-      + '<div class="rptex-seq-bar"><i style="width:' + pct + '%"></i></div>'
-      + '<div class="rptex-seq-cols"><ol class="rptex-seq-steps">' + stepsHtml + '</ol><div>' + main + '</div></div>';
-  }
-  window.rptExSeqRefresh = function () { renderSeq(); };
-  window.rptExSeqJump = function (i) { if (!seq.busy) { seq.idx = i; renderSeq(); } };
-  window.rptExSeqPrev = function () {
-    if (seq.busy || seq.idx <= 0) return;
-    seq.idx--;
-    var t = seqSteps()[seq.idx];
-    if (!(t.id === 'img' && seq.imgCopied > 0)) delete seq.state[t.id];
-    renderSeq();
-  };
-  window.rptExSeqSkip = function () {
-    if (seq.busy) return;
-    var list = seqSteps(); if (seq.idx >= list.length) return;
-    seq.state[list[seq.idx].id] = 'skip'; seq.idx++; renderSeq();
-  };
-  window.rptExSeqRestart = function () { if (!seq.busy) { seqReset(); showToast('처음부터 다시 시작해요'); } };
-  window.rptExSeqImgChoice = function (v) { if (seq.busy) return; seq.imgSel = v; seqSyncImgMsg(); renderSeq(); };
-  async function seqCopyImg() {
-    if (seq.imgSel === 'ess') {
-      var okEss = await window.rptExCopyEssentialImage();
-      if (okEss) { seq.imgCopied++; seq.imgCopiedKeys.ess = true; }
-      return okEss;
-    }
-    var si = seqSelIdx();
-    if (si < 0) { showToast('분석 이미지가 없어요. 분석이 끝났는지 확인해 주세요.'); return false; }
-    var ok = await window.rptExCopyImageJob(si);
-    if (ok) { seq.imgCopied++; seq.imgCopiedKeys[IMG_JOBS[si].file] = true; }
-    return ok;
-  }
-  window.rptExSeqImgMore = async function () {
-    if (seq.busy) return;
-    seq.busy = true; renderSeq();
-    try { await seqCopyImg(); } catch (e) { console.error(e); }
-    seq.busy = false; renderSeq();
-  };
-  window.rptExSeqCopy = async function () {
-    if (seq.busy) return;
-    var list = seqSteps(); if (seq.idx >= list.length) return;
-    var s = list[seq.idx];
-    if (s.id === 'img' && seq.state.img === 'done') { seq.idx++; renderSeq(); return; }
-    seq.busy = true; renderSeq();
-    var ok = false;
-    try {
-      if (s.kind === 'text') ok = await window.rptExCopyFlow(s.ta);
-      else if (s.kind === 'card') ok = await window.rptExCopyBizCard();
-      else ok = await seqCopyImg();
-    } catch (e) { console.error(e); ok = false; }
-    seq.busy = false;
-    if (ok) { seq.state[s.id] = 'done'; if (s.id !== 'img') seq.idx++; }
-    renderSeq();
-  };
+  window.rptExSeqRefresh=function(){}; // v506 순서대로 복사 제거(구버전 핸들러 호환용 no-op)
 
   function esc(str) {
     return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
