@@ -1811,8 +1811,8 @@ window.initRptExcelModule = function () {
       '.rptex-link-seg button.on{background:#3182F6;color:#fff;opacity:1;}',
       '.rptex-link-seg button:hover{opacity:1;}',
       '.rptex-link-ord{margin-left:auto;display:flex;gap:5px;}',
-      '.rptex-link-reset-btn,.rptex-link-ord button,.rptex-link-logo button,.rptex-link-actions button{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;}',
-      '.rptex-link-reset-btn:hover,.rptex-link-ord button:hover,.rptex-link-logo button:hover,.rptex-link-actions button:hover{background:rgba(56,189,248,.14);}',
+      '.rptex-link-reset-btn,.rptex-link-ord button,.rptex-link-logo button,.rptex-link-actions button,.rptex-link-menubtn{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;}',
+      '.rptex-link-reset-btn:hover,.rptex-link-ord button:hover,.rptex-link-logo button:hover,.rptex-link-actions button:hover,.rptex-link-menubtn:hover{background:rgba(56,189,248,.14);}',
       '.rptex-link-logo{display:flex;align-items:center;gap:12px;border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:11px 13px;font-weight:900;}',
       '.rptex-link-avatar{width:44px;height:44px;border-radius:50%;background:#EEF4FF;color:#1B64DA;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}',
       '.rptex-link-avatar img{width:100%;height:100%;object-fit:cover;}',
@@ -1828,6 +1828,9 @@ window.initRptExcelModule = function () {
       '.rptex-link-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}',
       '.rptex-link-actions .rptex-link-primary{background:#3182F6;border-color:#3182F6;color:#fff;padding:9px 16px;}',
       '.rptex-link-actions .rptex-link-primary:hover{background:#1B64DA;}',
+      '.rptex-link-menubtn{flex:none;white-space:nowrap;}',
+      '.rptex-link-menubtn.rptex-link-primary{background:#3182F6;border-color:#3182F6;color:#fff;}',
+      '.rptex-link-menubtn.rptex-link-primary:hover{background:#1B64DA;}',
       '.rptex-link-actions button:disabled{opacity:1;cursor:not-allowed;}',
       '.rptex-link-msg{margin-top:12px;font-size:13px;font-weight:700;color:#0284C7;}',
       'html.gaon-dark .rptex-link-msg{color:#7DD3FC;}',
@@ -1857,8 +1860,8 @@ window.initRptExcelModule = function () {
       'html.gaon-dark .rptex-link-seg{background:rgba(125,211,252,.12) !important;}',
       'html.gaon-dark .rptex-link-seg button{color:#C9D9F2 !important;}',
       'html.gaon-dark .rptex-link-seg button.on{background:#2563EB !important;color:#fff !important;}',
-      'html.gaon-dark .rptex-link-reset-btn,html.gaon-dark .rptex-link-ord button,html.gaon-dark .rptex-link-logo button,html.gaon-dark .rptex-link-actions button{border-color:#2E5AA8 !important;color:#EAF1FC !important;background:transparent !important;}',
-      'html.gaon-dark .rptex-link-actions .rptex-link-primary{background:#2563EB !important;border-color:#2563EB !important;color:#fff !important;}',
+      'html.gaon-dark .rptex-link-reset-btn,html.gaon-dark .rptex-link-ord button,html.gaon-dark .rptex-link-logo button,html.gaon-dark .rptex-link-actions button,html.gaon-dark .rptex-link-menubtn{border-color:#2E5AA8 !important;color:#EAF1FC !important;background:transparent !important;}',
+      'html.gaon-dark .rptex-link-actions .rptex-link-primary,html.gaon-dark .rptex-link-menubtn.rptex-link-primary{background:#2563EB !important;border-color:#2563EB !important;color:#fff !important;}',
       'html.gaon-dark .rptex-link-chk{color:#EAF1FC !important;}',
       'html.gaon-dark .rptex-link-dots button.on{box-shadow:0 0 0 2px #EAF1FC;}',
       'html.gaon-dark .rptex-link-phone-label{color:#9DB9E4 !important;opacity:1;}',
@@ -3451,9 +3454,9 @@ window.initRptExcelModule = function () {
         +'<span title="끌어서 순서 변경" style="cursor:grab;opacity:.6;font-weight:900">⠿</span>'
         +'<input type="checkbox" '+(m.on?'checked':'')+' onchange="window.rptExLinkMenuToggle('+mi+',this.checked)" aria-label="메뉴 넣기" style="width:20px;height:20px;accent-color:#0EA5E9">'
         +'<input type="text" value="'+esc(m.label)+'" maxlength="20" oninput="window.rptExLinkMenuLabel('+mi+',this.value)" aria-label="메뉴 이름" style="flex:1;min-width:0">'
-        +'<button type="button" onclick="window.rptExLinkMenuMove('+mi+',-1)" aria-label="위로">↑</button>'
-        +'<button type="button" onclick="window.rptExLinkMenuMove('+mi+',1)" aria-label="아래로">↓</button>'
-        +'<button type="button" class="'+(L.firstPage===m.id?'rptex-link-primary':'')+'" onclick="window.rptExLinkFirstPage('+mi+')">'+(L.firstPage===m.id?'첫 화면':'첫 화면으로')+'</button></div>';
+        +'<button type="button" class="rptex-link-menubtn" onclick="window.rptExLinkMenuMove('+mi+',-1)" aria-label="위로">↑</button>'
+        +'<button type="button" class="rptex-link-menubtn" onclick="window.rptExLinkMenuMove('+mi+',1)" aria-label="아래로">↓</button>'
+        +'<button type="button" class="rptex-link-menubtn'+(L.firstPage===m.id?' rptex-link-primary':'')+'" onclick="window.rptExLinkFirstPage('+mi+')">'+(L.firstPage===m.id?'첫 화면':'첫 화면으로')+'</button></div>';
     }).join('')
       +'<label class="rptex-link-chk"><input type="checkbox" '+(L.scenarioInsurerDetail!==false?'checked':'')
       +' onchange="window.rptExLinkScenarioDetail(this.checked)">보장 시나리오 펼친 목록에 보험사별 금액 표시</label>'
