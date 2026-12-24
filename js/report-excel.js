@@ -1072,7 +1072,7 @@
 
   function getEssentialHTML() {
     var groupsHtml = ESSENTIAL_GROUPS.map(function (g, gi) { return essentialGroupHTML(g, gi); }).join('');
-    return '<p class="rptex-sec-note">금액·상태를 직접 고치면 자동 매핑이 덮지 않아요. <button type="button" class="rptex-sumbar-btn" style="color:inherit;border-color:rgba(125,211,252,.5)" onclick="window.rptExEssResetManual()">자동값으로 되돌리기</button></p>'
+    return '<p class="rptex-sec-note">금액·상태를 직접 고치면 자동 매핑이 덮지 않아요. <button type="button" class="rptex-check-btn" onclick="window.rptExEssResetManual()">자동값으로 되돌리기</button></p>'
       + '<div id="rptex-essential-wrap">' + groupsHtml + '</div>';
   }
 
@@ -1744,6 +1744,10 @@ window.initRptExcelModule = function () {
       '.rptex-chip-warn{background:#FBBF24;color:#001E42;}',
       '.rptex-sumbar-btn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
       '.rptex-sumbar-btn:hover{background:rgba(255,255,255,.12);}',
+      '.rptex-check-btn{border:1px solid #7DD3FC;background:#EFF6FF;color:#1B64DA;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;flex:none;}',
+      '.rptex-check-btn:hover{background:#DCEBFF;}',
+      'html.gaon-dark .rptex-check-btn{background:#10294E !important;border-color:#2E5AA8 !important;color:#EAF1FC !important;}',
+      'html.gaon-dark .rptex-check-btn:hover{background:#173763 !important;}',
       '.rptex-meta-card{background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;padding:12px 16px;margin-bottom:14px;}',
       '.rptex-sec{background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;margin-bottom:10px;}',
       '.rptex-sec>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:13.5px;font-weight:800;color:#191F28;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
@@ -1789,10 +1793,10 @@ window.initRptExcelModule = function () {
 
       '.rptex-link-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;margin:14px 0;}',
       '@media(max-width:980px){.rptex-link-wrap{grid-template-columns:1fr;}}',
-      '.rptex-link-head{margin-bottom:12px;}.rptex-link-head b{font-size:16px;}.rptex-link-head div div{font-size:12.5px;opacity:.75;margin-top:4px;}',
+      '.rptex-link-head{margin-bottom:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}.rptex-link-head b{font-size:16px;}.rptex-link-head div div{font-size:12.5px;opacity:.75;margin-top:4px;}',
       '.rptex-link-card{border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin-bottom:12px;background:rgba(56,189,248,.05);}',
-      '.rptex-link-card h4{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px;}',
-      '.rptex-link-card h4 span{background:#3182F6;color:#fff;width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;}',
+      '.rptex-link-card h4{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;word-break:keep-all;}',
+      '.rptex-link-card h4 span{background:#3182F6;color:#fff;min-width:20px;width:auto;padding:0 6px;box-sizing:border-box;white-space:nowrap;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;}',
       '.rptex-link-card label{display:block;font-size:12px;font-weight:700;opacity:.8;margin:12px 0 6px;}',
       '.rptex-link-card input[type=text],.rptex-link-card select,.rptex-link-card textarea{width:100%;box-sizing:border-box;border:1px solid rgba(125,211,252,.45);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;background:transparent;color:inherit;}',
       '.rptex-link-card textarea{resize:vertical;line-height:1.6;}',
@@ -1807,8 +1811,8 @@ window.initRptExcelModule = function () {
       '.rptex-link-seg button.on{background:#3182F6;color:#fff;opacity:1;}',
       '.rptex-link-seg button:hover{opacity:1;}',
       '.rptex-link-ord{margin-left:auto;display:flex;gap:5px;}',
-      '.rptex-link-ord button,.rptex-link-logo button,.rptex-link-actions button{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;}',
-      '.rptex-link-ord button:hover,.rptex-link-logo button:hover,.rptex-link-actions button:hover{background:rgba(56,189,248,.14);}',
+      '.rptex-link-reset-btn,.rptex-link-ord button,.rptex-link-logo button,.rptex-link-actions button{border:1px solid rgba(125,211,252,.45);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;}',
+      '.rptex-link-reset-btn:hover,.rptex-link-ord button:hover,.rptex-link-logo button:hover,.rptex-link-actions button:hover{background:rgba(56,189,248,.14);}',
       '.rptex-link-logo{display:flex;align-items:center;gap:12px;border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:11px 13px;font-weight:900;}',
       '.rptex-link-avatar{width:44px;height:44px;border-radius:50%;background:#EEF4FF;color:#1B64DA;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;}',
       '.rptex-link-avatar img{width:100%;height:100%;object-fit:cover;}',
@@ -1853,7 +1857,7 @@ window.initRptExcelModule = function () {
       'html.gaon-dark .rptex-link-seg{background:rgba(125,211,252,.12) !important;}',
       'html.gaon-dark .rptex-link-seg button{color:#C9D9F2 !important;}',
       'html.gaon-dark .rptex-link-seg button.on{background:#2563EB !important;color:#fff !important;}',
-      'html.gaon-dark .rptex-link-ord button,html.gaon-dark .rptex-link-logo button,html.gaon-dark .rptex-link-actions button{border-color:#2E5AA8 !important;color:#EAF1FC !important;background:transparent !important;}',
+      'html.gaon-dark .rptex-link-reset-btn,html.gaon-dark .rptex-link-ord button,html.gaon-dark .rptex-link-logo button,html.gaon-dark .rptex-link-actions button{border-color:#2E5AA8 !important;color:#EAF1FC !important;background:transparent !important;}',
       'html.gaon-dark .rptex-link-actions .rptex-link-primary{background:#2563EB !important;border-color:#2563EB !important;color:#fff !important;}',
       'html.gaon-dark .rptex-link-chk{color:#EAF1FC !important;}',
       'html.gaon-dark .rptex-link-dots button.on{box-shadow:0 0 0 2px #EAF1FC;}',
@@ -2832,14 +2836,14 @@ window.initRptExcelModule = function () {
       +'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>분석 전 검수</b><span style="font-size:12.5px;opacity:.8">'+(left?('확인 필요 '+left+'개 — 정리 전에는 다음 단계가 열리지 않아요'):'모두 확인됐어요')+'</span></div>'
       +items.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(147,197,253,.25)"><div><b style="font-size:13.5px">'+x[1]+'</b><div style="font-size:12.5px;opacity:.75">'+esc(x[2])+'</div></div>'
         +(x[3]?'<span style="color:#22C55E;font-weight:800;font-size:12.5px">확인됨</span>'
-              :(x[0]==='dup'?'<button type="button" class="rptex-sumbar-btn" onclick="window.rptExConfirmCheck(\'dup\')">중복 아님으로 확인</button>'
-              :x[0]==='cnt'?'<button type="button" class="rptex-sumbar-btn" onclick="window.rptExConfirmCheck(\'cnt\')">가입 없음으로 확인</button>'
-              :x[0]==='prem'?'<button type="button" class="rptex-sumbar-btn" onclick="window.rptExConfirmCheck(\'prem\')">0원으로 확인</button>'
+              :(x[0]==='dup'?'<button type="button" class="rptex-check-btn" onclick="window.rptExConfirmCheck(\'dup\')">중복 아님으로 확인</button>'
+              :x[0]==='cnt'?'<button type="button" class="rptex-check-btn" onclick="window.rptExConfirmCheck(\'cnt\')">가입 없음으로 확인</button>'
+              :x[0]==='prem'?'<button type="button" class="rptex-check-btn" onclick="window.rptExConfirmCheck(\'prem\')">0원으로 확인</button>'
                             :'<span style="color:#F59E0B;font-weight:800;font-size:12.5px">확인 필요</span>'))
         +'</div>'}).join('')
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">'
       +(left?'<span style="font-size:12.5px;opacity:.75">확인 필요 항목을 정리하면 검수 완료 버튼이 열려요.</span>'
-            :exState.checkDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">검수 완료</span><button type="button" class="rptex-sumbar-btn" onclick="window.rptExReopenCheck()">다시 검수</button>'
+            :exState.checkDone?'<span style="color:#22C55E;font-weight:800;font-size:13px">검수 완료</span><button type="button" class="rptex-check-btn" onclick="window.rptExReopenCheck()">다시 검수</button>'
             :'<button type="button" class="btn-action" style="width:auto;padding:7px 16px;font-size:13px" onclick="window.rptExDoneCheck()">검수 완료</button>')
       +'</div></div>';
     applyFlowStage();
@@ -3462,7 +3466,7 @@ window.initRptExcelModule = function () {
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
       +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>첫 인삿말·명함은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
       +'<div class="rptex-link-note" style="margin-top:6px">디자인·메뉴·자료 선택 같은 제작 설정은 이 기기에 자동 저장돼 다음 고객부터 그대로 불러와요. 고객 정보와 비밀번호 값은 저장하지 않아요.</div></div>'
-      +'<button type="button" onclick="window.rptExLinkResetSettings()">설정 기본값으로</button></div>'
+      +'<button type="button" class="rptex-link-reset-btn" onclick="window.rptExLinkResetSettings()">설정 기본값으로</button></div>'
       +'<div class="rptex-link-card"><h4><span>먼저</span>첫 인삿말·명함 직접 보내기</h4>'
       +'<div class="rptex-link-note" style="margin-top:0">① 첫 인삿말 복사 → 붙여넣기, ② 명함 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
       +'<label>첫 인삿말</label><textarea id="rptex-link-greet-direct" rows="4" oninput="window.rptExLinkDirectGreet(this.value)">'+esc(directGreet)+'</textarea>'
