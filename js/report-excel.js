@@ -3588,15 +3588,22 @@ window.initRptExcelModule = function () {
       return String(html||'')
         .replace(/width:(640|660)px/g,'width:100%')
         .replace(/min-height:860px;?/g,'')
-        .replace(/background:#fff;border-radius:16px;padding:18px 18px 16px/g,'background:#F7F8FA;border-radius:13px;padding:14px')
-        .replace(/background:#F2F4F6;border-radius:24px;padding:24px/g,'background:#fff;border-radius:13px;padding:14px')
-        .replace(/border-radius:24px/g,'border-radius:13px')
-        .replace(/padding:24px;/g,'padding:14px;');
+/* v524 고객 링크만 플랫: 카드 중첩 제거, 다열 박스는 행 리스트로 */
+        .replace(/background:#F2F4F6;border-radius:24px;padding:24px/g,'background:transparent;border-radius:0;padding:0')
+        .replace(/margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;(background:#[0-9A-Fa-f]{6};)?/g,'margin-top:0;background:transparent;border-radius:0;padding:14px 0;border-bottom:1px solid #EEF0F3;')
+        .replace(/border-radius:18px;padding:22px 24px/g,'border-radius:14px;padding:16px')
+        .replace(/width:\d+\.\d\d%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:100%;box-sizing:border-box;padding:10px 2px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #F2F4F6')
+        .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:0 0 0 auto;white-space:nowrap')
+        .replace(/width:(?:32|24)%;box-sizing:border-box;background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'width:100%;box-sizing:border-box;background:transparent;border:0;border-top:1px solid #F2F4F6;border-radius:0;padding:11px 2px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px')
+        .replace(/width:(?:48\.5|31\.5)%;box-sizing:border-box;background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'width:100%;box-sizing:border-box;background:transparent;border-top:1px solid #F2F4F6;border-radius:0;padding:11px 2px;text-align:left;margin-top:8px')
+        .replace(/width:49%;box-sizing:border-box;/g,'width:100%;box-sizing:border-box;margin-top:8px;')
+        .replace(/margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px/g,'margin-top:0;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid #F2F4F6')
+        .replace(/display:flex;justify-content:space-between;/g,'display:flex;flex-wrap:wrap;justify-content:space-between;');
     };
     var itemCard=function(x){
       if(x.id==='need'){var sel=linkNeedSel(L);
-        return '<div style="background:#F7F8FA;border-radius:'+L.design.radius+';padding:17px;margin-bottom:24px">'
-          +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;border-radius:13px;background:#fff;margin:'+(i?'10px':'0')+' 0 0;line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
+        return '<div style="background:#fff;border-radius:'+L.design.radius+';padding:6px 16px 12px;margin-bottom:24px">'
+          +(sel.length?sel.map(function(j,i){return '<div class="rptex-link-needwrap" style="overflow:hidden;background:transparent;margin:'+(i?'10px':'0')+' 0 0;'+(i?'border-top:1px solid #E5E8EB;padding-top:10px;':'')+'line-height:1.5;word-break:keep-all;overflow-wrap:break-word"><div class="rptex-link-needscale">'+needHtml(j.build())+'</div></div>';}).join('')
             :'<div style="color:#8B95A1;font-size:.9em">고른 카드가 없어요.</div>')
           +'<div style="text-align:center;color:#1B64DA;font-weight:800;font-size:13px;padding:12px 4px 2px">내 보장 기준 맞는지 물어보기 ›</div></div>';}
       if(x.id==='must'){
