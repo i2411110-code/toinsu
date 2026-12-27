@@ -1924,6 +1924,8 @@ window.initRptExcelModule = function () {
       '.rptex-link-stats span{background:#F7F8FA;border-radius:12px;padding:12px;color:#8B95A1;font-size:.85em;font-weight:700;}',
       '.rptex-link-stats b{display:block;color:#191F28;font-size:1.25em;margin-top:4px;}',
       '.rptex-link-agent{display:flex;gap:12px;align-items:center;}.rptex-link-agent small{margin-top:2px;}',
+      '.need-ic{display:inline-flex;width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#38BDF8,#2563EB);color:#fff;align-items:center;justify-content:center;vertical-align:-6px;margin-right:8px;}',
+      '.need-ic svg{width:15px;height:15px;}',
       /* v544 오피스 모던: 유리 카드·넉넉한 여백·알약 세그먼트 */
       '.rptex-link-card{border:1px solid rgba(148,197,255,.18) !important;border-radius:20px !important;padding:18px !important;background:rgba(148,197,255,.05) !important;box-shadow:none !important;}',
       '.rptex-link-card h4{font-size:15px !important;margin-bottom:12px !important;}',
@@ -3679,6 +3681,7 @@ window.initRptExcelModule = function () {
     var acc=function(t,d){return '<div style="border-top:1px solid #F2F4F6;padding:13px 2px"><b style="font-size:.98em">'+t+'</b><small style="display:block;color:#8B95A1;margin-top:3px">'+d+'</small></div>';};
     var needHtml=function(html){
       return String(html||'')
+        .replace(/(font-size:15\.5px;font-weight:800;color:#191F28;line-height:1\.4;">)(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?\s*)+/gu,'$1<span class="need-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>')
         .replace(/width:(640|660)px/g,'width:100%')
         .replace(/min-height:860px;?/g,'')
 /* v527 고객 링크만 플랫: 박스 배경·테두리 제거, 구분선만. 열 배치는 유지 */

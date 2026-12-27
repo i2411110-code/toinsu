@@ -126,6 +126,22 @@
 .field{margin:13px 0}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.field input{width:100%;border:1px solid #e5e8eb;border-radius:11px;padding:12px;font:inherit;font-size:16px}
 .calcResult{background:#eef4ff;border-radius:15px;padding:16px;line-height:1.7;color:#4e5968}.calcResult b{font-size:1.25em;color:var(--acc,#1b64da)}
 @media(max-width:420px){.ppage{padding-left:16px;padding-right:16px}.pages{grid-template-columns:repeat(2,1fr)}}
+
+.burger{width:40px;height:40px;border-radius:13px;background:#f2f4f6 !important;display:flex;align-items:center;justify-content:center}
+.scorebox{border-radius:20px !important;padding:18px !important}
+.light2{border-radius:14px !important;padding:12px 13px !important}
+.gray{border-radius:20px !important;padding:19px !important}
+.basis,.stat{border-radius:15px !important}
+.anchors button{border-radius:14px !important;padding:14px !important}
+.anchors button .chev,.acc .chev{width:28px;height:28px;border-radius:50%;background:#f2f4f6;display:inline-flex;align-items:center;justify-content:center;color:#6b7684;font-size:13px;flex:none}
+.anchors button.on .chev{background:rgba(255,255,255,.25);color:#fff}
+.acc.open .chev{background:#e8f2ff;color:#2563eb}
+.acc>button{padding:17px 2px !important}
+.ctabar button{background:linear-gradient(135deg,#38bdf8,var(--acc,#2563eb)) !important;border-radius:16px !important;padding:16px !important;font-size:16px !important}
+.anchorbtn,.sheet .sbtn,.sheet .kbtn{border-radius:15px !important}
+.guide{border-radius:18px !important}
+.need-ic{display:inline-flex;width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;align-items:center;justify-content:center;vertical-align:-6px;margin-right:8px}
+.need-ic svg{width:15px;height:15px}
 </style></head><body>
 <div class="wrap" id="wrap">
   <div class="state" id="state"><h2>분석 결과를 불러오고 있어요</h2><p>잠시만 기다려 주세요.</p></div>
@@ -220,6 +236,7 @@ function needHtml(html){
   return String(html||'')
     .replace(/<script[\s\S]*?<\/script>/gi,'')
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'')
+    .replace(/(font-size:15\.5px;font-weight:800;color:#191F28;line-height:1\.4;">)(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?\s*)+/gu,'$1<span class="need-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>')
     .replace(/width:(640|660)px/g,'width:100%')
     .replace(/min-height:860px;?/g,'')
 /* v527 고객 링크만 플랫: 박스 배경·테두리 제거, 구분선만. 열 배치는 유지 */
