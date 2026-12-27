@@ -162,9 +162,17 @@
 .acc .body{padding:0 0 20px !important;font-size:14.5px !important;line-height:1.75 !important}
 .guide{border:0 !important;border-radius:0 !important;padding:19px 0 !important;margin-bottom:0 !important}
 .guideBody{border:0 !important;border-radius:0 !important;margin:0 !important;padding:0 0 20px !important}
+
+.state{max-width:none;margin:0;padding:26px 24px 34px;text-align:left}
+.state h2{font-size:25px;line-height:1.4;letter-spacing:-.5px;margin:34px 0 8px}
+.state p{color:#6b7684;font-size:14px;margin:0}
+.state input{text-align:left;border-radius:14px;padding:16px;margin:26px 0 12px}
+.state .btn{border:0;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:16px;border-radius:16px;cursor:pointer}
+.sk{border-radius:12px;background:linear-gradient(100deg,#eef0f3 40%,#f7f8fa 50%,#eef0f3 60%);background-size:200% 100%;animation:sksh 1.3s infinite}
+@keyframes sksh{to{background-position:-200% 0}}
 </style></head><body>
 <div class="wrap" id="wrap">
-  <div class="state" id="state"><h2>분석 결과를 불러오고 있어요</h2><p>잠시만 기다려 주세요.</p></div>
+  <div class="state" id="state"><div style="font-weight:900;font-size:19px">toss <span style="color:#3182f6">인슈어런스</span></div><h2>분석 결과를<br>불러오고 있어요</h2><p>잠시만 기다려 주세요.</p><div class="sk" style="height:118px;border-radius:20px;margin-top:26px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px"><div class="sk" style="height:64px;border-radius:15px"></div><div class="sk" style="height:64px;border-radius:15px"></div></div><div style="margin-top:30px"><div class="sk" style="height:16px;width:88%"></div><div class="sk" style="height:16px;width:72%;margin-top:14px"></div><div class="sk" style="height:16px;width:80%;margin-top:14px"></div></div></div>
   <div id="app" style="display:none">
     <div class="phead"><div class="plogo" id="plogo"></div>
       <button class="burger" id="burger" aria-label="더보기 메뉴" aria-expanded="false">☰</button>
