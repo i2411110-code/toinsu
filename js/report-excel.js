@@ -3564,9 +3564,6 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-card"><h4><span>1</span>이 고객에게 보낼 자료</h4>'
       +'<label>고객 이름</label><input type="text" value="'+esc(gState.customerName)+'" readonly>'
       +'<label>보장 내역</label><div class="rptex-link-summary">보험 <b>'+included.length+'개</b> · 매달 <b>'+total.toLocaleString()+'원</b><br>포함한 계약만 고객 화면에 들어가요.</div>'
-      +'<label>한 장 요약표</label><textarea rows="4" readonly>'+esc((exState.rows||[]).filter(function(r){return r.recommend!==undefined;}).slice(0,9).map(function(r){return r.label+' '+(r.customerSum?r.customerSum.toLocaleString()+'만원':'미가입')+' / 권장 '+r.recommend.toLocaleString()+'만원';}).join('\n'))+'</textarea>'
-      +'<div class="rptex-link-note">분석값으로 자동 채워져요. 따로 붙여넣지 않아도 돼요.</div>'
-      +'<label>분석에서 가져온 카드·멘트</label><div class="rptex-link-summary">다시 입력하지 않아요. <b>메인 / 더보기 / 제외</b>와 순서만 정하면 돼요.</div>'
       +srcHtml
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>2</span>내 정보</h4>'
