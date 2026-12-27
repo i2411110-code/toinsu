@@ -2523,7 +2523,8 @@ window.initRptExcelModule = function () {
           payStatus: c.payStatus || '', renewalType: classifyRenewal(c).type,
           monthlyPremium: c.monthlyPremium || 0, payEnd: c.payEnd || '', coverageEnd: c.coverageEnd || '', contractDate: c.contractDate || '',
           coverages: (c.coverages || []).map(function (v) {
-            return { major: v.major || '', minor: v.minor || '', title: v.title || v.rawName || '',
+            var cleanBeta = function (x) { return /^beta$/i.test(String(x || '').trim()) ? betaCatOf(v.title || v.rawName || v.minor || '') : (x || ''); };
+            return { major: cleanBeta(v.major), minor: cleanBeta(v.minor), title: v.title || v.rawName || '',
               amountMan: v.amountMan || 0, start: v.start || '', end: v.end || '' };
           }) };
       }),
