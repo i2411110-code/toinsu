@@ -2488,7 +2488,7 @@ window.initRptExcelModule = function () {
     };
     var rows = parsed.matrix.map(function (m) {
       var rec = recommendFor(m.minor);
-      return { cat: /^beta$/i.test(m.major || '') ? betaCatOf(m.minor) : (m.major || ''), label: m.minor, customerSum: m.totalMan, recommend: rec,
+      return { cat: /^beta$/i.test(m.major || '') ? betaCatOf(m.minor) : (m.major || ''), label: /^beta$/i.test(m.minor || '') ? ((m.major || '기타') + '비') : m.minor, customerSum: m.totalMan, recommend: rec,
         status: computeRowStatus(m.totalMan, rec), perProduct: crmFit(m.byContract, n) };
     });
     rows = rows.concat(crmBuildExtraRows(parsed, rows));

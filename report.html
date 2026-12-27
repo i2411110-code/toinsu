@@ -245,6 +245,7 @@ function accHtml(items){
   return (items||[]).map(function(it){
     if(/^beta$/i.test(String(it[0]||'').trim())){var bt=String(it[1]||'')+String(it[2]||'');
       it=[/수술/.test(bt)?'수술비':/진단/.test(bt)?'진단비':/입원일당|간병/.test(bt)?'입원·간병':'기타 보장',it[1],it[2]];}
+    it=[it[0],String(it[1]||'').replace(/Beta/g,String(it[0]||'')+'비'),String(it[2]||'').replace(/Beta/g,String(it[0]||'')+'비')];
     return '<div class="acc"><button type="button"><span><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small></span><span class="chev">⌄</span></button>'
       +'<div class="body">'+esc(it[2])+'</div></div>';
   }).join('');
