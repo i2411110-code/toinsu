@@ -407,8 +407,7 @@
   /* ───────── 상태 머신 ─────────
      walk → (두 발 모일 때) stop → act(좋아요 · 휴식 모드는 TV 보기|라면 먹기|커피 마시기) → walk … (건드리지 않으면) → doze → sleep
      sleep/doze + 클릭/호버 → wake(깜짝 놀람) → walk          평소 클릭 → react(인사 / 연타 시 부끄러움) */
-  var ACT_NAMES = ['thumbs', 'xmas'];                          // 기본(휴가 등) 자동 동작 — 기쁨(joy)은 제외 · xmas = 🎅 산타 변신 → 🎄 트리 꾸미기(확률·조건은 xmasPick)
-  var REST_ACTS = ['tv', 'ramen', 'coffee', 'thumbs'];         // 휴식 모드 자동 동작 — 기쁨(joy)은 제외
+  var ACT_NAMES = ['tv', 'ramen', 'coffee', 'thumbs', 'xmas'];   // 휴가 모드 자동 동작(옛 휴식 모션 통합) — 기쁨(joy)은 제외 · xmas = 🎅 산타 변신 → 🎄 트리 꾸미기
   var contextMenu = null;
   var root, bubble, spr, reactEl, poseEl, hopEl, specialEl, fishingBtn, rafId = 0, last = 0, bubbleTimer = 0, frameT = 0, settleT = 0;
   var dragBottom = null, dragging = false;   // 🖱 드래그로 옮긴 높이(bottom px), null이면 기본 위치
@@ -424,10 +423,10 @@
   (function () {
     var v = ''; try { v = localStorage.getItem(LKEY) || ''; } catch (e) {}
     var d = cfg.defaultMode;
-    LM = (v === 'work' || v === 'rest' || v === 'vacation') ? v : (d === 'rest' || d === 'vacation') ? d : 'work';
+    LM = (v === 'work' || v === 'vacation') ? v : v === 'rest' ? 'vacation' : (d === 'vacation' || d === 'rest') ? 'vacation' : 'work';   // 옛 휴식 모드 저장값은 휴가로 이전
   })();
-  function homeMode() { return LM === 'work' ? 'work' : LM === 'rest' ? ((reduce || isNight()) ? 'rest' : 'walk') : 'walk'; }
-  function restLife() { return LM === 'rest' && (s.mode === 'rest' || s.mode === 'walk' || s.mode === 'stop'); }
+  function homeMode() { return LM === 'work' ? 'work' : ((reduce || (isNight() && restIdle())) ? 'rest' : 'walk'); }   // 'rest' 상태 = 휴가 모드 밤 졸기
+  function restLife() { return LM === 'vacation' && s.mode === 'rest'; }
   function deadlineLeft() {                       // 다음 마감까지 남은 ms (마감이 지났으면 다음 주)
     var now = new Date(), t = new Date(now.getTime());
     t.setHours(DL.hour, DL.minute || 0, 0, 0);
@@ -462,16 +461,16 @@
   function workStop() { clearTimeout(workT); }
   function setLife(m, silent, instant) {
     if (!root) return;
+    if (m === 'rest') m = 'vacation';   // 휴식 모드는 휴가 모드로 통합됨
     LM = m; try { localStorage.setItem(LKEY, m); } catch (e) {}
     if (m !== 'vacation') xmClear();                       // 휴가 모드를 벗어나면 남아 있던 크리스마스 트리도 정리
-    if (m === 'rest') restTouchAt = isNight() ? 1 : Date.now();
+    if (m === 'vacation') restTouchAt = isNight() ? 1 : Date.now();
     closePanel(); gameClose();
     if (s.mode === 'special' || s.mode === 'peek') return;   // 낚시·숨기기 중이면 끝난 뒤 적용
     s.acts = 0;
     if (s.mode === 'leave' && m !== 'work' && !instant) return;
     if (s.mode === 'work' && m !== 'work' && !instant && !reduce) leaveWork(); else enter(homeMode());
-    if (!silent && m === 'rest') say('휴식 시간! 푹 쉬어요 😌');
-    else if (!silent && m === 'vacation') say('휴가 모드! 놀러 가요 🏖');
+    if (!silent && m === 'vacation') say('휴가 모드! 놀러 가요 🏖');
   }
 
   /* ───────── 업무 동작 / 퇴근 연출 ───────── */
@@ -544,7 +543,7 @@
     if (!SC.auto) return;
     var n = new Date(), mins = n.getHours() * 60 + n.getMinutes();
     var dk = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate();
-    var phase = (SC.days.indexOf(n.getDay()) > -1 && mins >= SC_S && mins < SC_E) ? 'work' : 'rest';
+    var phase = (SC.days.indexOf(n.getDay()) > -1 && mins >= SC_S && mins < SC_E) ? 'work' : 'vacation';
     var stored = ''; try { stored = localStorage.getItem(SC_PK) || ''; } catch (e) {}
     if (stored !== dk + ':' + phase) {
       try { localStorage.setItem(SC_PK, dk + ':' + phase); localStorage.setItem(LKEY, phase); } catch (e) {}
@@ -557,7 +556,7 @@
     var n = new Date(), mins = n.getHours() * 60 + n.getMinutes();
     var dk = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate();
     var workday = SC.days.indexOf(n.getDay()) > -1;
-    var phase = (workday && mins >= SC_S && mins < SC_E) ? 'work' : 'rest';
+    var phase = (workday && mins >= SC_S && mins < SC_E) ? 'work' : 'vacation';
     var key = dk + ':' + phase, stored = '';
     try { stored = localStorage.getItem(SC_PK) || ''; } catch (e) {}
     if (stored !== key && !gameOn()) {                    // 대전 중에는 전환을 미뤄요 · 새 시간대(또는 새 날) 진입 → 모드 적용
@@ -645,8 +644,8 @@
 
   var ramenGap = 2;                                             // 마지막 라면 이후 지난 동작 수
   function pickAct() {
-    if (santaOn && LM !== 'rest') return 'scheer';                  // 산타 모습일 땐 산타 환호 동작
-    var list = LM === 'rest' ? REST_ACTS : ACT_NAMES, pool = list.filter(function (n) { return (n !== s.lastAct || list.length === 1) && (n !== 'xmas' || xmasPick()); }), n;
+    if (santaOn && LM === 'vacation') return 'scheer';                  // 산타 모습일 땐 산타 환호 동작
+    var list = ACT_NAMES, pool = list.filter(function (n) { return (n !== s.lastAct || list.length === 1) && (n !== 'xmas' || xmasPick()); }), n;
     if (pool.indexOf('ramen') > -1 && !(ramenGap >= (cfg.ramenEvery || 5) && Math.random() < 0.6)) {   // 라면은 가끔만
       pool = pool.filter(function (x) { return x !== 'ramen'; });
     }
@@ -659,7 +658,7 @@
     if (reduce) return enter(homeMode() === 'walk' ? 'stop' : homeMode());
     switch (s.mode) {
       case 'walk': return enter('stop');
-      case 'stop': return LM === 'rest' && restIdle() ? enter('rest') : enter('act', pickAct());
+      case 'stop': return LM === 'vacation' && restIdle() ? enter('rest') : enter('act', pickAct());
       case 'act': return LM === 'vacation' && s.acts >= cfg.sleepAfterActs ? enter('sleep') : enter('walk');
       case 'react': return enter(homeMode());
       case 'wake': s.acts = 0; return enter('walk');
@@ -859,10 +858,11 @@
     var now = performance.now();
     if (now - lpFired < 700) return;      // 길게 눌러 메뉴를 연 직후 손을 뗄 때 생기는 클릭은 무시
     s.acts = 0;
+    if (LM === 'vacation' && s.mode !== 'rest') restTouchAt = Date.now();
     if (s.mode === 'peek') return unpeek();
     if (s.mode === 'leave') return say('퇴근하는 중이에요 🚗');
-    if (s.mode === 'work' || restLife()) {          // 업무·휴식 모드: 춤추지 않고 멘트만
-      if (restLife()) { if (s.mode === 'rest' && restAsleep) return restWake(); restTouchAt = Date.now(); say('푹 쉬는 중 😌'); }
+    if (s.mode === 'work' || restLife()) {          // 업무 모드·휴가 밤 졸기: 춤추지 않고 멘트만
+      if (restLife()) { if (restAsleep) return restWake(); restTouchAt = Date.now(); say('푹 쉬는 중 😌'); }
       else say(workPick());
       if (!reduce) { hopEl.classList.remove('on'); void hopEl.offsetWidth; hopEl.classList.add('on'); }
       return;
@@ -883,7 +883,8 @@
     var now = performance.now();
     if (s.mode === 'peek') return;
     s.acts = 0;
-    if (restLife()) { if (s.mode === 'rest' && restAsleep) restWake(); else restTouchAt = Date.now(); return; }
+    if (LM === 'vacation') restTouchAt = Date.now();
+    if (restLife()) { if (restAsleep) restWake(); return; }
     if (s.mode === 'sleep' || s.mode === 'doze') return enter('wake');
     if (s.mode === 'walk' || s.mode === 'stop') {
       if (now - s.hoverAt < 4000) return;
@@ -970,7 +971,7 @@
     s.dir = Math.random() < 0.5 ? 1 : -1;
     s.pose = ''; s.acts = 0; s.lastAct = ''; s.mode = 'stop'; s.walkPhase = 0; s.walkRate = 0; s.turnPending = false;
     render();
-    if (LM === 'rest') restTouchAt = isNight() ? 1 : Date.now();
+    if (LM === 'vacation') restTouchAt = isNight() ? 1 : Date.now();
     enter(LM !== 'vacation' ? homeMode() : (reduce ? 'stop' : 'walk'));
     if (isPeekSaved()) { s.x = Math.max(4, Math.min(s.x, maxX())); render(); peek(); }
     last = performance.now();
@@ -2777,7 +2778,7 @@
       '#gaon-pet .ga-pull.bite span{display:block}@keyframes gaPull{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(css);
     hud = document.createElement('div'); hud.id = 'ga-hud';
-    hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fortune">🥠 포춘쿠키</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="rest">😴 휴식 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
+    hud.innerHTML = '<div class="lv" data-p="me" role="button" tabindex="0" aria-label="가온이 레벨과 능력치"></div><button data-p="inv">🎒 소지품<b class="bd bi"></b></button><button data-p="dex">📖 도감<b class="bd bx"></b></button><button data-p="shop">🛒 상점</button><button data-p="sp">💝 후원</button><button data-p="rank">🏆 랭킹</button><button data-p="fortune">🥠 포춘쿠키</button><button data-p="fish" class="go">🎣 낚시하기</button><button type="button" class="gms" aria-haspopup="true" aria-expanded="false">⚙ 모드 설정<i>›</i></button><span class="st"></span><div class="gfly" role="menu"><button type="button" class="md" role="menuitem" data-m="work">💼 업무 모드</button><button type="button" class="md" role="menuitem" data-m="vac">🏖 휴가 모드</button><button type="button" role="menuitem" data-p="peek">🙈 숨기기</button></div>';
     hudView();
     function hudAction(e) {
       if (performance.now() - lpFired < 700) return;   // 롱프레스로 메뉴 연 직후 손 떼며 생기는 pointerup·click 무시 (숨기기 오작동 방지)
