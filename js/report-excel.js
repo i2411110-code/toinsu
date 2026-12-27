@@ -2469,9 +2469,26 @@ window.initRptExcelModule = function () {
     var prem = cs.map(function (c) {
       return (c.status === '정상' && c.payStatus === '납입중') ? (c.monthlyPremium || 0) : 0;
     });
+    var betaCatOf = function (label) {
+      var t = String(label || '').replace(/\s+/g, '');
+      if (/수술/.test(t)) return '수술비';
+      if (/입원일당|간병/.test(t)) return '입원·간병';
+      if (/후유장해|장해/.test(t)) return '후유장해';
+      if (/골절/.test(t)) return '골절·상해';
+      if (/배상책임|배상/.test(t)) return '배상책임';
+      if (/벌금|변호사|교통사고|운전자/.test(t)) return '운전자';
+      if (/화재/.test(t)) return '화재';
+      if (/실손|의료비|입원의료|외래|통원/.test(t)) return '실손';
+      if (/뇌/.test(t)) return '뇌혈관';
+      if (/심장|심근/.test(t)) return '심장';
+      if (/암/.test(t)) return '암';
+      if (/진단/.test(t)) return '진단비';
+      if (/사망/.test(t)) return '사망';
+      return '기타 보장';
+    };
     var rows = parsed.matrix.map(function (m) {
       var rec = recommendFor(m.minor);
-      return { cat: m.major || '', label: m.minor, customerSum: m.totalMan, recommend: rec,
+      return { cat: /^beta$/i.test(m.major || '') ? betaCatOf(m.minor) : (m.major || ''), label: m.minor, customerSum: m.totalMan, recommend: rec,
         status: computeRowStatus(m.totalMan, rec), perProduct: crmFit(m.byContract, n) };
     });
     rows = rows.concat(crmBuildExtraRows(parsed, rows));
@@ -5709,7 +5726,7 @@ if (nextBud !== curBud) {
     var order = [], byCat = {};
     exState.rows.forEach(function (r) {
       if (covered[r.label]) return;
-      var c = r.cat || '기타'; if (/^beta$/i.test(c)) c = '수술비';
+      var c = r.cat || '기타';
       if (!byCat[c]) { byCat[c] = []; order.push(c); }
       byCat[c].push(r);
     });
