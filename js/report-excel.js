@@ -3790,8 +3790,8 @@ window.initRptExcelModule = function () {
         +'</div>':'')
       +'</div>'
       +'<div class="rptex-link-pbody"><div class="rptex-link-who" style="color:'+L.design.color+'">'+esc(gState.customerName)+'님, 분석 결과예요</div>'
-      +'<div class="rptex-link-hero">'+((linkSummaryOf(linkMustRows(),included.length)||{}).hero||'소중한 보험,<br>한곳에서 챙겨드릴게요')+'</div>'
-      +'<div style="color:#6B7684;line-height:1.65;margin-bottom:16px;font-size:.93em">지금 가입하신 내용과 앞으로 챙길 부분을 정리했어요.</div>'
+      +'<div class="rptex-link-hero">'+((linkSummaryOf(linkMustRows(),included.length)||{}).hero||'매달 내는 보험료,<br>제대로 쓰이고 있을까요?')+'</div>'
+      +'<div style="color:#6B7684;line-height:1.65;margin-bottom:16px;font-size:.93em">'+included.length+'개 보험'+(total>0?', 매달 '+total.toLocaleString()+'원':'')+'. 어디가 비고 어디가 겹치는지 정리했어요.</div>'
       +linkSummaryHtml(L)
       +main.map(itemCard).join('')
       +(more.length?'<div style="margin-bottom:24px"><b style="font-size:1.1em">더보기 자료</b><div style="color:#8B95A1;font-size:.87em;margin:7px 0 12px">아래에서 바로 확인해 보세요.</div>'+more.map(itemCard).join('')+'</div>':'')
@@ -3904,13 +3904,13 @@ window.initRptExcelModule = function () {
         ?'보장은 넉넉한데,<br>겹치는 부분이 있어요'
         :'큰 병 진단비까지<br>대부분 잘 준비돼 있어요';
     }else if(sil&&sil.light==='좋음'&&diagWeak.length){
-      hero='실손은 튼튼하지만,<br>'+(diagWeak.length>=2?'뇌·심장 진단비가':esc(diagWeak[0].label)+' 보장이')+' 비어 있어요';
+      hero=(diagWeak.length>=2?'뇌·심장 진단비,<br>지금은 비어 있어요.':esc(diagWeak[0].label)+' 보장,<br>지금은 비어 있어요.');
     }else if(contractCount>0&&weak.length===rows.length){
-      hero='계약은 확인됐지만<br>담보 내역을 확인 중이에요';
+      hero='계약은 확인됐어요.<br>담보 내역을 확인 중이에요.';
     }else if(weak.length>=Math.ceil(rows.length/2)){
-      hero='비어 있는 보장이 많아<br>먼저 채울 곳부터 봐야 해요';
+      hero='비어 있는 보장이<br>생각보다 많아요.';
     }else{
-      hero='대부분 준비됐지만,<br>'+esc(weak[0].label)+' 부분은 '+(weak[0].status==='미가입'?'비어 있어요':'부족해요');
+      hero='대부분 잘 준비됐어요.<br>딱 한 곳만 아쉬워요.';
     }
     return {score:score,hero:hero,groups:groups,total:rows.length,
       weakText:weak.slice(0,3).map(function(r){return '<b style="color:#D92D20">'+esc(r.label)+' '+esc(r.status)+'</b>';}).join(' · ')};
