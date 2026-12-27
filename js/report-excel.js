@@ -1049,9 +1049,33 @@
     return matched.reduce(function (s, r) { return s + (r.customerSum || 0); }, 0);
   }
   function autoMapEssential(rows) {
+    // '상해+질병 입원의료비'처럼 합쳐진 담보가 있으면 반대쪽도 같은 금액으로 맞춘다
+    try {
+      var combinedText = (rows || []).map(function (r) { return r.label || ''; }).join(' ')
+        + (exState.contracts || []).map(function (c) {
+            return (c.coverages || []).map(function (v) { return (v.title || '') + (v.minor || '') + (v.major || ''); }).join(' ');
+          }).join(' ');
+      var hasCombinedIn = /(상해|재해)\s*\+\s*질병|질병\s*\+\s*(상해|재해)/.test(combinedText) && /입원/.test(combinedText);
+      var hasCombinedOut = /(상해|재해)\s*\+\s*질병|질병\s*\+\s*(상해|재해)/.test(combinedText) && /(외래|통원)/.test(combinedText);
+      if (hasCombinedIn || hasCombinedOut) {
+        var silbi = ESSENTIAL_GROUPS.filter(function (g) { return g.key === '실비'; })[0];
+        if (silbi) {
+          [['질병 입원비', '상해 입원비', hasCombinedIn], ['질병 통원비', '상해 통원비', hasCombinedOut]].forEach(function (pair) {
+            if (!pair[2]) return;
+            var a = silbi.items.filter(function (it) { return it.name === pair[0]; })[0];
+            var b = silbi.items.filter(function (it) { return it.name === pair[1]; })[0];
+            if (!a || !b) return;
+            var sa = essentialMappedSum('실비', pair[0], rows);
+            var sb = essentialMappedSum('실비', pair[1], rows);
+            var best = Math.max(sa, sb);
+            if (best > 0) { a._combinedSum = best; b._combinedSum = best; }
+          });
+        }
+      }
+    } catch (e) {}
     ESSENTIAL_GROUPS.forEach(function (g) {
       g.items.forEach(function (it) {
-        var sum = essentialMappedSum(g.key, it.name, rows);
+        var sum = it._combinedSum || essentialMappedSum(g.key, it.name, rows);
         var rec = recommendFor(it.dataKey);
         if (!it.manualAmount) it.sum = sum;
         it.rec = (rec === undefined ? null : rec);
