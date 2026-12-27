@@ -1016,7 +1016,7 @@
       var best = 0;
       matched.forEach(function (r) {
         for (var ci = 0; ci < n; ci++) best = Math.max(best, essIncludedCell(r, ci));
-        if (!n) best = Math.max(best, r.customerSum || 0);
+        if (!best) best = Math.max(best, r.customerSum || 0);
       });
       // '상해+질병 입원의료비'처럼 합쳐진 담보는 분석표 한쪽 행에만 들어가므로
       // 계약별 담보 목록에서 찾아 양쪽 모두에 같은 금액을 반영한다.
@@ -1026,7 +1026,7 @@
           if (c.status && c.status !== '정상') return;
           if (gState && gState.premiums && gState.premiums[ci] && gState.premiums[ci].excluded) return;
           (c.coverages || []).forEach(function (v) {
-            var t = essNorm((v.title || '') + (v.rawName || '') + (v.minor || ''));
+            var t = essNorm((v.title || '') + (v.rawName || '') + (v.minor || '') + (v.major || ''));
             if (!/질병/.test(t) || !/(상해|재해)/.test(t)) return;
             if (/처방|조제|간병|수술|진단/.test(t)) return;
             if (wantIn ? !/입원/.test(t) || /외래|통원/.test(t) : !/(외래|통원)/.test(t)) return;
