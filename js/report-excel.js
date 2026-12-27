@@ -3741,9 +3741,9 @@ window.initRptExcelModule = function () {
       +(L.photo?'<img src="'+L.photo+'" alt="">':esc((linkAffilShort(L.affiliation)||'담').charAt(0)))+'</span>'
       +'<span><b>'+esc(getCurrentAdvisorName())+'</b><small style="display:block;color:#8B95A1">'+esc(linkAffilShort(L.affiliation))+(L.phone?' · '+esc(L.phone):'')+'</small></span></div>'
       +'</div></div>'
-      +'<div style="position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.94);border-top:1px solid #EEF0F3;padding:10px 14px 14px">'
-      +'<span style="display:block;text-align:center;background:'+L.design.color+';color:#fff;font-weight:900;font-size:15px;padding:15px;border-radius:14px;box-shadow:0 10px 24px rgba(49,130,246,.35)">1분 핵심 요약 받기</span>'
-      +'<span style="display:block;text-align:center;color:#6B7684;font-weight:800;font-size:12.5px;padding:8px 4px 2px;text-decoration:underline;text-underline-offset:3px">3분 통화 요청</span></div>';
+      +'<div style="position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.94);border-top:1px solid #EEF0F3;padding:10px 14px 14px"><div style="display:flex;gap:9px">'
+      +'<span style="flex:1;display:block;text-align:center;background:'+L.design.color+';color:#fff;font-weight:900;font-size:15px;padding:15px;border-radius:14px;box-shadow:0 10px 24px rgba(49,130,246,.35)">1분 핵심 요약 받기</span>'
+      +'<span style="flex:none;width:54px;border:1px solid #E5E8EB;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;color:'+L.design.color+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span></div></div>';
     el.querySelectorAll('.rptex-link-needwrap').forEach(function(w){
       var inner=w.querySelector('.rptex-link-needscale');if(!inner)return;
       inner.style.transform='none';inner.style.width='100%';w.style.height='auto';
