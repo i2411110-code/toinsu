@@ -4371,12 +4371,18 @@ window.initRptExcelModule = function () {
 
   // ── 이미지 공통 조각 ──
     function imgWrap(inner) {
-    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">' + inner + '</div>';
+    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#FFFFFF;border-radius:24px;padding:26px;font-family:' + IMG_FONT + ';">' + inner + '</div>';
   }
   function imgHeader(icon, title, sub) {
-    return '<div style="background:linear-gradient(135deg,#001E42,#0B3A6F);color:#fff;border-radius:18px;padding:22px 24px;">'
-      + '<div style="font-size:21px;font-weight:800;letter-spacing:-0.3px;line-height:1.35;">' + icon + ' ' + esc(title) + '</div>'
-      + (sub ? '<div style="font-size:13.5px;opacity:.88;margin-top:7px;line-height:1.5;">' + sub + '</div>' : '')
+    var kickers = { '⚖️':'또래 비교', '🎀':'여성 암', '🎗️':'암 진단비', '🎯':'남성 암', '🔄':'갱신형 점검', '🧭':'치료 단계', '🩺':'건강할 때', '🧠':'뇌혈관', '🫀':'심장', '🏥':'실손', '🔥':'화재', '🚗':'운전자' };
+    var kicker = kickers[icon] || '보장 점검';
+    var pills = sub ? String(sub).split(' · ').map(function (p) {
+      return '<span style="display:inline-block;background:#F2F4F6;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#4E5968;margin:0 7px 7px 0;">' + p + '</span>';
+    }).join('') : '';
+    return '<div style="padding:6px 2px 2px;">'
+      + '<div style="display:flex;align-items:center;gap:8px;color:#2563EB;font-size:13px;font-weight:900;letter-spacing:.02em;"><span style="display:inline-block;width:20px;height:3px;border-radius:99px;background:linear-gradient(90deg,#38BDF8,#2563EB);"></span>' + kicker + '</div>'
+      + '<div style="font-size:26px;font-weight:900;color:#191F28;letter-spacing:-0.6px;line-height:1.38;margin-top:11px;">' + esc(title) + '</div>'
+      + (pills ? '<div style="margin-top:15px;">' + pills + '</div>' : '')
       + '</div>';
   }
   function card(inner, extra) {
