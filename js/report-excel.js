@@ -1018,6 +1018,22 @@
         for (var ci = 0; ci < n; ci++) best = Math.max(best, essIncludedCell(r, ci));
         if (!n) best = Math.max(best, r.customerSum || 0);
       });
+      // '상해+질병 입원의료비'처럼 합쳐진 담보는 분석표 한쪽 행에만 들어가므로
+      // 계약별 담보 목록에서 찾아 양쪽 모두에 같은 금액을 반영한다.
+      try {
+        var wantIn = itemName.indexOf('입원') >= 0;
+        (exState.contracts || []).forEach(function (c, ci) {
+          if (c.status && c.status !== '정상') return;
+          if (gState && gState.premiums && gState.premiums[ci] && gState.premiums[ci].excluded) return;
+          (c.coverages || []).forEach(function (v) {
+            var t = essNorm((v.title || '') + (v.rawName || '') + (v.minor || ''));
+            if (!/질병/.test(t) || !/(상해|재해)/.test(t)) return;
+            if (/처방|조제|간병|수술|진단/.test(t)) return;
+            if (wantIn ? !/입원/.test(t) || /외래|통원/.test(t) : !/(외래|통원)/.test(t)) return;
+            if ((v.amountMan || 0) > best) best = v.amountMan;
+          });
+        });
+      } catch (e) {}
       return best;
     }
     if (groupKey === '항암' || (groupKey === '운전자' && itemName === '교통사고처리지원금')) {
@@ -3521,7 +3537,7 @@ window.initRptExcelModule = function () {
           if(['peer.png','healthy.png','renewal.png'].indexOf(j.file)>=0)return 0;
           if(['cancer-cost.png','female-cost.png','male-cost.png','cancer-stage.png','brain.png','heart.png'].indexOf(j.file)>=0)return 1;
           if(['medical.png','fire.png','driver.png'].indexOf(j.file)>=0)return 2;
-          return /^(Beta|미분류|기타)/.test(j.title)?4:3;
+          return /^(미분류|기타)/.test(j.title)?4:3;
         };
         var GNAMES=['추천 · 또래/갱신','질병 · 치료','실손 · 화재 · 운전자','카테고리별 점검','기타'];
         var jobsAll=linkNeedJobs().map(function(j,ji){return {j:j,ji:ji,g:GROUP_OF(j)};});
@@ -5692,7 +5708,7 @@ if (nextBud !== curBud) {
     var order = [], byCat = {};
     exState.rows.forEach(function (r) {
       if (covered[r.label]) return;
-      var c = r.cat || '기타';
+      var c = r.cat || '기타'; if (/^beta$/i.test(c)) c = '수술비';
       if (!byCat[c]) { byCat[c] = []; order.push(c); }
       byCat[c].push(r);
     });
