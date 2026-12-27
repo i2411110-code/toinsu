@@ -3901,8 +3901,8 @@ window.initRptExcelModule = function () {
     var hero;
     if(!weak.length){
       hero=groups.some(function(g){return g.light==='과잉';})
-        ?'보장은 넉넉한데,<br>겹치는 부분이 있어요'
-        :'큰 병 진단비까지<br>대부분 잘 준비돼 있어요';
+        ?'보장은 넉넉한데,<br>겹치는 보험료가 있어요.'
+        :'소중한 보험,<br>한곳에서 챙겨드릴게요.';
     }else if(sil&&sil.light==='좋음'&&diagWeak.length){
       hero=(diagWeak.length>=2?'뇌·심장 진단비,<br>지금은 비어 있어요.':esc(diagWeak[0].label)+' 보장,<br>지금은 비어 있어요.');
     }else if(contractCount>0&&weak.length===rows.length){
