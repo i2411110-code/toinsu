@@ -3427,6 +3427,7 @@ window.initRptExcelModule = function () {
     if(k>=0)L.needCards.splice(k,1);else L.needCards.push(j.file);
     linkSaveSettings(L);renderReportLink();
   };
+  window.rptExLinkFoldCard=function(n){var L=linkState();L.foldCards=L.foldCards||{};L.foldCards[n]=!L.foldCards[n];renderReportLink();};
   window.rptExLinkNeedOnly=function(){var L=linkState();L.needOnly=!L.needOnly;renderReportLink();};
   window.rptExLinkNeedFold=function(g){var L=linkState();L.needOpen=L.needOpen||{};L.needOpen[g]=!L.needOpen[g];renderReportLink();};
   window.rptExLinkNeedSearch=function(v){
@@ -3519,8 +3520,7 @@ window.initRptExcelModule = function () {
       }
       return '<div class="rptex-link-src"><div><b>'+esc(it.name)+'</b><span class="rptex-link-tag">'+esc(it.tag)+'</span></div>'
         +'<small>'+esc(it.desc)+'</small>'+needChips+'<div class="rptex-link-ctl"><div class="rptex-link-seg">'+seg+'</div>'
-        +'<span class="rptex-link-ord"><button type="button" onclick="window.rptExLinkMove('+i+',-1)" aria-label="위로">↑</button>'
-        +'<button type="button" onclick="window.rptExLinkMove('+i+',1)" aria-label="아래로">↓</button></span></div></div>';
+        +'</div></div>';
     }).join('');
     var colors=['#3182f6','#12b76a','#7c5cff','#f79009','#f04452','#191f28'];
     if(!L.menus)L.menus=[{id:'home',label:'메인',on:true},{id:'guide',label:'보장 가이드',on:true},{id:'pension',label:'연금·저축 가이드',on:true},{id:'claim',label:'보험금 청구 서류 안내',on:true},{id:'faq',label:'FAQ',on:true},{id:'insight',label:'담당자 소개',on:false}];
@@ -3562,11 +3562,10 @@ window.initRptExcelModule = function () {
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExPickBizCard()">내 명함 등록</button></div>')
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>1</span>이 고객에게 보낼 자료</h4>'
-      +'<label>고객 이름</label><input type="text" value="'+esc(gState.customerName)+'" readonly>'
-      +'<label>보장 내역</label><div class="rptex-link-summary">보험 <b>'+included.length+'개</b> · 매달 <b>'+total.toLocaleString()+'원</b><br>포함한 계약만 고객 화면에 들어가요.</div>'
+      +'<div class="rptex-link-note" style="margin-top:2px"><b>'+esc(gState.customerName)+'님</b> · 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원 (포함한 계약만 들어가요)</div>'
       +srcHtml
       +'</div>'
-      +'<div class="rptex-link-card"><h4><span>2</span>내 정보</h4>'
+      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(2)"><span>2</span>내 정보<span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[2])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[2])?'block':'none')+'">'
       +'<label>전화번호</label><input type="text" value="'+esc(L.phone)+'" oninput="window.rptExLinkField(\'phone\',this.value)">'
       +'<label>소속</label><input type="text" value="'+esc(L.affiliation)+'" oninput="window.rptExLinkField(\'affiliation\',this.value)">'
       +'<div class="rptex-link-note">고객 화면에는 슬래시 앞 소속만 보여요. 예) 토스인슈어런스/가온사업단 → 토스인슈어런스</div>'
@@ -3579,8 +3578,8 @@ window.initRptExcelModule = function () {
       +'<div style="flex:1;font-size:12.5px;opacity:.75">고객 화면 담당자 카드에 동그랗게 보여요.</div>'
       +'<button type="button" onclick="document.getElementById(\'rptex-link-photo-file\').click()">올리기</button>'
       +(L.photo?'<button type="button" onclick="window.rptExLinkClearImg(\'photo\')">지우기</button>':'')
-      +'<input type="file" id="rptex-link-photo-file" accept="image/*" hidden onchange="window.rptExLinkImg(this,\'photo\')"></div></div>'
-      +'<div class="rptex-link-card"><h4><span>3</span>디자인</h4>'
+      +'<input type="file" id="rptex-link-photo-file" accept="image/*" hidden onchange="window.rptExLinkImg(this,\'photo\')"></div></div></div>'
+      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(3)"><span>3</span>디자인<span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[3])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[3])?'block':'none')+'">'
       +'<label>대표 색</label><div class="rptex-link-dots">'+colors.map(function(c){
         return '<button type="button" aria-label="대표 색" class="'+(L.design.color===c?'on':'')+'" style="background:'+c+'" onclick="window.rptExLinkDesign(\'color\',\''+c+'\')"></button>';
       }).join('')+'</div>'
@@ -3592,8 +3591,8 @@ window.initRptExcelModule = function () {
       }).join('')+'</div>'
       +'<label>바탕</label><div class="rptex-link-seg">'+[['#ffffff','흰색'],['#f2f4f6','밝은 회색']].map(function(o){
         return '<button type="button" class="'+(L.design.bg===o[0]?'on':'')+'" onclick="window.rptExLinkDesign(\'bg\',\''+o[0]+'\')">'+o[1]+'</button>';
-      }).join('')+'</div></div>'
-      +'<div class="rptex-link-card"><h4><span>4</span>더보기 메뉴 편집</h4>'+pageChk+'</div>'
+      }).join('')+'</div></div></div>'
+      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(4)"><span>4</span>더보기 메뉴 편집<span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[4])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[4])?'block':'none')+'">'+pageChk+'</div></div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
@@ -3622,12 +3621,11 @@ window.initRptExcelModule = function () {
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
         +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
         +((window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())
-          ?'<div class="rptex-link-note">카카오 카드에서 <b>4019 인증 실패</b>가 뜨거나, <b>자세히 보기를 눌렀는데 고객 리포트가 아닌 다른 사이트로 가면</b> 카카오 개발자 콘솔에서 <b>공유 전용 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣고, 특히 <b>제품 링크 관리 웹 도메인에 이 주소가 없으면</b> 자세히 보기 링크가 기본 도메인으로 등록된 다른 사이트로 바꿔 보내져요. 이 주소를 추가하면 자세히 보기는 고객 리포트로 가고, 카드 하단 출처는 기본 도메인 사이트로 그대로 가요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div>'
+          ?'<details class="rptex-link-note"><summary style="cursor:pointer;font-weight:800">카카오 카드가 안 될 때 (운영자 안내)</summary><div style="margin-top:8px">카카오 카드에서 <b>4019 인증 실패</b>가 뜨거나, <b>자세히 보기를 눌렀는데 고객 리포트가 아닌 다른 사이트로 가면</b> 카카오 개발자 콘솔에서 <b>공유 전용 카카오 앱</b>을 열고 두 곳 모두 확인해 주세요. ① [앱] &gt; [플랫폼 키] &gt; <b>JavaScript 키</b> &gt; <b>JavaScript SDK 도메인</b> ② [앱] &gt; <b>제품 링크 관리</b> 웹 도메인. 두 곳 모두 <b>https://gaoninsu.vercel.app</b>를 뒤에 <b>/ 나 경로 없이</b> 그대로 넣고, 특히 <b>제품 링크 관리 웹 도메인에 이 주소가 없으면</b> 자세히 보기 링크가 기본 도메인으로 등록된 다른 사이트로 바꿔 보내져요. 이 주소를 추가하면 자세히 보기는 고객 리포트로 가고, 카드 하단 출처는 기본 도메인 사이트로 그대로 가요. 지금 접속 주소는 <b>'+esc(window.location.origin)+'</b>이에요. 이 주소가 위와 다르면 그 주소도 등록해야 해요. 등록 전에는 링크 복사로 보내세요.</div></details>'
           +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExLinkCopyDomain()">등록할 도메인 복사</button></div>'
           :'<div class="rptex-link-note">카카오 카드 전송이 안 되면 링크 복사로 보내세요.</div>')
         +'</div></div>':'')
-      +'<div class="rptex-link-note">카드 안내는 첫 인삿말에 들어가 있어요. 카드를 보낸 뒤에는 아래 상담 질문만 이어서 보내면 돼요.</div>'
-      +'<div class="rptex-link-note">선택한 내용만 서버에 잠시 보관되고, 기간이 끝나면 열 수 없어요. 주민번호·계좌번호는 넣지 않아요. 이미 만든 링크는 수정 후 ‘같은 링크에 반영’을 눌러야 새 내용이 들어가요.</div>'
+      +'<div class="rptex-link-note">선택한 내용만 잠시 보관되고 기간이 끝나면 열 수 없어요. 수정 후에는 ‘같은 링크에 반영’을 눌러야 해요.</div>'
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>6</span>상담 질문</h4>'
       +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="5">'+esc(buildQuestionMsg(gState.category, gState.customerName))+'</textarea>'
