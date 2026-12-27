@@ -1821,7 +1821,7 @@ window.initRptExcelModule = function () {
       '.rptex-card-wrap{margin-top:14px;padding-top:14px;border-top:1px dashed #E2E8F0;}',
       /* ── 고객 리포트 링크 ── */
 
-      '.rptex-link-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;margin:14px 0;}',
+      '.rptex-link-wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:22px;align-items:start;margin:14px 0;}',
       '@media(max-width:980px){.rptex-link-wrap{grid-template-columns:1fr;}}',
       '.rptex-link-head{margin-bottom:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}.rptex-link-head b{font-size:16px;}.rptex-link-head div div{font-size:12.5px;opacity:.75;margin-top:4px;}',
       '.rptex-link-card{border:1px solid rgba(125,211,252,.35);border-radius:16px;padding:16px;margin-bottom:12px;background:rgba(56,189,248,.05);}',
@@ -4392,12 +4392,14 @@ window.initRptExcelModule = function () {
   function imgHeader(icon, title, sub) {
     var kickers = { '⚖️':'또래 비교', '🎀':'여성 암', '🎗️':'암 진단비', '🎯':'남성 암', '🔄':'갱신형 점검', '🧭':'치료 단계', '🩺':'건강할 때', '🧠':'뇌혈관', '🫀':'심장', '🏥':'실손', '🔥':'화재', '🚗':'운전자' };
     var kicker = kickers[icon] || '보장 점검';
-    var pills = sub ? String(sub).split(' · ').map(function (p) {
+    var nm = (typeof gState !== 'undefined' && gState && gState.customerName) ? String(gState.customerName).trim() : '';
+    var namePill = nm ? '<span style="display:inline-block;background:#EEF4FF;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#1B64DA;margin:0 7px 7px 0;">' + esc(nm) + '님</span>' : '';
+    var pills = namePill + (sub ? String(sub).split(' · ').map(function (p) {
       return '<span style="display:inline-block;background:#F2F4F6;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#4E5968;margin:0 7px 7px 0;">' + p + '</span>';
-    }).join('') : '';
+    }).join('') : '');
     return '<div style="padding:6px 2px 2px;">'
       + '<div style="display:flex;align-items:center;gap:8px;color:#2563EB;font-size:13px;font-weight:900;letter-spacing:.02em;"><span style="display:inline-block;width:20px;height:3px;border-radius:99px;background:linear-gradient(90deg,#38BDF8,#2563EB);"></span>' + kicker + '</div>'
-      + '<div style="font-size:26px;font-weight:900;color:#191F28;letter-spacing:-0.6px;line-height:1.38;margin-top:11px;">' + esc(title) + '</div>'
+      + '<div style="font-size:26px;font-weight:900;color:#191F28;letter-spacing:-0.6px;line-height:1.38;margin-top:11px;">' + esc(title).replace(/&lt;br&gt;/g, '<br>') + '</div>'
       + (pills ? '<div style="margin-top:15px;">' + pills + '</div>' : '')
       + '</div>';
   }
@@ -4651,7 +4653,7 @@ if (nextBud !== curBud) {
         + goodCard(items, '항목별로 이렇게 대비되어 있어요');
     }
 
-    return imgWrap(imgHeader(cfg.icon, name + '님 암 진단비', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
+    return imgWrap(imgHeader(cfg.icon, '암 진단비,<br>얼마나 준비됐을까요?', '일반암 · 유사암 · 고액암 현황을 한눈에 확인해요')
       + body
       + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
     }
@@ -4780,7 +4782,7 @@ if (nextBud !== curBud) {
     if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('암 진단비, 정말 잘 준비되어 있으세요! 👏');
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
-    return imgWrap(imgHeader('🎗️', name + '님 암 진단비 · 생활비', '일반암 · 유사암 · 고액암 현황과 소득 공백을 점검해요')
+    return imgWrap(imgHeader('🎗️', '암에 걸리면 생활비는<br>얼마나 필요할까요?', '일반암 · 유사암 · 고액암 현황과 소득 공백을 점검해요')
       + cancerGapBoxesCardHTML(items) + body
       + footerSources(cfg.sources, '유사암·고액암의 분류와 지급 범위는 상품 약관에 따라 다릅니다.'));
   }
@@ -4799,7 +4801,7 @@ if (nextBud !== curBud) {
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('치료비 대비, 잘 준비되어 있으세요! 👏');
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
-    return imgWrap(imgHeader('🎯', name + '님 남성 암 치료비', '전립선암 치료 선택지와 비급여 비용을 점검해요')
+    return imgWrap(imgHeader('🎯', '남성 암 1위 전립선암,<br>치료 선택지가 넓어지고 있어요.', '전립선암 치료 선택지와 비급여 비용을 점검해요')
       + summaryCard('', items, 3) + body
       + footerSources(cc.male.sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
@@ -4880,7 +4882,7 @@ if (nextBud !== curBud) {
       body += bannerAllGood('치료 단계마다 담보가 잘 준비되어 있으세요! 👏');
     }
 
-    return imgWrap(imgHeader('🧭', name + '님 암 치료 단계별 보장', '수술부터 회복까지, 단계마다 쓰이는 담보를 점검해요')
+    return imgWrap(imgHeader('🧭', '치료 단계마다<br>어떤 보장이 쓰일까요?', '수술부터 회복까지, 단계마다 쓰이는 담보를 점검해요')
       + body
       + '<div style="padding:12px 4px 0;font-size:10.5px;color:#94A3B8;line-height:1.65;">※ 치료 순서와 방법은 병기·암종·병원에 따라 달라요. 담보별 지급 조건은 상품 약관을 확인해 주세요. ' + esc(IMG_DISCLAIMER) + '</div>');
   }
@@ -4934,7 +4936,7 @@ if (nextBud !== curBud) {
     var goods = items.filter(function (it) { return !isNeed(it.status); });
     if (!items.some(function (it) { return isNeed(it.status); })) body += bannerAllGood('치료비 대비, 잘 준비되어 있으세요! 👏');
     body += goodCard(goods, '이 부분은 잘 준비되어 있어요 ✅');
-    return imgWrap(imgHeader('🎀', name + '님 여성 암 치료비', '유방암 표적항암 치료비를 점검해요')
+    return imgWrap(imgHeader('🎀', '여성 암 1위 유방암,<br>치료비는 얼마나 들까요?', '유방암 표적항암 치료비를 점검해요')
       + summaryCard('', items, 4) + body
       + footerSources(cc.female.sources, '치료비는 보도 기준 참고 금액이며, 보장 범위와 지급 조건은 상품 약관에 따라 다릅니다.'));
   }
@@ -5076,7 +5078,7 @@ if (nextBud !== curBud) {
     if (sg.gap.length) body += scopeGapCard(cfg, sg.gap);
     body += goodCard(sg.plain, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
 
-    return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '담보별 현황과 보장 범위를 확인해요')
+    return imgWrap(imgHeader(cfg.icon, ({ '뇌혈관질환 진단비':'뇌혈관질환,<br>진단비는 충분할까요?', '심장질환 진단비':'심장질환,<br>진단비는 충분할까요?', '실손의료비':'병원비, 실손으로<br>얼마나 돌려받을까요?', '화재·배상책임':'우리 집 불이 이웃으로 번지면<br>어떻게 될까요?', '운전자보험':'운전자보험,<br>바뀐 법에 맞게 준비됐을까요?' }[cfg.title.replace(' 점검','')] || cfg.title.replace(' 점검','')), '담보별 현황과 보장 범위를 확인해요')
       + summaryCard('', items, 3) + body + footerSources(cfg.sources));
   }
 
@@ -5134,7 +5136,7 @@ if (nextBud !== curBud) {
     }
     body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
 
-    return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '병원비를 돌려받는 기본 보장 현황이에요')
+    return imgWrap(imgHeader(cfg.icon, ({ '뇌혈관질환 진단비':'뇌혈관질환,<br>진단비는 충분할까요?', '심장질환 진단비':'심장질환,<br>진단비는 충분할까요?', '실손의료비':'병원비, 실손으로<br>얼마나 돌려받을까요?', '화재·배상책임':'우리 집 불이 이웃으로 번지면<br>어떻게 될까요?', '운전자보험':'운전자보험,<br>바뀐 법에 맞게 준비됐을까요?' }[cfg.title.replace(' 점검','')] || cfg.title.replace(' 점검','')), '병원비를 돌려받는 기본 보장 현황이에요')
       + summaryCard('', items, 3) + body + footerSources(cfg.sources, '예시 금액은 이해를 돕기 위한 가정이며, 5세대 비급여 보장은 중증·비중증 특약 가입 여부에 따라 달라집니다.'));
   }
 
@@ -5203,7 +5205,7 @@ if (nextBud !== curBud) {
     }
     body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
 
-    return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '내 집 불이 이웃에게 번졌을 때의 책임을 점검해요')
+    return imgWrap(imgHeader(cfg.icon, ({ '뇌혈관질환 진단비':'뇌혈관질환,<br>진단비는 충분할까요?', '심장질환 진단비':'심장질환,<br>진단비는 충분할까요?', '실손의료비':'병원비, 실손으로<br>얼마나 돌려받을까요?', '화재·배상책임':'우리 집 불이 이웃으로 번지면<br>어떻게 될까요?', '운전자보험':'운전자보험,<br>바뀐 법에 맞게 준비됐을까요?' }[cfg.title.replace(' 점검','')] || cfg.title.replace(' 점검','')), '내 집 불이 이웃에게 번졌을 때의 책임을 점검해요')
       + summaryCard('', items, items.length) + body + footerSources(cfg.sources));
   }
 
@@ -5306,7 +5308,7 @@ if (nextBud !== curBud) {
     body += goodCard(goods, needs.length ? '이 부분은 잘 준비되어 있어요 ✅' : '항목별로 이렇게 대비되어 있어요');
     body += card('<div style="font-size:13px;font-weight:700;color:#1D5FD0;line-height:1.7;">운전자보험은 법과 제도에 맞춰 만들어진 보험이에요. 법이 바뀌면 필요한 보장과 한도도 달라지기 때문에, 가입 시점 이후 한 번도 점검하지 않았다면 지금 기준으로 다시 확인해 보시는 게 좋아요.</div>', 'background:#EFF6FF;');
 
-    return imgWrap(imgHeader(cfg.icon, name + '님 ' + cfg.title.replace(' 점검', ''), '법 개정 시점과 가입 시점을 비교해 점검해요')
+    return imgWrap(imgHeader(cfg.icon, ({ '뇌혈관질환 진단비':'뇌혈관질환,<br>진단비는 충분할까요?', '심장질환 진단비':'심장질환,<br>진단비는 충분할까요?', '실손의료비':'병원비, 실손으로<br>얼마나 돌려받을까요?', '화재·배상책임':'우리 집 불이 이웃으로 번지면<br>어떻게 될까요?', '운전자보험':'운전자보험,<br>바뀐 법에 맞게 준비됐을까요?' }[cfg.title.replace(' 점검','')] || cfg.title.replace(' 점검','')), '법 개정 시점과 가입 시점을 비교해 점검해요')
       + summaryCard('', items, 4) + body + footerSources(cfg.sources));
   }
 
@@ -5418,7 +5420,7 @@ if (nextBud !== curBud) {
       + '<div style="font-size:38px;font-weight:800;color:' + vColor + ';letter-spacing:-1px;">' + rate + '%</div></div>'
       + rows
       + '<div style="margin-top:14px;font-size:13px;font-weight:800;color:' + vColor + ';background:#F8FAFC;border-radius:12px;padding:12px 14px;line-height:1.6;">' + verdict + '</div>');
-      return imgWrap(imgHeader('⚖️', name + '님 보험료 vs 보장, 또래와 비교해 봤어요', age + '세 · 월납 합계 ' + fmtWon(total))
+      return imgWrap(imgHeader('⚖️', '보험료와 보장을<br>또래와 비교해 봤어요.', age + '세 · 월납 합계 ' + fmtWon(total))
       + body
       + footerSources([], '또래 평균과 연령대별 예산 범위는 공식 통계나 보험사 요율이 아닌 상담용 참고 가이드이며, 특히 간편심사체 금액은 실제 상품별 산출 보험료로 확인이 필요합니다. 보험료 수준과 보장 충족도는 개인의 소득·가족력·건강 상태에 따라 적정선이 다를 수 있습니다.'));
   
@@ -5454,7 +5456,7 @@ if (nextBud !== curBud) {
       + '<div style="margin-top:14px;font-size:13px;font-weight:700;color:#1D5FD0;background:#EFF6FF;border-radius:12px;padding:12px 14px;line-height:1.6;">'
       +   '건강할 때는 일반심사로 더 저렴하게 준비할 수 있어요. 건강 상태가 달라지면 일반심사 가입이 어려워질 수 있어요.</div>');
 
-    return imgWrap(imgHeader('🩺', name + '님, 건강할 때 준비하면 달라지는 점', age + '세 · 월 보험료 예산 참고 범위(실손보험 제외)')
+    return imgWrap(imgHeader('🩺', '건강할 때 준비하면<br>조건이 달라져요.', age + '세 · 월 보험료 예산 참고 범위(실손보험 제외)')
       + body
       + footerSources([], '연령대별 예산 범위는 공식 통계나 보험사 요율이 아닌 상담용 참고 가이드이며, 특히 간편심사체 금액은 실제 상품별 산출 보험료로 확인이 필요합니다. 가입 가능 여부와 보험료는 건강 상태와 상품에 따라 달라집니다.'));
   }
@@ -5478,7 +5480,7 @@ if (nextBud !== curBud) {
       + (st.hidden ? ' CRM 화면에서 숨겨진 ' + st.hidden + '건은 집계에 포함되지 않았어요.' : '');
 
     if (!cntTot) {
-      return imgWrap(imgHeader('🔄', name + '님 갱신형 vs 비갱신형', '가입한 보험의 갱신 여부를 비교해요')
+      return imgWrap(imgHeader('🔄', '갱신형과 비갱신형,<br>비중을 확인해 봤어요.', '가입한 보험의 갱신 여부를 비교해요')
         + card('<div style="font-size:13.5px;color:#334155;line-height:1.7;">계약별 갱신 여부를 확인하지 못했어요. 증권에서 갱신형·비갱신형 여부를 확인해 주세요.</div>')
         + footerSources([], note));
     }
@@ -5583,7 +5585,7 @@ if (nextBud !== curBud) {
       + cmp
       + (M.count ? '<div style="margin-top:14px;font-size:12.5px;color:#6D28D9;background:#F3EEFF;border-radius:12px;padding:11px 13px;line-height:1.6;">한 계약 안에도 실비처럼 매년 갱신되는 담보와, 보험료가 고정되는 담보가 함께 있을 수 있어요.</div>' : ''));
 
-    return imgWrap(imgHeader('🔄', name + '님 갱신형 vs 비갱신형', '가입한 보험의 갱신 비중을 비교해요') + body + footerSources([], note));
+    return imgWrap(imgHeader('🔄', '갱신형과 비갱신형,<br>비중을 확인해 봤어요.', '가입한 보험의 갱신 비중을 비교해요') + body + footerSources([], note));
   }
 
   // ─────────────── 일반 카테고리(대분류) 점검 이미지 ───────────────
@@ -5619,10 +5621,9 @@ if (nextBud !== curBud) {
       return '<span style="display:inline-block;background:' + m.bg + ';color:' + m.color + ';font-weight:800;font-size:12.5px;border-radius:12px;padding:5px 12px;margin-right:6px;">' + p[1] + ' ' + cnt[p[0]] + '</span>';
     }).join('');
 
-    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#F2F4F6;border-radius:24px;padding:24px;font-family:' + IMG_FONT + ';">'
-      + '<div style="background:linear-gradient(135deg,#001E42,#0B3A6F);color:#fff;border-radius:18px;padding:22px 24px;">'
-        + '<div style="font-size:21px;font-weight:800;letter-spacing:-0.3px;">' + esc(gState.customerName) + '님 · ' + esc(catName) + ' 점검' + (parts > 1 ? ' <span style="font-size:14px;opacity:.8;">(' + (part + 1) + '/' + parts + ')</span>' : '') + '</div>'
-        + '<div style="margin-top:12px;">' + chipsHtml + '</div>'
+    return '<div style="width:' + IMG_WIDTH + 'px;min-height:' + IMG_MIN_HEIGHT + 'px;box-sizing:border-box;background:#FFFFFF;border-radius:24px;padding:26px;font-family:' + IMG_FONT + ';">'
+      + imgHeader('📋', esc(catName) + ' 보장,<br>항목별로 확인해 봤어요.' + (parts > 1 ? ' (' + (part + 1) + '/' + parts + ')' : ''), '')
+      + '<div style="margin:4px 0 14px;">' + chipsHtml + '</div>'
       + '</div>'
       + '<div style="margin-top:14px;">' + cards + '</div>'
       + '<div style="padding:4px 4px 0;font-size:11px;color:#94A3B8;line-height:1.6;">' + esc(IMG_DISCLAIMER) + '</div>'
