@@ -3952,7 +3952,9 @@ window.initRptExcelModule = function () {
     }
     // 보장 한눈에: 분류마다 대표 항목 + 외 N개, 펼치면 항목별 합계와 보험사별 금액
     var byCat={};
-    rows.filter(function(r){return (r.customerSum||0)>0;}).forEach(function(r){(byCat[r.cat||'기타']=byCat[r.cat||'기타']||[]).push(r);});
+    rows.filter(function(r){return (r.customerSum||0)>0;}).forEach(function(r){
+      var cat=/^beta$/i.test(r.cat||'')?(/수술/.test(r.label)?'수술비':/진단/.test(r.label)?'진단비':/입원일당|간병/.test(r.label)?'입원·간병':'기타 보장'):(r.cat||'기타');
+      (byCat[cat]=byCat[cat]||[]).push(r);});
     var coverAcc=Object.keys(byCat).map(function(cat){
       var list=byCat[cat].slice().sort(function(a,b){return (b.customerSum||0)-(a.customerSum||0);});
       var top=list[0];
