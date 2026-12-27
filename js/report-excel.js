@@ -1924,6 +1924,30 @@ window.initRptExcelModule = function () {
       '.rptex-link-stats span{background:#F7F8FA;border-radius:12px;padding:12px;color:#8B95A1;font-size:.85em;font-weight:700;}',
       '.rptex-link-stats b{display:block;color:#191F28;font-size:1.25em;margin-top:4px;}',
       '.rptex-link-agent{display:flex;gap:12px;align-items:center;}.rptex-link-agent small{margin-top:2px;}',
+      /* v544 오피스 모던: 유리 카드·넉넉한 여백·알약 세그먼트 */
+      '.rptex-link-card{border:1px solid rgba(148,197,255,.18) !important;border-radius:20px !important;padding:18px !important;background:rgba(148,197,255,.05) !important;box-shadow:none !important;}',
+      '.rptex-link-card h4{font-size:15px !important;margin-bottom:12px !important;}',
+      '.rptex-link-card h4>span:first-child{background:linear-gradient(135deg,#38BDF8,#2563EB) !important;border-radius:8px !important;min-width:24px !important;height:24px !important;}',
+      '.rptex-fold-sum{font-size:12px;font-weight:600;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}',
+      '.rptex-link-card label{font-size:12px !important;font-weight:800 !important;opacity:.75;margin:14px 0 7px !important;}',
+      '.rptex-link-card input[type=text],.rptex-link-card select,.rptex-link-card textarea{border:1px solid rgba(148,197,255,.25) !important;border-radius:13px !important;padding:12px 13px !important;font-size:14px !important;background:rgba(10,22,40,.25) !important;}',
+      'html:not(.gaon-dark) .rptex-link-card input[type=text],html:not(.gaon-dark) .rptex-link-card select,html:not(.gaon-dark) .rptex-link-card textarea{background:rgba(255,255,255,.75) !important;}',
+      '.rptex-link-src{border:1px solid rgba(148,197,255,.16) !important;border-radius:16px !important;padding:14px !important;margin-top:10px !important;background:rgba(10,22,40,.2) !important;}',
+      'html:not(.gaon-dark) .rptex-link-src{background:rgba(255,255,255,.6) !important;}',
+      '.rptex-link-seg{display:flex !important;background:rgba(148,163,184,.18) !important;border-radius:12px !important;padding:3px !important;gap:0 !important;border:0 !important;}',
+      '.rptex-link-seg button{flex:1;border:0 !important;background:transparent !important;color:inherit !important;font-weight:800 !important;font-size:12.5px !important;padding:9px !important;border-radius:9px !important;opacity:.75;}',
+      '.rptex-link-seg button.on{background:#fff !important;color:#0A1628 !important;opacity:1;box-shadow:0 2px 10px rgba(0,0,0,.2);}',
+      '.rptex-link-primary{background:linear-gradient(135deg,#38BDF8,#2563EB) !important;border:0 !important;border-radius:14px !important;padding:13px 20px !important;font-weight:900 !important;box-shadow:0 8px 24px rgba(37,99,235,.35);}',
+      '.rptex-link-actions button{border-radius:14px !important;padding:12px 18px !important;font-weight:800 !important;}',
+      '.rptex-link-note{font-size:12.5px !important;line-height:1.65 !important;}',
+      '.rptex-need-row{border-radius:16px !important;padding:13px 14px !important;}',
+      '.rptex-step2-tabs{border-radius:14px !important;padding:4px !important;}',
+      '.rptex-step2-tabs button{border-radius:10px !important;padding:11px 10px !important;}',
+      '.rptex-step2-tabs button.on{background:#fff !important;color:#0A1628 !important;box-shadow:0 2px 10px rgba(0,0,0,.2) !important;}',
+      '.rptex-check-btn{border-radius:99px !important;padding:8px 14px !important;}',
+      '.rptex-full-table th{padding:10px !important;}',
+      '.rptex-full-table td{padding:9px 10px !important;}',
+
     ].join('');
     document.head.appendChild(s);
   }
@@ -3484,9 +3508,9 @@ window.initRptExcelModule = function () {
     var included=gState.premiums.filter(function(p){return !p.excluded;});
     var total=included.reduce(function(s,p){return s+(p.amount||0);},0);
     var srcHtml=L.items.map(function(it,i){
-      var seg=['main','more','off'].map(function(v){
-        var label={main:'메인',more:'더보기',off:'제외'}[v];
-        return '<button type="button" class="'+(it.place===v?'on':'')+'" onclick="window.rptExLinkPlace('+i+',\''+v+'\')">'+label+'</button>';
+      var seg=[['main','넣기'],['off','빼기']].map(function(o){
+        var on=o[0]==='off'?it.place==='off':it.place!=='off';
+        return '<button type="button" class="'+(on?'on':'')+'" onclick="window.rptExLinkPlace('+i+',\''+o[0]+'\')">'+o[1]+'</button>';
       }).join('');
       var needChips='';
       if(it.id==='need'){
@@ -3565,7 +3589,7 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-note" style="margin-top:2px"><b>'+esc(gState.customerName)+'님</b> · 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원 (포함한 계약만 들어가요)</div>'
       +srcHtml
       +'</div>'
-      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(2)"><span>2</span>내 정보<span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[2])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[2])?'block':'none')+'">'
+      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(2)"><span>2</span>내 정보<span class="rptex-fold-sum">'+esc([L.phone,linkAffilShort(L.affiliation),L.logo?'로고 등록됨':''].filter(Boolean).join(' · '))+'</span><span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[2])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[2])?'block':'none')+'">'
       +'<label>전화번호</label><input type="text" value="'+esc(L.phone)+'" oninput="window.rptExLinkField(\'phone\',this.value)">'
       +'<label>소속</label><input type="text" value="'+esc(L.affiliation)+'" oninput="window.rptExLinkField(\'affiliation\',this.value)">'
       +'<div class="rptex-link-note">고객 화면에는 슬래시 앞 소속만 보여요. 예) 토스인슈어런스/가온사업단 → 토스인슈어런스</div>'
@@ -3579,7 +3603,7 @@ window.initRptExcelModule = function () {
       +'<button type="button" onclick="document.getElementById(\'rptex-link-photo-file\').click()">올리기</button>'
       +(L.photo?'<button type="button" onclick="window.rptExLinkClearImg(\'photo\')">지우기</button>':'')
       +'<input type="file" id="rptex-link-photo-file" accept="image/*" hidden onchange="window.rptExLinkImg(this,\'photo\')"></div></div></div>'
-      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(3)"><span>3</span>디자인<span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[3])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[3])?'block':'none')+'">'
+      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(3)"><span>3</span>디자인<span class="rptex-fold-sum">'+esc(({ '6px':'각지게','18px':'기본 모서리','28px':'둥글게'}[L.design.radius]||'')+' · '+(L.design.font==='1.12'?'큰 글자':'보통 글자'))+'</span><span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[3])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[3])?'block':'none')+'">'
       +'<label>대표 색</label><div class="rptex-link-dots">'+colors.map(function(c){
         return '<button type="button" aria-label="대표 색" class="'+(L.design.color===c?'on':'')+'" style="background:'+c+'" onclick="window.rptExLinkDesign(\'color\',\''+c+'\')"></button>';
       }).join('')+'</div>'
@@ -3592,7 +3616,7 @@ window.initRptExcelModule = function () {
       +'<label>바탕</label><div class="rptex-link-seg">'+[['#ffffff','흰색'],['#f2f4f6','밝은 회색']].map(function(o){
         return '<button type="button" class="'+(L.design.bg===o[0]?'on':'')+'" onclick="window.rptExLinkDesign(\'bg\',\''+o[0]+'\')">'+o[1]+'</button>';
       }).join('')+'</div></div></div>'
-      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(4)"><span>4</span>더보기 메뉴 편집<span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[4])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[4])?'block':'none')+'">'+pageChk+'</div></div>'
+      +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(4)"><span>4</span>더보기 메뉴 편집<span class="rptex-fold-sum">'+esc((L.menus||[]).filter(function(m){return m.on;}).map(function(m){return m.label;}).join(' · '))+'</span><span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[4])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[4])?'block':'none')+'">'+pageChk+'</div></div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
