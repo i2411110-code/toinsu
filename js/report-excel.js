@@ -4508,7 +4508,7 @@ window.initRptExcelModule = function () {
     return '<div style="margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;' + (extra || '') + '">' + inner + '</div>';
   }
   function cardTitle(t, sub) {
-    return '<div style="font-size:15.5px;font-weight:800;color:#191F28;line-height:1.4;word-break:keep-all;">' + t + '</div>'
+    return '<div style="font-size:15.5px;font-weight:800;color:#191F28;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;">' + t + '</div>'
       + (sub ? '<div style="font-size:12.5px;color:#6B7684;margin-top:4px;line-height:1.55;">' + sub + '</div>' : '');
   }
   function pill(st, labelOverride) {
@@ -4520,7 +4520,7 @@ window.initRptExcelModule = function () {
     cols = cols || items.length;
     var cells = items.map(function (it) {
       return '<div style="width:' + (100 / cols).toFixed(2) + '%;box-sizing:border-box;padding:6px 6px;text-align:center;">'
-        + '<div style="font-size:13px;font-weight:700;color:#4E5968;">' + esc(it.name) + '</div>'
+        + '<div style="font-size:13px;font-weight:700;color:#4E5968;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;">' + esc(it.name) + '</div>'
         + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-0.3px;">' + (it.sum > 0 ? fmtMan(it.sum) : '—') + '</div>'
         + pill(it.status)
         + '</div>';
