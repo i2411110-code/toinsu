@@ -24,7 +24,7 @@
         #auth-overlay,.auth-box{transition:none !important;}
         </style>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
         <title>가온 원 - 보혐 영업의 모든것</title>
         <style id="gaon-v420-css">
 /* v419 로그인 카드 내부 오브 relative화(600px 공백) 수정 + v418 로그인 글래스 상단 고정 강제+자동완성 박스 제거+라벨 겹침 방지 (v417 head 선적용(FOUC 방지)+카드 상단 고정(중앙 정렬 위 공백 제거): 마이페이지 A안과 같은 결 (그라데이션+블러 오브, 플로팅 라벨, 알약 버튼) */
@@ -7880,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v562'; window.GAON_VERSION=VER;
+var VER='v563'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -9312,6 +9312,95 @@ window.addEventListener('resize',function(){schedule();syncNav();});
 new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
 setInterval(syncNav,800);
 mark();syncNav();
+})();
+</script>
+<!-- v563: 모바일 남은 실패 수정 (원래 도구 버튼 숨김 특이도·검색창 테두리·고객정보입력 탭 제거·상단 마이페이지 제거·하단 공백) -->
+<style id="gaon-v563-mobile-css">
+@media(max-width:900px){
+ /* 1) 원래 도구 버튼 4개 숨김: v561 display:inline-flex 규칙(특이도 높음)을 이기도록 같은 조상+.v562-orig-hide */
+ html body .crm-glass #office-sub-list-view .office-box>div.v561-toolrow>.form-control.v562-orig-hide:not(#gd-none):not(#gd-none2){display:none !important;}
+ /* 2) 백업 버튼 3개 접기: label.v474-btn display:inline-flex 규칙까지 이기도록 :not(.v562-bk-open)+label 명시 */
+ html body .crm-glass #office-sub-list-view #v474-backup-bar:not(.v562-bk-open) .v474-btn:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #v474-backup-bar:not(.v562-bk-open) label.v474-btn:not(#gd-none):not(#gd-none2){display:none !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar.v562-bk-open .v474-btn:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #v474-backup-bar.v562-bk-open label.v474-btn:not(#gd-none):not(#gd-none2){display:inline-flex !important;align-items:center !important;justify-content:center !important;}
+ /* 3) 고객 정보 입력 탭 모바일 제거, 남은 2탭 균등 */
+ html body .crm-glass .crm-layout .crm-side #btn-tab-input.crm-side-btn:not(#gd-none):not(#gd-none2){display:none !important;}
+ html body .crm-glass .crm-layout .crm-side #btn-tab-list.crm-side-btn:not(#gd-none):not(#gd-none2),
+ html body .crm-glass .crm-layout .crm-side #btn-tab-calendar.crm-side-btn:not(#gd-none):not(#gd-none2){flex:1 1 0 !important;width:auto !important;min-width:0 !important;}
+ /* 4) 검색창: 래퍼 한 덩어리 알약으로 테두리 통일 (아이콘/입력 분리 테두리 이음매·잘림 제거) */
+ html body .crm-glass #office-sub-list-view #crm-search-wrap:not(#gd-none):not(#gd-none2){display:flex !important;align-items:center !important;width:100% !important;max-width:none !important;min-width:0 !important;height:42px !important;margin:8px 0 0 !important;padding:0 14px 0 12px !important;gap:6px !important;box-sizing:border-box !important;border:1.5px solid #3B639F !important;border-radius:999px !important;background:rgba(13,35,71,.85) !important;overflow:hidden !important;}
+ html:not(.gaon-dark) body .crm-glass #office-sub-list-view #crm-search-wrap:not(#gd-none):not(#gd-none2){border-color:#B9CBE4 !important;background:rgba(255,255,255,.85) !important;}
+ html body .crm-glass #office-sub-list-view #crm-search-wrap .crm-search-ico:not(#gd-none):not(#gd-none2){display:flex !important;align-items:center !important;flex:none !important;padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;border-radius:0 !important;}
+ html body .crm-glass #office-sub-list-view #crm-search-wrap #f_search:not(#gd-none):not(#gd-none2){flex:1 1 auto !important;min-width:0 !important;width:auto !important;max-width:none !important;height:100% !important;min-height:0 !important;margin:0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;outline:none !important;font-size:12.5px !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-list-view #crm-search-wrap:focus-within:not(#gd-none):not(#gd-none2){border-color:#2563EB !important;box-shadow:0 0 0 3px rgba(37,99,235,.18) !important;}
+ /* 5) 상단 마이페이지 아이콘 제거 (하단 내정보로 대체) */
+ html body .navbar-mobile button[onclick*="openMypageModal"]:not(#gd-none):not(#gd-none2){display:none !important;}
+ /* 6) 하단 메뉴 아래 공백 제거: 배경 불투명+화면 끝까지, 안전영역은 최소 패딩만 */
+ html body #v562-nav.v562-show:not(#gd-none){bottom:0 !important;margin:0 !important;background:#071122 !important;padding:7px 6px max(6px,env(safe-area-inset-bottom)) !important;}
+ html:not(.gaon-dark) body #v562-nav.v562-show:not(#gd-none){background:#FFFFFF !important;}
+ html body{padding-bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
+ html body #v562-sheet:not(#gd-none){bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
+}
+</style>
+<script id="gaon-v563-mobile-js">
+(function(){
+'use strict';
+function mq(){return window.matchMedia('(max-width:900px)').matches;}
+/* 원래 도구 버튼 4개: 재생성 후에도 확실히 숨김 (인라인 !important, PC에서는 복원) */
+function origButtons(row){
+  var out=[];
+  row.querySelectorAll('button.form-control,label.form-control').forEach(function(b){
+    var oc=b.getAttribute('onclick')||'';
+    var inp=b.querySelector('input[type="file"]');
+    var ch=inp?(inp.getAttribute('onchange')||''):'';
+    if(oc.indexOf('exportCrmExcel')>=0||ch.indexOf('importCrmExcel')>=0||
+       oc.indexOf('exportEncryptedFile')>=0||ch.indexOf('importEncryptedFile')>=0)out.push(b);
+  });
+  return out;
+}
+function fixTools(){
+  var trash=document.getElementById('crm-trash-btn');
+  if(!trash||!trash.parentElement)return;
+  var row=trash.parentElement;
+  origButtons(row).forEach(function(b){
+    b.classList.add('v562-orig-hide');
+    if(mq())b.style.setProperty('display','none','important');
+    else b.style.removeProperty('display');
+  });
+  /* 프록시가 사라졌는데 표시만 남아 있으면 v562가 다시 만들게 표시 해제 */
+  if(row.dataset.v562tools&&!row.querySelector('.v562-proxy'))delete row.dataset.v562tools;
+}
+/* 백업 바 innerHTML 재생성 후 접기 토글이 사라졌으면 다시 붙임 */
+function fixBackup(){
+  var bar=document.getElementById('v474-backup-bar');
+  if(!bar||bar.querySelector('.v562-bk-toggle'))return;
+  if(!bar.querySelector('.v562-bk-sub')){
+    var texts=[];
+    bar.querySelectorAll(':scope > span:not(.v474-pill):not(.v474-msg)').forEach(function(s){
+      var t=(s.textContent||'').trim();if(t)texts.push(t);
+    });
+    var sub=document.createElement('div');sub.className='v562-bk-sub';
+    sub.textContent=texts.join(' · ');
+    var pill=bar.querySelector('.v474-pill');
+    if(pill&&pill.nextSibling)bar.insertBefore(sub,pill.nextSibling);else bar.appendChild(sub);
+  }
+  var tgl=document.createElement('button');tgl.type='button';tgl.className='v562-bk-toggle';
+  var open=bar.classList.contains('v562-bk-open');
+  tgl.textContent=open?'백업 버튼 접기 ‹':'백업 버튼 펼치기 ›';
+  tgl.onclick=function(){
+    var o=bar.classList.toggle('v562-bk-open');
+    tgl.textContent=o?'백업 버튼 접기 ‹':'백업 버튼 펼치기 ›';
+  };
+  bar.appendChild(tgl);
+}
+function mark(){fixTools();fixBackup();}
+var t=null;
+function schedule(){if(t)return;t=setTimeout(function(){t=null;mark();},160);}
+document.addEventListener('DOMContentLoaded',mark);
+window.addEventListener('resize',schedule);
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+mark();
 })();
 </script>
 </body>
