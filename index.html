@@ -7880,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v559'; window.GAON_VERSION=VER;
+var VER='v560'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8774,6 +8774,167 @@ html body .rptex-link-share .rptex-link-share-body>a:hover:not(#gd-none):not(#gd
  html body .v474-box textarea:not(#gd-none){height:auto!important;min-height:76px!important;max-height:32dvh!important;resize:vertical!important}
 }
 </style>
+<!-- v560: 모바일 전 화면 전면 보완 (PC 무변경, 모바일 전용 오버라이드) -->
+<style id="gaon-v560-mobile-css">
+@media(max-width:900px){
+ /* 글자 크기 zoom은 모바일에서 제외(넘침 방지), PC 유지 */
+ html body #app-root:not(#gd-none){zoom:1 !important;}
+ html,body{overflow-x:clip !important;max-width:100%;}
+ html body{padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important;}
+ html body img:not(#gd-none),html body video:not(#gd-none),html body canvas:not(#gd-none){max-width:100%;}
+ html body :where(.container,.main-content,.sub-page,.page-wrap,.crm-main,.gof-main):not(#gd-none){max-width:100% !important;box-sizing:border-box !important;min-width:0 !important;}
+ /* 하단 독: 안전영역 + 폭 캡 (네이비 C안 유지) */
+ html body .gd-dock:not(#gd-none){bottom:calc(10px + env(safe-area-inset-bottom)) !important;max-width:calc(100vw - 12px) !important;box-sizing:border-box !important;}
+ html body .gd-dock button:not(#gd-none){flex:0 1 42px !important;min-width:0 !important;}
+ /* 모달 공통 */
+ html body :where(.modal-body,.v474-box,.gdock-modal,.wm-modal-box,.crm-claim-box,.crm-v473-modal>div):not(#gd-none){max-width:min(94vw,720px) !important;max-height:92dvh !important;overflow-y:auto !important;box-sizing:border-box !important;}
+ html body #portal-modal-content-area:not(#gd-none){padding:16px !important;box-sizing:border-box !important;}
+ html body #portal-modal-content-area .crm-detail-tab:not(#gd-none):not(#gd-none2){padding:8px 12px !important;font-size:13px !important;}
+ /* 표: 가로 스크롤 */
+ html body :where(.v474-table,.icd-table,.gd-crm-table,#hira-medical-analysis table,.hma-table-scroll table):not(#gd-none){display:block !important;max-width:100% !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch;}
+ /* 메인 */
+ html body .gaon-hero:not(#gd-none){padding:22px 18px !important;}
+ html body .gd-ticker:not(#gd-none){font-size:12.5px !important;gap:6px 14px !important;}
+ html body #gd-hero-stats:not(#gd-none){white-space:normal !important;flex-wrap:wrap !important;row-gap:4px !important;}
+ /* 보험사 전산 */
+ html body :where(#grid-nonlife,#grid-life):not(#gd-none){display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;}
+ html body .cc-tabs:not(#gd-none){display:flex !important;width:100% !important;box-sizing:border-box !important;}
+ html body .cc-tab:not(#gd-none){flex:1 1 0 !important;min-width:0 !important;padding:9px 4px !important;font-size:13px !important;white-space:nowrap !important;}
+ html body #insurer-accounts:not(#gd-none){position:static !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important;margin-top:12px !important;}
+ /* 청구 */
+ html body .claim-glass .toss-hero:not(#gd-none){padding:20px 18px !important;}
+ html body .claim-glass .toss-hero-title:not(#gd-none){font-size:22px !important;padding-right:84px !important;word-break:keep-all !important;}
+ html body .claim-glass .toss-home-btn:not(#gd-none){top:14px !important;right:14px !important;padding:7px 10px !important;font-size:12px !important;}
+ html body .claim-glass .toss-card:not(#gd-none),html body .claim-glass .card:not(#gd-none){padding:18px !important;}
+ html body .claim-glass .toss-menu-item:not(#gd-none){padding:16px 6px !important;}
+ html body .claim-glass .toss-status-box:not(#gd-none){padding:14px 4px !important;}
+ html body .claim-glass .toss-status-num:not(#gd-none){font-size:22px !important;}
+ html body .claim-glass .claim-pills .form-toggle-btn:not(#gd-none){font-size:13px !important;padding:10px 2px !important;white-space:nowrap !important;}
+ html body .claim-glass .ins-grid-container:not(#gd-none){grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;}
+ html body .claim-glass .ins-select-card:not(#gd-none){padding:14px 6px !important;min-width:0 !important;}
+ html body .claim-glass .upload-box:not(#gd-none){padding:20px 14px !important;}
+ /* 심평원·실비 */
+ html body .icd-table-container:not(#gd-none){padding:0 12px !important;}
+ html body .silson-wrap.toss .silson-type-toggle:not(#gd-none){display:flex !important;width:100% !important;box-sizing:border-box !important;}
+ html body .silson-wrap.toss .silson-type-toggle button:not(#gd-none){flex:1 1 0 !important;min-width:0 !important;padding:10px 4px !important;font-size:13px !important;white-space:nowrap !important;}
+ html body .silson-wrap.toss :where(table,.silson-result-mini):not(#gd-none){display:block !important;max-width:100% !important;overflow-x:auto !important;}
+ /* 전체메뉴 드로어 */
+ html body .gd-drawer:not(#gd-none){width:min(92vw,392px) !important;max-width:92vw !important;box-sizing:border-box !important;}
+ html body .gd-shortcuts button:not(#gd-none){font-size:12.5px !important;word-break:keep-all !important;}
+ /* 로그인·마이페이지 */
+ html body #mypage-modal.gmp .modal-body.gmp-card:not(#gd-none){width:min(94vw,400px) !important;}
+ html body #mypage-modal .gmp-in:not(#gd-none){padding:30px 22px 22px !important;}
+ html body #mypage-modal .gmp-nm:not(#gd-none){font-size:26px !important;}
+ /* 가온오피스: 좌측 메뉴를 상단 균등 알약으로 (고객관리와 동일 방식) */
+ html body .gof-wrap:not(#gd-none){display:flex !important;flex-direction:column !important;width:100% !important;margin-left:0 !important;}
+ html body .gof-wrap .gof-side:not(#gd-none){width:auto !important;flex:none !important;min-height:0 !important;flex-direction:row !important;padding:12px 12px 4px !important;gap:6px !important;background:transparent !important;}
+ html body .gof-wrap .gof-title:not(#gd-none),html body .gof-wrap .gof-sub:not(#gd-none){display:none !important;}
+ html body .gof-wrap .gof-menu:not(#gd-none){flex:1 1 0 !important;width:auto !important;min-width:0 !important;min-height:40px !important;height:40px !important;justify-content:center !important;align-items:center !important;font-size:13.5px !important;font-weight:900 !important;padding:8px 4px !important;border-radius:999px !important;white-space:nowrap !important;word-break:keep-all !important;background:rgba(37,74,140,.35) !important;color:#C9D9F2 !important;}
+ html body .gof-wrap .gof-menu.on:not(#gd-none){background:#2563EB !important;color:#fff !important;}
+ html body .gof-wrap .gof-menu small:not(#gd-none){display:none !important;}
+ html body .gof-main:not(#gd-none){padding:12px 12px 96px !important;}
+ html body #gof-db:not(#gd-none){padding-right:0 !important;padding-bottom:0 !important;}
+ html body #gof-db #report-app .rpt-card:not(#gd-none),html body #gof-db #report-app .rptex-seq:not(#gd-none),html body #gof-db-summary:not(#gd-none){padding:18px !important;}
+ html body .rptex-ess-grid-4col:not(#gd-none){grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:20px 12px !important;}
+ html body .rptex-link-screen:not(#gd-none){height:min(640px,calc(100dvh - 130px)) !important;min-height:360px !important;}
+ /* 고객관리·달력 상단 3탭: 설명 숨김, 균등 알약 40px 한 줄 */
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){padding:12px 12px 4px !important;gap:6px !important;}
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn:not(#gd-none):not(#gd-none2){flex:1 1 0 !important;min-width:0 !important;min-height:40px !important;height:40px !important;font-size:13.5px !important;padding:8px 2px !important;white-space:nowrap !important;overflow:hidden !important;}
+ html body .crm-glass .crm-side-btn small:not(#gd-none),html body .crm-glass .crm-side-btn .crm-side-desc:not(#gd-none),html body .crm-glass .crm-side-btn .crm-mico:not(#gd-none),html body .crm-glass .crm-side-btn .crm-side-badge:not(#gd-none){display:none !important;}
+ html body .crm-glass .crm-main:not(#gd-none):not(#gd-none2){padding:12px 12px 96px !important;}
+ html body .crm-glass .crm-main .office-box:not(#gd-none):not(#gd-none2){padding:14px !important;}
+ /* 고객관리 필터·검색·도구 버튼 */
+ html body .v560-filter-row:not(#gd-none){display:flex !important;flex-wrap:wrap !important;gap:6px !important;align-items:stretch !important;}
+ html body .v560-filter-row :where(select,button,.form-control):not(#gd-none){flex:1 1 0 !important;min-width:0 !important;height:42px !important;min-height:42px !important;font-size:13.5px !important;padding:8px 4px !important;white-space:nowrap !important;}
+ html body .crm-glass #crm-search-wrap #f_search:not(#gd-none):not(#gd-none2){height:46px !important;min-height:46px !important;font-size:15px !important;}
+ html body .v560-tool-row:not(#gd-none){display:grid !important;grid-template-columns:1fr 1fr !important;gap:6px !important;}
+ html body .v560-tool-btn:not(#gd-none){width:100% !important;min-width:0 !important;min-height:42px !important;height:42px !important;font-size:13px !important;padding:8px 6px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;}
+ /* 빈 요약 박스 숨김 (고객 선택 시 다시 표시) */
+ html body .crm-glass #crm-summary-panel:has(.crm-sum-empty):not(#gd-none){display:none !important;}
+ /* 백업 상태: 제목+알약 한 줄, 알약 고정 크기 */
+ html body .v474-backup:not(#gd-none){display:flex !important;flex-wrap:wrap !important;gap:6px 8px !important;align-items:center !important;padding:12px 14px !important;font-size:13px !important;}
+ html body .v474-backup>b:not(#gd-none){order:1 !important;font-size:14px !important;}
+ html body .v474-backup .v474-pill:not(#gd-none){order:2 !important;flex:none !important;width:auto !important;min-height:0 !important;height:auto !important;white-space:nowrap !important;padding:3px 11px !important;}
+ html body .v474-backup>span:not(.v474-pill):not(.v474-msg):not(#gd-none){order:3 !important;font-size:12.5px !important;}
+ html body .v474-backup>span[style*="flex:1"]:not(#gd-none){display:none !important;}
+ html body .v474-backup .v474-btn:not(#gd-none){order:4 !important;flex:1 1 calc(50% - 4px) !important;min-width:0 !important;min-height:40px !important;font-size:12.5px !important;padding:8px 6px !important;white-space:nowrap !important;text-align:center !important;box-sizing:border-box !important;}
+ html body .v474-backup .v474-msg:not(#gd-none){order:5 !important;flex-basis:100% !important;}
+ /* 달력 컨트롤 한 줄 */
+ html body .v560-cal-head:not(#gd-none){display:flex !important;flex-wrap:wrap !important;gap:6px !important;align-items:stretch !important;}
+ html body .v560-cal-head>*:not(#gd-none){display:flex !important;gap:6px !important;flex:1 1 auto !important;min-width:0 !important;align-items:stretch !important;}
+ html body .v560-cal-head :where(h3,h4):not(#gd-none){flex-basis:100% !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:not(#gd-none),html body .crm-glass #office-sub-calendar-view .crm-cal-add:not(#gd-none){flex:1 1 0 !important;min-width:0 !important;min-height:40px !important;height:40px !important;font-size:13px !important;padding:8px 4px !important;white-space:nowrap !important;}
+ /* 종류 칩: 가로 스크롤 한 줄, 오른쪽 페이드로 더 있음 표시 */
+ html body #office-sub-calendar-view .crm-cal-types:not(#gd-none),html body #office-sub-calendar-view .crm-cal-legend:not(#gd-none){display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;max-width:100% !important;padding:2px 18px 4px 0 !important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);}
+ html body #office-sub-calendar-view .crm-cal-types::-webkit-scrollbar,html body #office-sub-calendar-view .crm-cal-legend::-webkit-scrollbar{display:none;}
+ html body #office-sub-calendar-view .crm-cal-lg:not(#gd-none){flex:none !important;min-height:36px !important;padding:6px 11px !important;font-size:12.5px !important;white-space:nowrap !important;}
+ /* 챙길 고객 바: 한 줄 + 가온이 우측 여백 */
+ html body #office-sub-calendar-view .crm-care-fold:not(#gd-none){display:flex !important;align-items:center !important;gap:6px !important;padding:10px 76px 10px 14px !important;font-size:13px !important;min-height:44px !important;box-sizing:border-box !important;}
+ html body #office-sub-calendar-view .crm-care-fold b:not(#gd-none){white-space:nowrap !important;flex:none !important;}
+ html body #office-sub-calendar-view .crm-care-fold span:not(.crm-care-fold-arr):not(#gd-none){min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+ html body #office-sub-calendar-view .crm-care-fold .crm-care-fold-arr:not(#gd-none){flex:none !important;white-space:nowrap !important;}
+ /* 달력 셀 축소 */
+ html body .crm-glass #office-sub-calendar-view .crm-cal-cell:not(#gd-none),html body .crm-glass #crm-calendar>div:not(#gd-none){min-height:52px !important;font-size:13px !important;padding:5px 4px !important;}
+ html body #office-sub-calendar-view .crm-cal-chip:not(#gd-none){font-size:10.5px !important;padding:1px 4px !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+ html body #office-sub-calendar-view .crm-cal-summary:not(#gd-none){gap:8px !important;}
+ html body #office-sub-calendar-view .crm-cal-sum:not(#gd-none){padding:10px 12px !important;min-width:0 !important;}
+ html body #office-sub-calendar-view .crm-cal-sum b:not(#gd-none){font-size:18px !important;}
+ html body #office-sub-calendar-view .crm-week-scroll:not(#gd-none){max-height:480px !important;}
+}
+@media(max-width:700px){
+ html body :where(#grid-nonlife,#grid-life):not(#gd-none){grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+ html body .claim-glass .ins-grid-container:not(#gd-none){grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+ html body .v474-board:not(#gd-none){grid-template-columns:1fr !important;}
+}
+@media(max-width:420px){
+ html body .crm-glass #office-sub-calendar-view .crm-cal-cell:not(#gd-none),html body .crm-glass #crm-calendar>div:not(#gd-none){min-height:48px !important;}
+ html body .crm-glass #office-sub-calendar-view .crm-cal-ctl:not(#gd-none){font-size:12.5px !important;padding:8px 2px !important;}
+ html body .v560-cal-head .crm-cal-add:not(#gd-none){flex:0 0 auto !important;margin-left:auto !important;padding:8px 14px !important;}
+ html body .claim-glass .toss-hero-title:not(#gd-none){font-size:20px !important;}
+ html body .gd-hero-sum:not(#gd-none){grid-template-columns:1fr !important;}
+}
+</style>
+<script id="gaon-v560-mobile-js">
+(function(){
+'use strict';
+function mark(){
+  var mq=window.matchMedia('(max-width:900px)').matches;
+  /* 검색 placeholder 모바일 전용 축소 */
+  var s=document.getElementById('f_search');
+  if(s){ if(!s.dataset.v560Ph)s.dataset.v560Ph=s.getAttribute('placeholder')||'';
+    s.setAttribute('placeholder',mq?'이름·전화·보험사 검색':s.dataset.v560Ph); }
+  /* 필터 행 표시 */
+  var f=document.getElementById('f_contract');
+  if(f&&f.parentElement)f.parentElement.classList.add('v560-filter-row');
+  /* 휴지통·실손 이력·암호화 버튼 균등 2열 */
+  var view=document.getElementById('office-sub-list-view');
+  if(view){view.querySelectorAll('button,label').forEach(function(b){
+    var t=(b.textContent||'').trim();
+    if(/^(휴지통|실손 문구 이력|암호화 파일 (내보내기|가져오기))/.test(t)){
+      b.classList.add('v560-tool-btn');
+      if(b.parentElement)b.parentElement.classList.add('v560-tool-row');
+    }});}
+  /* 달력 컨트롤 공통 부모 표시 */
+  var cal=document.getElementById('office-sub-calendar-view');
+  if(cal){
+    var btns=cal.querySelectorAll('.crm-cal-ctl,.crm-cal-add');
+    if(btns.length){
+      var anc=btns[0].parentElement;
+      while(anc&&anc!==cal&&!Array.prototype.every.call(btns,function(b){return anc.contains(b);})){
+        anc=anc.parentElement;
+      }
+      if(anc&&anc!==cal)anc.classList.add('v560-cal-head');
+    }
+  }
+}
+var t=null;
+function schedule(){clearTimeout(t);t=setTimeout(mark,120);}
+document.addEventListener('DOMContentLoaded',mark);
+window.addEventListener('resize',schedule);
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+mark();
+})();
+</script>
 </body>
 
 
