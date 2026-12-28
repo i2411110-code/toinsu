@@ -5173,6 +5173,19 @@ if (nextBud !== curBud) {
         + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">' + esc(cfg.matrixNote) + '</div>');
     }
 
+    // 3-c) 환자 비중 이미지 + 상세 보기(보장범위 표)
+    var ratioMap = {
+      '뇌혈관질환 진단비': ['뇌혈관질환 환자 비중', '뇌출혈은 전체의 8.5%, 뇌졸중은 65.7%예요.', 'need-brain-ratio.jpg', 'need-brain-detail.png'],
+      '심장질환 진단비': ['심장질환 환자 비중', '급성심근경색증은 전체의 7%, 허혈성 심장질환은 57.4%예요.', 'need-heart-ratio.jpg', 'need-heart-detail.png']
+    };
+    var ratio = ratioMap[cfg.title.replace(' 점검', '')];
+    if (ratio && needs.length) {
+      body += card(cardTitle('📊 ' + ratio[0], ratio[1])
+        + '<img src="https://gaoninsu.vercel.app/icons/' + ratio[2] + '" alt="' + ratio[0] + '" style="width:100%;border-radius:12px;margin-top:12px;display:block;">'
+        + '<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:800;color:#3182F6;font-size:14px;list-style:none;">상세 보기 ›</summary>'
+        + '<img src="https://gaoninsu.vercel.app/icons/' + ratio[3] + '" alt="진단비 보장범위" style="width:100%;border-radius:12px;margin-top:10px;display:block;"></details>');
+    }
+
     // 4) 잘 준비된 항목
     if (!needs.length) body += bannerAllGood(cfg.title.replace(' 점검', '') + ', 잘 준비되어 있으세요! 👏');
     var sg = scopeGapSplit(cfg, items);
