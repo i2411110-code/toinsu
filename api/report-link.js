@@ -92,7 +92,7 @@ export default async function handler(req, res) {
       }
       // 카카오는 SVG를 받지 않으므로 기본 로고 PNG로 보낸다
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      return res.redirect(302, '/icons/my-logo.png');
+      return res.redirect(302, '/icons/share-logo.png');
     }
 
     // ── 공유 랜딩(메시지 미리보기: 첨부 이미지 + 자세히 보기 버튼) ──
