@@ -3729,7 +3729,7 @@ window.initRptExcelModule = function () {
         +'<a href="'+esc(created.url)+'" target="_blank" rel="noopener">자세히 보기</a>'
         +'<div class="rptex-link-meta">'+(created.expiresAt?'유효기간 '+new Date(created.expiresAt).toLocaleDateString('ko-KR')+'까지':'유효기간 확인 필요')
         +' · 열람 '+(created.views||0)+'회</div>'
-        +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
+        +'<div class="rptex-link-actions"><button type="button" id="rptex-kakao-btn" class="rptex-link-primary" onclick="window.rptExLinkKakao()">카카오톡 카드로 보내기</button>'
         +'<button type="button" onclick="window.rptExLinkCopy()">링크 복사</button></div>'
         +'<div class="rptex-link-note">카카오톡 카드로 보내면 위에 첨부한 이미지가 박히고 아래에 자세히 보기 버튼이 붙어요. 링크만 복사해 붙여넣으면 카카오톡 미리보기 형태로 떠요.</div>'
         +((window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())
@@ -3749,6 +3749,23 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-screen" id="rptex-link-preview" tabindex="0" aria-label="고객 화면 미리보기, 안에서 스크롤할 수 있어요"></div></div>'
       +'</div>';
     paintLinkPreview();
+    bindLinkKakaoButton();
+  }
+  function linkFeedOf(L){
+    var title=(linkAffilShort(L.affiliation)||'')+' · 분석 결과';
+    var img='https://gaoninsu.vercel.app/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
+    var url='https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id);
+    return {objectType:'feed',
+      content:{title:title,description:L.greeting,imageUrl:img,imageWidth:800,imageHeight:800,
+        link:{mobileWebUrl:url,webUrl:url}},
+      buttons:[{title:'자세히 보기',link:{mobileWebUrl:url,webUrl:url}}]};
+  }
+  function bindLinkKakaoButton(){
+    var btn=document.getElementById('rptex-kakao-btn'); if(!btn)return;
+    var L=linkState(); if(!L.created)return;
+    if(window.gaonKakaoBindDefaultButton&&window.gaonKakaoBindDefaultButton('#rptex-kakao-btn',linkFeedOf(L))){
+      btn.removeAttribute('onclick');
+    }
   }
   function paintLinkPreview(){
     var el=document.getElementById('rptex-link-preview'); if(!el||!gState)return;

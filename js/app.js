@@ -244,6 +244,16 @@ window.gaonKakaoShareSendDefault = function(feed) {
     return false;
 };
 
+window.gaonKakaoBindDefaultButton = function(container, feed) {
+    if (!window.Kakao || !gaonEnsureKakaoApp(KAKAO_SHARE_JS_KEY)) return false;
+    try {
+        var opts = { container: container };
+        Object.keys(feed).forEach(function(k){ opts[k] = feed[k]; });
+        window.Kakao.Share.createDefaultButton(opts);
+        return true;
+    } catch (e) { return false; }
+};
+
 window.handleKakaoLogin = function() {
     const errorMsg = document.getElementById('kakao-login-error');
     if (errorMsg) { errorMsg.style.display = 'none'; errorMsg.innerText = ''; }
