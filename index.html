@@ -7880,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v596'; window.GAON_VERSION=VER;
+var VER='v597'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -9431,6 +9431,170 @@ function sync(){
 sync();
 window.addEventListener('resize',sync);
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<!-- v597: PC 고객관리 도구 한 줄 정리 (모바일 무변경) -->
+<style id="gaon-v597-pc-css">
+@media(min-width:901px){
+ html body .crm-glass #office-sub-list-view .office-box.v597-box:not(#gd-none):not(#gd-none2){display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:8px !important;}
+ html body .crm-glass #office-sub-list-view .v597-box>#v474-backup-bar:not(#gd-none):not(#gd-none2){order:0 !important;flex:1 1 100% !important;margin-bottom:4px !important;}
+ html body .crm-glass #office-sub-list-view .v597-box>.v597-toolrow:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view .v597-box>.v597-filterouter:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view .v597-filterouter>.v597-filterrow:not(#gd-none):not(#gd-none2){display:contents !important;}
+ html body .crm-glass #office-sub-list-view .v597-box>#crm-list-grid:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view .v597-box>.portal-table-wrap:not(#gd-none):not(#gd-none2){order:99 !important;flex:1 1 100% !important;min-width:0 !important;}
+ /* 왼쪽: 계약·증권·정렬·검색 */
+ html body .crm-glass #office-sub-list-view #f_contract:not(#gd-none):not(#gd-none2){order:1 !important;height:44px !important;}
+ html body .crm-glass #office-sub-list-view #f_doc:not(#gd-none):not(#gd-none2){order:2 !important;height:44px !important;}
+ html body .crm-glass #office-sub-list-view .v597-sortwrap:not(#gd-none):not(#gd-none2){order:3 !important;}
+ html body .crm-glass #office-sub-list-view #crm-search-wrap:not(#gd-none):not(#gd-none2){order:4 !important;flex:0 1 300px !important;min-width:190px !important;margin-right:0 !important;}
+ html body .crm-glass #office-sub-list-view #f_search:not(#gd-none):not(#gd-none2){min-width:0 !important;}
+ /* 오른쪽 끝: 엑셀·암호화·실손 문구 이력·휴지통 */
+ html body .crm-glass #office-sub-list-view .v597-excelwrap:not(#gd-none):not(#gd-none2){order:5 !important;margin-left:auto !important;}
+ html body .crm-glass #office-sub-list-view .v597-encwrap:not(#gd-none):not(#gd-none2){order:6 !important;}
+ html body .crm-glass #office-sub-list-view #v474-hist-btn:not(#gd-none):not(#gd-none2){order:7 !important;}
+ html body .crm-glass #office-sub-list-view #crm-trash-btn:not(#gd-none):not(#gd-none2){order:8 !important;}
+ /* 원본 4개+정렬 2개는 PC에서 숨김(프록시가 클릭 전달) */
+ html body .crm-glass #office-sub-list-view .v597-orig-hide:not(#gd-none):not(#gd-none2){display:none !important;}
+ /* 프록시·이력·휴지통: 기존 유리 알약과 동일 */
+ html body .crm-glass #office-sub-list-view .v597-btn:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #v474-hist-btn:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #crm-trash-btn:not(#gd-none):not(#gd-none2){
+  height:44px !important;padding:0 16px !important;display:inline-flex !important;align-items:center !important;gap:5px !important;
+  background:rgba(255,255,255,.82) !important;color:#16283F !important;-webkit-text-fill-color:#16283F !important;
+  border:1.5px solid #B9CBE4 !important;border-radius:999px !important;font-size:13px !important;font-weight:500 !important;
+  font-family:inherit !important;cursor:pointer !important;white-space:nowrap !important;width:auto !important;
+  transition:transform .15s,box-shadow .15s,border-color .15s,color .15s;}
+ html body .crm-glass #office-sub-list-view .v597-btn:hover:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #v474-hist-btn:hover:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #crm-trash-btn:hover:not(#gd-none):not(#gd-none2){
+  border-color:#2563EB !important;color:#1D4ED8 !important;-webkit-text-fill-color:#1D4ED8 !important;
+  transform:translateY(-1px);box-shadow:0 8px 18px rgba(37,99,235,.16);}
+ html.gaon-dark body .crm-glass #office-sub-list-view .v597-btn:not(#gd-none):not(#gd-none2),
+ html.gaon-dark body .crm-glass #office-sub-list-view #v474-hist-btn:not(#gd-none):not(#gd-none2),
+ html.gaon-dark body .crm-glass #office-sub-list-view #crm-trash-btn:not(#gd-none):not(#gd-none2){
+  background:rgba(13,35,71,.85) !important;color:#EAF1FC !important;-webkit-text-fill-color:#EAF1FC !important;border-color:#3B639F !important;}
+ html.gaon-dark body .crm-glass #office-sub-list-view .v597-btn:hover:not(#gd-none):not(#gd-none2),
+ html.gaon-dark body .crm-glass #office-sub-list-view #v474-hist-btn:hover:not(#gd-none):not(#gd-none2),
+ html.gaon-dark body .crm-glass #office-sub-list-view #crm-trash-btn:hover:not(#gd-none):not(#gd-none2){
+  border-color:#60A5FA !important;color:#BFDBFE !important;-webkit-text-fill-color:#BFDBFE !important;}
+ html body .crm-glass #office-sub-list-view .v597-btn.v597-open:not(#gd-none):not(#gd-none2){
+  background:linear-gradient(135deg,#3B82F6,#2563EB) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#2563EB !important;}
+ .v597-dd{position:relative;flex:none;}
+ .v597-chev{font-size:11px;opacity:.65;}
+ .v597-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:200px;z-index:60;
+  background:#fff;border:1.5px solid #94A3B8;border-radius:14px;box-shadow:0 18px 44px rgba(15,42,82,.22);padding:8px;}
+ .v597-menu.open{display:block;}
+ .v597-excelwrap .v597-menu,.v597-encwrap .v597-menu{left:auto;right:0;}
+ html.gaon-dark .v597-menu{background:#0B2247;border-color:#3B639F;box-shadow:0 18px 44px rgba(0,0,0,.5);}
+ .v597-menu button{display:flex;width:100%;align-items:center;gap:8px;text-align:left;background:#F8FAFC;
+  border:1.5px solid #C9D9F2;border-radius:10px;color:#16283F;padding:10px 12px;margin:2px 0;
+  font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;}
+ .v597-menu button:hover{background:#DBEAFE;border-color:#2563EB;color:#1D4ED8;}
+ html.gaon-dark .v597-menu button{background:#10294E;border-color:#2A4E86;color:#EAF1FC;}
+ html.gaon-dark .v597-menu button:hover{background:#173763;border-color:#60A5FA;color:#fff;}
+ .v597-menu .v597-chk{margin-left:auto;color:#2563EB;font-weight:900;visibility:hidden;}
+ .v597-menu button.sel .v597-chk{visibility:visible;}
+}
+@media(max-width:900px){.v597-dd{display:none !important;}}
+</style>
+<script id="gaon-v597-pc-js">
+(function(){
+'use strict';
+function closeAll(except){
+  document.querySelectorAll('.v597-menu.open').forEach(function(m){
+    if(m===except)return;m.classList.remove('open');
+    var b=m.parentElement.querySelector('.v597-btn');
+    if(b){b.classList.remove('v597-open');b.setAttribute('aria-expanded','false');}
+  });
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest||!e.target.closest('.v597-dd'))closeAll(null);
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll(null);});
+function findOrig(row,kind){
+  var btns=row.querySelectorAll('button.form-control,label.form-control');
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].classList.contains('v597-btn'))continue;
+    var oc=btns[i].getAttribute('onclick')||'';
+    var inp=btns[i].querySelector('input[type="file"]');
+    var ch=inp?(inp.getAttribute('onchange')||''):'' ;
+    if(kind==='excelOut'&&oc.indexOf('exportCrmExcel')>=0)return btns[i];
+    if(kind==='excelIn'&&ch.indexOf('importCrmExcel')>=0)return btns[i];
+    if(kind==='encOut'&&oc.indexOf('exportEncryptedFile')>=0)return btns[i];
+    if(kind==='encIn'&&ch.indexOf('importEncryptedFile')>=0)return btns[i];
+  }
+  return null;
+}
+function dropdown(label,wrapClass,items){
+  var wrap=document.createElement('div');wrap.className='v597-dd '+wrapClass;
+  var btn=document.createElement('button');btn.type='button';btn.className='v597-btn';
+  btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
+  btn.innerHTML=label+' <span class="v597-chev">›</span>';
+  var menu=document.createElement('div');menu.className='v597-menu';menu.setAttribute('role','menu');
+  items.forEach(function(it){
+    var b=document.createElement('button');b.type='button';
+    b.innerHTML=it[0]+(it[2]?'<span class="v597-chk">✓</span>':'');
+    if(it[2])b.dataset.mode=it[2];
+    b.onclick=function(){closeAll(null);if(it[1])it[1].click();setTimeout(syncSort,30);};
+    menu.appendChild(b);
+  });
+  btn.onclick=function(e){
+    e.stopPropagation();
+    var willOpen=!menu.classList.contains('open');
+    closeAll(menu);
+    menu.classList.toggle('open',willOpen);
+    btn.classList.toggle('v597-open',willOpen);
+    btn.setAttribute('aria-expanded',String(willOpen));
+  };
+  wrap.appendChild(btn);wrap.appendChild(menu);
+  return wrap;
+}
+function syncSort(){
+  var wrap=document.querySelector('.v597-sortwrap');if(!wrap)return;
+  var mode=window.currentCrmSort||'date';
+  var btn=wrap.querySelector('.v597-btn');
+  var label=(mode==='name'?'이름순':'최신순')+' <span class="v597-chev">›</span>';
+  if(btn.innerHTML!==label)btn.innerHTML=label;
+  wrap.querySelectorAll('.v597-menu button').forEach(function(b){
+    b.classList.toggle('sel',b.dataset.mode===mode);
+  });
+}
+function build(){
+  var trash=document.getElementById('crm-trash-btn');
+  var fc=document.getElementById('f_contract');
+  if(!trash||!fc||!trash.parentElement||!fc.parentElement)return;
+  var toolrow=trash.parentElement;
+  var box=toolrow.parentElement;
+  if(!box)return;
+  box.classList.add('v597-box');
+  toolrow.classList.add('v597-toolrow');
+  var filterrow=fc.parentElement;
+  filterrow.classList.add('v597-filterrow');
+  if(filterrow.parentElement)filterrow.parentElement.classList.add('v597-filterouter');
+  if(toolrow.dataset.v597tools){syncSort();return;}
+  var orig={excelOut:findOrig(toolrow,'excelOut'),excelIn:findOrig(toolrow,'excelIn'),
+            encOut:findOrig(toolrow,'encOut'),encIn:findOrig(toolrow,'encIn')};
+  var origName=filterrow.querySelector('button[onclick*="sortCombinedCrm(\'name\')"]');
+  var origDate=filterrow.querySelector('button[onclick*="sortCombinedCrm(\'date\')"]');
+  if(!orig.excelOut||!orig.encOut||!origName||!origDate)return;
+  toolrow.dataset.v597tools='1';
+  Object.keys(orig).forEach(function(k){if(orig[k])orig[k].classList.add('v597-orig-hide');});
+  origName.classList.add('v597-orig-hide');origDate.classList.add('v597-orig-hide');
+  toolrow.appendChild(dropdown('엑셀','v597-excelwrap',
+    [['📥 엑셀 내보내기',orig.excelOut],['📤 엑셀 가져오기',orig.excelIn]]));
+  toolrow.appendChild(dropdown('암호화','v597-encwrap',
+    [['📱 암호화 파일 내보내기',orig.encOut],['📱 암호화 파일 가져오기',orig.encIn]]));
+  filterrow.appendChild(dropdown('최신순','v597-sortwrap',
+    [['이름순',origName,'name'],['최신순',origDate,'date']]));
+  syncSort();
+}
+var t=null;
+function schedule(){if(t)return;t=setTimeout(function(){t=null;build();},140);}
+document.addEventListener('DOMContentLoaded',build);
+window.addEventListener('resize',schedule);
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+build();
 })();
 </script>
 </body>
