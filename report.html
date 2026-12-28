@@ -280,7 +280,7 @@ function needHtml(html){
     .replace(/font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px/g,'font-size:16px;font-weight:800;color:#191F28;margin:5px 0 8px;white-space:nowrap')
     .replace(/font-size:13px;font-weight:700;color:#4E5968;/g,'font-size:13px;font-weight:700;color:#4E5968;min-height:2.7em;display:flex;align-items:center;justify-content:center;')
     .replace(/width:(\d+\.\d\d)%;box-sizing:border-box;padding:6px 6px;text-align:center/g,'width:calc($1% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border:1px solid #D1D6DB;border-radius:12px;margin:3px')
-    .replace(/(width:(?:32|24)%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};border:[^;]+;border-radius:14px;padding:\d+px \d+px;text-align:center/g,'$1background:transparent;border:1px solid #D1D6DB;border-radius:12px;padding:10px 4px;text-align:center')
+    .replace(/border:2px dashed/g,'border:1.5px solid')
     .replace(/(width:(?:48\.5|31\.5)%;box-sizing:border-box;)background:#F8FAFC;border-radius:14px;padding:14px 10px 11px;text-align:center/g,'$1background:transparent;border:1px solid #D1D6DB;border-radius:12px;padding:10px 6px;text-align:center')
     .replace(/(width:49%;box-sizing:border-box;)background:#[0-9A-Fa-f]{6};/g,'$1background:transparent;border:1px solid #D1D6DB;')
     .replace(/margin-top:9px;background:#F8FAFC;border-radius:12px;padding:10px 12px/g,'margin-top:0;background:transparent;border-radius:0;padding:9px 2px;border-top:1px solid #F2F4F6');
