@@ -7880,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v565'; window.GAON_VERSION=VER;
+var VER='v566'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -9132,8 +9132,8 @@ function buildNav(){
     +'<button type="button" data-v562="claim"><i class="bi bi-receipt"></i>보험금 청구</button>'
     +'<button type="button" data-v562="private"><i class="bi bi-people"></i>고객 관리</button>'
     +'<button type="button" class="v562-plus" data-v562="plus" aria-label="메뉴 추가 열기">+</button>'
+    +'<button type="button" data-v562="center"><i class="bi bi-headset"></i>고객 센터</button>'
     +'<button type="button" data-v562="allmenu"><i class="bi bi-grid-3x3-gap-fill"></i>전체메뉴</button>'
-    +'<button type="button" data-v562="my"><i class="bi bi-person-circle"></i>내정보</button>'
     +'</nav>');
   document.body.appendChild(nav);
   nav.querySelectorAll('button').forEach(function(b){
@@ -9144,7 +9144,7 @@ function buildNav(){
       if(k==='claim'&&window.navTool)window.navTool('page-claim-select');
       else if(k==='private'&&window.navTool)window.navTool('page-private');
       else if(k==='allmenu'&&window.gdPanel)window.gdPanel(true);
-      else if(k==='my'&&window.openMypageModal)window.openMypageModal();
+      else if(k==='center'&&window.loadComponent)window.loadComponent('page-customer-center');
     };
   });
 }
@@ -9184,7 +9184,7 @@ function syncNav(){
     var k=b.getAttribute('data-v562'),on=false;
     if(k==='claim')on=/claim/.test(page);
     else if(k==='private')on=(page==='page-private');
-    else if(k==='my')on=!!myOpen;
+    else if(k==='center')on=(page==='page-customer-center');
     else if(k==='plus')on=sheetOpen;
     else if(k==='allmenu'){var dr=document.getElementById('gd-drawer');on=!!(dr&&dr.classList.contains('on'));}
     b.classList.toggle('on',on);
