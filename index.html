@@ -7880,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v563'; window.GAON_VERSION=VER;
+var VER='v564'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -9121,7 +9121,7 @@ function buildNav(){
   var scrim=el('<div id="v562-scrim"></div>');
   scrim.onclick=function(){toggleSheet(false);};
   document.body.appendChild(scrim);
-  var sheet=el('<div id="v562-sheet" role="dialog" aria-label="커스텀 메뉴"><b>커스텀 메뉴</b><div class="v562-sheet-grid"></div><button type="button" class="v562-sheet-edit">편집</button></div>');
+  var sheet=el('<div id="v562-sheet" role="dialog" aria-label="메뉴 추가"><b>메뉴 추가</b><div class="v562-sheet-grid"></div><button type="button" class="v562-sheet-edit">편집</button></div>');
   document.body.appendChild(sheet);
   sheet.querySelector('.v562-sheet-edit').onclick=function(){
     toggleSheet(false);
@@ -9131,8 +9131,8 @@ function buildNav(){
   var nav=el('<nav id="v562-nav" aria-label="하단 메뉴">'
     +'<button type="button" data-v562="claim"><i class="bi bi-receipt"></i>보험금 청구</button>'
     +'<button type="button" data-v562="private"><i class="bi bi-people"></i>고객 관리</button>'
-    +'<button type="button" class="v562-plus" data-v562="plus" aria-label="커스텀 메뉴 열기">+</button>'
-    +'<button type="button" data-v562="custom"><i class="bi bi-grid"></i>커스텀</button>'
+    +'<button type="button" class="v562-plus" data-v562="plus" aria-label="메뉴 추가 열기">+</button>'
+    +'<button type="button" data-v562="custom"><i class="bi bi-grid"></i>+ 추가</button>'
     +'<button type="button" data-v562="my"><i class="bi bi-person-circle"></i>내정보</button>'
     +'</nav>');
   document.body.appendChild(nav);
