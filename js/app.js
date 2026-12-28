@@ -1176,6 +1176,8 @@ function resolvePortalTabId(pageId) {
 }
 const _portalTabs = new Map(); // tabId -> { container, currentPage }
 const _portalHtmlCache = new Map(); // pageId -> html
+const _portalLoading = new Map(); // pageId -> { seq, actions, promise } 로딩 중 재호출 합류용
+let _portalNavSeq = 0; // 이동 순서 토큰: 늦게 끝난 이전 로딩이 현재 화면을 덮지 않게
 let _portalActiveTab = null;
 
 function renderPortalTabs() {
@@ -1229,6 +1231,17 @@ function activatePortalTab(tabId) {
     _portalTabs.forEach((tab, id) => {
         tab.container.style.display = id === tabId ? '' : 'none';
     });
+    // 관리 목록 밖 고아 컨테이너 정리 (중복 생성분이 모든 화면에 같이 뜨는 것 방지)
+    const rootEl = document.getElementById('app-root');
+    if (rootEl) {
+        const known = new Set();
+        _portalTabs.forEach(tab => known.add(tab.container));
+        const activeTab = _portalTabs.get(tabId);
+        rootEl.querySelectorAll(':scope > .portal-tab-page').forEach(el => {
+            if (!known.has(el)) el.remove();
+            else if (!activeTab || el !== activeTab.container) el.style.display = 'none';
+        });
+    }
     const tab = _portalTabs.get(tabId);
     window.__currentPage = tab ? (tab.currentPage || tabId) : tabId;
     document.body.classList.toggle('in-sub-page', tabId !== 'main-dashboard');
@@ -1238,6 +1251,15 @@ function activatePortalTab(tabId) {
 function closePortalTab(pageId) {
     const tab = _portalTabs.get(pageId);
     if (!tab) return;
+    // 닫는 탭의 진행 중 로딩은 무효화 (닫은 뒤 되살아나거나 재진입이 옛 로딩에 합류하지 않게)
+    let invalidated = false;
+    _portalLoading.forEach((entry, pid) => {
+        if (resolvePortalTabId(pid) === pageId) {
+            if (entry.seq === _portalNavSeq) invalidated = true;
+            _portalLoading.delete(pid);
+        }
+    });
+    if (invalidated || _portalActiveTab === pageId) _portalNavSeq++;
     tab.container.remove();
     _portalTabs.delete(pageId);
     if (_portalActiveTab === pageId) {
@@ -1298,7 +1320,33 @@ window.ensureCrmSchedule = async function() {
     if (window.renderCrmCare) window.renderCrmCare();
 };
 
-window.loadComponent = async function(pageId, extraAction) {
+window.loadComponent = function(pageId, extraAction) {
+    const seq = ++_portalNavSeq;
+    const pending = _portalLoading.get(pageId);
+    if (pending) {
+        // 로딩 중 같은 페이지 재호출: 새 컨테이너를 만들지 않고 기존 로딩에 합류
+        pending.seq = seq;
+        if (typeof extraAction === 'function') pending.actions.push(extraAction);
+        return pending.promise;
+    }
+    const entry = { seq, actions: typeof extraAction === 'function' ? [extraAction] : [], promise: null };
+    entry.promise = (async () => {
+        try {
+            await loadComponentInner(pageId, () => {
+                entry.actions.splice(0).forEach(fn => {
+                    try { fn(); } catch (e) { console.error(e); }
+                });
+            }, entry);
+        } finally {
+            if (_portalLoading.get(pageId) === entry) _portalLoading.delete(pageId);
+        }
+    })();
+    _portalLoading.set(pageId, entry);
+    return entry.promise;
+};
+
+async function loadComponentInner(pageId, extraAction, navEntry) {
+    const isLatestNav = () => navEntry.seq === _portalNavSeq;
     if (pageId === 'page-calendar') return window.openCrmCalendarPage();
     // 승인제: 묶음 A(자료폴더·보장분석·고객관리·심평원) / 묶음 B(가온오피스)
     const GROUPED_PAGES = ['page-private', 'coverage-report', 'page-hira-medical-analysis', 'page-가온 오피스'];
@@ -1318,6 +1366,7 @@ window.loadComponent = async function(pageId, extraAction) {
 
     // 같은 화면이 이미 열려 있으면 그대로 전환 (입력 상태 유지)
     if (existingTab && existingTab.currentPage === pageId) {
+        if (!isLatestNav()) return; // 승인 검사 중 다른 화면으로 이동했으면 덮지 않음
         activatePortalTab(tabId);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         refreshPortalTab(pageId);
@@ -1340,15 +1389,27 @@ window.loadComponent = async function(pageId, extraAction) {
             html = await response.text();
             _portalHtmlCache.set(pageId, html);
         }
+        const registeredTab = _portalTabs.get(tabId);
+        if (!isLatestNav() && (existingTab || (registeredTab && registeredTab.container !== container))) {
+            // 늦게 끝난 이전 로딩: 이미 자리 잡은 탭 내용을 덮지 않고 버림
+            if (!existingTab) container.remove();
+            return;
+        }
+        if (registeredTab && registeredTab.container !== container) registeredTab.container.remove();
         container.innerHTML = html;
-        if (!existingTab) {
-            root.appendChild(container);
+        if (!existingTab || !registeredTab || registeredTab.container !== container) {
+            if (!container.isConnected) root.appendChild(container);
             _portalTabs.set(tabId, { container, currentPage: pageId });
         } else {
             existingTab.currentPage = pageId;
         }
-        activatePortalTab(tabId);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (isLatestNav()) {
+            activatePortalTab(tabId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            container.style.display = 'none';
+            renderPortalTabs();
+        }
 
         // 심평원 진료내역 분석 초기화
 if (pageId === 'page-hira-medical-analysis') {
@@ -1488,22 +1549,25 @@ if (pageId === 'page-hira-medical-analysis') {
             });
         }
 
-        // 탭 전환 등 예약된 액션이 있으면 실행
-        if (typeof extraAction === 'function') {
+        // 탭 전환 등 예약된 액션이 있으면 실행 (이미 다른 화면으로 이동했으면 실행하지 않음)
+        if (isLatestNav() && typeof extraAction === 'function') {
             extraAction();
         }
     } catch (error) {
         console.error("로딩 실패:", error);
         if (!existingTab) {
             container.remove();
-            _portalTabs.delete(tabId);
+            const cur = _portalTabs.get(tabId);
+            if (cur && cur.container === container) _portalTabs.delete(tabId);
         }
-        container.innerHTML = '';
-        const errBox = document.createElement('div');
-        errBox.style.cssText = 'padding:50px; text-align:center;';
-        errBox.textContent = '오류: 화면을 불러올 수 없습니다.';
-        root.appendChild(errBox);
-        setTimeout(() => errBox.remove(), 4000);
+        if (isLatestNav()) {
+            container.innerHTML = '';
+            const errBox = document.createElement('div');
+            errBox.style.cssText = 'padding:50px; text-align:center;';
+            errBox.textContent = '오류: 화면을 불러올 수 없습니다.';
+            root.appendChild(errBox);
+            setTimeout(() => errBox.remove(), 4000);
+        }
         renderPortalTabs();
     }
 }
