@@ -4245,12 +4245,10 @@ window.initRptExcelModule = function () {
     try{await navigator.clipboard.writeText(u);showToast('링크가 복사됐어요.');}
     catch(e){prompt('링크를 복사해 주세요.',u);}
   };
-  window.rptExLinkKakao=async function(){
+  window.rptExLinkKakao=function(){
     var L=linkState();if(!L.created)return;
-    if(!(await linkRefreshShareImage(L))){
-      await window.rptExLinkCopy();
-      showToast('카드 이미지를 새로 만들지 못해 링크를 복사했어요. 붙여넣어 보내세요.');return;
-    }
+    // 팝업 차단을 피하려고 클릭 직후 바로 연다(공유 이미지 갱신은 뒤에서)
+    linkRefreshShareImage(L);
     var title=(linkAffilShort(L.affiliation)||'')+' · 분석 결과';
     var img='https://gaoninsu.vercel.app/api/report-link?og='+encodeURIComponent(L.created.id)+'&v='+Date.now();
     var feed={
@@ -4263,7 +4261,7 @@ window.initRptExcelModule = function () {
       if(window.gaonKakaoShareSendDefault&&window.gaonKakaoShareSendDefault(feed))return;
       throw new Error('kakao-unavailable');
     }catch(e){
-      await window.rptExLinkCopy();
+      window.rptExLinkCopy();
       showToast('카카오 카드 공유를 열지 못해 링크를 복사했어요.'+(e&&e.message&&e.message!=='kakao-unavailable'?' ('+e.message+')':''));
     }
   };
