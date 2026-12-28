@@ -4508,7 +4508,7 @@ window.initRptExcelModule = function () {
     return '<div style="margin-top:14px;background:#fff;border-radius:16px;padding:18px 18px 16px;' + (extra || '') + '">' + inner + '</div>';
   }
   function cardTitle(t, sub) {
-    return '<div style="font-size:15.5px;font-weight:800;color:#191F28;line-height:1.4;">' + t + '</div>'
+    return '<div style="font-size:15.5px;font-weight:800;color:#191F28;line-height:1.4;word-break:keep-all;">' + t + '</div>'
       + (sub ? '<div style="font-size:12.5px;color:#6B7684;margin-top:4px;line-height:1.55;">' + sub + '</div>' : '');
   }
   function pill(st, labelOverride) {
@@ -4823,7 +4823,7 @@ if (nextBud !== curBud) {
       + line('표적치료 (HER2 양성)', '약 1년', 10, 0)
       + line('호르몬 치료 (호르몬 수용체 양성)', '5~10년', 50, 50)
       + '<div style="font-size:11.5px;color:#6B7684;line-height:1.6;margin-top:8px;">수술·항암·방사선 이후에도 치료와 관리가 5년 이상 이어지는 경우가 많아요. 병기와 유방암 종류에 따라 달라요.</div>';
-    return card(cardTitle('🎀 여성 암 1위 유방암, 표적항암 치료비는 얼마나 들까요?', '일반암 진단비와 별개로, 치료에 쓰는 약값을 따로 대비해 두면 좋아요.')
+    return card(cardTitle('🎀 여성 암 1위 유방암,<br>표적항암 치료비는 얼마나 들까요?', '일반암 진단비와 별개로, 치료에 쓰는 약값을 따로 대비해 두면 좋아요.')
       + statTiles(c.tiles) + compare + c.points.map(costPoint).join('') + timeline);
   }
 
@@ -4846,7 +4846,7 @@ if (nextBud !== curBud) {
         + '<div style="font-size:11.5px;color:#6B7684;line-height:1.6;margin-top:4px;">' + esc(it.note) + '</div></div>';
     }).join('');
     if (!rows) return '';
-    return card(cardTitle('🎯 남성 암 1위 전립선암, 치료 선택지가 넓어지고 있어요', '치료 방법이 다양해진 만큼, 건강보험 밖에서 드는 비용도 함께 고려해 두면 좋아요.')
+    return card(cardTitle('🎯 남성 암 1위 전립선암,<br>치료 선택지가 넓어지고 있어요', '치료 방법이 다양해진 만큼, 건강보험 밖에서 드는 비용도 함께 고려해 두면 좋아요.')
       + statTiles(c.tiles) + rows
       + '<div style="font-size:11px;color:#8B95A1;line-height:1.6;margin-top:12px;">치료비는 병원·암종·치료 횟수에 따라 달라요. 보도 기준 참고 금액이에요.</div>');
   }
@@ -5280,7 +5280,7 @@ if (nextBud !== curBud) {
       var cover = covered ? Math.min(dmg, Math.max(best.sum, fireLiab.sum || 0)) : 0;
       var colA = 'background:' + (!covered ? '#FFF0F0;border:2px solid #F04452;' : '#F8FAFC;border:2px solid transparent;');
       var colB = 'background:' + (!covered ? '#F8FAFC;border:2px solid transparent;' : '#EFF6FF;border:2px solid #3182F6;');
-      body += card(cardTitle('🧾 예를 들어, 우리 집 불이 이웃집으로 번져 ' + fmtMan(dmg) + ' 피해가 났다면?', '미가입자가 가장 많이 놓치는 부분이에요.')
+      body += card(cardTitle('🧾 예를 들어,<br>우리 집 불이 이웃집으로 번져 ' + fmtMan(dmg) + ' 피해가 났다면?', '미가입자가 가장 많이 놓치는 부분이에요.')
         + '<div style="display:flex;justify-content:space-between;margin-top:14px;">'
         + '<div style="width:48.5%;box-sizing:border-box;border-radius:14px;padding:16px 10px;text-align:center;' + colA + '">'
         +   '<div style="font-size:13px;font-weight:800;color:#4E5968;">배상책임 미가입</div>'
@@ -5379,7 +5379,7 @@ if (nextBud !== curBud) {
         + '<div style="flex:1;margin-left:12px;">' + inner + '</div></div>';
     }).join('');
     var tlSub = starts.length ? '법·제도가 바뀐 시점과 내 가입 시점을 비교해 봤어요.' : '운전자 담보 가입 이력이 확인되지 않아 법·제도 변화 흐름만 정리했어요.';
-    body += card(cardTitle('🛣️ 법·제도가 바뀔 때마다, 필요한 보장도 바뀌어 왔어요', tlSub) + tl);
+    body += card(cardTitle('🛣️ 법·제도가 바뀔 때마다,<br>필요한 보장도 바뀌어 왔어요', tlSub) + tl);
 
     // 벌금(대인) 한도 vs 민식이법 이후 최대 벌금
     var fineIn = rowState('벌금(대인)');
@@ -5486,7 +5486,7 @@ if (nextBud !== curBud) {
         + '<div style="width:36%;text-align:center;font-size:13.5px;font-weight:800;color:#1D5FD0;">' + rangeTxt(b.std[0], b.std[1]) + '</div>'
         + '<div style="width:36%;text-align:center;font-size:13.5px;font-weight:800;color:#D97706;">' + rangeTxt(b.simple[0], b.simple[1]) + '</div></div>';
     }).join('');
-    body += card(cardTitle('📋 연령대별 월 보험료 예산, 표준체와 간편심사체는 얼마나 다를까요?', '월 보험료 예산 참고 범위 · 실손보험 제외 · 남녀 통합')
+    body += card(cardTitle('📋 연령대별 월 보험료 예산,<br>건강한 분과 아팠던 분은 얼마나 다를까요?', '월 보험료 예산 참고 범위 · 실손보험 제외 · 남녀 통합<br>표준체: 병력이 없으신 분 · 간편심사체: 병력이 있으신 분')
       + budHead + budRows
       + '<div style="font-size:11.5px;color:#6B7684;line-height:1.65;margin-top:12px;background:#F8FAFC;border-radius:12px;padding:10px 12px;">'
       + '내 월 보험료 <b>' + fmtWon(total) + '</b> · 위 금액은 실손보험을 제외한 기준이에요. 내 보험료에서 실손보험료를 뺀 금액과 비교해 보세요.</div>');
