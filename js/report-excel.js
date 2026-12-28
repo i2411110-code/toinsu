@@ -4523,7 +4523,7 @@ window.initRptExcelModule = function () {
         : it.status === 'low' ? 'border:1.5px solid #F79009;background:#FFFAEB;'
         : 'border:1.5px solid #3182F6;background:#EFF6FF;';
       return '<div style="width:calc(' + (100 / cols).toFixed(2) + '% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border-radius:12px;margin:3px;' + bc + '">'
-        + '<div style="font-size:11.5px;font-weight:700;color:#4E5968;word-break:keep-all;letter-spacing:-0.5px;line-height:1.3;height:2.6em;display:flex;align-items:center;justify-content:center;">' + esc(it.name) + '</div>'
+        + '<div style="font-size:11.5px;font-weight:700;color:#4E5968;word-break:keep-all;letter-spacing:-0.5px;line-height:1.3;height:2.6em;display:flex;align-items:center;justify-content:center;">' + esc(it.name).replace('교통사고처리지원금','교통사고<br>처리지원금').replace('변호사선임비용','변호사<br>선임비용') + '</div>'
         + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-0.3px;">' + (it.sum > 0 ? fmtMan(it.sum) : '—') + '</div>'
         + pill(it.status)
         + '</div>';
@@ -4630,10 +4630,10 @@ window.initRptExcelModule = function () {
     var hasAny = items.some(function (it) { return it.sum > 0; });
     var boxes = items.map(function (it) {
       var need = isNeed(it.status);
-      var bg = need ? '#FFF5F5' : '#EFF6FF';
-      var bd = need ? '2px dashed #F04452' : '2px solid #BAD7FB';
+      var bg = it.status === 'unregistered' ? '#FFF5F5' : it.status === 'low' ? '#FFFAEB' : '#EFF6FF';
+      var bd = it.status === 'unregistered' ? '1.5px solid #F04452' : it.status === 'low' ? '1.5px solid #F79009' : '1.5px solid #3182F6';
       var big = it.sum > 0 ? fmtMan(it.sum) : '비어 있음';
-      var col = need ? '#DC2626' : '#1D5FD0';
+      var col = it.status === 'unregistered' ? '#DC2626' : it.status === 'low' ? '#B54708' : '#1D5FD0';
       return '<div style="width:32%;box-sizing:border-box;background:' + bg + ';border:' + bd + ';border-radius:14px;padding:16px 6px;text-align:center;">'
         + '<div style="font-size:13px;font-weight:800;color:#4E5968;">' + esc(it.name) + '</div>'
         + '<div style="font-size:' + (it.sum > 0 ? '16' : '15') + 'px;font-weight:800;color:' + col + ';margin:8px 0;letter-spacing:-0.3px;">' + big + '</div>'
@@ -4865,10 +4865,10 @@ if (nextBud !== curBud) {
     var hasAny = items.some(function (it) { return it.sum > 0; });
     var boxes = items.map(function (it) {
       var need = isNeed(it.status);
-      var bg = need ? '#FFF5F5' : '#EFF6FF';
-      var bd = need ? '2px dashed #F04452' : '2px solid #BAD7FB';
+      var bg = it.status === 'unregistered' ? '#FFF5F5' : it.status === 'low' ? '#FFFAEB' : '#EFF6FF';
+      var bd = it.status === 'unregistered' ? '1.5px solid #F04452' : it.status === 'low' ? '1.5px solid #F79009' : '1.5px solid #3182F6';
       var big = it.sum > 0 ? fmtMan(it.sum) : '비어 있음';
-      var col = need ? '#DC2626' : '#1D5FD0';
+      var col = it.status === 'unregistered' ? '#DC2626' : it.status === 'low' ? '#B54708' : '#1D5FD0';
       return '<div style="width:32%;box-sizing:border-box;background:' + bg + ';border:' + bd + ';border-radius:14px;padding:16px 6px;text-align:center;">'
         + '<div style="font-size:13px;font-weight:800;color:#4E5968;">' + esc(it.name) + '</div>'
         + '<div style="font-size:' + (it.sum > 0 ? '16' : '15') + 'px;font-weight:800;color:' + col + ';margin:8px 0;letter-spacing:-0.3px;">' + big + '</div>'
