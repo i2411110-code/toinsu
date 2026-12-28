@@ -765,6 +765,29 @@
     return lines.join('\n');
   }
 
+  function buildSmsMsg(url) {
+    var L = linkState();
+    var name = gState.customerName || '고객';
+    var advisorName = getCurrentAdvisorName();
+    var affil = linkAffilShort(L.affiliation) || '토스인슈어런스';
+    var purpose = CATEGORY_PURPOSE[gState.category] || '보험 점검';
+    var applyDT = String(gState.applyDateTime || '').trim();
+    var lines = [];
+    lines.push('안녕하세요, ' + name + '님.');
+    lines.push('');
+    lines.push((applyDT ? applyDT + '에 토스 어플을 통해 요청주신 "' + purpose + ' 상담"으로 ' : '토스 어플을 통해 요청주신 "' + purpose + ' 상담"으로 ')
+      + '상담 진행을 도와드릴 ' + affil + (advisorName && advisorName !== '어드바이저' ? ' ' + advisorName : '') + ' 어드바이저입니다.');
+    lines.push('');
+    lines.push('카카오톡 친구 추가가 안 되어 문자로 연락드립니다.');
+    lines.push('');
+    lines.push('요청하신 내용의 분석 결과를 아래 링크에 정리해서 보내드립니다.');
+    if (L.passMode === 'birth') lines.push('비밀번호는 생년월일 6자리입니다.');
+    else if (L.passMode === 'custom' && String(L.password || '').trim()) lines.push('비밀번호는 ' + String(L.password).trim() + '입니다.');
+    lines.push('▪ 이 링크는 ' + L.days + '일 동안 열람하실 수 있습니다.');
+    lines.push(url || '(링크를 만들면 주소가 들어가요)');
+    return lines.join('\n');
+  }
+
   // STEP 3. 신청 내역 체크 멘트 (신청 일시·카테고리 없으면 지어내지 않음)
   function buildTimeCheckMsg(state) {
     var applyDT = String(state.applyDateTime || '').trim();
@@ -3678,6 +3701,11 @@ window.initRptExcelModule = function () {
       }).join('')+'</div></div></div>'
       +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(4)"><span>4</span>더보기 메뉴 편집<span class="rptex-fold-sum">'+esc((L.menus||[]).filter(function(m){return m.on;}).map(function(m){return m.label;}).join(' · '))+'</span><span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[4])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[4])?'block':'none')+'">'+pageChk+'</div></div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
+      +'<label>보낼 방법</label><div class="rptex-link-seg">'
+      +[['kakao','카카오톡'],['sms','문자']].map(function(o){
+        return '<button type="button" class="'+((L.channel||'kakao')===o[0]?'on':'')+'" onclick="window.rptExLinkField(\'channel\',\''+o[0]+'\',true)">'+o[1]+'</button>';
+      }).join('')+'</div>'
+      +(L.channel==='sms'?'<label>문자 문구</label><textarea readonly rows="11" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea>':'')
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
         return '<option value="'+o[0]+'"'+(L.days===o[0]?' selected':'')+'>'+o[1]+'</option>';
@@ -3689,8 +3717,8 @@ window.initRptExcelModule = function () {
       +(L.passMode!=='none'?'<label>'+(L.passMode==='birth'?'고객 생년월일 6자리':'비밀번호')+'</label>'
         +'<input type="text" inputmode="numeric" autocomplete="off" value="'+esc(L.password)+'" placeholder="'+(L.passMode==='birth'?'예) 900101':'비밀번호 입력')+'" oninput="window.rptExLinkField(\'password\',this.value)">':'')
       +'<label>카드 설명</label><input type="text" maxlength="80" value="'+esc(L.greeting)+'" oninput="window.rptExLinkField(\'greeting\',this.value)">'
-      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" '+(L.busy?'disabled':'')+' onclick="window.rptExLinkCreateAndKakao()">'
-      +(L.busy&&L.busyMode==='send'?'만들고 보내는 중…':created?'같은 링크에 반영하고 카카오로 보내기':'링크 만들고 카카오로 보내기')+'</button>'
+      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" '+(L.busy?'disabled':'')+' onclick="window.rptExLinkCreateAndSend()">'
+      +(L.busy&&L.busyMode==='send'?'만들고 보내는 중…':created?(L.channel==='sms'?'같은 링크에 반영하고 문자 문구 복사하기':'같은 링크에 반영하고 카카오로 보내기'):(L.channel==='sms'?'링크 만들고 문자 문구 복사하기':'링크 만들고 카카오로 보내기'))+'</button>'
       +'<button type="button" '+(L.busy?'disabled':'')+' onclick="window.rptExLinkCreate()">'
       +(L.busy&&L.busyMode!=='send'?'만드는 중…':created?'같은 링크에 반영':'링크 만들기')+'</button>'
       +(created?'<button type="button" onclick="window.rptExLinkStatus()">열람 확인</button><button type="button" onclick="window.rptExLinkDelete()">링크 끄기</button>':'')
@@ -4170,6 +4198,15 @@ window.initRptExcelModule = function () {
   window.rptExLinkCreateAndKakao=async function(){
     var L=linkState();if(L.busy)return;
     if(await linkCreateCore('send'))await window.rptExLinkKakao();
+  };
+  window.rptExLinkCreateAndSend=async function(){
+    var L=linkState();if(L.busy)return;
+    if(!(await linkCreateCore('send')))return;
+    if(L.channel==='sms'){
+      var txt=buildSmsMsg(L.created.url);
+      try{await navigator.clipboard.writeText(txt);showToast('문자 문구가 복사됐어요. 문자 앱에 붙여넣어 보내세요.');}
+      catch(e){prompt('문자 문구를 복사해 주세요.',txt);}
+    }else await window.rptExLinkKakao();
   };
   window.rptExLinkStatus=async function(){
     var L=linkState();if(!L.created)return;
