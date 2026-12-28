@@ -231,7 +231,8 @@ function gaonEnsureKakaoApp(key) {
 
 // 고객 리포트 카드 공유는 공유 전용 앱으로 보낸다(로그인 앱 이름이 카드 하단에 뜨지 않게).
 window.gaonKakaoShareSendDefault = function(feed) {
-    if (!gaonEnsureKakaoApp(KAKAO_SHARE_JS_KEY)) return false;
+    if (!window.Kakao) throw new Error('카카오 SDK 없음');
+    if (!gaonEnsureKakaoApp(KAKAO_SHARE_JS_KEY)) throw new Error('공유 앱 초기화 실패');
     if (window.Kakao.Share && window.Kakao.Share.sendDefault) {
         window.Kakao.Share.sendDefault(feed);
         return true;
