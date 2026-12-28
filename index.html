@@ -7880,7 +7880,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v560'; window.GAON_VERSION=VER;
+var VER='v561'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -8925,6 +8925,102 @@ function mark(){
       }
       if(anc&&anc!==cal)anc.classList.add('v560-cal-head');
     }
+  }
+}
+var t=null;
+function schedule(){clearTimeout(t);t=setTimeout(mark,120);}
+document.addEventListener('DOMContentLoaded',mark);
+window.addEventListener('resize',schedule);
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+mark();
+})();
+</script>
+<!-- v561: v560 모바일 실패 항목 수정 (실제 마크업·특이도 기준, PC 무변경) -->
+<style id="gaon-v561-mobile-css">
+@media(max-width:900px){
+ /* 1) 상단 3탭: 설명 small은 기존 display:block 규칙(특이도 높음)을 이기도록 전체 조상+이중 :not */
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn small:not(#gd-none):not(#gd-none2),
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn .crm-mico:not(#gd-none):not(#gd-none2),
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn .crm-side-badge:not(#gd-none):not(#gd-none2){display:none !important;}
+ html body .crm-glass .crm-layout .crm-side:not(#gd-none):not(#gd-none2){display:flex !important;flex-direction:row !important;gap:6px !important;padding:10px 12px 4px !important;min-height:0 !important;}
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn:not(#gd-none):not(#gd-none2){flex:1 1 0 !important;width:auto !important;min-width:0 !important;height:40px !important;min-height:40px !important;max-height:40px !important;padding:0 2px !important;font-size:13px !important;font-weight:900 !important;letter-spacing:-.02em !important;justify-content:center !important;align-items:center !important;border-radius:999px !important;white-space:nowrap !important;overflow:hidden !important;box-sizing:border-box !important;}
+ html body .crm-glass .crm-layout .crm-side .crm-side-btn>span:not(#gd-none):not(#gd-none2){white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;min-width:0 !important;}
+ /* 2) 달력 컨트롤: 두 줄 그리드 (1줄 토글+일정등록, 2줄 이전/오늘/다음) */
+ html body .crm-glass #office-sub-calendar-view .v561-calhead:not(#gd-none):not(#gd-none2){display:block !important;margin-bottom:10px !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-title:not(#gd-none):not(#gd-none2){display:block !important;font-size:18px !important;padding:2px 0 8px !important;text-align:left !important;}
+ html body .crm-glass #office-sub-calendar-view .v561-calctlrow:not(#gd-none):not(#gd-none2){display:grid !important;grid-template-columns:1fr 1fr 1fr !important;grid-template-areas:"toggle toggle add" "prev now next" !important;gap:6px !important;margin-left:0 !important;width:100% !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-view-toggle:not(#gd-none):not(#gd-none2){grid-area:toggle !important;width:auto !important;height:42px !important;min-height:42px !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-view-toggle .crm-cal-view-thumb:not(#gd-none):not(#gd-none2){height:34px !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-view-toggle .crm-cal-ctl:not(#gd-none):not(#gd-none2){height:auto !important;min-height:0 !important;max-height:none !important;padding:0 4px !important;font-size:13px !important;line-height:1.2 !important;white-space:nowrap !important;overflow:visible !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-prev:not(#gd-none):not(#gd-none2){grid-area:prev !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-now:not(#gd-none):not(#gd-none2){grid-area:now !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-next:not(#gd-none):not(#gd-none2){grid-area:next !important;}
+ html body .crm-glass #office-sub-calendar-view .v561-caladd:not(#gd-none):not(#gd-none2){grid-area:add !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-prev:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-calendar-view #crm-cal-now:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-calendar-view #crm-cal-next:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-calendar-view .v561-caladd:not(#gd-none):not(#gd-none2){flex:none !important;width:100% !important;min-width:0 !important;height:40px !important;min-height:40px !important;padding:0 4px !important;font-size:13px !important;font-weight:800 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;border-radius:999px !important;box-sizing:border-box !important;}
+ /* 3) 종류 칩 축소 */
+ html body .crm-glass #office-sub-calendar-view #crm-cal-legend:not(#gd-none):not(#gd-none2){display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:6px !important;max-width:100% !important;margin:0 0 10px !important;padding:2px 18px 4px 0 !important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-legend .crm-cal-lg:not(#gd-none):not(#gd-none2){flex:0 0 auto !important;height:34px !important;min-height:34px !important;max-height:34px !important;padding:0 11px !important;font-size:12px !important;gap:5px !important;white-space:nowrap !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-cal-legend .crm-cal-lg-dot:not(#gd-none):not(#gd-none2){width:7px !important;height:7px !important;}
+ /* 4) 챙길 고객 바 */
+ html body .crm-glass #office-sub-calendar-view #crm-care-fold:not(#gd-none):not(#gd-none2){display:flex !important;align-items:center !important;gap:6px !important;width:100% !important;min-height:42px !important;padding:8px 46px 8px 13px !important;font-size:12.5px !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-care-fold b:not(#gd-none):not(#gd-none2){flex:none !important;white-space:nowrap !important;font-size:13px !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-care-fold #crm-care-fold-label:not(#gd-none):not(#gd-none2){flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;font-size:12px !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-care-fold .crm-care-fold-arr:not(#gd-none):not(#gd-none2){flex:none !important;white-space:nowrap !important;font-size:12.5px !important;}
+ /* 5) 달력 셀 */
+ html body .crm-glass #office-sub-calendar-view #crm-calendar .crm-cal-cell:not(#gd-none):not(#gd-none2){min-height:50px !important;height:auto !important;font-size:13px !important;padding:4px !important;box-sizing:border-box !important;}
+ /* 6) 필터: 화살표 공간 */
+ html body .crm-glass #office-sub-list-view #f_contract:not(#gd-none):not(#gd-none2),
+ html body .crm-glass #office-sub-list-view #f_doc:not(#gd-none):not(#gd-none2){height:40px !important;min-height:40px !important;font-size:12.5px !important;padding:0 20px 0 9px !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-list-view button[onclick*="sortCombinedCrm"]:not(#gd-none):not(#gd-none2){height:40px !important;min-height:40px !important;font-size:12.5px !important;padding:0 4px !important;box-sizing:border-box !important;}
+ /* 7) 도구 버튼 4개 균등 2열 (휴지통 부모 행에 JS 표시) */
+ html body .crm-glass #office-sub-list-view .office-box>div.v561-toolrow:not(#gd-none):not(#gd-none2){display:grid !important;grid-template-columns:1fr 1fr !important;gap:6px !important;width:100% !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-list-view .office-box>div.v561-toolrow>.form-control:not(#gd-none):not(#gd-none2){width:100% !important;min-width:0 !important;height:42px !important;min-height:42px !important;max-height:42px !important;padding:0 6px !important;font-size:13px !important;font-weight:800 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:4px !important;border-radius:999px !important;box-sizing:border-box !important;flex:none !important;}
+ /* 8) 백업 상태: 그리드로 제목+알약 한 줄 고정 */
+ html body .crm-glass #office-sub-list-view #v474-backup-bar:not(#gd-none):not(#gd-none2){display:grid !important;grid-template-columns:1fr auto !important;gap:6px 8px !important;align-items:center !important;padding:12px 14px !important;font-size:13px !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar>b:not(#gd-none):not(#gd-none2){grid-column:1 !important;order:0 !important;font-size:14px !important;white-space:nowrap !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar .v474-pill:not(#gd-none):not(#gd-none2){grid-column:2 !important;order:0 !important;justify-self:end !important;width:max-content !important;max-width:100% !important;flex:none !important;height:auto !important;min-height:0 !important;padding:3px 11px !important;font-size:12px !important;white-space:nowrap !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar>span:not(.v474-pill):not(.v474-msg):not(#gd-none):not(#gd-none2){grid-column:1 / -1 !important;order:0 !important;font-size:12.5px !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar>span[style*="flex:1"]:not(#gd-none):not(#gd-none2){display:none !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar .v474-btn:not(#gd-none):not(#gd-none2){order:0 !important;flex:none !important;width:100% !important;min-width:0 !important;height:40px !important;min-height:40px !important;padding:0 6px !important;font-size:12.5px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;text-align:center !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar label.v474-btn:not(#gd-none):not(#gd-none2){grid-column:1 / -1 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;}
+ html body .crm-glass #office-sub-list-view #v474-backup-bar .v474-msg:not(#gd-none):not(#gd-none2){grid-column:1 / -1 !important;order:0 !important;}
+}
+@media(max-width:420px){
+ /* 필터 2x2 (360px에서 4열은 화살표 공간 부족) */
+ html body .crm-glass #office-sub-list-view div:has(> #f_contract):not(#gd-none):not(#gd-none2){display:grid !important;grid-template-columns:1fr 1fr !important;gap:6px !important;width:100% !important;box-sizing:border-box !important;}
+ html body .crm-glass #office-sub-calendar-view #crm-calendar .crm-cal-cell:not(#gd-none):not(#gd-none2){min-height:48px !important;}
+}
+</style>
+<script id="gaon-v561-mobile-js">
+(function(){
+'use strict';
+function mark(){
+  var mq=window.matchMedia('(max-width:900px)').matches;
+  /* 도구 버튼 행: 휴지통(id) 부모가 실제 행. 라벨은 모바일에서만 짧게 */
+  var trash=document.getElementById('crm-trash-btn');
+  if(trash&&trash.parentElement){
+    trash.parentElement.classList.add('v561-toolrow');
+    Array.prototype.forEach.call(trash.parentElement.children,function(b){
+      Array.prototype.forEach.call(b.childNodes,function(n){
+        if(n.nodeType!==3)return;
+        if(!n.__v561orig)n.__v561orig=n.nodeValue;
+        var t=n.__v561orig;
+        if(mq)t=t.replace('암호화 파일 내보내기','암호화 내보내기').replace('암호화 파일 가져오기','암호화 가져오기');
+        if(n.nodeValue!==t)n.nodeValue=t;
+      });
+    });
+  }
+  /* 달력 컨트롤 구조 표시: 제목 부모=head, 토글 부모=컨트롤 행, 행 안 일정등록 버튼 */
+  var title=document.getElementById('crm-cal-title');
+  if(title&&title.parentElement)title.parentElement.classList.add('v561-calhead');
+  var toggle=document.getElementById('crm-cal-view-toggle');
+  if(toggle&&toggle.parentElement){
+    toggle.parentElement.classList.add('v561-calctlrow');
+    var add=toggle.parentElement.querySelector('.crm-cal-add');
+    if(add)add.classList.add('v561-caladd');
   }
 }
 var t=null;
