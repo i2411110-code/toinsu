@@ -4262,7 +4262,7 @@ window.initRptExcelModule = function () {
       throw new Error('kakao-unavailable');
     }catch(e){
       await window.rptExLinkCopy();
-      showToast('카카오 카드 공유를 열지 못해 링크를 복사했어요. 붙여넣으면 미리보기 형태로 떠요.');
+      showToast('카카오 카드 공유를 열지 못해 링크를 복사했어요.'+(e&&e.message&&e.message!=='kakao-unavailable'?' ('+e.message+')':''));
     }
   };
 

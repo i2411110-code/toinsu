@@ -214,7 +214,12 @@ function gaonEnsureKakaoApp(key) {
         if (window.Kakao.isInitialized() && typeof window.Kakao.cleanup === 'function') {
             window.Kakao.cleanup();
         }
-        if (window.Kakao.isInitialized()) return false; // 다른 앱으로 남은 상태면 잘못 보내지 않는다
+        if (window.Kakao.isInitialized() && gaonKakaoCurrentKey && gaonKakaoCurrentKey !== key) {
+            // cleanup이 없거나 실패하면 그대로 다시 초기화해 본다
+            try { window.Kakao.init(key); } catch (e2) { return false; }
+            gaonKakaoCurrentKey = key;
+            return window.Kakao.isInitialized();
+        }
         window.Kakao.init(key);
         gaonKakaoCurrentKey = key;
         return window.Kakao.isInitialized();
@@ -222,7 +227,7 @@ function gaonEnsureKakaoApp(key) {
         return false;
     }
 }
-gaonEnsureKakaoApp(KAKAO_JS_KEY);
+// 로그인 앱은 로그인 직전에만 초기화한다(공유 앱 전환 실패 방지)
 
 // 고객 리포트 카드 공유는 공유 전용 앱으로 보낸다(로그인 앱 이름이 카드 하단에 뜨지 않게).
 window.gaonKakaoShareSendDefault = function(feed) {
