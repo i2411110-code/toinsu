@@ -79,6 +79,18 @@ export default async function handler(req, res) {
   try {
     const col = db().collection(COLLECTION);
 
+    // ── 정적 이미지(base64 텍스트로 저장된 파일 디코딩) ──
+    if (req.method === 'GET' && req.query && req.query.img) {
+      const name = String(req.query.img);
+      if (!/^[a-z0-9-]+\.(?:jpg|png)$/.test(name)) return res.status(400).send('bad');
+      const r = await fetch('https://gaoninsu.vercel.app/icons/' + name);
+      if (!r.ok) return res.status(404).send('not found');
+      const txt = (await r.text()).trim();
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('Content-Type', name.endsWith('.png') ? 'image/png' : 'image/jpeg');
+      return res.status(200).send(Buffer.from(txt, 'base64'));
+    }
+
     // ── 공유 미리보기 이미지(로고) ──
     if (req.method === 'GET' && req.query && req.query.og) {
       const snap = await col.doc(String(req.query.og)).get();
@@ -92,7 +104,7 @@ export default async function handler(req, res) {
       }
       // 카카오는 SVG를 받지 않으므로 기본 로고 PNG로 보낸다
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      return res.redirect(302, '/icons/share-logo.png');
+      return res.redirect(302, '/api/report-link?img=share-logo.png');
     }
 
     // ── 공유 랜딩(메시지 미리보기: 첨부 이미지 + 자세히 보기 버튼) ──

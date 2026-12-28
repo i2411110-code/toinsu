@@ -265,6 +265,7 @@ function bindAcc(root){
 }
 function needHtml(html){
   return String(html||'')
+    .replace(/https:\/\/gaoninsu\.vercel\.app\/icons\/(need-[a-z-]+\.(?:jpg|png))(?:\?v=\d+)?/g,'https://gaoninsu.vercel.app/api/report-link?img=$1')
     .replace(/<script[\s\S]*?<\/script>/gi,'')
     .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'')
     .replace(/(font-size:15\.5px;font-weight:800;color:#191F28;line-height:1\.4;">)(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]\uFE0F?\s*)+/gu,'$1<span class="need-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>')
