@@ -4524,7 +4524,7 @@ window.initRptExcelModule = function () {
         : 'border:1.5px solid #3182F6;background:#EFF6FF;';
       return '<div style="width:calc(' + (100 / cols).toFixed(2) + '% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border-radius:12px;margin:3px;' + bc + '">'
         + '<div style="font-size:11.5px;font-weight:700;color:#4E5968;word-break:keep-all;letter-spacing:-0.5px;line-height:1.3;height:2.6em;display:flex;align-items:center;justify-content:center;">' + esc(it.name).replace('교통사고처리지원금','교통사고<br>처리지원금').replace('변호사선임비용','변호사<br>선임비용') + '</div>'
-        + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-0.3px;">' + (it.sum > 0 ? fmtMan(it.sum) : '—') + '</div>'
+        + '<div style="font-size:14.5px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-1px;white-space:nowrap;">' + (it.sum > 0 ? fmtMan(it.sum) : '—') + '</div>'
         + pill(it.status)
         + '</div>';
     }).join('');
