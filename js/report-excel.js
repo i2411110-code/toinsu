@@ -770,7 +770,7 @@
     var name = gState.customerName || '고객';
     var advisorName = getCurrentAdvisorName();
     var affil = linkAffilShort(L.affiliation) || '토스인슈어런스';
-    var purpose = CATEGORY_PURPOSE[gState.category] || '보험 점검';
+    var purpose = String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검') + ' 상담';
     var applyDT = String(gState.applyDateTime || '').trim();
     var lines = [];
     lines.push('안녕하세요, ' + name + '님.');
