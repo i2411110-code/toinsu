@@ -4206,6 +4206,8 @@ window.initRptExcelModule = function () {
       var txt=buildSmsMsg(L.created.url);
       try{await navigator.clipboard.writeText(txt);showToast('문자 문구가 복사됐어요. 문자 앱에 붙여넣어 보내세요.');}
       catch(e){prompt('문자 문구를 복사해 주세요.',txt);}
+    }else if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches){
+      showToast('링크를 만들었어요. 아래 카카오톡 카드로 보내기 버튼을 눌러주세요.');
     }else await window.rptExLinkKakao();
   };
   window.rptExLinkStatus=async function(){
