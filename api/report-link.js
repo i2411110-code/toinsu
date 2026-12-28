@@ -90,13 +90,9 @@ export default async function handler(req, res) {
         res.setHeader('Content-Type', m[1]);
         return res.status(200).send(Buffer.from(m[2], 'base64'));
       }
-      const name = esc((snap.data().data || {}).affiliationShort || '분석 결과');
-      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-      return res.status(200).send(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800">'
-        + '<rect width="800" height="800" fill="#f7f8fa"/>'
-        + '<text x="400" y="360" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="800" fill="#191f28">' + name + '</text>'
-        + '<text x="400" y="440" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#3182f6">분석 결과가 준비됐어요</text></svg>');
+      // 카카오는 SVG를 받지 않으므로 기본 로고 PNG로 보낸다
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.redirect(302, '/icons/my-logo.png');
     }
 
     // ── 공유 랜딩(메시지 미리보기: 첨부 이미지 + 자세히 보기 버튼) ──

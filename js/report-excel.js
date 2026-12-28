@@ -3407,7 +3407,7 @@ window.initRptExcelModule = function () {
     {id:'need',name:'니즈환기 카드',tag:'DB 분석',desc:'보낼 카드를 골라요. 고른 카드만 링크에 들어가요.',place:'main'},
     {id:'must',name:'필수보장 카드',tag:'이미지 카드',desc:'고객이 누르면 한 화면에 다 들어오게 커져요.',place:'main'},
   ];
-  function linkAffilShort(v){return String(v||'').split('/')[0].trim();}
+  function linkAffilShort(v){var a=String(v||'').split('/')[0].trim();return a==='가온사업단'?'토스인슈어런스':a;}
   // v517 설정 기억: 제작 설정만 로그인 계정별로 이 기기에 저장한다.
   // 고객 이름·보장 내용·링크·비밀번호 값은 저장하지 않는다(비밀번호 방식만 저장).
   var LINK_CARD_GREETING='자세히 보기를 눌러 확인해 주세요.';
