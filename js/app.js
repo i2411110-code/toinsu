@@ -2310,6 +2310,7 @@ window.renderCombinedCrmList = function() {
 
 
 // v458 실손 청구 문구 만들기 (주민번호·계좌는 저장된 고객 정보에서만 사용)
+// v598: 보험사별 별도 문구가 아니라 한 문구 안에서 줄이 이어 붙음. 실비 보험사·은행·계좌 자동 매핑, 예금주 포함.
 window.openCrmClaimText = function(name) {
     if (!window.crmCanClaimText()) return;
     const d = (window.globalClientRegistry || {})[name]; if (!d) return;
@@ -2319,6 +2320,7 @@ window.openCrmClaimText = function(name) {
     const insurers = ['메리츠화재','현대해상','삼성화재','DB손해보험','KB손해보험','한화손해보험','롯데손해보험','흥국화재','MG손해보험','라이나생명','라이나손해보험','삼성생명','한화생명','교보생명','신한라이프','동양생명','미래에셋생명','ABL생명','NH농협생명','KB라이프생명','흥국생명','푸본현대생명','iM라이프','처브라이프','AIA생명','메트라이프생명','KDB생명','하나생명','DB생명'];
     if (sb.insurer && !insurers.includes(sb.insurer)) insurers.unshift(sb.insurer);
     const contents = {};
+    const order = []; // 추가 보험사는 누른 순서대로 이어 붙음
     let silsonOn = true; // v464: 실손 체크는 계좌 바로 아래 하나만
     const account = [sb.bank, sb.account].filter(Boolean).join(' ');
     const modal = document.createElement('div');
@@ -2329,47 +2331,63 @@ window.openCrmClaimText = function(name) {
       + '<label>은행 / 계좌 <span class="crm-claim-auto">고객관리에서 자동 매핑</span></label>'
       + '<input id="crm-claim-account" readonly value="' + esc(account) + '" placeholder="고객관리 실비 정보에 계좌가 없어요">'
       + '<label class="crm-claim-silson crm-claim-silson-main"><input type="checkbox" id="crm-claim-silson" checked> 실손</label>'
-      + '<label>보험사 선택 (여러 곳 가능)</label><div class="crm-claim-insurers">'
-      + insurers.map(v => '<label class="crm-claim-check-item"><input type="checkbox" class="crm-claim-ins" value="' + esc(v) + '"' + (v === sb.insurer ? ' checked' : '') + '> ' + esc(v) + '</label>').join('')
+      + '<label>추가 청구 보험사 (여러 곳 가능)</label><div class="crm-claim-insurers">'
+      + insurers.map(v => '<label class="crm-claim-check-item"><input type="checkbox" class="crm-claim-ins" value="' + esc(v) + '"> ' + esc(v) + '</label>').join('')
       + '</div><div id="crm-claim-details"></div>'
       + '<p class="crm-claim-rule">라이나생명·라이나손해보험은 고객 번호, 그 외 보험사는 로그인한 사용자 번호가 들어가요.</p>'
-      + '<label>보험사별 완성 문구</label><div id="crm-claim-results"></div></div>';
+      + '<label>완성 문구</label><div id="crm-claim-results"></div></div>';
     document.body.appendChild(modal);
     const $ = id => document.getElementById(id);
-    const chosen = () => [...modal.querySelectorAll('.crm-claim-ins:checked')].map(x => x.value);
     const render = () => {
-        const list = chosen();
+        const list = order.slice();
         $('crm-claim-details').innerHTML = list.map(ins => {
             return '<div class="crm-claim-detail"><b>' + esc(ins) + ' 내용</b>'
             + '<input data-content="' + esc(ins) + '" value="' + esc(contents[ins] || '') + '" placeholder="예: 수술비, 진단비"></div>';
         }).join('');
-        if (!list.length) { $('crm-claim-results').innerHTML = '<p class="crm-claim-empty">보험사를 한 곳 이상 선택해 주세요.</p>'; return; }
-        $('crm-claim-results').innerHTML = list.map((ins, idx) => {
-            const isLina = ins.startsWith('라이나');
-            const phone = isLina ? (d.phone || '') : (window.currentUserPhone || '');
-            const holder = sb.holder || name;
-            let content = (contents[ins] || '').trim();
-            if (silsonOn) content = content.replace(/^실손\s*/, '');
-            const text = '성함: ' + name + '\n주민번호: ' + (d.idnum || '') + '\n'
-                + account + (account ? ' (' + holder + ')' : '') + '\n휴대폰: ' + phone
-                + '\n\n' + ins + (silsonOn ? ' 실손' : '') + '\n' + content + ' 청구 부탁드립니다!';
-            const warn = (!d.idnum || !account || !phone) ? '<p class="crm-claim-warn">비어 있는 정보가 있어요. 고객 정보·마이페이지 번호를 확인해 주세요.</p>' : '';
-            return '<div class="crm-claim-result"><b>' + esc(ins) + '</b> <span class="crm-claim-auto">' + (isLina ? '고객 번호' : '로그인 번호') + '</span>'
-                + '<textarea id="crm-claim-res-' + idx + '" rows="9" readonly>' + esc(text) + '</textarea>' + warn
-                + '<div class="crm-claim-actions"><button type="button" class="crm-claim-copy" data-idx="' + idx + '">이 문구 복사</button><span id="crm-claim-state-' + idx + '"></span></div></div>';
-        }).join('');
+        const lines = [], warns = [];
+        const silsonLine = silsonOn && sb.insurer;
+        if (silsonLine) lines.push('(' + sb.insurer + ') 실손');
+        if (silsonOn && !sb.insurer) warns.push('실비 정보가 없어 실손 줄을 뺐어요. 고객관리 실비 정보를 먼저 입력해 주세요.');
+        const whats = [];
+        list.forEach(ins => {
+            const content = (contents[ins] || '').trim().replace(/^실손\s*/, '');
+            lines.push('(' + ins + ')' + (content ? ' ' + content : ''));
+            if (content) whats.push(content);
+            if (!content) warns.push(ins + ' 내용을 입력해 주세요.');
+        });
+        const hasLina = list.some(v => v.startsWith('라이나'));
+        const onlyLina = list.length > 0 && list.every(v => v.startsWith('라이나')) && !silsonLine;
+        const phone = onlyLina ? (d.phone || '') : (window.currentUserPhone || '');
+        if (hasLina && !onlyLina) warns.push('라이나와 다른 보험사가 섞여 있어 로그인 번호를 넣었어요. 라이나 쪽 번호를 확인해 주세요.');
+        if (!d.idnum) warns.push('주민번호가 비어 있어요. 고객 정보를 확인해 주세요.');
+        if (!account) warns.push('계좌가 비어 있어요. 고객관리 실비 정보를 확인해 주세요.');
+        if (!phone) warns.push('휴대폰 번호가 비어 있어요. ' + (onlyLina ? '고객 정보' : '마이페이지 번호') + '를 확인해 주세요.');
+        const holder = sb.holder || name;
+        const acctLine = sb.account ? ((sb.bank ? '(' + sb.bank + ') ' : '') + sb.account + ' (' + holder + ')') : '';
+        const head = '성함: ' + name + '\n주민번호: ' + (d.idnum || '') + '\n휴대폰: ' + phone + '\n계좌번호 : ' + acctLine;
+        const text = lines.length ? head + '\n\n' + lines.join('\n') + '\n\n청구 부탁드립니다 !' : head + '\n\n(청구 내용이 없어요)';
+        const insLabel = lines.map(v => v.replace(/^\(([^)]+)\).*$/, '$1')).join(', ');
+        $('crm-claim-results').innerHTML = '<div class="crm-claim-result" data-ins="' + esc(insLabel) + '" data-what="' + esc(whats.join(', ')) + '">'
+            + '<textarea id="crm-claim-res-0" rows="11" readonly>' + esc(text) + '</textarea>'
+            + (warns.length ? '<p class="crm-claim-warn">' + warns.map(esc).join('<br>') + '</p>' : '')
+            + '<div class="crm-claim-actions"><button type="button" class="crm-claim-copy" data-idx="0"' + (lines.length ? '' : ' disabled') + '>문구 복사</button><span id="crm-claim-state-0"></span></div></div>';
     };
     modal.addEventListener('input', e => {
         if (e.target.dataset && e.target.dataset.content) { contents[e.target.dataset.content] = e.target.value; const v=e.target.value, k=e.target.dataset.content; render(); const n=modal.querySelector('[data-content="'+k+'"]'); if(n){n.focus(); n.setSelectionRange(v.length,v.length);} }
         else if (e.target.id === 'crm-claim-silson') { silsonOn = e.target.checked; render(); }
-        else if (e.target.classList.contains('crm-claim-ins')) render();
+        else if (e.target.classList.contains('crm-claim-ins')) {
+            const v = e.target.value, i = order.indexOf(v);
+            if (e.target.checked && i < 0) order.push(v);
+            if (!e.target.checked && i >= 0) order.splice(i, 1);
+            render();
+        }
     });
     modal.addEventListener('click', async e => {
-        if (e.target.classList && e.target.classList.contains('crm-claim-copy')) {
-            const idx = e.target.dataset.idx, ta = $('crm-claim-res-' + idx);
+        if (e.target.classList && e.target.classList.contains('crm-claim-copy') && !e.target.disabled) {
+            const ta = $('crm-claim-res-0');
             try { await navigator.clipboard.writeText(ta.value); }
             catch (err) { ta.select(); document.execCommand('copy'); }
-            $('crm-claim-state-' + idx).textContent = '복사됐어요.';
+            $('crm-claim-state-0').textContent = '복사됐어요.';
         }
     });
     $('crm-claim-close').onclick = () => modal.remove();

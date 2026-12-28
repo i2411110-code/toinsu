@@ -2825,7 +2825,7 @@ window.navTool = function (page, arg) {
         </script>
 
         <script src="./js/access-crypto.js?v=478"></script>
-        <script src="./js/app.js?v=596" type="module"></script>
+        <script src="./js/app.js?v=598" type="module"></script>
                     <style id="gaon-dark-css">
 html.gaon-dark body{background:#081A36 !important;color:#F1F5F9 !important;}
 html.gaon-dark .sub-page,html.gaon-dark .toss-card,html.gaon-dark .office-box,html.gaon-dark .cal-card,html.gaon-dark .todo-side-panel,html.gaon-dark #cal-fc-wrap,html.gaon-dark #cal-user-my,html.gaon-dark #cal-admin-all{background:#10294E !important;color:#F1F5F9 !important;border-color:#1E3E6E !important;}
@@ -7487,6 +7487,7 @@ html body .crm-claim-quick button:not(#gd-none){border:1px solid rgba(125,211,25
 html body .crm-claim-quick button:hover:not(#gd-none){background:rgba(56,189,248,.22);}
 html body .crm-claim-copy:not(#gd-none){border:0;border-radius:999px;padding:11px 18px;background:linear-gradient(135deg,#2563EB,#0EA5E9);color:#fff;font-weight:800;cursor:pointer;}
 html body .crm-claim-copy:hover:not(#gd-none){filter:brightness(1.15);}
+html body .crm-claim-copy:disabled:not(#gd-none){opacity:.45;cursor:not-allowed;filter:none;}
 html body .crm-claim-empty:not(#gd-none),html body .crm-claim-warn:not(#gd-none){font-size:13px;line-height:1.6;opacity:.85;}
 @media(max-width:900px){
  html body .crm-glass #combined-crm-tbody tr.crm-no-claim:not(#gd-none):not(#gd-none2){grid-template-areas:"name name name name name" "phone phone phone phone phone" "contract doc . godeung edit" "record record record record record" "meta meta meta meta meta" !important;}
@@ -7880,7 +7881,7 @@ html body .v474-table td:not(#gd-none){padding:11px 10px;border-bottom:1px solid
 <script id="gaon-v474-js">
 (function(){
 'use strict';
-var VER='v597'; window.GAON_VERSION=VER;
+var VER='v598'; window.GAON_VERSION=VER;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function email(){return window.__currentUserEmail||''}
 function isAdmin(){try{return !!(window.GaonAccess&&window.GaonAccess.isAdmin&&window.GaonAccess.isAdmin())}catch(e){return false}}
@@ -7965,9 +7966,9 @@ document.addEventListener('click',function(e){
  var btn=e.target.closest&&e.target.closest('.crm-claim-copy');if(!btn)return;
  var m=document.getElementById('crm-claim-text-modal');if(!m)return;
  var name=(m.querySelector('#crm-claim-name')||{}).value||'';
- var res=btn.closest('.crm-claim-result');var ins=res?(res.querySelector('b')||{}).textContent||'':'';
+ var res=btn.closest('.crm-claim-result');var ins=res?(res.dataset.ins||(res.querySelector('b')||{}).textContent||''):'';
  var inp=m.querySelector('[data-content="'+CSS.escape(ins)+'"]');
- var h=loadHist();h.unshift({at:Date.now(),name:name,ins:ins,what:inp?inp.value:''});saveHist(h);
+ var h=loadHist();h.unshift({at:Date.now(),name:name,ins:ins,what:(res&&res.dataset.what)||(inp?inp.value:'')});saveHist(h);
 },true);
 window.openClaimTextHistory=function(){
  var h=loadHist();
