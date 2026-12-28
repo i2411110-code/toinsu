@@ -775,7 +775,7 @@
     var lines = [];
     lines.push('안녕하세요, ' + name + '님.');
     lines.push('');
-    lines.push((applyDT ? applyDT + '에 토스 어플을 통해 요청주신 "' + purpose + ' 상담"으로 ' : '토스 어플을 통해 요청주신 "' + purpose + ' 상담"으로 ')
+    lines.push((applyDT ? applyDT + '에 토스 어플을 통해 요청주신 "' + purpose + '"으로 ' : '토스 어플을 통해 요청주신 "' + purpose + '"으로 ')
       + '상담 진행을 도와드릴 ' + affil + (advisorName && advisorName !== '어드바이저' ? ' ' + advisorName : '') + ' 어드바이저입니다.');
     lines.push('');
     lines.push('카카오톡 친구 추가가 안 되어 문자로 연락드립니다.');
