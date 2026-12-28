@@ -5181,9 +5181,9 @@ if (nextBud !== curBud) {
     var ratio = ratioMap[cfg.title.replace(' 점검', '')];
     if (ratio && needs.length) {
       body += card(cardTitle('📊 ' + ratio[0], ratio[1])
-        + '<img src="https://gaoninsu.vercel.app/icons/' + ratio[2] + '" alt="' + ratio[0] + '" style="width:100%;border-radius:12px;margin-top:12px;display:block;">'
+        + '<img src="https://gaoninsu.vercel.app/icons/' + ratio[2] + '?v=581" alt="' + ratio[0] + '" style="width:100%;border-radius:12px;margin-top:12px;display:block;">'
         + '<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:800;color:#3182F6;font-size:14px;list-style:none;">상세 보기 ›</summary>'
-        + '<img src="https://gaoninsu.vercel.app/icons/' + ratio[3] + '" alt="진단비 보장범위" style="width:100%;border-radius:12px;margin-top:10px;display:block;"></details>');
+        + '<img src="https://gaoninsu.vercel.app/icons/' + ratio[3] + '?v=581" alt="진단비 보장범위" style="width:100%;border-radius:12px;margin-top:10px;display:block;"></details>');
     }
 
     // 4) 잘 준비된 항목
