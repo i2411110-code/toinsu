@@ -4522,7 +4522,7 @@ window.initRptExcelModule = function () {
       var bc = it.status === 'unregistered' ? 'border:1.5px solid #F04452;background:#FFF5F5;'
         : it.status === 'low' ? 'border:1.5px solid #F79009;background:#FFFAEB;'
         : 'border:1.5px solid #3182F6;background:#EFF6FF;';
-      return '<div style="width:calc(' + (100 / cols).toFixed(2) + '% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border-radius:12px;margin:3px;' + bc + '">';
+      return '<div style="width:calc(' + (100 / cols).toFixed(2) + '% - 6px);box-sizing:border-box;padding:10px 4px;text-align:center;border-radius:12px;margin:3px;' + bc + '">'
         + '<div style="font-size:13px;font-weight:700;color:#4E5968;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;">' + esc(it.name) + '</div>'
         + '<div style="font-size:17px;font-weight:800;color:#191F28;margin:5px 0 8px;letter-spacing:-0.3px;">' + (it.sum > 0 ? fmtMan(it.sum) : '—') + '</div>'
         + pill(it.status)
