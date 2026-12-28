@@ -4258,6 +4258,9 @@ window.initRptExcelModule = function () {
       buttons:[{title:'자세히 보기',link:{mobileWebUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id),webUrl:'https://gaoninsu.vercel.app/report.html?id='+encodeURIComponent(L.created.id)}}]
     };
     try{
+      var _pw=window.open('about:blank','_blank','width=10,height=10');
+      if(!_pw)throw new Error('브라우저가 팝업을 막고 있어요');
+      _pw.close();
       if(window.gaonKakaoShareSendDefault&&window.gaonKakaoShareSendDefault(feed))return;
       throw new Error('kakao-unavailable');
     }catch(e){
