@@ -852,23 +852,54 @@
     },
   };
 
-  function buildQuestionMsg(category, name) {
+  var CATEGORY_QUESTION_B = {
+    '보장부족': ['암·뇌·심장 같은 큰 병 진단비가 부족한 건 아닌지 걱정돼요','수술비·입원비처럼 자주 나가는 병원비 보장이 빠진 건 아닌지 궁금해요','어떤 보장이 구체적으로 비어 있는지 정확히 모르겠어요'],
+    '실비부족': ['현재 실비가 없어서 병원비 부담이 될까 봐 걱정돼요','기존 실비의 보장 범위나 갱신 보험료가 괜찮은지 궁금해요','실비 외에 함께 챙겨야 할 보장이 무엇인지 알고 싶어요'],
+    '종합분석': ['전체적으로 균형이 잘 맞는지, 부족한 곳은 없는지 궁금해요','겹치는 보장이나 불필요한 특약이 섞여 있는지 점검하고 싶어요','지금 내는 보험료 대비 효율이 괜찮은지 확인하고 싶어요'],
+    '보장과잉': ['매달 나가는 보험료가 부담되어 줄일 수 있는지 궁금해요','중복으로 들어가 있거나 뺄 수 있는 특약이 무엇인지 알고 싶어요','해지하거나 줄여도 괜찮은 보험과 유지해야 할 보험을 구분하고 싶어요'],
+    '또래월보험비교': ['내 나이대 평균보다 부족한 보장이 무엇인지 궁금해요','또래에 비해 보험료를 너무 많이(혹은 적게) 내고 있는 건 아닌지 궁금해요','요즘 또래들이 가장 많이 챙기는 필수 보장이 무엇인지 알고 싶어요']
+  };
+  function questionStyle() {
+    if (gState && gState.qStyle) return gState.qStyle;
+    return ((gState && gState.age) || 40) >= 40 ? 'a' : 'b';
+  }
+  window.rptExQuestionStyle = function (st) {
+    if (gState) gState.qStyle = st;
+    if (typeof renderReportLink === 'function') renderReportLink();
+  };
+  window.rptExQuestionCustom = function (v) {
+    try { localStorage.setItem('gaon-q-custom', v); } catch (e) {}
+  };
+  function buildQuestionMsg(category, name, channel, style) {
+    style = style || questionStyle();
+    var nm = name || '고객';
+    if (style === 'custom') {
+      var saved = '';
+      try { saved = localStorage.getItem('gaon-q-custom') || ''; } catch (e) {}
+      return saved.replace(/\{고객명\}/g, nm);
+    }
+    var isSms = channel === 'sms';
+    if (style === 'b') {
+      var opts = CATEGORY_QUESTION_B[category] || CATEGORY_QUESTION_B['종합분석'];
+      return [nm + '님, 분석표 받아보시니 어떠셨나요?',
+        '용어가 좀 어려워서 한눈에 안 들어오실 수도 있어요.', '',
+        '혹시 아래 중에 마음에 걸리는 게 있으신가요?',
+        '1️⃣ ' + opts[0], '2️⃣ ' + opts[1], '3️⃣ ' + opts[2], '',
+        '편하게 번호와 원하시는 방법',
+        isSms ? '✉️ 문자 or 📞 전화' : '💬 카톡 or 📞 전화',
+        '가능하신 시간을 남겨주시면 핵심만 콕 집어서 설명해 드릴게요!',
+        '예) 1번, ' + (isSms ? '문자' : '카톡') + ', 내일 오후 3시', '',
+        '(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)'].join('\n');
+    }
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
-    var lines = [];
-    lines.push((name ? name + '님 ' : '') + '첨부해드린 분석표를 바탕으로 자세한 안내 드리기 전에 질문 한가지만 드리겠습니다!');
-    lines.push('');
-    lines.push('1️⃣ ' + meta.options[0]);
-    lines.push('2️⃣ ' + meta.options[1]);
-    lines.push('3️⃣ ' + meta.options[2]);
-    lines.push('');
-    lines.push('번호만 편하게 답장해 주시면, 해당 부분 핵심 위주로 상담 진행 전화 드리겠습니다 :)');
-    lines.push('');
-    lines.push('전화는 1~3일 안으로 드릴 예정이에요. 상담 가능하신 시간을 남겨주시면, 그 시간에 맞춰 보다 빠르게 안내드리겠습니다.');
-    lines.push('');
-    lines.push('감사합니다.');
-    lines.push('');
-    lines.push('(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)');
-    return lines.join('\n');
+    return [nm + '님, 분석 결과를 확인하시면서 가장 궁금하신 부분은 어떤 부분이신가요?', '',
+      '1️⃣ ' + meta.options[0], '2️⃣ ' + meta.options[1], '3️⃣ ' + meta.options[2], '',
+      '편하신 상담 방법과 시간도 함께 남겨주세요!',
+      'A. 전화  B. ' + (isSms ? '문자' : '카카오톡') + '  C. 대면',
+      '(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)', '',
+      '편하게 번호와 알파벳으로 답장해 주시면 됩니다.',
+      '예) 1, B, 수요일 오후 2시', '',
+      '확인 후 선택하신 방법으로 순차적으로 연락드리겠습니다.'].join('\n');
   }
   // ─── 발송 순서 1/3/5단계 멘트를 화면에 갱신  ───
   function refreshFlowMessages() {
@@ -3709,7 +3740,7 @@ window.initRptExcelModule = function () {
       +[['kakao','카카오톡'],['sms','문자']].map(function(o){
         return '<button type="button" class="'+((L.channel||'kakao')===o[0]?'on':'')+'" onclick="window.rptExLinkField(\'channel\',\''+o[0]+'\',true)">'+o[1]+'</button>';
       }).join('')+'</div>'
-      +(L.channel==='sms'?'<label>1단계 · 명함과 인사</label><textarea id="rptex-sms-1" readonly rows="6" style="width:100%;box-sizing:border-box">'+esc(buildSmsGreetMsg())+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-1\')">1단계 문구 복사</button></div><label>2단계 · 분석 결과 링크</label><textarea id="rptex-sms-2" readonly rows="8" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-2\')">2단계 문구 복사</button></div><label>3단계 · 질문</label><textarea id="rptex-sms-3" readonly rows="12" style="width:100%;box-sizing:border-box">'+esc(buildQuestionMsg(gState.category,gState.customerName))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-3\')">3단계 문구 복사</button></div>':'')
+      +(L.channel==='sms'?'<label>1단계 · 명함과 인사</label><textarea id="rptex-sms-1" readonly rows="6" style="width:100%;box-sizing:border-box">'+esc(buildSmsGreetMsg())+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-1\')">1단계 문구 복사</button></div><label>2단계 · 분석 결과 링크</label><textarea id="rptex-sms-2" readonly rows="8" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-2\')">2단계 문구 복사</button></div><label>3단계 · 질문</label><textarea id="rptex-sms-3" readonly rows="12" style="width:100%;box-sizing:border-box">'+esc(buildQuestionMsg(gState.category,gState.customerName,'sms'))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-3\')">3단계 문구 복사</button></div>':'')
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
         return '<option value="'+o[0]+'"'+(L.days===o[0]?' selected':'')+'>'+o[1]+'</option>';
@@ -3744,7 +3775,8 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-note">선택한 내용만 잠시 보관되고 기간이 끝나면 열 수 없어요. 수정 후에는 ‘같은 링크에 반영’을 눌러야 해요.</div>'
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>6</span>상담 질문</h4>'
-      +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="5">'+esc(buildQuestionMsg(gState.category, gState.customerName))+'</textarea>'
+      +'<div class="rptex-link-seg">'+[['a','A 격식 있게 (40~60대 추천)'],['b','B 친근하게 (20~30대 추천)'],['custom','+ 나만의 멘트']].map(function(o){return '<button type="button" class="'+(questionStyle()===o[0]?'on':'')+'" onclick="window.rptExQuestionStyle(\''+o[0]+'\')">'+o[1]+'</button>';}).join('')+'</div>'
+      +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="12" '+(questionStyle()==='custom'?'placeholder="나만의 멘트를 적어두면 이 기기에 저장돼요. {고객명}이라고 적으면 이름이 자동으로 들어가요." oninput="window.rptExQuestionCustom(this.value)"':'readonly')+'>'+esc(buildQuestionMsg(gState.category, gState.customerName, L.channel))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-flow-q\')">상담 질문 복사</button>'
       +'<button type="button" onclick="window.rptExCopyAgeGuideImage()">연령대별 가이드 이미지 복사</button></div>'
       +'<div class="rptex-link-note">상담 질문은 링크에 넣지 않고 필요할 때만 복사해 보내요.</div></div></div>'
