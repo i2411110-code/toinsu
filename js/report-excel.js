@@ -855,11 +855,11 @@
   function buildQuestionMsg(category, name) {
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
     var lines = [];
-    lines.push((name ? name + '님 ' : '') + '첨부해드린 분석표를 바탕으로 자세한 상담 드리기 전에 질문 한가지만 드리겠습니다!');
+    lines.push((name ? name + '님 ' : '') + '첨부해드린 분석표를 바탕으로 자세한 안내 드리기 전에 질문 한가지만 드리겠습니다!');
     lines.push('');
-    lines.push('1 ' + meta.options[0]);
-    lines.push('2 ' + meta.options[1]);
-    lines.push('3 ' + meta.options[2]);
+    lines.push('1️⃣ ' + meta.options[0]);
+    lines.push('2️⃣ ' + meta.options[1]);
+    lines.push('3️⃣ ' + meta.options[2]);
     lines.push('');
     lines.push('번호만 편하게 답장해 주시면, 해당 부분 핵심 위주로 상담 진행 전화 드리겠습니다 :)');
     lines.push('');
