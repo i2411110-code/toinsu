@@ -768,14 +768,14 @@
   function buildSmsGreetMsg() {
     var name = gState.customerName || '고객';
     var advisorName = getCurrentAdvisorName();
-    var purpose = String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검');
+    var purpose = CATEGORY_PURPOSE[String(gState.purposeLabel || '').trim()] || String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검');
     return '안녕하세요! ' + name + '님.\n\n토스 앱으로 신청하신 "' + purpose + '" 상담 진행을 맡은 '
       + (advisorName && advisorName !== '어드바이저' ? advisorName + ' ' : '') + '어드바이저입니다.\n\n안심하시고 상담 진행하실 수 있도록 명함 첨부해드립니다.';
   }
 
   function buildSmsMsg(url) {
     var L = linkState();
-    var purpose = String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검');
+    var purpose = CATEGORY_PURPOSE[String(gState.purposeLabel || '').trim()] || String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검');
     var applyDT = String(gState.applyDateTime || '').trim();
     var lines = [];
     lines.push((applyDT ? applyDT + '에 ' : '') + '토스 어플을 통해 요청주신 "' + purpose + '" 관련하여 분석결과 첨부해드립니다.');
@@ -3685,7 +3685,7 @@ window.initRptExcelModule = function () {
     var created=L.created;
     var phoneCollapsed=(L.previewCollapsed===true)||(L.previewCollapsed===undefined&&window.innerWidth<=980);
     var greetEl=document.getElementById('rptex-flow-greet');
-    var directGreet=(greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState);
+    var directGreet=L.channel==='sms'?buildSmsGreetMsg():((greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState));
     var biz=loadBizCard();
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
       +'<div class="rptex-link-head" style="position:sticky;top:0;z-index:5;background:inherit"><div style="flex:1"><b>고객 안내 페이지 만들기</b><div>명함·첫 인삿말은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
@@ -3740,7 +3740,7 @@ window.initRptExcelModule = function () {
       }).join('')+'</div></div></div>'
       +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(4)"><span>4</span>더보기 메뉴 편집<span class="rptex-fold-sum">'+esc((L.menus||[]).filter(function(m){return m.on;}).map(function(m){return m.label;}).join(' · '))+'</span><span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[4])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[4])?'block':'none')+'">'+pageChk+'</div></div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
-      +(L.channel==='sms'?'<label>1단계 · 명함과 인사</label><textarea id="rptex-sms-1" readonly rows="6" style="width:100%;box-sizing:border-box">'+esc(buildSmsGreetMsg())+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-1\')">1단계 문구 복사</button></div><label>2단계 · 분석 결과 링크</label><textarea id="rptex-sms-2" readonly rows="8" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-2\')">2단계 문구 복사</button></div><label>3단계 · 질문</label><textarea id="rptex-sms-3" readonly rows="12" style="width:100%;box-sizing:border-box">'+esc(buildQuestionMsg(gState.category,gState.customerName,'sms'))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-3\')">3단계 문구 복사</button></div>':'')
+      +(L.channel==='sms'?'<label>문자 링크 문구</label><textarea id="rptex-sms-2" readonly rows="8" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-2\')">문자 링크 문구 복사</button></div>':'')
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
         return '<option value="'+o[0]+'"'+(L.days===o[0]?' selected':'')+'>'+o[1]+'</option>';
