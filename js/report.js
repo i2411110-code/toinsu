@@ -33,12 +33,7 @@
 
   function getRptHTML() {
     return `
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-      <div style="font-size:18px;font-weight:700;color:#001E42;">
-        <i class="bi bi-file-earmark-bar-graph-fill" style="color:#3182F6;margin-right:6px;"></i>
-        보장분석 리포트 생성기
-      </div>
-    </div>
+    
     <div id="rpt-mode-excel-panel"></div>`;
   }
 
