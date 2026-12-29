@@ -3688,13 +3688,15 @@ window.initRptExcelModule = function () {
     var directGreet=(greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState);
     var biz=loadBizCard();
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
-      +'<div class="rptex-link-head"><div><b>고객 안내 페이지 만들기</b><div>첫 인삿말·명함은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
-      +'<div class="rptex-link-note" style="margin-top:6px">디자인·메뉴·자료 선택 같은 제작 설정은 이 기기에 자동 저장돼 다음 고객부터 그대로 불러와요. 고객 정보와 비밀번호 값은 저장하지 않아요.</div></div>'
-      +'<button type="button" class="rptex-link-reset-btn" onclick="window.rptExLinkResetSettings()">설정 기본값으로</button></div>'
-      +'<div class="rptex-link-card"><h4><span>먼저</span>첫 인삿말·명함 직접 보내기</h4>'
-      +'<div class="rptex-link-note" style="margin-top:0">① 첫 인삿말 복사 → 붙여넣기, ② 명함 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
-      +'<label>첫 인삿말</label><textarea id="rptex-link-greet-direct" rows="4" oninput="window.rptExLinkDirectGreet(this.value)">'+esc(directGreet)+'</textarea>'
-      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-link-greet-direct\')">첫 인삿말 복사</button></div>'
+      +'<div class="rptex-link-head" style="position:sticky;top:0;z-index:5;background:inherit"><div style="flex:1"><b>고객 안내 페이지 만들기</b><div>명함·첫 인삿말은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
+      +'<div class="rptex-link-note" style="margin-top:6px">디자인·메뉴·자료 선택 같은 제작 설정은 이 기기에 자동 저장돼 다음 고객부터 그대로 불러와요. 고객 정보와 비밀번호 값은 저장하지 않아요.</div>'
+      +'<label>보낼 방법</label><div class="rptex-link-seg">'
+      +[['kakao','카카오톡으로 보내기'],['sms','문자로 보내기']].map(function(o){
+        return '<button type="button" class="'+((L.channel||'kakao')===o[0]?'on':'')+'" onclick="window.rptExLinkField(\'channel\',\''+o[0]+'\',true)">'+o[1]+'</button>';
+      }).join('')+'</div></div>'
+      +'<button type="button" class="rptex-link-reset-btn" title="초기화" aria-label="초기화" style="font-size:18px;width:40px;height:40px;border-radius:50%;padding:0;flex:none" onclick="window.rptExLinkResetSettings()">↺</button></div>'
+      +'<div class="rptex-link-card"><h4><span>먼저</span>명함·첫 인삿말 직접 보내기</h4>'
+      +'<div class="rptex-link-note" style="margin-top:0">① 명함 복사 → 붙여넣기, ② 첫 인삿말 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
       +'<label>내 명함</label>'
       +(biz?'<img src="'+biz+'" alt="내 명함" style="max-width:260px;width:100%;border:1px solid rgba(125,211,252,.4);border-radius:10px;display:block">'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyBizCard()">명함 이미지 복사</button>'
@@ -3702,6 +3704,8 @@ window.initRptExcelModule = function () {
         +'<button type="button" onclick="window.rptExDeleteBizCard()">삭제</button></div>'
         :'<div class="rptex-link-note" style="margin-top:0">등록된 명함이 없어요. 한 번만 등록해 두면 계속 쓸 수 있어요.</div>'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExPickBizCard()">내 명함 등록</button></div>')
+      +'<label>첫 인삿말</label><textarea id="rptex-link-greet-direct" rows="4" oninput="window.rptExLinkDirectGreet(this.value)">'+esc(directGreet)+'</textarea>'
+      +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-link-greet-direct\')">첫 인삿말 복사</button></div>'
       +'</div>'
       +'<div class="rptex-link-card"><h4><span>1</span>이 고객에게 보낼 자료</h4>'
       +'<div class="rptex-link-note" style="margin-top:2px"><b>'+esc(gState.customerName)+'님</b> · 보험 '+included.length+'개 · 매달 '+total.toLocaleString()+'원 (포함한 계약만 들어가요)</div>'
@@ -3736,10 +3740,6 @@ window.initRptExcelModule = function () {
       }).join('')+'</div></div></div>'
       +'<div class="rptex-link-card"><h4 style="cursor:pointer" onclick="window.rptExLinkFoldCard(4)"><span>4</span>더보기 메뉴 편집<span class="rptex-fold-sum">'+esc((L.menus||[]).filter(function(m){return m.on;}).map(function(m){return m.label;}).join(' · '))+'</span><span style="margin-left:auto;font-size:12px;opacity:.65">'+((L.foldCards&&L.foldCards[4])?'접기 ⌃':'펼치기 ⌄')+'</span></h4><div style="display:'+((L.foldCards&&L.foldCards[4])?'block':'none')+'">'+pageChk+'</div></div>'
       +'<div class="rptex-link-card"><h4><span>5</span>링크 보내기</h4>'
-      +'<label>보낼 방법</label><div class="rptex-link-seg">'
-      +[['kakao','카카오톡'],['sms','문자']].map(function(o){
-        return '<button type="button" class="'+((L.channel||'kakao')===o[0]?'on':'')+'" onclick="window.rptExLinkField(\'channel\',\''+o[0]+'\',true)">'+o[1]+'</button>';
-      }).join('')+'</div>'
       +(L.channel==='sms'?'<label>1단계 · 명함과 인사</label><textarea id="rptex-sms-1" readonly rows="6" style="width:100%;box-sizing:border-box">'+esc(buildSmsGreetMsg())+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-1\')">1단계 문구 복사</button></div><label>2단계 · 분석 결과 링크</label><textarea id="rptex-sms-2" readonly rows="8" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-2\')">2단계 문구 복사</button></div><label>3단계 · 질문</label><textarea id="rptex-sms-3" readonly rows="12" style="width:100%;box-sizing:border-box">'+esc(buildQuestionMsg(gState.category,gState.customerName,'sms'))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-3\')">3단계 문구 복사</button></div>':'')
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
