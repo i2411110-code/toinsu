@@ -3740,7 +3740,6 @@ window.initRptExcelModule = function () {
       }).join('')+'</div></div></div>'
       +'<div class="rptex-link-card"><h4><span>먼저</span>명함·첫 인삿말 직접 보내기</h4>'
       +'<div class="rptex-link-note" style="margin-top:0">① 명함 복사 → 붙여넣기, ② 첫 인삿말 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
-      +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px;font-weight:700">'+['명함','첫 인삿말','링크','상담 질문'].map(function(t){return '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox"> '+t+' 보냄</label>';}).join('')+'</div>'
       +'<label>내 명함</label>'
       +(biz?'<img src="'+biz+'" alt="내 명함" style="max-width:260px;width:100%;border:1px solid rgba(125,211,252,.4);border-radius:10px;display:block">'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyBizCard()">명함 이미지 복사</button>'
