@@ -5288,7 +5288,7 @@ window.openSilsonBaekgwaPopup = async function() {
         var load = function(src) { return new Promise(function(res) {
             var sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res;
             document.head.appendChild(sc); }); };
-        load('./js/report.js?v=379').then(function() { return load('./js/report-excel.js?v=379'); })
+        load('./js/report.js?v=612').then(function() { return load('./js/report-excel.js?v=612'); })
         .then(function() {
             if (window.initRptModule) { try { window.initRptModule(); } catch (e) {} }
             var fn = window[name];
@@ -5360,8 +5360,8 @@ window._ensureOfficeReport = function() {
             document.head.appendChild(sc);
         });
     };
-    load('./js/report.js?v=379').then(function() {
-        return load('./js/report-excel.js?v=379');
+    load('./js/report.js?v=612').then(function() {
+        return load('./js/report-excel.js?v=612');
     }).then(function() {
         var d3 = document.getElementById('gof-db');
         var r2 = d3 ? d3.querySelector('#report-app') : null;
