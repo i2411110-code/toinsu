@@ -1633,7 +1633,6 @@ window.initRptExcelModule = function () {
 
       + '</div>'
       + '<div id="rptex-report-link"></div>'
-      + '<button type="button" id="rptex-call-float" disabled title="분석 후 사용할 수 있어요" onclick="window.rptExStartCallFromDb()">☎ 이 결과로 콜 시작</button>'
 
       + '</div></div>';
   }
@@ -1758,11 +1757,9 @@ window.initRptExcelModule = function () {
         '.rptex-full-mlabel{flex:1;min-width:150px;word-break:keep-all;}',
         '.rptex-full-mlabel span{display:block;font-size:12px;opacity:.72;margin-top:3px;}',
         '.rptex-full-mcell{display:flex;flex-direction:column;gap:4px;font-size:11px;opacity:.85;width:104px;flex:none;}',
-        '#rptex-call-float{position:fixed;right:98px;bottom:24px;z-index:999;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563EB,#0EA5E9);box-shadow:0 12px 28px rgba(37,99,235,.45);transition:right .28s ease,transform .15s,filter .15s;}',
-        'body.gaon-analysis-collapsed #rptex-call-float{right:46px;}',
+        '#rptex-call-float{border:0;border-radius:999px;padding:12px 20px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2563EB,#0EA5E9);box-shadow:0 12px 28px rgba(37,99,235,.45);transition:right .28s ease,transform .15s,filter .15s;}',
         '#rptex-call-float:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);}',
         '#rptex-call-float:disabled{background:#94A3B8;box-shadow:none;cursor:not-allowed;opacity:.75;}',
-        '@media(max-width:900px){#rptex-call-float,body.gaon-analysis-collapsed #rptex-call-float{right:16px;bottom:96px;padding:11px 17px;font-size:13.5px;}}'
       ].join('\n');
       document.head.appendChild(vs);
     }
@@ -3813,7 +3810,9 @@ window.initRptExcelModule = function () {
       +'</div>'
       +'<div class="rptex-link-phone'+(phoneCollapsed?' is-collapsed':'')+'"><div class="rptex-link-phone-head"><div class="rptex-link-phone-label">고객이 보는 화면 <span class="rptex-link-phone-hint">폰 안에서 스크롤</span></div>'
       +'<button type="button" class="rptex-link-phone-toggle" aria-expanded="'+(!phoneCollapsed)+'" onclick="window.rptExLinkPreviewToggle(this)">'+(phoneCollapsed?'펼치기':'접기')+'</button></div>'
-      +'<div class="rptex-link-screen" id="rptex-link-preview" tabindex="0" aria-label="고객 화면 미리보기, 안에서 스크롤할 수 있어요"></div></div>'
+      +'<div class="rptex-link-screen" id="rptex-link-preview" tabindex="0" aria-label="고객 화면 미리보기, 안에서 스크롤할 수 있어요"></div>'
+      +'<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="rptex-call-float" style="flex:1.4" title="이 결과로 콜 시작" onclick="window.rptExStartCallFromDb()">☎ 이 결과로 콜 시작</button>'
+      +'<button type="button" style="flex:1;border:1px solid rgba(125,211,252,.6);border-radius:999px;padding:12px 6px;font:inherit;font-size:14px;font-weight:900;cursor:pointer;color:#fff;background:rgba(0,30,66,.92)" onclick="window.rptExReset()">↺ 초기화</button></div></div>'
       +'</div>';
     paintLinkPreview();
     bindLinkKakaoButton();
