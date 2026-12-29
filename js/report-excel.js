@@ -3618,6 +3618,33 @@ window.initRptExcelModule = function () {
     try{await navigator.clipboard.writeText(t);showToast('안내 멘트가 복사됐어요.');}
     catch(e){prompt('안내 멘트를 복사해 주세요.',t);}
   };
+  function sentListHtml(){
+    var sent=[];try{sent=JSON.parse(localStorage.getItem('gaon-sent-links')||'[]');}catch(e){}
+    var rows=sent.length?sent.map(function(x){
+      var exp=x.expiresAt&&Date.now()>new Date(x.expiresAt).getTime();
+      var badge=exp?'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(148,163,184,.2)">기간 끝남</span>'
+        :(x.views>0?'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(49,130,246,.2);color:#7DD3FC">열람 '+x.views+'회'+(x.lastViewedAt?' · '+new Date(x.lastViewedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+'</span>'
+        :'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(240,68,82,.18);color:#FDA4AF">아직 안 봄</span>');
+      return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid rgba(125,211,252,.18)"><div><b>'+esc(x.name)+'님</b><div style="font-size:12.5px;opacity:.65;margin-top:2px">'+new Date(x.sentAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' 보냄 · '+(x.channel==='sms'?'문자':'카카오톡')+(x.expiresAt?' · 유효기간 '+new Date(x.expiresAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+'까지':'')+'</div></div>'+badge+'</div>';
+    }).join(''):'<div class="rptex-link-note" style="margin-top:0">아직 보낸 고객이 없어요. 링크를 만들면 여기에 남아요.</div>';
+    return '<div class="rptex-link-card"><h4><span>7</span>보낸 고객</h4>'+rows
+      +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExSentRefresh()">열람 새로고침</button></div></div>';
+  }
+  window.rptExSentRefresh=async function(){
+    var sent=[];try{sent=JSON.parse(localStorage.getItem('gaon-sent-links')||'[]');}catch(e){}
+    if(!sent.length)return;
+    try{
+      var token=await linkIdToken();
+      for(var i=0;i<sent.length;i++){
+        var r=await fetch('/api/report-link',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'status',id:sent[i].id})});
+        var j=await r.json().catch(function(){return{};});
+        if(r.ok){sent[i].views=j.views||0;sent[i].lastViewedAt=j.lastViewedAt;sent[i].expiresAt=j.expiresAt;}
+      }
+      localStorage.setItem('gaon-sent-links',JSON.stringify(sent));
+      showToast('열람 상태를 새로고쳤어요.');
+    }catch(e){showToast('열람 상태를 확인하지 못했어요.');}
+    renderReportLink();
+  };
   function renderReportLink(){
     var box=document.getElementById('rptex-report-link'); if(!box||!gState)return;
     if(exState.openStep!==3){box.innerHTML='';return;}
@@ -3779,7 +3806,9 @@ window.initRptExcelModule = function () {
       +'<label>상담 질문 멘트</label><textarea id="rptex-flow-q" rows="12" '+(questionStyle()==='custom'?'placeholder="나만의 멘트를 적어두면 이 기기에 저장돼요. {고객명}이라고 적으면 이름이 자동으로 들어가요." oninput="window.rptExQuestionCustom(this.value)"':'readonly')+'>'+esc(buildQuestionMsg(gState.category, gState.customerName, L.channel))+'</textarea>'
       +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-flow-q\')">상담 질문 복사</button>'
       +'<button type="button" onclick="window.rptExCopyAgeGuideImage()">연령대별 가이드 이미지 복사</button></div>'
-      +'<div class="rptex-link-note">상담 질문은 링크에 넣지 않고 필요할 때만 복사해 보내요.</div></div></div>'
+      +'<div class="rptex-link-note">상담 질문은 링크에 넣지 않고 필요할 때만 복사해 보내요.</div></div>'
+      +sentListHtml()
+      +'</div>'
       +'<div class="rptex-link-phone'+(phoneCollapsed?' is-collapsed':'')+'"><div class="rptex-link-phone-head"><div class="rptex-link-phone-label">고객이 보는 화면 <span class="rptex-link-phone-hint">폰 안에서 스크롤</span></div>'
       +'<button type="button" class="rptex-link-phone-toggle" aria-expanded="'+(!phoneCollapsed)+'" onclick="window.rptExLinkPreviewToggle(this)">'+(phoneCollapsed?'펼치기':'접기')+'</button></div>'
       +'<div class="rptex-link-screen" id="rptex-link-preview" tabindex="0" aria-label="고객 화면 미리보기, 안에서 스크롤할 수 있어요"></div></div>'
@@ -4243,6 +4272,7 @@ window.initRptExcelModule = function () {
         shareUrl:location.origin+'/api/report-link?share='+encodeURIComponent(j.id)};
       L.msg=isUpdate?'같은 링크에 반영했어요.':'링크를 만들었어요.';
       linkSaveSettings(L);ok=true;
+      try{var sent=JSON.parse(localStorage.getItem('gaon-sent-links')||'[]');sent=sent.filter(function(x){return x.id!==j.id;});sent.unshift({id:j.id,name:gState.customerName||'고객',channel:L.channel||'kakao',sentAt:Date.now(),expiresAt:j.expiresAt,views:j.views||0});localStorage.setItem('gaon-sent-links',JSON.stringify(sent.slice(0,100)));}catch(e){}
     }catch(e){L.msg=e.message||'링크를 만들지 못했어요.';}
     L.busy=false;L.busyMode='';renderReportLink();
     return ok;
