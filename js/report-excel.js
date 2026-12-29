@@ -3715,13 +3715,14 @@ window.initRptExcelModule = function () {
     var directGreet=L.channel==='sms'?buildSmsGreetMsg():((greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState));
     var biz=loadBizCard();
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
-      +'<div class="rptex-link-head" style="position:sticky;top:0;z-index:5;background:inherit"><div style="flex:1"><b>고객 안내 페이지 만들기</b><div>명함·첫 인삿말은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
+      +'<div style="position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 0;background:inherit"><b style="font-size:16px">고객 안내 페이지 만들기</b>'
+      +'<button type="button" class="rptex-link-reset-btn" title="초기화" aria-label="초기화" style="margin-left:auto;font-size:18px;width:40px;height:40px;border-radius:50%;padding:0;flex:none" onclick="window.rptExLinkResetSettings()">↺</button></div>'
+      +'<div class="rptex-link-head"><div style="flex:1"><div>명함·첫 인삿말은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
       +'<div class="rptex-link-note" style="margin-top:6px">디자인·메뉴·자료 선택 같은 제작 설정은 이 기기에 자동 저장돼 다음 고객부터 그대로 불러와요. 고객 정보와 비밀번호 값은 저장하지 않아요.</div>'
       +'<label>보낼 방법</label><div class="rptex-link-seg">'
       +[['kakao','카카오톡으로 보내기'],['sms','문자로 보내기']].map(function(o){
         return '<button type="button" class="'+((L.channel||'kakao')===o[0]?'on':'')+'" onclick="window.rptExLinkField(\'channel\',\''+o[0]+'\',true)">'+o[1]+'</button>';
-      }).join('')+'</div></div>'
-      +'<button type="button" class="rptex-link-reset-btn" title="초기화" aria-label="초기화" style="font-size:18px;width:40px;height:40px;border-radius:50%;padding:0;flex:none" onclick="window.rptExLinkResetSettings()">↺</button></div>'
+      }).join('')+'</div></div></div>'
       +'<div class="rptex-link-card"><h4><span>먼저</span>명함·첫 인삿말 직접 보내기</h4>'
       +'<div class="rptex-link-note" style="margin-top:0">① 명함 복사 → 붙여넣기, ② 첫 인삿말 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
       +'<label>내 명함</label>'
