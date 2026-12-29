@@ -881,9 +881,8 @@
     var isSms = channel === 'sms';
     if (style === 'b') {
       var opts = CATEGORY_QUESTION_B[category] || CATEGORY_QUESTION_B['종합분석'];
-      return [nm + '님, 분석표 받아보시니 어떠셨나요?',
-        '용어가 좀 어려워서 한눈에 안 들어오실 수도 있어요.', '',
-        '혹시 아래 중에 마음에 걸리는 게 있으신가요?',
+      return [nm + '님, 함께 보내드린 분석표도 보시고 아래 중에 마음에 걸리는 게 있으신가요?',
+        '용어가 어려우면 제가 핵심만 쉽게 설명해 드릴게요.', '',
         '1️⃣ ' + opts[0], '2️⃣ ' + opts[1], '3️⃣ ' + opts[2], '',
         '편하게 번호와 원하시는 방법',
         isSms ? '✉️ 문자 or 📞 전화' : '💬 카톡 or 📞 전화',
@@ -892,7 +891,7 @@
         '(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)'].join('\n');
     }
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
-    return [nm + '님, 분석 결과를 확인하시면서 가장 궁금하신 부분은 어떤 부분이신가요?', '',
+    return [nm + '님, 함께 보내드린 분석 결과를 보시고 가장 궁금하신 부분은 어떤 부분이신가요?', '',
       '1️⃣ ' + meta.options[0], '2️⃣ ' + meta.options[1], '3️⃣ ' + meta.options[2], '',
       '편하신 상담 방법과 시간도 함께 남겨주세요!',
       'A. 전화  B. ' + (isSms ? '문자' : '카카오톡') + '  C. 대면',
@@ -3624,11 +3623,28 @@ window.initRptExcelModule = function () {
       var badge=exp?'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(148,163,184,.2)">기간 끝남</span>'
         :(x.views>0?'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(49,130,246,.2);color:#7DD3FC">열람 '+x.views+'회'+(x.lastViewedAt?' · '+new Date(x.lastViewedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+'</span>'
         :'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(240,68,82,.18);color:#FDA4AF">아직 안 봄</span>');
-      return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid rgba(125,211,252,.18)"><div><b>'+esc(x.name)+'님</b><div style="font-size:12.5px;opacity:.65;margin-top:2px">'+new Date(x.sentAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' 보냄 · '+(x.channel==='sms'?'문자':'카카오톡')+(x.expiresAt?' · 유효기간 '+new Date(x.expiresAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+'까지':'')+'</div></div>'+badge+'</div>';
+      var follow=x.done?'<button type="button" onclick="window.rptExSentDone(\''+x.id+'\')" style="margin-left:8px;border:0;border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;background:rgba(49,130,246,.25);color:#7DD3FC">상담 예정 ✓</button>'
+        :(x.views>0?'<button type="button" onclick="window.rptExSentDone(\''+x.id+'\')" style="margin-left:8px;border:1px solid rgba(125,211,252,.5);border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;background:transparent;color:inherit">상담 예정으로 표시</button>'
+        :'<button type="button" onclick="window.rptExSentRemind(\''+x.id+'\')" style="margin-left:8px;border:1px solid rgba(125,211,252,.5);border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;background:transparent;color:inherit">다시 보낼 문구 복사</button>');
+      return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid rgba(125,211,252,.18)"><div><b>'+esc(x.name)+'님</b><div style="font-size:12.5px;opacity:.65;margin-top:2px">'+new Date(x.sentAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' 보냄 · '+(x.channel==='sms'?'문자':'카카오톡')+(x.expiresAt?' · 유효기간 '+new Date(x.expiresAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+'까지':'')+'</div></div>'+badge+follow+'</div>';
     }).join(''):'<div class="rptex-link-note" style="margin-top:0">아직 보낸 고객이 없어요. 링크를 만들면 여기에 남아요.</div>';
     return '<div class="rpt-card"><h4 style="margin:0 0 8px">보낸 고객</h4>'+rows
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExSentRefresh()">열람 새로고침</button></div></div>';
   }
+  window.rptExSentDone=function(id){
+    var sent=[];try{sent=JSON.parse(localStorage.getItem('gaon-sent-links')||'[]');}catch(e){}
+    sent.forEach(function(x){if(x.id===id)x.done=!x.done;});
+    try{localStorage.setItem('gaon-sent-links',JSON.stringify(sent));}catch(e){}
+    var sb=document.getElementById('rptex-sent-box');if(sb)sb.innerHTML=sentListHtml();
+  };
+  window.rptExSentRemind=function(id){
+    var sent=[];try{sent=JSON.parse(localStorage.getItem('gaon-sent-links')||'[]');}catch(e){}
+    var x=sent.filter(function(v){return v.id===id;})[0];if(!x)return;
+    var url=location.origin+'/report.html?id='+encodeURIComponent(id);
+    var txt=x.name+'님, 앞서 보내드린 분석 결과 링크 다시 보내드립니다.\n편하실 때 확인해 주시면 감사하겠습니다.\n'+url;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){showToast('다시 보낼 문구가 복사됐어요.');});
+    else prompt('다시 보낼 문구를 복사해 주세요.',txt);
+  };
   window.rptExSentRefresh=async function(){
     var sent=[];try{sent=JSON.parse(localStorage.getItem('gaon-sent-links')||'[]');}catch(e){}
     if(!sent.length)return;
@@ -3724,6 +3740,7 @@ window.initRptExcelModule = function () {
       }).join('')+'</div></div></div>'
       +'<div class="rptex-link-card"><h4><span>먼저</span>명함·첫 인삿말 직접 보내기</h4>'
       +'<div class="rptex-link-note" style="margin-top:0">① 명함 복사 → 붙여넣기, ② 첫 인삿말 복사 → 붙여넣기 순서로 보내세요. 이 둘은 고객 링크 안에 들어가지 않아요.</div>'
+      +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px;font-weight:700">'+['명함','첫 인삿말','링크','상담 질문'].map(function(t){return '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox"> '+t+' 보냄</label>';}).join('')+'</div>'
       +'<label>내 명함</label>'
       +(biz?'<img src="'+biz+'" alt="내 명함" style="max-width:260px;width:100%;border:1px solid rgba(125,211,252,.4);border-radius:10px;display:block">'
         +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyBizCard()">명함 이미지 복사</button>'
