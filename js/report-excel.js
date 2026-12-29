@@ -765,29 +765,29 @@
     return lines.join('\n');
   }
 
-  function buildSmsMsg(url) {
-    var L = linkState();
+  function buildSmsGreetMsg() {
     var name = gState.customerName || '고객';
     var advisorName = getCurrentAdvisorName();
-    var affil = linkAffilShort(L.affiliation) || '토스인슈어런스';
-    var purpose = String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검') + ' 상담';
+    var purpose = String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검');
+    return '안녕하세요! ' + name + '님.\n\n토스 앱으로 신청하신 "' + purpose + '" 상담 진행을 맡은 '
+      + (advisorName && advisorName !== '어드바이저' ? advisorName + ' ' : '') + '어드바이저입니다.\n\n안심하시고 상담 진행하실 수 있도록 명함 첨부해드립니다.';
+  }
+
+  function buildSmsMsg(url) {
+    var L = linkState();
+    var purpose = String(gState.purposeLabel || '').trim() || (CATEGORY_PURPOSE[gState.category] || '보험 점검');
     var applyDT = String(gState.applyDateTime || '').trim();
     var lines = [];
-    lines.push('안녕하세요, ' + name + '님.');
+    lines.push((applyDT ? applyDT + '에 ' : '') + '토스 어플을 통해 요청주신 "' + purpose + '" 관련하여 분석결과 첨부해드립니다.');
     lines.push('');
-    lines.push((applyDT ? applyDT + '에 토스 어플을 통해 요청주신 "' + purpose + '"으로 ' : '토스 어플을 통해 요청주신 "' + purpose + '"으로 ')
-      + '상담 진행을 도와드릴 ' + affil + (advisorName && advisorName !== '어드바이저' ? ' ' + advisorName : '') + ' 어드바이저입니다.');
+    lines.push('카카오톡 친구 추가가 안 되어 문자로 드린점 양해 부탁드립니다.');
     lines.push('');
-    lines.push('카카오톡 친구 추가가 안 되어 문자로 연락드립니다.');
-    lines.push('');
-    lines.push('요청하신 내용의 분석 결과를 아래 링크에 정리해서 보내드립니다.');
     if (L.passMode === 'birth') lines.push('비밀번호는 생년월일 6자리입니다.');
     else if (L.passMode === 'custom' && String(L.password || '').trim()) lines.push('비밀번호는 ' + String(L.password).trim() + '입니다.');
     lines.push('▪ 이 링크는 ' + L.days + '일 동안 열람하실 수 있습니다.');
     lines.push(url || '(링크를 만들면 주소가 들어가요)');
     return lines.join('\n');
   }
-
   // STEP 3. 신청 내역 체크 멘트 (신청 일시·카테고리 없으면 지어내지 않음)
   function buildTimeCheckMsg(state) {
     var applyDT = String(state.applyDateTime || '').trim();
@@ -855,17 +855,21 @@
   function buildQuestionMsg(category, name) {
     var meta = CATEGORY_QUESTION_META[category] || CATEGORY_QUESTION_META['종합분석'];
     var lines = [];
-    lines.push((name ? name + '님, ' : '') + '분석표를 보시고 가장 신경 쓰이는 부분이 있으신가요?');
+    lines.push((name ? name + '님 ' : '') + '첨부해드린 분석표를 바탕으로 자세한 상담 드리기 전에 질문 한가지만 드리겠습니다!');
     lines.push('');
-    lines.push('1️⃣ ' + meta.options[0]);
-    lines.push('2️⃣ ' + meta.options[1]);
-    lines.push('3️⃣ ' + meta.options[2]);
+    lines.push('1 ' + meta.options[0]);
+    lines.push('2 ' + meta.options[1]);
+    lines.push('3 ' + meta.options[2]);
     lines.push('');
-    lines.push('번호만 편하게 답장해 주시면, 해당 부분 핵심만 쏙 뽑아 정리해 드릴게요!');
+    lines.push('번호만 편하게 답장해 주시면, 해당 부분 핵심 위주로 상담 진행 전화 드리겠습니다 :)');
+    lines.push('');
+    lines.push('전화는 1~3일 안으로 드릴 예정이에요. 상담 가능하신 시간을 남겨주시면, 그 시간에 맞춰 보다 빠르게 안내드리겠습니다.');
+    lines.push('');
+    lines.push('감사합니다.');
+    lines.push('');
     lines.push('(상담 가능 시간: 평일 오전 10시 ~ 오후 8시)');
     return lines.join('\n');
   }
-
   // ─── 발송 순서 1/3/5단계 멘트를 화면에 갱신  ───
   function refreshFlowMessages() {
     if (!gState) return;
@@ -3705,7 +3709,7 @@ window.initRptExcelModule = function () {
       +[['kakao','카카오톡'],['sms','문자']].map(function(o){
         return '<button type="button" class="'+((L.channel||'kakao')===o[0]?'on':'')+'" onclick="window.rptExLinkField(\'channel\',\''+o[0]+'\',true)">'+o[1]+'</button>';
       }).join('')+'</div>'
-      +(L.channel==='sms'?'<label>문자 문구</label><textarea readonly rows="11" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea>':'')
+      +(L.channel==='sms'?'<label>1단계 · 명함과 인사</label><textarea id="rptex-sms-1" readonly rows="6" style="width:100%;box-sizing:border-box">'+esc(buildSmsGreetMsg())+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-1\')">1단계 문구 복사</button></div><label>2단계 · 분석 결과 링크</label><textarea id="rptex-sms-2" readonly rows="8" style="width:100%;box-sizing:border-box">'+esc(buildSmsMsg(created?created.url:''))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-2\')">2단계 문구 복사</button></div><label>3단계 · 질문</label><textarea id="rptex-sms-3" readonly rows="12" style="width:100%;box-sizing:border-box">'+esc(buildQuestionMsg(gState.category,gState.customerName))+'</textarea><div class="rptex-link-actions"><button type="button" onclick="window.rptExCopyFlow(\'rptex-sms-3\')">3단계 문구 복사</button></div>':'')
       +'<div class="rptex-link-row"><div><label>유효기간</label><select onchange="window.rptExLinkField(\'days\',this.value)">'
       +[['7','7일'],['3','3일'],['30','30일']].map(function(o){
         return '<option value="'+o[0]+'"'+(L.days===o[0]?' selected':'')+'>'+o[1]+'</option>';
