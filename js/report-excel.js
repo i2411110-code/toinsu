@@ -1447,12 +1447,14 @@ window.initRptExcelModule = function () {
     panel.innerHTML = getHTML();
     if (_saved) { var _ta2 = panel.querySelector('#rptex-crm-text'); if (_ta2) _ta2.value = _saved; }
     injectStyles();
-     renderBizCard();   
+     renderBizCard();
+     var _sb=panel.querySelector('#rptex-sent-box'); if(_sb) _sb.innerHTML=sentListHtml();
   };
 
     function getHTML() {
     return ''
       /* ── STEP 1 : 토스 CRM 화면 붙여넣기 (분석이 끝나면 자동으로 숨김) ── */
+      + '<div id="rptex-sent-box"></div>'
       + '<div class="rpt-card" id="rptex-crm-card">'
       + '<div class="rpt-step-label">STEP 1 · 토스 CRM</div>'
       + '<h3 class="rpt-step-title">붙여넣기 한 번으로 분석</h3>'
@@ -1847,7 +1849,7 @@ window.initRptExcelModule = function () {
       '.rptex-tab-next{border:1.5px solid #BAD7FB;background:#F8FBFF;color:#3182F6;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"Noto Sans KR",sans-serif;}',
       '.rptex-tab-next:hover{background:#EFF6FF;}',
       /* ── 상단 요약 바 / 메타 카드 / 접이식 검수 ── */
-      '.rptex-sumbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#001E42;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px;}',
+      '.rptex-sumbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#001E42;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px;}',
       '.rptex-sumbar-main{flex:1;min-width:220px;}',
       '.rptex-sumbar-name{font-size:15px;font-weight:800;margin-right:10px;}',
       '.rptex-sumbar-chips{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle;}',
@@ -3627,7 +3629,7 @@ window.initRptExcelModule = function () {
         :'<span style="margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;background:rgba(240,68,82,.18);color:#FDA4AF">아직 안 봄</span>');
       return '<div style="display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid rgba(125,211,252,.18)"><div><b>'+esc(x.name)+'님</b><div style="font-size:12.5px;opacity:.65;margin-top:2px">'+new Date(x.sentAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+' 보냄 · '+(x.channel==='sms'?'문자':'카카오톡')+(x.expiresAt?' · 유효기간 '+new Date(x.expiresAt).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})+'까지':'')+'</div></div>'+badge+'</div>';
     }).join(''):'<div class="rptex-link-note" style="margin-top:0">아직 보낸 고객이 없어요. 링크를 만들면 여기에 남아요.</div>';
-    return '<div class="rptex-link-card"><h4><span>7</span>보낸 고객</h4>'+rows
+    return '<div class="rpt-card"><h4 style="margin:0 0 8px">보낸 고객</h4>'+rows
       +'<div class="rptex-link-actions"><button type="button" onclick="window.rptExSentRefresh()">열람 새로고침</button></div></div>';
   }
   window.rptExSentRefresh=async function(){
@@ -3715,8 +3717,8 @@ window.initRptExcelModule = function () {
     var directGreet=L.channel==='sms'?buildSmsGreetMsg():((greetEl&&greetEl.value)||L.greetMent||buildGreetingMsg(gState));
     var biz=loadBizCard();
     box.innerHTML='<div class="rptex-link-wrap"><div class="rptex-link-main">'
-      +'<div style="position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 0;background:inherit"><b style="font-size:16px">고객 안내 페이지 만들기</b>'
-      +'<button type="button" class="rptex-link-reset-btn" title="초기화" aria-label="초기화" style="margin-left:auto;font-size:18px;width:40px;height:40px;border-radius:50%;padding:0;flex:none" onclick="window.rptExLinkResetSettings()">↺</button></div>'
+      +'<div style="display:flex;align-items:center;gap:12px;padding:8px 0"><b style="font-size:16px">고객 안내 페이지 만들기</b>'
+      +'</div>'
       +'<div class="rptex-link-head"><div style="flex:1"><div>명함·첫 인삿말은 직접 보내고, 분석 자료만 링크 카드로 보내요.</div>'
       +'<div class="rptex-link-note" style="margin-top:6px">디자인·메뉴·자료 선택 같은 제작 설정은 이 기기에 자동 저장돼 다음 고객부터 그대로 불러와요. 고객 정보와 비밀번호 값은 저장하지 않아요.</div>'
       +'<label>보낼 방법</label><div class="rptex-link-seg">'
@@ -3808,7 +3810,6 @@ window.initRptExcelModule = function () {
       +'<div class="rptex-link-actions"><button type="button" class="rptex-link-primary" onclick="window.rptExCopyFlow(\'rptex-flow-q\')">상담 질문 복사</button>'
       +'<button type="button" onclick="window.rptExCopyAgeGuideImage()">연령대별 가이드 이미지 복사</button></div>'
       +'<div class="rptex-link-note">상담 질문은 링크에 넣지 않고 필요할 때만 복사해 보내요.</div></div>'
-      +sentListHtml()
       +'</div>'
       +'<div class="rptex-link-phone'+(phoneCollapsed?' is-collapsed':'')+'"><div class="rptex-link-phone-head"><div class="rptex-link-phone-label">고객이 보는 화면 <span class="rptex-link-phone-hint">폰 안에서 스크롤</span></div>'
       +'<button type="button" class="rptex-link-phone-toggle" aria-expanded="'+(!phoneCollapsed)+'" onclick="window.rptExLinkPreviewToggle(this)">'+(phoneCollapsed?'펼치기':'접기')+'</button></div>'
