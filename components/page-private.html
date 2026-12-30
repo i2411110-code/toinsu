@@ -43,6 +43,15 @@
                                         <span style="font-size:12px;color:#8B95A1;">여러 개 골라도 돼요</span>
                                         <input id="c_customer_type" type="hidden">
                                     </div>
+                                    <div>
+                                        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;">
+                                            <b>더 적기:</b>
+                                            <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-meeting').style.display=this.checked?'':'none'"> [미팅일정]</label>
+                                            <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-memo').style.display=this.checked?'':'none'"> [비고]</label>
+                                        </div>
+                                        <div id="crm-more-meeting" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">미팅일정</label><input id="c_meeting" class="form-control" placeholder="예: 12/20 오후 2시 카페"></div>
+                                        <div id="crm-more-memo" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
+                                    </div>
                                 </div>
                                 <div class="crm-reg-col">
                                     <div class="form-group"><label>5년간 병력고지 사항</label><textarea id="c_medical" class="form-control crm-medical-box"></textarea></div>
@@ -57,13 +66,6 @@
                                 </div>
                             </div>
                             <input id="c_contract" type="hidden" value="완료">
-                            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;">
-                                <b>더 적기:</b>
-                                <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-meeting').style.display=this.checked?'':'none'"> [미팅일정]</label>
-                                <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-memo').style.display=this.checked?'':'none'"> [비고]</label>
-                            </div>
-                            <div id="crm-more-meeting" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">미팅일정</label><input id="c_meeting" class="form-control" placeholder="예: 12/20 오후 2시 카페"></div>
-                            <div id="crm-more-memo" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
                             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-top:12px;">
                                 <div class="form-group" style="margin:0;"><label style="font-size:12px;font-weight:700;color:#4E5968;display:block;margin-bottom:3px;">계약 여부</label>
                                     <div class="crm-chips" data-target="c_contract">
@@ -266,7 +268,7 @@
 .crm-form-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 12px; }
 .crm-form-grid4 .form-group { margin:0; }
 .crm-form-grid4 label { font-size:12px; font-weight:700; color:#4E5968; display:block; margin-bottom:3px; }
-/* v619 등록 화면 좌우 열: 주소·직업/가족·고객구분 | 병력·파일 */
+/* v620 등록 화면 좌우 열: 주소·직업/가족·고객구분·더적기 | 병력·파일 */
 .crm-reg-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:12px; align-items:start; }
 .crm-reg-col { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .crm-reg-col .form-group { margin:0; min-width:0; }
