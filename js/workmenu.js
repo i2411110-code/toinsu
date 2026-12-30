@@ -25,6 +25,11 @@
     ];
 
 
+    // v617 모바일(≤900px) 메인 홈 메뉴 고정 13개 (사용자 순서). 전체메뉴·PC 무변경, 저장 설정과 무관하게 이 순서로만 표시
+    const MOBILE_HOME_IDS = ['claim-main','claim-select','hospital','folder','recruit','customer-center','private','calendar','terms','precedent','silbi','silson-baekgwa','calculator'];
+    const isNarrowHome = () => { try { return window.matchMedia('(max-width:900px)').matches; } catch (e) { return false; } };
+    const mobileHomeItems = () => MOBILE_HOME_IDS.map(id => MENU_REGISTRY.find(m => m.id === id)).filter(Boolean);
+
     const ICONS = {'insure': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>', 'claim-main': '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>', 'claim-select': '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', 'hospital': '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6"/>', 'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 'recruit': '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>', 'customer-center': '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/>', 'private': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15c1.7.8 2.5 2.4 2.5 5"/>', 'coverage': '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', 'gaon-office': '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', 'calendar': '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'medical': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 12h2l1.5-3 2 5L16 12h1"/>', 'work-tools': '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>', 'terms': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/>', 'precedent': '<path d="M12 3v18M5 21h14M12 6l-5 0M12 6l5 0M7 6l-2.5 6a3.5 3.5 0 0 0 5 0zM17 6l-2.5 6a3.5 3.5 0 0 0 5 0z"/>', 'silson-baekgwa': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>', 'silbi': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>', 'calculator': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'};
     const GRADS = {'insure': '#2563EB,#38BDF8', 'claim-main': '#E11D48,#FB7185', 'claim-select': '#4F46E5,#818CF8', 'hospital': '#059669,#34D399', 'folder': '#D97706,#FBBF24', 'recruit': '#16A34A,#4ADE80', 'customer-center': '#2563EB,#60A5FA', 'private': '#2563EB,#7C3AED', 'coverage': '#0891B2,#22D3EE', 'gaon-office': '#7C3AED,#A78BFA', 'calendar': '#EA580C,#FB923C', 'medical': '#0891B2,#2DD4BF', 'work-tools': '#2563EB,#38BDF8', 'terms': '#2563EB,#818CF8', 'precedent': '#16A34A,#34D399', 'silbi': '#D97706,#FBBF24', 'silson-baekgwa': '#D97706,#F59E0B', 'calculator': '#0284C7,#38BDF8'};
     const iconHtml = (m, size) => `<svg width="${size||24}" height="${size||24}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id] || ''}</svg>`;
@@ -280,6 +285,7 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
     const qDefault = () => { const c = qConf || quickConf(); qDraft = qPad([...c.def]); render(); qToast('기본 구성으로 되돌렸어요. 저장을 눌러야 반영돼요.'); };
     const qAdd = (id, idx) => {
         if (!qEditing || !qDraft || qDraft.includes(id)) return;
+        if (isNarrowHome() && !MOBILE_HOME_IDS.includes(id)) return;
         if (idx == null) idx = qDraft.indexOf(null);
         if (idx < 0) { qToast('빠른 메뉴는 최대 6개예요. 하나 빼고 넣어주세요.'); return; }
         if ((qConf || quickConf()).fixed.includes(qDraft[idx])) { qToast('고정 칸에는 넣을 수 없어요.'); return; }
@@ -323,10 +329,12 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
         const searchInput = document.getElementById('wm-search');
         if (searchInput && searchInput.value !== query) searchInput.value = query;
 
+        const narrowHome = isNarrowHome();
         const tabIds = TOOL_TABS[toolTab] || [];
-        const pcItems = query
+        const pcItems = (query
             ? items.filter(m => (m.label + ' ' + (m.desc || '')).includes(query))
-            : items.filter(m => tabIds.includes(m.id));
+            : items.filter(m => tabIds.includes(m.id)))
+            .filter(m => !narrowHome || MOBILE_HOME_IDS.includes(m.id));
         const tabsEl = document.getElementById('wm-tool-tabs');
         if (tabsEl) {
             setHtml(tabsEl, Object.keys(TOOL_TABS).map(t =>
@@ -344,7 +352,7 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
                     <span class="wm-card-go">바로가기 →</span>
                 </div>`).join('')
                 : (query ? '<div class="wm-empty">검색 결과가 없어요.</div>' : empty);
-            if (!query && TOOL_EXTRAS[toolTab]) {
+            if (!query && !narrowHome && TOOL_EXTRAS[toolTab]) {
                 pcHtml += TOOL_EXTRAS[toolTab].map(x => `
                 <div class="wm-card" onclick="${x.run}">
                     <div class="wm-card-ico" style="background:linear-gradient(135deg,#2563EB,#60A5FA); color:white; box-shadow:0 8px 18px rgba(37,99,235,.22);"><i class="bi ${x.icon}"></i></div>
@@ -357,7 +365,8 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
         const qg = document.getElementById('quick-menu-grid');
         if (qg) {
             const conf = qEditing && qConf ? qConf : quickConf();
-            const slots = qEditing && qDraft ? qDraft : qPad(ensureQuick());
+            const rawSlots = qEditing && qDraft ? qDraft : qPad(ensureQuick());
+            const slots = narrowHome ? rawSlots.map(id => (id && MOBILE_HOME_IDS.includes(id)) ? id : null) : rawSlots;
             const bigGrads = ['linear-gradient(130deg,#2563EB,#38BDF8)','linear-gradient(130deg,#0F2A52,#0E7490)'];
             const AREAS = ['1/1/2/2','2/1/3/2','1/2/2/3','1/3/2/4','2/2/3/3','2/3/3/4'];
             const BIG_PNG = { insure:'icons/hero-laptop.png', private:'icons/hero-robot.png' };
@@ -391,7 +400,7 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
                 tray.classList.toggle('on', qEditing);
                 if (qEditing) {
                     const used = slots.filter(Boolean);
-                    const cand = [QUICK_VIRTUAL.insure, ...visibleRegistry()].filter(m => !used.includes(m.id));
+                    const cand = (narrowHome ? mobileHomeItems() : [QUICK_VIRTUAL.insure, ...visibleRegistry()]).filter(m => !used.includes(m.id));
                     setHtml(tray, '<h4>후보 메뉴</h4><p>끌어다 넣거나 탭해서 추가하세요. 카드를 여기로 끌면 빠른 메뉴에서 빠져요.</p><div class="gd-qchips">'
                         + (cand.length ? cand.map(m => `<button type="button" class="gd-qchip" draggable="true" ondragstart="WorkMenu.qDragStart(event,'cand','${m.id}')" onclick="WorkMenu.qAdd('${m.id}')"><span class="gd-qchip-ico" style="background:${gradBg(m)};">${iconHtml(m,17)}</span>${m.label}</button>`).join('')
                                        : '<span style="color:#71839C;font-size:13px">모든 메뉴가 들어가 있어요.</span>')
@@ -404,7 +413,8 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
         }
         const mo = document.getElementById('mobile-menu-grid');
         if (mo) {
-            setHtml(mo, items.length ? items.map(m => `
+            const moItems = mobileHomeItems();
+            setHtml(mo, moItems.length ? moItems.map(m => `
                 <div class="mobile-quick-item" onclick="WorkMenu.go('${m.id}')">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${(GRADS[m.id]||'#2563EB').split(',')[0]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[m.id]||''}</svg>
                     <span>${m.label}</span>
@@ -414,23 +424,24 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
 
     const renderEditor = () => {
         const { hidden } = load(); const quick = ensureQuick();
-        const items = ordered();
+        const narrowHome = isNarrowHome();
+        const items = narrowHome ? mobileHomeItems() : ordered();
         let lastGroup = '';
         const qFixed = quickConf().fixed;
         const insureBtn = qFixed.includes('insure')
             ? '<button class="wm-arrow" disabled title="고정" style="background:#EAF2FE;color:#2563EB;opacity:.55;cursor:default;"><i class="bi bi-pin-fill"></i></button>'
             : `<button class="wm-arrow" title="빠른 메뉴" style="${quick.includes('insure') ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('insure')"><i class="bi bi-lightning"></i></button>`;
-        const insureRow = `<div class="wm-group-label">빠른 메뉴${isMobileQuick() ? ' (모바일)' : ''}</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div>${insureBtn}</div>`;
+        const insureRow = narrowHome ? '' : `<div class="wm-group-label">빠른 메뉴${isMobileQuick() ? ' (모바일)' : ''}</div><div class="wm-row"><div class="wm-ico" style="background:${gradBg(QUICK_VIRTUAL.insure)}; color:white;">${iconHtml(QUICK_VIRTUAL.insure,16)}</div><div class="wm-name">보험사 전산</div>${insureBtn}</div>`;
         document.getElementById('wm-editor-list').innerHTML = insureRow + items.map(m => {
             const head = m.group !== lastGroup ? `<div class="wm-group-label">${m.group}</div>` : '';
             lastGroup = m.group;
             return head + `
-            <div class="wm-row" draggable="true" data-id="${m.id}" ondragstart="WorkMenu.dragStart(event,'${m.id}')" ondragover="event.preventDefault()" ondrop="WorkMenu.dropOn(event,'${m.id}')" style="cursor:grab;">
-                <input type="checkbox" ${hidden.includes(m.id) ? '' : 'checked'} onchange="WorkMenu.toggle('${m.id}')">
+            <div class="wm-row" ${narrowHome ? '' : `draggable="true" data-id="${m.id}" ondragstart="WorkMenu.dragStart(event,'${m.id}')" ondragover="event.preventDefault()" ondrop="WorkMenu.dropOn(event,'${m.id}')" style="cursor:grab;"`}>
+                ${narrowHome ? '' : `<input type="checkbox" ${hidden.includes(m.id) ? '' : 'checked'} onchange="WorkMenu.toggle('${m.id}')">`}
                 <div class="wm-ico" style="background:${gradBg(m)}; color:white;">${iconHtml(m,16)}</div>
                 <div class="wm-name">${m.label}</div>
-                ${qFixed.includes(m.id) ? '<button class="wm-arrow" disabled title="고정" style="background:#EAF2FE;color:#2563EB;opacity:.55;cursor:default;"><i class="bi bi-pin-fill"></i></button>' : `<button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')"><i class="bi bi-lightning"></i></button>`}<button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
-                <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',1)"><i class="bi bi-chevron-down"></i></button>
+                ${qFixed.includes(m.id) ? '<button class="wm-arrow" disabled title="고정" style="background:#EAF2FE;color:#2563EB;opacity:.55;cursor:default;"><i class="bi bi-pin-fill"></i></button>' : `<button class="wm-arrow" title="빠른 메뉴" style="${quick.includes(m.id) ? 'background:#EAF2FE;color:#2563EB;' : ''}" onclick="WorkMenu.toggleQuick('${m.id}')"><i class="bi bi-lightning"></i></button>`}${narrowHome ? '' : `<button class="wm-arrow" onclick="WorkMenu.move('${m.id}',-1)"><i class="bi bi-chevron-up"></i></button>
+                <button class="wm-arrow" onclick="WorkMenu.move('${m.id}',1)"><i class="bi bi-chevron-down"></i></button>`}
             </div>`;
         }).join('');
     };
@@ -462,6 +473,7 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
         s.order = ids; save(s); render(); renderEditor();
     };
     const toggleQuick = (id) => {
+        if (isNarrowHome() && !MOBILE_HOME_IDS.includes(id)) return;
         const c = quickConf();
         if (c.fixed.includes(id)) return;
         const s = load(); if (!s[c.initKey] && !(s[c.key] || []).length) s[c.key] = [...c.def];
@@ -516,9 +528,11 @@ html.gaon-dark .gd-qchip{background:#132F57;border-color:#1E3E6E;color:#E8EEF8;}
     window.addEventListener('gaon-profile-updated', () => { lastOfficeVisible = officeVisible(); render(); });
 
     let lastMobileQuick = isMobileQuick();
+    let lastNarrowHome = isNarrowHome();
     window.addEventListener('resize', () => {
         const now = isMobileQuick();
-        if (now !== lastMobileQuick) { lastMobileQuick = now; if (qEditing) { qEditing = false; qDraft = null; qConf = null; } render(); }
+        const narrowNow = isNarrowHome();
+        if (now !== lastMobileQuick || narrowNow !== lastNarrowHome) { lastMobileQuick = now; lastNarrowHome = narrowNow; if (qEditing) { qEditing = false; qDraft = null; qConf = null; } render(); }
     });
     const start = () => { ensureUI(); check(); };
     if (document.body) start();

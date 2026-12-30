@@ -2905,7 +2905,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gaon-accent) !importa
         <script defer src="./js/claim-dashboard.js?v=478"></script>
         <script defer src="./js/report.js?v=615"></script>
         <script defer src="./js/report-excel.js?v=615"></script>
-        <script defer src="./js/workmenu.js?v=427"></script>
+        <script defer src="./js/workmenu.js?v=617"></script>
         <script defer src="./js/work-tools.js?v=449"></script>
         <script defer src="./js/update-check.js"></script>
         <script defer src="./js/medical-analysis.js?v=483"></script>
@@ -9052,8 +9052,8 @@ mark();
  html body .office-box:not(#gd-none){padding:12px !important;}
  /* 하단 고정 메뉴 */
  #v562-nav{display:none;}
- #v562-nav.v562-show{display:grid !important;grid-template-columns:1fr 1fr 60px 1fr 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:10030;background:rgba(7,17,34,.97);border-top:1px solid #1d3357;padding:7px 6px calc(9px + env(safe-area-inset-bottom));box-sizing:border-box;}
- html:not(.gaon-dark) #v562-nav.v562-show{background:rgba(255,255,255,.97);border-top-color:#dbe6f5;}
+ #v562-nav.v562-show{display:grid !important;grid-template-columns:1fr 1fr 60px 1fr 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:10030;background:#081A36;border-top:1px solid #1E3E6E;padding:7px 6px calc(9px + env(safe-area-inset-bottom));box-sizing:border-box;}
+ html:not(.gaon-dark) #v562-nav.v562-show{background:#F4F7FB;border-top-color:#E2EAF6;}
  #v562-nav button{background:none;border:0;cursor:pointer;font-family:inherit;text-align:center;font-size:10.5px !important;font-weight:600;color:#8499ba;padding:2px 0;min-height:0 !important;}
  #v562-nav button i{display:block;font-size:20px;line-height:1.15;margin-bottom:2px;}
  #v562-nav button.on{color:#38bdf8;}
@@ -9061,12 +9061,12 @@ mark();
  /* 커스텀 메뉴 시트 */
  #v562-scrim{display:none;position:fixed;inset:0;background:rgba(5,13,31,.45);z-index:10034;}
  #v562-scrim.open{display:block;}
- #v562-sheet{display:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:10035;background:#0f2242;border:1px solid #2a4a7f;border-radius:16px;padding:12px;box-sizing:border-box;color:#eef3fb;}
+ #v562-sheet{display:none;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:10035;background:#10294E;border:1px solid #1E3E6E;border-radius:16px;padding:12px;box-sizing:border-box;color:#eef3fb;}
  html:not(.gaon-dark) #v562-sheet{background:#fff;border-color:#dbe6f5;color:#16283f;}
  #v562-sheet.open{display:block;}
  #v562-sheet b{font-size:13px;}
  #v562-sheet .v562-sheet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px;}
- #v562-sheet .v562-sheet-grid button{text-align:center;font-size:11px !important;font-weight:600;color:#c7d7f2;background:#0c1d38;border:1px solid #223d66;border-radius:10px;padding:9px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:inherit;min-height:0 !important;}
+ #v562-sheet .v562-sheet-grid button{text-align:center;font-size:11px !important;font-weight:600;color:#c7d7f2;background:#081A36;border:1px solid #1E3E6E;border-radius:10px;padding:9px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:inherit;min-height:0 !important;}
  html:not(.gaon-dark) #v562-sheet .v562-sheet-grid button{background:#f2f6fd;border-color:#dbe6f5;color:#33475f;}
  #v562-sheet .v562-sheet-grid button .gmi{display:block;margin:0 auto 3px;}
  #v562-sheet .v562-sheet-edit{width:100%;margin-top:9px;text-align:center;font-size:12px !important;font-weight:700;color:#7dd3fc;background:transparent;border:1px dashed #2a4a7f;border-radius:10px;padding:9px;cursor:pointer;font-family:inherit;min-height:0 !important;}
@@ -9340,8 +9340,8 @@ mark();syncNav();
  /* 5) 상단 마이페이지 아이콘 제거 (하단 내정보로 대체) */
  html body .navbar-mobile button[onclick*="openMypageModal"]:not(#gd-none):not(#gd-none2){display:none !important;}
  /* 6) 하단 메뉴 아래 공백 제거: 배경 불투명+화면 끝까지, 안전영역은 최소 패딩만 */
- html body #v562-nav.v562-show:not(#gd-none){bottom:0 !important;margin:0 !important;background:#071122 !important;padding:7px 6px max(6px,env(safe-area-inset-bottom)) !important;}
- html:not(.gaon-dark) body #v562-nav.v562-show:not(#gd-none){background:#FFFFFF !important;}
+ html body #v562-nav.v562-show:not(#gd-none){bottom:0 !important;margin:0 !important;background:#081A36 !important;padding:7px 6px max(6px,env(safe-area-inset-bottom)) !important;}
+ html:not(.gaon-dark) body #v562-nav.v562-show:not(#gd-none){background:#F4F7FB !important;}
  html body{padding-bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
  html body #v562-sheet:not(#gd-none){bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
 }
@@ -9410,11 +9410,12 @@ mark();
 <style id="gaon-v565-mobile-css">
 @media(max-width:900px){
  /* 페이지 밖(제스처/시스템 바) 영역까지 메뉴 색으로 이어지게: 캔버스(html) 배경을 메뉴 색으로 */
- html.gaon-dark{background:#071122 !important;}
- html:not(.gaon-dark){background:#FFFFFF !important;}
+ html.gaon-dark{background:#081A36 !important;}
+ html:not(.gaon-dark){background:#F4F7FB !important;}
  /* 고정 메뉴가 실제 화면 끝보다 위에 붙는 경우(dvh/툴바 차이)에도 아래가 메뉴 색으로 연장 */
  html body #v562-nav.v562-show:not(#gd-none){overflow:visible !important;}
- html body #v562-nav.v562-show::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:inherit;pointer-events:none;}
+ html body #v562-nav.v562-show::after{content:'';position:absolute;left:0;right:0;top:100%;height:200px;background:#081A36;pointer-events:none;}
+ html:not(.gaon-dark) body #v562-nav.v562-show::after{background:#F4F7FB;}
 }
 </style>
 <script id="gaon-v565-mobile-js">
@@ -9427,7 +9428,7 @@ function sync(){
   if(!meta)return;
   var mobile=window.matchMedia('(max-width:900px)').matches;
   var dark=document.documentElement.classList.contains('gaon-dark');
-  meta.setAttribute('content',mobile?(dark?'#071122':'#FFFFFF'):ORIG);
+  meta.setAttribute('content',mobile?(dark?'#081A36':'#F4F7FB'):ORIG);
 }
 sync();
 window.addEventListener('resize',sync);
