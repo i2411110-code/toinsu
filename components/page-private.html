@@ -22,40 +22,47 @@
                                 <div class="form-group"><label>주민번호 앞자리(6자리)</label><input id="c_idnum_front" class="form-control" maxlength="6" inputmode="numeric" oninput="window.syncCrmIdnum()"></div>
                                 <div class="form-group"><label>주민번호 뒷자리(7자리)</label><input id="c_idnum_back" class="form-control" maxlength="7" inputmode="numeric" oninput="window.syncCrmIdnum()"></div>
                                 <input id="c_idnum" type="hidden">
-                                <div class="form-group" style="grid-column:span 2;"><label>주소</label>
-                                    <div style="display:flex;gap:6px;">
-                                        <input id="c_address" class="form-control" placeholder="「주소 검색」으로 찾거나 직접 적어 주세요" style="flex:1;">
-                                        <button type="button" onclick="window.openCrmAddressSearch()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:9px;padding:0 14px;cursor:pointer;white-space:nowrap;">🔍 주소 검색</button>
+                            </div>
+                            <div class="crm-reg-cols">
+                                <div class="crm-reg-col">
+                                    <div class="form-group"><label>주소</label>
+                                        <div style="display:flex;gap:6px;">
+                                            <input id="c_address" class="form-control" placeholder="「주소 검색」으로 찾거나 직접 적어 주세요" style="flex:1;min-width:0;">
+                                            <button type="button" onclick="window.openCrmAddressSearch()" style="border:0;background:#2563EB;color:#fff;font-weight:800;font-size:12.5px;border-radius:9px;padding:0 14px;cursor:pointer;white-space:nowrap;">🔍 주소 검색</button>
+                                        </div>
+                                    </div>
+                                    <div class="crm-reg-jobrow">
+                                        <div class="form-group"><label>직업</label><input id="c_job" class="form-control"></div>
+                                        <div class="form-group"><label>가족 설정</label><input id="c_family" class="form-control" placeholder="🔍 가족 이름 또는 전화번호로 찾기"></div>
+                                    </div>
+                                    <div id="crm-age-info" style="font-size:12.5px; color:#2563EB; font-weight:700;"></div>
+                                    <div style="background:#EAF2FE;border-radius:11px;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                        <b style="font-size:12.5px;color:#191F28;">고객 구분:</b>
+                                        <span id="crm-type-chips" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+                                        <button type="button" onclick="window.addCrmTypeChip()" style="border:1.5px dashed #93B8F8;background:#fff;color:#2563EB;font-weight:800;font-size:12.5px;border-radius:999px;padding:6px 12px;cursor:pointer;">+ 추가</button>
+                                        <span style="font-size:12px;color:#8B95A1;">여러 개 골라도 돼요</span>
+                                        <input id="c_customer_type" type="hidden">
                                     </div>
                                 </div>
-                                <input id="c_contract" type="hidden" value="완료">
-                                <div class="form-group" style="grid-column:span 2;grid-row:span 2;"><label>보장분석 · 심평원 파일</label>
-                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                                        <label class="crm-drop" for="c_bojang_file"><span class="crm-drop-icon">📊</span><b>보장분석 파일</b><small id="c_bojang_current">끌어다 놓거나 눌러서 선택</small></label>
-                                        <label class="crm-drop" for="c_hira_file"><span class="crm-drop-icon">🏥</span><b>심평원 파일</b><small id="c_hira_current">끌어다 놓거나 눌러서 선택</small></label>
+                                <div class="crm-reg-col">
+                                    <div class="form-group"><label>5년간 병력고지 사항</label><textarea id="c_medical" class="form-control crm-medical-box"></textarea></div>
+                                    <div class="form-group"><label>보장분석 · 심평원 파일</label>
+                                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                            <label class="crm-drop crm-drop-compact" for="c_bojang_file"><span class="crm-drop-icon">📊</span><b>보장분석 파일</b><small id="c_bojang_current">끌어다 놓거나 눌러서 선택</small></label>
+                                            <label class="crm-drop crm-drop-compact" for="c_hira_file"><span class="crm-drop-icon">🏥</span><b>심평원 파일</b><small id="c_hira_current">끌어다 놓거나 눌러서 선택</small></label>
+                                        </div>
+                                        <input id="c_bojang_file" type="file" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('c_bojang_current').textContent=this.files[0]?this.files[0].name:'끌어다 놓거나 눌러서 선택'">
+                                        <input id="c_hira_file" type="file" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('c_hira_current').textContent=this.files[0]?this.files[0].name:'끌어다 놓거나 눌러서 선택'">
                                     </div>
-                                    <input id="c_bojang_file" type="file" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('c_bojang_current').textContent=this.files[0]?this.files[0].name:'끌어다 놓거나 눌러서 선택'">
-                                    <input id="c_hira_file" type="file" accept="image/*,.pdf" style="display:none;" onchange="document.getElementById('c_hira_current').textContent=this.files[0]?this.files[0].name:'끌어다 놓거나 눌러서 선택'">
                                 </div>
-                                <div class="form-group"><label>직업</label><input id="c_job" class="form-control"></div>
-                                <div class="form-group"><label>가족 설정</label><input id="c_family" class="form-control" placeholder="🔍 가족 이름 또는 전화번호로 찾기"></div>
                             </div>
-                            <div id="crm-age-info" style="font-size:12.5px; color:#2563EB; font-weight:700; margin-top:10px;"></div>
-                            <div style="background:#EAF2FE;border-radius:11px;padding:10px 12px;margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <b style="font-size:12.5px;color:#191F28;">고객 구분:</b>
-                                <span id="crm-type-chips" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
-                                <button type="button" onclick="window.addCrmTypeChip()" style="border:1.5px dashed #93B8F8;background:#fff;color:#2563EB;font-weight:800;font-size:12.5px;border-radius:999px;padding:6px 12px;cursor:pointer;">+ 추가</button>
-                                <span style="font-size:12px;color:#8B95A1;">여러 개 골라도 돼요</span>
-                                <input id="c_customer_type" type="hidden">
-                            </div>
+                            <input id="c_contract" type="hidden" value="완료">
                             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;">
                                 <b>더 적기:</b>
                                 <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-meeting').style.display=this.checked?'':'none'"> [미팅일정]</label>
-                                <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-medical').style.display=this.checked?'':'none'"> [진행중(병력사항)]</label>
                                 <label style="cursor:pointer;"><input type="checkbox" onchange="document.getElementById('crm-more-memo').style.display=this.checked?'':'none'"> [비고]</label>
                             </div>
                             <div id="crm-more-meeting" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">미팅일정</label><input id="c_meeting" class="form-control" placeholder="예: 12/20 오후 2시 카페"></div>
-                            <div id="crm-more-medical" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">5년간 병력고지 사항</label><textarea id="c_medical" class="form-control" rows="2"></textarea></div>
                             <div id="crm-more-memo" style="display:none;margin-top:10px;"><label style="font-size:12px;font-weight:700;color:#4E5968;">진행 상황 및 메모</label><textarea id="c_progress" class="form-control" rows="2" placeholder="배정 특약 사항이나 누락된 서류 기록을 기재하세요."></textarea></div>
                             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-top:12px;">
                                 <div class="form-group" style="margin:0;"><label style="font-size:12px;font-weight:700;color:#4E5968;display:block;margin-bottom:3px;">계약 여부</label>
@@ -99,6 +106,8 @@
                                         <button type="button" class="crm-chip" data-value="2세대" onclick="window.pickCrmChip(this)">2세대</button>
                                         <button type="button" class="crm-chip" data-value="3세대" onclick="window.pickCrmChip(this)">3세대</button>
                                         <button type="button" class="crm-chip" data-value="4세대" onclick="window.pickCrmChip(this)">4세대</button>
+                                        <button type="button" class="crm-chip" data-value="5세대" onclick="window.pickCrmChip(this)">5세대</button>
+                                        <button type="button" class="crm-chip" data-value="유병자" onclick="window.pickCrmChip(this)">유병자</button>
                                     </div>
                                     <input id="c_silbi_gen" type="hidden">
                                 </div>
@@ -257,6 +266,16 @@
 .crm-form-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 12px; }
 .crm-form-grid4 .form-group { margin:0; }
 .crm-form-grid4 label { font-size:12px; font-weight:700; color:#4E5968; display:block; margin-bottom:3px; }
+/* v619 등록 화면 좌우 열: 주소·직업/가족·고객구분 | 병력·파일 */
+.crm-reg-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:12px; align-items:start; }
+.crm-reg-col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.crm-reg-col .form-group { margin:0; min-width:0; }
+.crm-reg-col > .form-group > label, .crm-reg-jobrow label { font-size:12px; font-weight:700; color:#4E5968; display:block; margin-bottom:3px; }
+.crm-reg-jobrow { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+html body .crm-glass .crm-main textarea.crm-medical-box:not(#gd-none) { height:132px !important; resize:vertical !important; line-height:1.55; }
+#crm-age-info:empty { display:none; }
+.crm-drop-compact { min-height:64px; padding:10px; }
+@media (max-width: 1100px) { .crm-reg-cols { grid-template-columns:minmax(0,1fr); } html body .crm-glass .crm-main textarea.crm-medical-box:not(#gd-none) { height:150px !important; } }
 @media (max-width: 1100px) { .crm-form-grid4 { grid-template-columns:1fr 1fr; } }
 @media (max-width: 700px) { .crm-input-wrap { grid-template-columns:1fr; } .crm-input-wrap > div:last-child { position:static; } }
 @media (max-width: 560px) { .crm-form-grid4 { grid-template-columns:1fr; } }
