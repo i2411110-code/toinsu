@@ -338,7 +338,7 @@ html.gaon-dark .cr-xtbl tr.un td{background:rgba(220,38,38,.18);color:#FCA5A5}
   function tierCell(p, id) {
     const raw = p.a[id] || '', o = tierParts(raw), ks = Object.keys(o).map(Number);
     const top = Math.max(0, ...ks.filter(k => k > 1)) || 5;
-    const opts = [...new Set([5, 8, 9, top])].sort((a, b) => a - b).map(n => `<option value="${n}"${n === top ? ' selected' : ''}>${n}종</option>`).join('');
+    const opts = [...new Set([5, 7, 8, 9, top])].sort((a, b) => a - b).map(n => `<option value="${n}"${n === top ? ' selected' : ''}>${n}종</option>`).join('');
     const at = `data-tp="${p.id}" data-ti="${id}"`;
     return `<td><div class="cr-tier"><span>1종</span><input ${at} data-tf="lo" placeholder="만원" value="${esc(o[1])}"><select ${at} data-tf="n" aria-label="최고 종">${opts}</select><input ${at} data-tf="v" placeholder="만원" value="${esc(ks.length ? o[top] : raw)}"></div></td>`;
   }
