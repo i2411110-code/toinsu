@@ -7,6 +7,7 @@
   "display": "standalone",
   "background_color": "#081A36",
   "theme_color": "#081A36",
+  "color_scheme_dark": { "theme_color": "#081A36", "background_color": "#081A36" },
   "orientation": "portrait",
   "lang": "ko",
   "icons": [
